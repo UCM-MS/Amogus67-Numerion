@@ -83,6 +83,10 @@ internal static class Program
         Check(scale.Options[scale.CorrectOption] == "9", "The ratio of shadow lengths preserves the height scale");
         var graph = catalog.Find("math-g9-s4-06");
         Check(graph.Options[graph.CorrectOption] == "7", "Substituting x = 3 into y = 2x + 1 gives y = 7");
+        var volume = catalog.Find("math-g9-s1-08");
+        Check(volume.Options[volume.CorrectOption] == "32", "Volume uses cubic scale and cubic-unit conversion");
+        var probability = catalog.Find("math-g9-s4-08");
+        Check(probability.Options[probability.CorrectOption] == "11/36", "At least one six uses the complement of 25 outcomes out of 36");
         CatalogRejectionChecks();
     }
 
