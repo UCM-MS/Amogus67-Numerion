@@ -110,25 +110,95 @@ namespace Lumen.Core
     [Serializable]
     public sealed class AcademyTutorial
     {
+        public const int CurrentGuideVersion = 2;
+        public const int TotalSteps = 8;
+        // A missing version is deliberately zero so an old JSON save can be migrated.
+        public int GuideVersion;
         public bool Active;
         public bool Walked;
+        // Retained for compatibility and for the optional jump control tip.
         public bool Jumped;
         public bool OpenedQuiz;
         public bool AnsweredCorrectly;
         public bool ClaimedPet;
         public bool EquippedPet;
+        public bool TalkedToMira;
+        public bool OpenedMap;
+        public bool VisitedPavilion;
         public bool RewardClaimed;
         public float Distance;
-        public int Step => !Walked ? 0 : !Jumped ? 1 : !OpenedQuiz ? 2 : !AnsweredCorrectly ? 3 : !ClaimedPet ? 4 : !EquippedPet ? 5 : 6;
-        public bool Complete => Step == 6;
-        public static readonly string[] Titles = { "Rozhýb svoj svet", "Vyskoč k objavom", "Prvá výskumná výzva", "Vedomosti sú tvoja sila", "Vyber si parťáka", "Spoločne na výpravu", "Vitaj v akadémii!" };
+        public int Step => !Walked ? 0 : !TalkedToMira ? 1 : !ClaimedPet ? 2 : !EquippedPet ? 3
+            : !OpenedMap ? 4 : !VisitedPavilion ? 5 : !OpenedQuiz ? 6 : !AnsweredCorrectly ? 7 : TotalSteps;
+        public bool Complete => Step == TotalSteps;
+        public static readonly string[] Titles = { "Urob prvé kroky", "Zoznám sa s Mirou", "Vyber si pomocníka", "Vezmi ho so sebou",
+            "Zorientuj sa na mape", "Prejdi k prvému pavilónu", "Otvor matematickú výzvu", "Vyrieš prvý príklad", "Akadémia je tvoja" };
         public static readonly string[] Instructions = {
-            "Prejdi 8 metrov. WASD alebo šípky ovládajú pohyb; pravé tlačidlo myši otáča kameru.",
-            "Stlač medzerník a vyskoč. Na ovládači použi A; v PC VR tiež A.",
-            "Otvor mapu klávesom M a vyber sekciu. Pri kiosku môžeš použiť E.",
-            "Odpovedz správne na jednu otázku. Každá odpoveď má vysvetlenie, takže sa môžeš poučiť aj z chyby.",
-            "Otvor Spoločníkov a vyber si prvého parťáka zadarmo. Každý má vlastný vzhľad a postup.",
-            "V zbierke stlač Vziať na výpravu. Parťák ťa bude sprevádzať a získavať skúsenosti.",
-            "Zvládol si pohyb, vedomosti aj spoločníkov. Začni objavovať šesť ostrovov." };
+            "Prejdi 8 metrov po námestí. Pohyb: WASD alebo šípky. Kameru otáčaš pravým tlačidlom myši. Medzerník je skok; Shift je beh.",
+            "Mira ťa čaká na námestí. Sleduj navigačnú šípku, priblíž sa a použi E. Rozhovor ti vysvetlí akadémiu; pri vzdialenej postave sa rozhovor nespustí.",
+            "Otvor Spoločníkov a vyber si prvého parťáka zadarmo. Vyber podľa vzhľadu alebo matematickej špecializácie. Za prvého pomocníka neplatíš.",
+            "Pri svojom spoločníkovi stlač Vziať na výpravu. Objaví sa pri tebe. Pri otázkach si od neho môžeš vypýtať pomôcku k postupu.",
+            "Otvor skutočnú mapu klávesom M alebo tlačidlom Mapa. Tvoja šípka ukazuje polohu a smer. Kliknutím označíš vlastný cieľ; M mapu znovu zatvorí.",
+            "Prejdi cez most k pavilónu Čísla a zlomky. Navigácia ukazuje ďalší bod cesty. Drž sa chodníka a obíď zábradlia či vybavenie.",
+            "Pri kiosku použi E alebo zvoľ Otvoriť výzvu. Dostaneš matematickú úlohu pre svoj ročník. Učebnice nájdeš cez K alebo v Ponuke.",
+            "Premysli si postup a odpovedz. Po chybe uvidíš vysvetlenie a môžeš skúsiť nový príklad. Na dokončenie úvodu stačí jedna správna odpoveď z ľubovoľnej témy.",
+            "Vieš sa pohybovať, orientovať na mape, používať pomocníka a riešiť úlohy. Ďalej si vyber učebnicu, tematický test, výpravu alebo tréningový duel." };
+
+        public static readonly string[] BriefInstructions = {
+            "Pohyb: WASD / šípky. Kamera: pravé tlačidlo myši.",
+            "Nájdi Miru na námestí. Pri nej stlač E a porozprávaj sa.",
+            "Prvého spoločníka si vyberieš zadarmo.",
+            "V zbierke stlač Vziať na výpravu. Bude tvoj pomocník.",
+            "M otvorí mapu. Kliknutím na ňu si vyberieš cieľ.",
+            "Choď cez most k Číslam a zlomkom. Sleduj šípku.",
+            "Pri kiosku stlač E alebo otvor výzvu tlačidlom.",
+            "Odpovedz správne raz. Chyba má vysvetlenie; skús znova.",
+            "Vyber si učebnicu, test, výpravu alebo duel." };
+
+        /// <summary>Preserves completed legacy guides and reconstructs collection steps from real ownership.</summary>
+        public void Normalize(CompanionCollection companions = null)
+        {
+            if (GuideVersion < CurrentGuideVersion)
+            {
+                bool finishedLegacy = Walked && Jumped && OpenedQuiz && AnsweredCorrectly && ClaimedPet && EquippedPet;
+                if (finishedLegacy) TalkedToMira = OpenedMap = VisitedPavilion = true;
+                GuideVersion = CurrentGuideVersion;
+            }
+            if (float.IsNaN(Distance) || float.IsInfinity(Distance)) Distance = 0;
+            Distance = Math.Clamp(Distance, 0, 8);
+            Walked |= Distance >= 8;
+            if (Walked) Distance = 8;
+            if (companions != null)
+            {
+                ClaimedPet |= companions.StarterClaimed || (companions.Owned != null && companions.Owned.Count > 0);
+                EquippedPet |= companions.Equipped != null;
+            }
+        }
+
+        /// <summary>World movement only: teleport-sized deltas and non-finite input are ignored.</summary>
+        public void RecordWalkDistance(float metres)
+        {
+            if (!Active || float.IsNaN(metres) || float.IsInfinity(metres) || metres <= 0 || metres >= 2) return;
+            Distance = Math.Clamp(Distance + metres, 0, 8); Walked |= Distance >= 8;
+        }
+
+        public bool TryClaimCompletionReward()
+        {
+            if (!Complete || RewardClaimed) return false;
+            RewardClaimed = true; return true;
+        }
+
+        public static string Hint(int step, bool touch)
+        {
+            step = Math.Clamp(step, 0, TotalSteps);
+            if (!touch) return BriefInstructions[step];
+            switch (step)
+            {
+                case 0: return "Pohyb: ľavý joystick. Kameru otáčaš potiahnutím vpravo.";
+                case 1: return "Nájdi Miru na námestí. Pri nej klepni na interakciu.";
+                case 4: return "Ponuka → Mapa. Klepnutím na mapu si vyberieš cieľ.";
+                case 6: return "Pri kiosku klepni na interakciu alebo otvor výzvu tlačidlom.";
+                default: return BriefInstructions[step];
+            }
+        }
     }
 }
