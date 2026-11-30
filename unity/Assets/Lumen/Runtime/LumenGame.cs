@@ -39,6 +39,7 @@ namespace Lumen.Runtime
         private GameObject offline;
         private CharacterController offlineController;
         private AvatarVisual offlineAvatar;
+        private StationFocus stationFocus;
         private Transform pet;
         private Vector3 offlineVelocity;
         private float yaw = 180, pitch = 24, cameraDistance = 6.5f, saveTimer, toastUntil, courseFall;
@@ -52,6 +53,7 @@ namespace Lumen.Runtime
         private float nextSharedBeaconRequest;
         private readonly Dictionary<NetworkExplorer, AvatarVisual> peers = new Dictionary<NetworkExplorer, AvatarVisual>();
         private readonly HashSet<string> acceptedNetworkAnswers = new HashSet<string>();
+        private readonly ExplorerCameraCollision cameraCollision = new ExplorerCameraCollision();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBoot()
@@ -93,6 +95,8 @@ namespace Lumen.Runtime
             offlineAvatar = AvatarFactory.Create(Profile.DisplayName, Appearance());
             offlineAvatar.transform.SetParent(offline.transform, false);
             offlineAvatar.SetNameVisible(false);
+            NpcMentorMotion.BindAll(offline.transform);
+            stationFocus = StationFocus.Create();
             var cameraGo = new GameObject("Lumen Camera"); cameraGo.tag = "MainCamera";
             ViewCamera = cameraGo.AddComponent<Camera>(); ViewCamera.fieldOfView = Save.Options.FieldOfView;
             ViewCamera.nearClipPlane = .07f; ViewCamera.farClipPlane = 450;
@@ -121,7 +125,7 @@ namespace Lumen.Runtime
             var keyboard = Keyboard.current;
             if (onlineQuestionDeadline > 0 && Time.unscaledTime > onlineQuestionDeadline) { onlineQuestionDeadline = 0; Hud.CloseModal(); Notify("Server neodpovedá. Otázku môžeš otvoriť znova; odmeny sa neduplikujú."); }
             if (Connected) { lastOnlinePosition = Session.LocalPlayer.transform.position; wasOnline = true; }
-            else if (wasOnline) { wasOnline = false; offline.SetActive(true); TeleportOffline(lastOnlinePosition); CourseActive = false; Notify("Spojenie sa ukončilo. Pokračuješ v sólo svete."); }
+            else if (wasOnline) { wasOnline = false; offline.SetActive(true); TeleportOffline(lastOnlinePosition); NpcMentorMotion.BindAll(offline.transform); CourseActive = false; Notify("Spojenie sa ukončilo. Pokračuješ v sólo svete."); }
             if (!ModalOpen && !PhotoMode) jumpQueued |= keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Hud.ToggleMenu();
             if (keyboard != null && keyboard.mKey.wasPressedThisFrame && (!ModalOpen || Hud.FeaturePanel == "MAP")) Hud.ToggleMap();
@@ -205,24 +209,26 @@ namespace Lumen.Runtime
         {
             var pivot = PlayerPosition + Vector3.up * 1.35f;
             Vector3 offset = Quaternion.Euler(pitch, yaw, 0) * new Vector3(0, 0, -cameraDistance);
-            float distance = offset.magnitude;
-            if (Physics.SphereCast(pivot, .2f, offset.normalized, out var hit, distance, ~0, QueryTriggerInteraction.Ignore))
-            { if (!hit.transform.IsChildOf(Connected ? Session.LocalPlayer.transform : offline.transform)) distance = Mathf.Max(.75f, hit.distance - .15f); }
-            Vector3 desired = pivot + offset.normalized * distance;
-            ViewCamera.transform.position = Vector3.Lerp(ViewCamera.transform.position, desired, 1 - Mathf.Exp(-dt * 12));
+            ViewCamera.transform.position = cameraCollision.Resolve(pivot, offset, ViewCamera.transform.position,
+                Connected ? Session.LocalPlayer.transform : offline.transform, dt);
             ViewCamera.transform.LookAt(pivot);
         }
 
         private void UpdateWorld(float dt)
         {
+            UpdateExpeditionJournal();
             Vector3 position = PlayerPosition;
+            Audio?.TickWorld(position, !ModalOpen && !PhotoMode, dt);
             if (Save.Tutorial.Active && !ModalOpen && !PhotoMode)
             {
+                int previousStep = Save.Tutorial.Step;
                 float distance = Vector2.Distance(new Vector2(position.x, position.z), new Vector2(tutorialLastPosition.x, tutorialLastPosition.z));
-                if (distance < 2) Save.Tutorial.Distance = Mathf.Min(8, Save.Tutorial.Distance + distance);
-                Save.Tutorial.Walked |= Save.Tutorial.Distance >= 8;
+                Save.Tutorial.RecordWalkDistance(distance);
                 if (Time.unscaledTime < tutorialJumpUntil && position.y > tutorialJumpY + .25f) Save.Tutorial.Jumped = true;
+                if (Vector2.Distance(new Vector2(position.x, position.z), new Vector2(AcademyWorld.SectionPositions[0].x, AcademyWorld.SectionPositions[0].z)) < 11
+                    && Mathf.Abs(position.y - AcademyWorld.SectionPositions[0].y) < 3) Save.Tutorial.VisitedPavilion = true;
                 CheckTutorialCompletion();
+                if (Save.Tutorial.Step != previousStep) ProfileStore.Save(Save);
             }
             tutorialLastPosition = position;
             Target = null; float closest = 4;
@@ -231,6 +237,7 @@ namespace Lumen.Runtime
                 float d = Vector3.Distance(position, station.transform.position);
                 if (d < station.InteractionRadius && d < closest) { Target = station; closest = d; }
             }
+            stationFocus?.Present(Target, !ModalOpen && !PhotoMode && !(VR != null && VR.OwnsCamera), dt);
             int beaconIndex = 0;
             foreach (var item in world.Collectibles)
             {
@@ -288,6 +295,7 @@ namespace Lumen.Runtime
         {
             if (headless) return;
             offline?.SetActive(false);
+            NpcMentorMotion.BindAll(explorer.transform);
             explorer.QuestionReceived += q => { onlineQuestionDeadline = 0; CurrentQuestion = q; OnlineQuestion = true; Hud.ShowQuestion(q); };
             explorer.QuizAnswerReceived += result =>
             {
@@ -332,7 +340,10 @@ namespace Lumen.Runtime
                 case "coop": Hud.ShowMultiplayer(); return;
                 case "expedition": InteractWithExpeditionStation(); return;
                 case "arena": Hud.ShowArena(); return;
-                case "npc": Hud.ShowNpc(Target.Id); return;
+                case "npc":
+                    if (Save.Tutorial.Active && Target.Id == "npc-mira")
+                    { Save.Tutorial.TalkedToMira = true; CheckTutorialCompletion(); ProfileStore.Save(Save); }
+                    Hud.ShowNpc(Target.Id); return;
                 case "study": Hud.ShowStudy(); return;
                 case "artifacts": Hud.ShowArtifacts(); return;
                 default: BeginQuiz(ParseSubject(Target.Subject)); return;
@@ -340,7 +351,8 @@ namespace Lumen.Runtime
         }
         public void BeginQuiz(Subject subject)
         {
-            if (Save.Tutorial.Active) Save.Tutorial.OpenedQuiz = true;
+            if (Save.Tutorial.Active && !Save.Tutorial.OpenedQuiz)
+            { Save.Tutorial.OpenedQuiz = true; ProfileStore.Save(Save); }
             CurrentSubject = subject; OnlineQuestion = Connected;
             if (OnlineQuestion) { onlineQuestionDeadline = Time.unscaledTime + 8; Hud.ShowWaiting("Hostiteľ pripravuje otázku…"); Session.LocalPlayer.BeginQuiz(subject, Profile.AgeBand, Profile.Grade); }
             else { CurrentQuestion = Learning.BeginQuestion(Profile, subject, DateTime.UtcNow, true); Hud.ShowQuestion(CurrentQuestion); }
@@ -406,6 +418,7 @@ namespace Lumen.Runtime
         public void EnterAcademy(bool guided = false)
         {
             if (!Save.HasCreatedProfile) { Hud.ShowProfile(true); return; }
+            Save.Tutorial.Normalize(Save.Companions);
             Hud.CloseModal();
             if (guided || (!Save.Tutorial.Complete && !Save.Purchases.Contains("tutorial-dismissed"))) Save.Tutorial.Active = true;
             tutorialLastPosition = PlayerPosition; ProfileStore.Save(Save);
@@ -424,7 +437,7 @@ namespace Lumen.Runtime
         public void RestartTutorial()
         {
             bool rewarded = Save.Tutorial.RewardClaimed;
-            Save.Tutorial = new AcademyTutorial { Active = true, RewardClaimed = rewarded,
+            Save.Tutorial = new AcademyTutorial { Active = true, GuideVersion = AcademyTutorial.CurrentGuideVersion, RewardClaimed = rewarded,
                 ClaimedPet = Save.Companions.StarterClaimed, EquippedPet = Save.Companions.Equipped != null };
             EnterAcademy(true); Notify("Sprievodca sa začína od pohybu. Odmenu možno získať iba raz.");
         }
@@ -432,8 +445,7 @@ namespace Lumen.Runtime
         {
             if (!Save.Tutorial.Complete) return;
             Save.Tutorial.Active = false;
-            if (Save.Tutorial.RewardClaimed) return;
-            Save.Tutorial.RewardClaimed = true;
+            if (!Save.Tutorial.TryClaimCompletionReward()) return;
             Profile.Progress.Coins += 120; Profile.Progress.XP += 20; Save.Companions.Eggs++;
             ProfileStore.Save(Save); Notify("Úvod zvládnutý! +120 mincí · +20 XP · 1 vajíčko pre zbierku.");
         }

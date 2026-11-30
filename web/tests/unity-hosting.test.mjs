@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {resolve,join,dirname,basename} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
 import {splitUnityData} from '../scripts/prepare-unity-hosting.mjs';
 import {validateDataManifest,prepareNumerionData} from '../public/unity-data.js';
 
@@ -25,4 +30,32 @@ assert.deepEqual(loaded,original);assert.deepEqual(gunzipSync(loaded),gunzipSync
 assert.equal(urls[0],'https://numerion.test/unity/Build/data-manifest.json?v=0.8.0');
 const fallback=await prepareNumerionData('/unity/Build/WebGL.data.unityweb',null,async()=>new Response('',{status:404}));assert.match(fallback.url,/WebGL.data.unityweb$/);
 await assert.rejects(()=>prepareNumerionData('/unity/Build/WebGL.data.unityweb',null,async url=>String(url).includes('manifest')?Response.json(split.manifest):new Response('short')));
+
+// Exercise the actual student rebuild/preparation entry point, starting from a
+// previous pinned release rather than testing only an identity-shaped object.
+const temporaryBase=resolve(tmpdir()), prefix='numerion-hosting-rebuild-';
+const fixture=mkdtempSync(join(temporaryBase,prefix));
+try {
+  const build=join(fixture,'public','unity','Build');mkdirSync(build,{recursive:true});
+  const previous=splitUnityData(Buffer.from('older Numerion player data'));
+  writeFileSync(join(build,'data-manifest.json'),JSON.stringify(previous.manifest));
+  for(const item of previous.files)writeFileSync(join(build,item.file),item.data);
+  writeFileSync(join(fixture,'public','numerion-release.json'),JSON.stringify({schema:1,version:'0.12.0',dataSha256:previous.manifest.sha256}));
+  writeFileSync(join(fixture,'public','unity','index.html'),"<script>const buildVersion='0.13.1';const config={productVersion:'0.13.1-web'};</script>");
+  writeFileSync(join(build,'WebGL.data.unityweb'),original);
+  const prepared=spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/prepare-unity-hosting.mjs',import.meta.url))],{cwd:fixture,encoding:'utf8'});
+  assert.equal(prepared.status,0,prepared.stderr||prepared.stdout);
+  const release=JSON.parse(readFileSync(join(fixture,'public','numerion-release.json'),'utf8'));
+  const manifest=JSON.parse(readFileSync(join(build,'data-manifest.json'),'utf8'));
+  assert.deepEqual(release,{schema:1,version:'0.13.1',dataBytes:original.length,dataParts:manifest.parts.length,
+    dataSha256:createHash('sha256').update(original).digest('hex'),dataManifest:'/unity/Build/data-manifest.json',originalGame:'/classic'});
+  assert.notEqual(release.dataSha256,previous.manifest.sha256);
+  assert.equal(manifest.sha256,release.dataSha256);
+  assert.equal(existsSync(join(build,previous.files[0].file)),false);
+  assert.equal(JSON.parse(prepared.stdout.trim()).status,'UNITY_HOSTING_READY');
+} finally {
+  if(dirname(fixture)!==temporaryBase||!basename(fixture).startsWith(prefix))throw new Error('Unsafe hosting test cleanup path.');
+  rmSync(fixture,{recursive:true,force:true});
+}
 console.log('UNITY_HOSTING_PASS: exact gzip reconstruction, integrity metadata, bounded safe parts, progress, missing/truncated data, original fallback.');
+console.log('UNITY_RELEASE_IDENTITY_PASS: actual rebuild replaces the old pinned version/hash with current entry/manifest identity and safely removes the old chunk.');

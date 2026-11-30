@@ -29,6 +29,46 @@ namespace Lumen.Runtime
             new ExpeditionDestination(2, "Staré observatórium, rovnovážny prístroj a archív neznámych.", "Vysvetli rovnováhu rovnice a over si algebraické postupy v tematickom teste.", Subject.Nature, new Color(.56f,.60f,.49f))
         });
         public IReadOnlyList<ExpeditionDestination> Expeditions => expeditionDestinations;
+        private float nextExpeditionJournalCheck;
+
+        private void UpdateExpeditionJournal()
+        {
+            if (headless || Save == null || !Save.HasCreatedProfile || ModalOpen || PhotoMode || Time.unscaledTime < nextExpeditionJournalCheck) return;
+            nextExpeditionJournalCheck = Time.unscaledTime + .5f;
+            int index = ActiveExpeditionIndex;
+            if (!ExpeditionFieldGuide.RecordVisit(Save.Purchases, Profile.Grade, index)) return;
+            ProfileStore.Save(Save);
+            Notify("Objavené: " + Expeditions[index].Name + " · otvor učebnicu a zvládni tematický test. Pokrok nájdeš vo Výpravách.");
+        }
+
+        public void RecordExpeditionTextbook(Lesson lesson)
+        {
+            if (RecordExpeditionTextbookProgress(lesson)) ProfileStore.Save(Save);
+        }
+
+        private bool RecordExpeditionTextbookProgress(Lesson lesson)
+        {
+            if (lesson == null || Save == null || Profile == null || lesson.Grade != Profile.Grade) return false;
+            bool changed=false;
+            for (int i = 0; i < Expeditions.Count; i++)
+                if (lesson.Subject == Expeditions[i].Subject)
+                {
+                    // A lesson can open before the half-second arrival observer ticks.
+                    // Confirm the real position immediately rather than dropping that opening.
+                    if (ActiveExpeditionIndex==i) changed |= ExpeditionFieldGuide.RecordVisit(Save.Purchases,Profile.Grade,i);
+                    changed |= ExpeditionFieldGuide.RecordTextbook(Save.Purchases, Profile.Grade, i);
+                }
+            return changed;
+        }
+
+        public void ClaimExpeditionReward(int index)
+        {
+            if (!ExpeditionFieldGuide.CanClaim(Profile, Save.Purchases, index)) return;
+            ApplyProgressReward(ExpeditionFieldGuide.RewardKey(Profile.Grade, index), ExpeditionFieldGuide.RewardXP,
+                ExpeditionFieldGuide.RewardCoins, ExpeditionFieldGuide.RewardPetXP);
+            Hud.ShowExpeditions();
+            Notify("Výprava splnená · +35 XP · +100 mincí · +15 XP spoločníka.");
+        }
         public int ActiveExpeditionIndex
         {
             get

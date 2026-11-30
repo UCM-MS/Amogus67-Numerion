@@ -34,7 +34,7 @@
     { "patterns": ["unity/Assets/Lumen/Runtime/LumenGame.Study.cs", "unity/Assets/Lumen/Runtime/LumenGame.Battle.cs"], "owner": "programmer-1", "week": 9 },
     { "patterns": ["unity/Tests/CoreHarness/**", "unity/Tests/CompanionHarness/**", "unity/Tests/MathHarness/**", "unity/Tools/BattleHarness/**", "unity/Tools/ArtifactHarness/**"], "owner": "programmer-1", "week": 10 },
     { "patterns": ["unity/Assets/Lumen/Runtime/LumenEmoteGraphics.cs", "unity/Assets/Lumen/Runtime/LumenCharacterPreview.cs"], "owner": "artist-1", "week": 3 },
-    { "patterns": ["unity/Assets/Lumen/World/AcademyNavigation.cs"], "owner": "programmer-2", "week": 9 },
+    { "patterns": ["unity/Assets/Lumen/World/AcademyNavigation.cs", "unity/Assets/Lumen/World/ExplorerCameraCollision.cs"], "owner": "programmer-2", "week": 9 },
     { "patterns": ["unity/Assets/Lumen/World/**", "unity/Assets/Lumen/World"], "owner": "artist-1", "week": 3 },
     { "patterns": ["unity/Assets/Lumen/Graphics/**", "unity/Assets/Lumen/Graphics", "unity/Assets/Lumen/Resources/Textures/**", "unity/Assets/Lumen/Resources/Textures", "unity/Assets/Lumen/Resources/Generated/**", "unity/Assets/Lumen/Resources/Generated", "unity/Assets/**/*.unity", "unity/Assets/**/*.mat", "unity/Assets/**/*.shader", "unity/Tools/generate_textures.py", "unity/Assets/Lumen/Editor/AcademyRouteValidation.cs", "unity/Assets/Lumen/Editor/SyntyAcademySetup.cs", "unity/Assets/Lumen/Editor/HDRPProjectSetup.cs", "unity/docs/ASSETS.md"], "owner": "artist-1", "week": 9 },
     { "patterns": ["unity/Assets/Lumen/Resources/Fonts/**", "unity/Assets/Lumen/Resources/Fonts"], "owner": "artist-2", "week": 9 },
