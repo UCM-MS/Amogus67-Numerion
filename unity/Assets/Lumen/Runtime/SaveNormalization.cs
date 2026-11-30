@@ -14,6 +14,7 @@ namespace Lumen.Runtime
         {
             if (save == null) return;
             save.Options ??= new GameOptions(); save.Options.Normalize();
+            save.Tutorial ??= new AcademyTutorial(); save.Tutorial.Normalize(save.Companions);
             save.PracticeBattle = NormalizeBattleState(save.PracticeBattle);
             if (!IsValidStudyTest(save.ActiveStudyTest)) save.ActiveStudyTest = null;
         }

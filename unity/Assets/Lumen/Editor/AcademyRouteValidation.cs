@@ -15,7 +15,7 @@ namespace Lumen.Editor
             if (layout == null || !layout.Root) throw new ArgumentNullException(nameof(layout));
             if (layout.Root.GetComponentsInChildren<Renderer>(true).Length != 0)
                 throw new InvalidOperationException("Academy server geometry unexpectedly allocated renderers.");
-            if (layout.Stations.Count != 34 || layout.Collectibles.Count != 24 || layout.ParkourPlatforms.Count != 9)
+            if (layout.Stations.Count != 35 || layout.Collectibles.Count != 24 || layout.ParkourPlatforms.Count != 9)
                 throw new InvalidOperationException("Academy route validation: gameplay anchors changed.");
             Physics.SyncTransforms();
             int checks = 0;
@@ -59,7 +59,7 @@ namespace Lumen.Editor
             RequireSolidCount(layout, "Upper fountain bowl", 1); checks++;
             CheckCylinderSilhouette(layout); checks++;
             int movementChecks = ValidateControllerContacts();
-            Debug.Log("LUMEN_WORLD_ROUTES_PASSED: 66 standing positions plus 12 swept routes, three major-solid checks and a cylinder silhouette probe; 34 stations, four portal arrivals, six bridges and nine checkpoint floors; zero server renderers. Total " + checks + " world checks.");
+            Debug.Log("LUMEN_WORLD_ROUTES_PASSED: 67 standing positions plus 12 swept routes, three major-solid checks and a cylinder silhouette probe; 35 stations, four portal arrivals, six bridges and nine checkpoint floors; zero server renderers. Total " + checks + " world checks.");
             Debug.Log("NUMERION_CONTROLLER_CONTACTS_PASSED: " + movementChecks + " real CharacterController checks for floor, walls, low steps and ceilings.");
         }
 

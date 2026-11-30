@@ -96,7 +96,7 @@ namespace Lumen.Editor
         {
             PlayerSettings.companyName = "Lumen Academy";
             PlayerSettings.productName = "Numerion";
-            PlayerSettings.bundleVersion = "0.11.0";
+            PlayerSettings.bundleVersion = "0.13.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "sk.lumen.academy");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             PlayerSettings.runInBackground = true;
@@ -138,8 +138,10 @@ namespace Lumen.Editor
             UiLayoutValidation.Run();
             ChatValidation.Run();
             ScrollValidation.Run();
+            ValidateSocialCampus();
             ProfileValidation.Run();
             NavigationValidation.Run();
+            ValidateLivingCampus();
             var layout = AcademyWorld.Build(true);
             AcademyRouteValidation.Validate(layout);
             MapValidation.Validate(layout);
@@ -158,6 +160,30 @@ namespace Lumen.Editor
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath).GetComponent<NetworkExplorer>())
                 throw new InvalidOperationException("Network prefab is missing its player behaviour.");
             Debug.Log("LUMEN_VALIDATION_PASSED: headless colliders, six subjects, collectibles, course and network prefab.");
+        }
+
+        [MenuItem("Numerion/Validate Living Campus and First Steps")]
+        public static void ValidateLivingCampus()
+        {
+            var failures = new System.Collections.Generic.List<Exception>();
+            foreach (Action check in new Action[] { NpcLifeValidation.Run, WorldLifeValidation.Run, TutorialValidation.Run, CameraCollisionValidation.Run, ModalFocusValidation.Run })
+            {
+                try { check(); }
+                catch (Exception error) { failures.Add(error); Debug.LogException(error); }
+            }
+            if (failures.Count > 0) throw new AggregateException("Living campus validation failed.", failures);
+        }
+
+        [MenuItem("Numerion/Validate Speech, Map and Expedition Interactions")]
+        public static void ValidateSocialCampus()
+        {
+            var failures=new System.Collections.Generic.List<Exception>();
+            foreach(Action check in new Action[]{ScrollInteractionValidation.Run,ExpeditionJournalValidation.Run,
+                ExpeditionUiValidation.Run,MapExperienceValidation.Run,MapPlacesUiValidation.Run,NpcSpeechValidation.Run})
+            {
+                try{check();}catch(Exception error){failures.Add(error);Debug.LogException(error);}
+            }
+            if(failures.Count>0)throw new AggregateException("Social campus validation failed.",failures);
         }
 
         private static void EnsureFolder(string path)
