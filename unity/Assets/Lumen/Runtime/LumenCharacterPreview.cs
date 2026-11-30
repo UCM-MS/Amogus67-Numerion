@@ -21,6 +21,9 @@ namespace Lumen.Runtime
         private RenderTexture target;
         private RawImage surface;
         private float yaw;
+        private bool dialogue;
+        private int dialogueRole;
+        private float dialoguePhase;
         private int dragPointer = int.MinValue;
         private readonly Dictionary<Light, int> sceneLightMasks = new Dictionary<Light, int>();
 #if !UNITY_WEBGL
@@ -33,6 +36,7 @@ namespace Lumen.Runtime
         public void Initialize(AvatarAppearance appearance)
         {
             Release();
+            dialogue = false; dialoguePhase = 0;
             surface = GetComponent<RawImage>(); surface.raycastTarget = true;
             stage = new GameObject("Numerion temporary character preview") { hideFlags = HideFlags.DontSave, layer = PreviewLayer };
             stage.transform.position = new Vector3(0, -12000, 0);
@@ -100,6 +104,18 @@ namespace Lumen.Runtime
             if (avatar) avatar.transform.localRotation = Quaternion.Euler(0, yaw, 0);
         }
         public void ResetRotation() { yaw = 0; Rotate(0); }
+        public void ConfigureDialogue(int role = 0)
+        {
+            dialogue = true; dialogueRole = Mathf.Clamp(role, 0, 2);
+            if (surface) surface.raycastTarget = false;
+            if (avatar) { avatar.ConfigureMentor(dialogueRole); SetLayer(avatar.transform); }
+            if (previewCamera)
+            {
+                previewCamera.transform.localPosition = new Vector3(.12f, 1.25f, 5);
+                previewCamera.transform.LookAt(stage.transform.position + new Vector3(0, 1.16f, 0));
+                previewCamera.orthographicSize = 1.04f;
+            }
+        }
         public void OnBeginDrag(PointerEventData data) { if (data.button == PointerEventData.InputButton.Left) dragPointer = data.pointerId; }
         public void OnDrag(PointerEventData data)
         {
@@ -111,7 +127,13 @@ namespace Lumen.Runtime
         private void LateUpdate()
         {
             if (!stage || !isActiveAndEnabled) return;
-            UpdateTarget(); avatar?.Tick(Time.unscaledDeltaTime, false);
+            UpdateTarget();
+            if (dialogue)
+            {
+                if (!WorldAnimation.Frozen) dialoguePhase += Mathf.Min(Time.unscaledDeltaTime, .1f);
+                avatar?.TickMentor(Time.unscaledDeltaTime, false, dialogueRole == 1 ? AvatarGesture.Read : AvatarGesture.Explain, dialoguePhase);
+            }
+            else avatar?.Tick(Time.unscaledDeltaTime, false);
         }
         private void UpdateTarget()
         {
@@ -126,7 +148,7 @@ namespace Lumen.Runtime
             target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { name = "Numerion character preview", antiAliasing = 1, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
             target.Create(); previewCamera.targetTexture = target; previewCamera.aspect = (float)width / height;
             // Framing remains stable at both wide and portrait aspect ratios.
-            previewCamera.orthographicSize = Mathf.Max(1.25f, .67f / previewCamera.aspect);
+            previewCamera.orthographicSize = Mathf.Max(dialogue ? 1.04f : 1.25f, .67f / previewCamera.aspect);
             surface.texture = target; previewCamera.enabled = true;
         }
         private void ReleaseTarget()

@@ -52,6 +52,7 @@ namespace Lumen.Runtime
         public void ShowLesson(Lesson lesson)
         {
             if (lesson == null) { ShowStudy(); return; }
+            game.RecordExpeditionTextbook(lesson);
             Open(lesson.Title, "UČEBNICA / " + CurriculumLabels.Grade(lesson.Grade).ToUpperInvariant()); FeaturePanel = "lesson";
             Label(body, CurriculumLabels.SubjectName(lesson.Subject), 26, Purple);
             var theory = Card(body, Cream);

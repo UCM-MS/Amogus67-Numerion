@@ -255,12 +255,13 @@ namespace Lumen.Runtime
         }
     }
 
-    public sealed class LumenChatScrollState : MonoBehaviour, IBeginDragHandler, IEndDragHandler
+    public sealed class LumenChatScrollState : MonoBehaviour
     {
-        public bool Dragging { get; private set; }
-        public void OnBeginDrag(PointerEventData eventData) { Dragging = true; }
-        public void OnEndDrag(PointerEventData eventData) { Dragging = false; }
-        private void OnDisable() { Dragging = false; }
+        private LumenScrollRect scroll;
+        public bool Dragging
+        {
+            get { if (!scroll) scroll = GetComponent<LumenScrollRect>(); return scroll && scroll.ContentDragActive; }
+        }
     }
 
     /// <summary>IME confirmation must not also submit the chat message in the same input update.</summary>

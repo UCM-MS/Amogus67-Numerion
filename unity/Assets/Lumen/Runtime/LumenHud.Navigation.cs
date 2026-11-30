@@ -39,11 +39,15 @@ namespace Lumen.Runtime
             {
                 ClearMapDestination(); navigationHud.gameObject.SetActive(false); game.Notify("Dorazil si k vybranému cieľu."); return;
             }
-            // Nearby interaction has priority over a navigation card in the same lower HUD area.
-            if (game.Target != null) { navigationHud.gameObject.SetActive(false); return; }
+            // Keep guidance visible when an unrelated kiosk is nearby. At the destination,
+            // the interaction prompt takes over; otherwise the two cards occupy separate rows.
+            bool otherInteraction = game.Target != null;
+            if (otherInteraction && AcademyNavigation.Distance(game.Target.transform.position, destination) < game.Target.InteractionRadius + .5f)
+            { navigationHud.gameObject.SetActive(false); return; }
             navigationHud.gameObject.SetActive(true);
             float width = Mathf.Clamp(UiViewportSize.x / interfaceScale - 32, 240, 380);
             float bottom = TouchInterface && UiViewportSize.y > UiViewportSize.x ? 164 : 80;
+            if (otherInteraction) bottom += 74;
             Anchor(navigationHud, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, bottom), new Vector2(width, 78));
             Anchor(navigationArrow.rectTransform, new Vector2(0, .5f), new Vector2(.5f, .5f), new Vector2(32, 0), new Vector2(48, 48));
             Anchor(navigationClear.GetComponent<RectTransform>(), new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-8, 0), new Vector2(MinimumTargetSize, MinimumTargetSize));

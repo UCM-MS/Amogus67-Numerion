@@ -45,12 +45,13 @@ namespace Lumen.Runtime
 
             var outer = body.GetComponentInParent<ScrollRect>();
             DisablePanelScrolling(outer);
+            ConfigureProfileFrame();
             body.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.Unconstrained;
             Stretch(body, Vector2.zero, Vector2.one); body.pivot = new Vector2(.5f, 1);
 
             profileEditorRoot = new GameObject("Character editor", typeof(RectTransform), typeof(LayoutElement)).GetComponent<RectTransform>();
             profileEditorRoot.SetParent(body, false);
-            var flexible = profileEditorRoot.GetComponent<LayoutElement>(); flexible.minHeight = 240; flexible.flexibleHeight = 1;
+            var flexible = profileEditorRoot.GetComponent<LayoutElement>(); flexible.minHeight = 0; flexible.preferredHeight = 0; flexible.flexibleHeight = 1;
             profilePreviewPanel = ImageNode("Fixed 3D character preview", profileEditorRoot, new Color(.055f, .075f, .09f)).rectTransform;
             profilePreviewName = CompactLabel(profilePreviewPanel, playerName, 20, Ink);
             profilePreviewName.alignment = TextAnchor.MiddleCenter;
@@ -95,11 +96,13 @@ namespace Lumen.Runtime
             for (int option = 7; option <= 9; option++)
             {
                 int chosen = option;
-                var button = CompactButton(gradeRow, chosen + ". ročník", () =>
+                var button = CompactButton(gradeRow, chosen + ".", () =>
                 {
                     grade = chosen;
                     for (int i = 0; i < gradeButtons.Count; i++) Tint(gradeButtons[i], i + 7 == grade ? Selected : Lavender);
                 }, option == grade ? Selected : Lavender, 16);
+                button.name = "Grade option " + chosen;
+                ButtonText(button).alignment = TextAnchor.MiddleCenter;
                 gradeButtons.Add(button);
             }
             CompactLabel(content, "Ročník vyberá učivo. Tvoji spoločníci a postup zostávajú.", 14, Muted);
@@ -152,10 +155,12 @@ namespace Lumen.Runtime
         private void ProfilePalette(Transform parent, string label, Color[] colors, int current, Action<int> change)
         {
             CompactLabel(parent, label, 13, Muted);
-            var selectedMarks = new List<GameObject>(); RectTransform row = null;
+            var selectedMarks = new List<GameObject>();
+            var row = new GameObject(label + " palette", typeof(RectTransform), typeof(LumenProfilePaletteGrid)).GetComponent<RectTransform>();
+            row.SetParent(parent, false);
+            row.GetComponent<LumenProfilePaletteGrid>().MinimumCell = MinimumTargetSize;
             for (int i = 0; i < colors.Length; i++)
             {
-                if (i % 4 == 0) row = CSSRow(parent, MinimumTargetSize, true);
                 int chosen = i;
                 var button = CompactButton(row, "", () =>
                 {
@@ -173,39 +178,86 @@ namespace Lumen.Runtime
             }
         }
 
+        // The profile is a fixed editor, so the heading cannot consume the short
+        // landscape canvas at the expense of the always-reachable save action.
+        private bool ConfigureProfileFrame()
+        {
+            if (!modalHeading || !modalKicker) return false;
+            bool compact = UiViewportSize.y < 500 || UiViewportSize.x < 360;
+            bool changed = modalKicker.gameObject.activeSelf == compact;
+            modalKicker.gameObject.SetActive(!compact);
+            int headingSize = compact ? 22 : UiTextSize(38);
+            changed |= modalHeading.fontSize != headingSize;
+            modalHeading.fontSize = headingSize;
+            var row = modalHeading.transform.parent.GetComponent<LumenAdaptiveRow>();
+            if (row)
+            {
+                float height = compact ? MinimumTargetSize : 64 * .68f;
+                changed |= Mathf.Abs(row.BaseHeight - height) > .1f;
+                row.BaseHeight = height;
+            }
+            return changed;
+        }
+
         private void RefreshProfileEditor()
         {
             if (!profileEditorRoot || !profilePreviewPanel || !profileControlsPanel || !profileFooter) return;
+            if (ConfigureProfileFrame())
+            {
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
+            }
             Vector2 size = profileEditorRoot.rect.size;
             if (size.x < 50 || size.y < 50 || (size - profileLastSize).sqrMagnitude < .2f) return;
             profileLastSize = size;
+            foreach (var palette in profileControlsPanel.GetComponentsInChildren<LumenProfilePaletteGrid>())
+                palette.MinimumCell = MinimumTargetSize;
             float footerHeight = MinimumTargetSize, gap = 10, availableHeight = size.y - footerHeight - gap;
-            profileWide = size.x >= 740;
+            // Short landscape benefits from the available width even at a larger UI scale.
+            profileWide = size.x >= 740 || (availableHeight < 260 && size.x >= 500);
             if (profileWide)
             {
-                float previewWidth = Mathf.Clamp(size.x * .36f, 260, 370);
+                float previewWidth = availableHeight < 210
+                    ? Mathf.Clamp(size.x * .34f, Mathf.Max(172, 3 * MinimumTargetSize + 28), 260)
+                    : Mathf.Clamp(size.x * .36f, 260, 370);
                 ProfileRect(profilePreviewPanel, 0, 0, previewWidth, availableHeight);
                 ProfileRect(profileControlsPanel, previewWidth + gap, 0, size.x - previewWidth - gap, availableHeight);
             }
             else
             {
-                float previewHeight = Mathf.Clamp(availableHeight * .37f, 150, 245);
-                // On very short landscape windows keep both an options viewport and the fixed confirmation visible.
-                previewHeight = Mathf.Min(previewHeight, Mathf.Max(102, availableHeight - 110));
+                // Reserve a genuinely usable options viewport, rather than overflowing the fixed editor.
+                float previewHeight = Mathf.Clamp(availableHeight * .37f, 110, 245);
+                previewHeight = Mathf.Min(previewHeight, availableHeight - gap - 80);
                 ProfileRect(profilePreviewPanel, 0, 0, size.x, previewHeight);
-                ProfileRect(profileControlsPanel, 0, previewHeight + gap, size.x, Mathf.Max(80, availableHeight - previewHeight - gap));
+                ProfileRect(profileControlsPanel, 0, previewHeight + gap, size.x, availableHeight - previewHeight - gap);
             }
             ProfileRect(profileFooter, 0, size.y - footerHeight, size.x, footerHeight);
             float previewW = profilePreviewPanel.rect.width, previewH = profilePreviewPanel.rect.height;
-            bool compactPreview = !profileWide;
-            ProfileRect(profilePreviewName.rectTransform, compactPreview ? previewW * .53f : 8, 6,
-                compactPreview ? previewW * .44f : previewW - 16, 26);
-            ProfileRect(profilePreviewHint.rectTransform, compactPreview ? previewW * .53f : 8, 34,
-                compactPreview ? previewW * .44f : previewW - 16, compactPreview ? 34 : 20);
-            ProfileRect(profileImageRect, 2, compactPreview ? 2 : 58,
-                compactPreview ? previewW * .51f : previewW - 4, compactPreview ? previewH - 4 : Mathf.Max(60, previewH - 116));
-            ProfileRect(profileRotationRow, compactPreview ? previewW * .53f : 8,
-                previewH - footerHeight - 8, compactPreview ? previewW * .44f : previewW - 16, footerHeight);
+            bool shortPreview = profileWide && previewH < 210;
+            bool narrowPreview = !profileWide && previewW < 360;
+            bool compactPreview = !profileWide && !narrowPreview;
+            bool captions = !shortPreview && !(narrowPreview && previewH < 170);
+            profilePreviewName.gameObject.SetActive(captions);
+            profilePreviewHint.gameObject.SetActive(captions);
+            if (shortPreview || narrowPreview)
+            {
+                float top = captions ? 58 : 4;
+                ProfileRect(profilePreviewName.rectTransform, 8, 6, previewW - 16, 26);
+                ProfileRect(profilePreviewHint.rectTransform, 8, 34, previewW - 16, 20);
+                ProfileRect(profileImageRect, 2, top, previewW - 4, previewH - top - footerHeight - 12);
+                ProfileRect(profileRotationRow, 8, previewH - footerHeight - 6, previewW - 16, footerHeight);
+            }
+            else
+            {
+                ProfileRect(profilePreviewName.rectTransform, compactPreview ? previewW * .53f : 8, 6,
+                    compactPreview ? previewW * .44f : previewW - 16, 26);
+                ProfileRect(profilePreviewHint.rectTransform, compactPreview ? previewW * .53f : 8, 34,
+                    compactPreview ? previewW * .44f : previewW - 16, compactPreview ? 34 : 20);
+                ProfileRect(profileImageRect, 2, compactPreview ? 2 : 58,
+                    compactPreview ? previewW * .51f : previewW - 4, compactPreview ? previewH - 4 : previewH - 58 - footerHeight - 16);
+                ProfileRect(profileRotationRow, compactPreview ? previewW * .53f : 8,
+                    previewH - footerHeight - 8, compactPreview ? previewW * .44f : previewW - 16, footerHeight);
+            }
             LayoutRebuilder.ForceRebuildLayoutImmediate(profileRotationRow);
         }
 
@@ -228,6 +280,27 @@ namespace Lumen.Runtime
     {
         public Action Refresh;
         private void LateUpdate() => Refresh?.Invoke();
+    }
+
+    /// <summary>Palette controls reflow by actual available width and keep their touch target at every UI scale.</summary>
+    public sealed class LumenProfilePaletteGrid : GridLayoutGroup
+    {
+        public float MinimumCell = 44;
+        public override float minWidth => 0;
+        public override float preferredWidth => 0;
+        public override float flexibleWidth => 1;
+        private void Configure()
+        {
+            spacing = new Vector2(6,6);
+            float width = Mathf.Max(1,rectTransform.rect.width - padding.horizontal);
+            int columns = Mathf.Clamp(Mathf.FloorToInt((width + spacing.x) / (MinimumCell + spacing.x)),1,4);
+            constraint = Constraint.FixedColumnCount; constraintCount = columns;
+            cellSize = new Vector2((width - (columns-1) * spacing.x) / columns,MinimumCell);
+        }
+        public override void CalculateLayoutInputHorizontal() { Configure(); base.CalculateLayoutInputHorizontal(); }
+        public override void CalculateLayoutInputVertical() { Configure(); base.CalculateLayoutInputVertical(); }
+        public override void SetLayoutHorizontal() { Configure(); base.SetLayoutHorizontal(); }
+        public override void SetLayoutVertical() { Configure(); base.SetLayoutVertical(); }
     }
 
     /// <summary>Font-independent selection mark shared by every character colour swatch.</summary>

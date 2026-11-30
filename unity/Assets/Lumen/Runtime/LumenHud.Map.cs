@@ -13,12 +13,17 @@ namespace Lumen.Runtime
         private LumenMapTerrain mapTerrain;
         private LumenMapMarker mapMarker;
         private readonly List<Text> mapPlaceLabels = new List<Text>();
+        private readonly List<RectTransform> mapPlaceFrames = new List<RectTransform>();
         private readonly List<Vector3> mapPlacePositions = new List<Vector3>();
         private Text mapPosition, mapWaypoint, mapCompactWaypoint, mapCompactLegend;
         private Button mapClear, mapCompactClear;
         private Vector3? mapDestination;
         private string mapDestinationName;
         private Vector2 mapLastSize;
+        private readonly Text[] mapCategoryCaptions = new Text[3];
+        private static readonly string[] MapNarrowCategoryNames = { "Učivo", "Cesty", "Hub" };
+        private static readonly string[] MapWideCategoryNames = { "Učenie", "Výpravy", "Zázemie" };
+        private int mapCategoryMode = -1;
 
         public void ToggleMap()
         {
@@ -29,9 +34,11 @@ namespace Lumen.Runtime
         public void ShowMap()
         {
             if (!game.Save.HasCreatedProfile) { ShowProfile(true); return; }
+            if (game.Save.Tutorial.Active && !game.Save.Tutorial.OpenedMap)
+            { game.Save.Tutorial.OpenedMap = true; ProfileStore.Save(game.Save); }
             Open("Mapa akadémie", "NUMERION / SEVER JE HORE"); FeaturePanel = "MAP";
             mapLastSize = Vector2.zero;
-            mapPlaceLabels.Clear(); mapPlacePositions.Clear();
+            mapPlaceLabels.Clear(); mapPlacePositions.Clear(); mapPlaceFrames.Clear();
             mapWindow = new GameObject("Spatial map", typeof(RectTransform), typeof(LayoutElement)).GetComponent<RectTransform>();
             mapWindow.SetParent(body, false);
             mapWindow.GetComponent<LayoutElement>().minHeight = 260;
@@ -53,19 +60,20 @@ namespace Lumen.Runtime
             var markerObject = new GameObject("Your position and waypoint", typeof(RectTransform), typeof(LumenMapMarker));
             markerObject.transform.SetParent(mapFrame, false);
             mapMarker = markerObject.GetComponent<LumenMapMarker>(); Stretch(mapMarker.rectTransform, Vector2.zero, Vector2.one);
+            mapMarker.Initialize(game.World);
             mapMarker.Selected = SelectMapDestination;
 
             mapKey = CompactCard(mapWindow, Cream); mapKey.name = "Map legend";
             CompactLabel(mapKey, "TVOJA POLOHA", 12, Muted);
             mapPosition = CompactLabel(mapKey, "Námestie", 18, Ink);
-            CompactLabel(mapKey, "Šípka = ty · lúč = pohľad kamery.\nKlepni na mapu a označ si cieľ.", 14, Muted);
+            CompactLabel(mapKey, "Biela šípka = ty · zlatý terč = cieľ.\nZlatá trasa vedie cez mosty. Modrá prerušovaná čiara označuje presun portálom.", 14, Muted);
             Rule(mapKey, Frame);
             CompactLabel(mapKey, "ZNAČKY NA MAPE", 12, Muted);
             CompactLabel(mapKey, "Kruh  ·  cvičenie / test\nŠtvorec  ·  učebnica\nKosoštvorec  ·  skúška / aréna\nDvojitý kruh  ·  portál\nMalé bloky  ·  nebeská dráha", 14, Ink);
             mapWaypoint = CompactLabel(mapKey, "Cieľ zatiaľ nie je označený.", 15, Ink);
             var keyActions = CSSRow(mapKey, MinimumTargetSize, true);
             mapClear = CompactButton(keyActions, "Zrušiť cieľ", ClearMapDestination, Lavender, 15);
-            CompactButton(keyActions, "Učivo", ShowCurriculum, Lavender, 15);
+            CompactButton(keyActions, "Vybrať cieľ", () => ShowMapPlaces(0), Lime, 15);
             CompactLabel(mapKey, "Zavri mapu: šípka ťa povedie.\nObíď miestne prekážky. Výpravy: cez portály.\nM · zatvoriť mapu", 13, Muted);
 
             mapCompactKey = CompactCard(mapWindow, Cream); mapCompactKey.name = "Compact map legend";
@@ -73,7 +81,7 @@ namespace Lumen.Runtime
             mapCompactWaypoint = CompactLabel(mapCompactKey, "Klepni na mapu a označ si cieľ.", 14, Ink);
             var footer = CSSRow(mapCompactKey, MinimumTargetSize, true);
             mapCompactClear = CompactButton(footer, "Zrušiť cieľ", ClearMapDestination, Lavender);
-            CompactButton(footer, "Učivo", ShowCurriculum, Lavender);
+            CompactButton(footer, "Ciele", () => ShowMapPlaces(0), Lime);
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
             RefreshMap();
@@ -81,21 +89,72 @@ namespace Lumen.Runtime
 
         private void AddMapPlace(string title, Vector3 position)
         {
-            var text = CompactLabel(mapFrame, title, 13, Ink);
+            var plaque = ImageNode("Map nameplate", mapFrame, new Color(.035f, .055f, .065f, .84f)); plaque.raycastTarget = false;
+            var text = CompactLabel(plaque.transform, title, 13, Chalk); text.raycastTarget = false;
+            Stretch(text.rectTransform, Vector2.zero, Vector2.one);
             text.gameObject.name = "Map label " + title.Replace('\n', ' ');
             text.alignment = TextAnchor.MiddleCenter; text.lineSpacing = 1;
             text.horizontalOverflow = HorizontalWrapMode.Wrap; text.verticalOverflow = VerticalWrapMode.Overflow;
-            mapPlaceLabels.Add(text); mapPlacePositions.Add(position);
+            mapPlaceLabels.Add(text); mapPlacePositions.Add(position); mapPlaceFrames.Add(plaque.rectTransform);
+        }
+
+        private void ShowMapPlaces(int category)
+        {
+            Open("Kam sa vydáš?", "MAPA / VYBER SI CIEĽ"); FeaturePanel = "MAP-PLACES";
+            CompactLabel(body, "Vyber miesto podľa názvu. Mapa označí cieľ a po zatvorení ťa povedie navigačná šípka.", 17, Muted);
+            var tabs = CSSRow(body, MinimumTargetSize, true);
+            mapCategoryMode = -1;
+            for (int i = 0; i < mapCategoryCaptions.Length; i++)
+            {
+                int selected = i;
+                var tab=CompactButton(tabs,"",()=>ShowMapPlaces(selected),i==category?Selected:Lavender,15);
+                mapCategoryCaptions[i]=ButtonText(tab);
+            }
+            RefreshMapPlaceCategories();
+            foreach (var place in AcademyMapPlaces.ForCategory(game.World, category))
+            {
+                var selected = place;
+                var card = CompactCard(body, Cream);
+                CompactLabel(card, place.Title, 20, Ink);
+                CompactLabel(card, place.Description + " · " + Mathf.RoundToInt(AcademyNavigation.Distance(game.PlayerPosition, place.Position)) + " m vzdušnou čiarou", 14, Muted);
+                CompactButton(card, "Označiť na mape", () => {
+                    mapDestination = AcademyNavigation.ClampToFloor(selected.Position); mapDestinationName = selected.Title; ShowMap();
+                }, Lime, 16);
+            }
+            CompactButton(body, "Späť na mapu", ShowMap, Lavender, 16);
+        }
+
+        private void RefreshMapPlaceCategories()
+        {
+            if (FeaturePanel != "MAP-PLACES" || !ModalOpen) return;
+            bool narrow = UiViewportSize.x < 480;
+            int mode = narrow ? 1 : 0;
+            if (mode == mapCategoryMode) return;
+            string[] names = narrow ? MapNarrowCategoryNames : MapWideCategoryNames;
+            for (int i = 0; i < mapCategoryCaptions.Length; i++)
+            {
+                var caption = mapCategoryCaptions[i]; if (!caption) continue;
+                caption.text = names[i]; caption.font = ChooseFont(names[i], font);
+                caption.alignment = narrow ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+                float inset = narrow ? 6 : 12;
+                caption.rectTransform.offsetMin = new Vector2(inset, 6);
+                caption.rectTransform.offsetMax = new Vector2(-inset, -6);
+            }
+            mapCategoryMode = mode;
+            if (mapCategoryCaptions[0])
+                LayoutRebuilder.MarkLayoutForRebuild((RectTransform)mapCategoryCaptions[0].transform.parent.parent);
         }
 
         public void RefreshMap()
         {
+            // Update only the three captions during rotation/resizing: retain this page, focus and scroll.
+            RefreshMapPlaceCategories();
             if (FeaturePanel != "MAP" || !ModalOpen || !mapWindow || !mapTerrain || !mapMarker || game == null) return;
             var scroll = body.GetComponentInParent<ScrollRect>();
             float available = scroll && scroll.viewport.rect.height > 10 ? scroll.viewport.rect.height - 4 : UiViewportSize.y / interfaceScale - 156;
             float width = Mathf.Max(200, mapWindow.rect.width);
             // Very short windows scroll the complete map/key instead of overlapping them.
-            float height = Mathf.Max(width >= 780 ? 420 : width < 480 ? 402 : 322, available);
+            float height = Mathf.Max(width >= 780 ? 480 : width < 480 ? 536 : 422, available);
             var sizing = mapWindow.GetComponent<LayoutElement>();
             if (Mathf.Abs(sizing.preferredHeight - height) > .5f) { sizing.preferredHeight = height; LayoutRebuilder.MarkLayoutForRebuild(body); }
             var size = new Vector2(width, height);
@@ -117,8 +176,8 @@ namespace Lumen.Runtime
                     MapRect(mapCompactKey, 0, height - keyHeight, width, keyHeight);
                 }
                 Put(mapCompactLegend, numbered
-                    ? "1 Zlomky · 2 Percentá · 3 Rovnice\n4 Geometria · 5 Dáta · 6 Prax\nI Príliv zlomkov · II Geometrické ruiny\nIII Observatórium rovníc\nKruh: úlohy · štvorec: učebnica\nKosoštvorec: skúška · dvojkruh: portál\nNa výpravy vedú portály, nie mosty."
-                    : "Kruh: úlohy · štvorec: učebnica · kosoštvorec: skúška\nDvojkruh: portál · malé bloky: nebeská dráha\nPo zatvorení mapy ťa vedie šípka. Výpravy: cez portály.");
+                    ? "1 Zlomky · 2 Percentá · 3 Rovnice\n4 Geometria · 5 Dáta · 6 Prax\nI Príliv · II Ruiny · III Observatórium\nBiela šípka: ty · zlatý terč: cieľ\nZlatá trasa: chôdza cez mosty\nModrá prerušovaná: presun portálom"
+                    : "Biela šípka: ty · zlatý terč: cieľ\nZlatá trasa: chôdza cez mosty · modrá: presun portálom\nKruh: úlohy · štvorec: učebnica · dvojkruh: portál");
                 LayoutRebuilder.ForceRebuildLayoutImmediate(mapWindow);
                 Rect plot = AcademyMapGeometry.SquarePlot(mapTerrain.rectTransform.rect, 18);
                 for (int i = 0; i < mapPlaceLabels.Count; i++)
@@ -126,10 +185,12 @@ namespace Lumen.Runtime
                     var text = mapPlaceLabels[i];
                     bool section = i >= 1 && i <= 6, expedition = i >= 7 && i <= 9;
                     text.fontSize = plot.width < 360 ? 12 : 13;
+                    if (i == 0) text.text = numbered ? "HUB" : "NÁMESTIE";
                     if (section) text.text = numbered ? i.ToString() : new[] { "1  Čísla a\nzlomky", "2  Percentá\na pomer", "3  Výrazy a\nrovnice", "4  Geometria", "5  Dáta a\nnáhoda", "6  Matematika\nv praxi" }[i - 1];
                     if (expedition) text.text = numbered ? new[] { "I", "II", "III" }[i - 7] : new[] { "I  Príliv\nzlomkov", "II  Geometrické\nruiny", "III  Observatórium\nrovníc" }[i - 7];
-                    float labelWidth = section ? Mathf.Max(40, plot.width * .19f) : expedition ? Mathf.Max(50, plot.width * .25f) : 100;
-                    Anchor(text.rectTransform, new Vector2(.5f, .5f), new Vector2(.5f, .5f), AcademyMapGeometry.Project(mapPlacePositions[i], plot), new Vector2(labelWidth, 38));
+                    float labelWidth = numbered && (section || expedition) ? 28 : section ? Mathf.Max(48, plot.width * .19f) : expedition ? Mathf.Max(58, plot.width * .25f) : numbered ? 62 : 100;
+                    float labelHeight = numbered ? 23 : 36;
+                    Anchor(mapPlaceFrames[i], new Vector2(.5f, .5f), new Vector2(.5f, .5f), AcademyMapGeometry.Project(mapPlacePositions[i], plot), new Vector2(labelWidth, labelHeight));
                 }
                 mapTerrain.SetVerticesDirty(); mapMarker.SetVerticesDirty();
             }
@@ -223,6 +284,15 @@ namespace Lumen.Runtime
                 Polygon(mesh, color, center + p * radius, center + p * (radius - width), center + q * (radius - width), center + q * radius);
             }
         }
+
+        protected static void Dashes(VertexHelper mesh, Vector2 from, Vector2 to, float width, Color color, float dash = 6)
+        {
+            float length = Vector2.Distance(from, to);
+            if (length < .01f) return;
+            Vector2 direction = (to - from) / length;
+            for (float step = 0; step < length; step += dash * 1.65f)
+                Line(mesh, from + direction * step, from + direction * Mathf.Min(length, step + dash), width, color);
+        }
     }
 
     [RequireComponent(typeof(CanvasRenderer))]
@@ -244,6 +314,7 @@ namespace Lumen.Runtime
             foreach (Vector3 section in AcademyWorld.SectionPositions)
             {
                 AcademyMapGeometry.BridgeEndpoints(section, out var start, out var end);
+                Line(mesh, Point(start) + new Vector2(1.5f, -2), Point(end) + new Vector2(1.5f, -2), Units(AcademyMapGeometry.BridgeWidth) + 2, new Color(.015f, .03f, .04f, .7f));
                 Line(mesh, Point(start), Point(end), Units(AcademyMapGeometry.BridgeWidth), new Color(.54f, .55f, .47f));
                 Line(mesh, Point(start), Point(end), .7f, new Color(.79f, .75f, .58f, .65f));
             }
@@ -253,6 +324,15 @@ namespace Lumen.Runtime
             foreach (Vector3 expedition in AcademyWorld.ExpeditionCenters)
                 MapIsland(mesh, expedition, AcademyMapGeometry.ExpeditionRadius, new Color(.35f, .34f, .27f));
             Ring(mesh, Point(Vector3.zero), Units(12), .8f, new Color(.64f, .65f, .52f, .5f));
+            foreach (Vector3 section in AcademyWorld.SectionPositions)
+            {
+                Vector3 direction = section.normalized;
+                Line(mesh, Point(direction * 12), Point(direction * 19), Units(4.9f), new Color(.57f, .57f, .47f, .75f));
+                Disc(mesh, Point(section), Units(9.5f), new Color(.48f, .51f, .43f, .65f));
+                Ring(mesh, Point(section), Units(9.5f), .7f, new Color(.73f, .72f, .57f, .7f));
+                Vector2 p = Point(section + Vector3.back * 1.4f), size = new Vector2(Units(5.45f), Units(4.3f));
+                Polygon(mesh, new Color(.18f, .27f, .25f, .8f), p + new Vector2(-size.x, -size.y), p + new Vector2(-size.x, size.y), p + size, p + new Vector2(size.x, -size.y));
+            }
             if (world != null)
             {
                 foreach (Vector3 platform in world.ParkourPlatforms)
@@ -273,9 +353,11 @@ namespace Lumen.Runtime
 
         private void MapIsland(VertexHelper mesh, Vector3 position, float radius, Color fill)
         {
+            Disc(mesh, Point(position) + new Vector2(1.8f, -2.4f), Units(radius) + 1.6f, new Color(.015f, .025f, .035f, .9f));
             Disc(mesh, Point(position), Units(radius) + 1, new Color(.53f, .60f, .53f));
             Disc(mesh, Point(position), Units(radius), fill);
             Ring(mesh, Point(position), Units(radius - 2), .6f, new Color(.52f, .58f, .49f, .5f));
+            Ring(mesh, Point(position + new Vector3(.5f, 0, -.5f)), Units(radius - 4.3f), .5f, new Color(.61f, .66f, .53f, .2f));
         }
 
         private void Station(VertexHelper mesh, InteractiveStation station)
@@ -299,12 +381,19 @@ namespace Lumen.Runtime
         private Vector3 player;
         private float yaw, viewYaw;
         private Vector3? destination;
+        private WorldLayout world;
+        private readonly List<AcademyMapRoute.Leg> route = new List<AcademyMapRoute.Leg>(AcademyMapRoute.MaximumLegs);
+        public int RouteLegCount => route.Count;
+        public int PortalLegCount { get { int count = 0; foreach (var leg in route) if (leg.Portal) count++; return count; } }
+        public void Initialize(WorldLayout layout) { world = layout; SetVerticesDirty(); }
 
         public void SetState(Vector3 position, float heading, float cameraHeading, Vector3? waypoint)
         {
             if ((player - position).sqrMagnitude < .0001f && Mathf.Abs(Mathf.DeltaAngle(yaw, heading)) < .1f &&
                 Mathf.Abs(Mathf.DeltaAngle(viewYaw, cameraHeading)) < .1f && destination == waypoint) return;
-            player = position; yaw = heading; viewYaw = cameraHeading; destination = waypoint; SetVerticesDirty();
+            player = position; yaw = heading; viewYaw = cameraHeading; destination = waypoint;
+            if (waypoint.HasValue) AcademyMapRoute.Build(world, position, waypoint.Value, route); else route.Clear();
+            SetVerticesDirty();
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -317,10 +406,17 @@ namespace Lumen.Runtime
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear(); if (Plot.width < 1) return;
+            foreach (var leg in route)
+                Dashes(mesh, Point(leg.From), Point(leg.To), leg.Portal ? 1.1f : 1.8f,
+                    leg.Portal ? new Color(.37f, .75f, .79f, .7f) : new Color(1, .73f, .34f, .9f), leg.Portal ? 3 : 6);
             Vector2 p = Point(player);
             float cameraAngle = viewYaw * Mathf.Deg2Rad;
             Vector2 cameraDirection = new Vector2(Mathf.Sin(cameraAngle), Mathf.Cos(cameraAngle));
-            Line(mesh, p, p + cameraDirection * 25, 1.5f, new Color(.9f, .94f, 1, .5f));
+            Vector2 viewEnd = p + cameraDirection * 25;
+            Rect bounds = rectTransform.rect;
+            viewEnd.x = Mathf.Clamp(viewEnd.x, bounds.xMin + 4, bounds.xMax - 4);
+            viewEnd.y = Mathf.Clamp(viewEnd.y, bounds.yMin + 4, bounds.yMax - 4);
+            Line(mesh, p, viewEnd, 1.5f, new Color(.9f, .94f, 1, .5f));
             if (destination.HasValue)
             {
                 Vector2 target = Point(destination.Value);
@@ -330,7 +426,8 @@ namespace Lumen.Runtime
             }
             float angle = yaw * Mathf.Deg2Rad;
             Vector2 forward = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)), right = new Vector2(forward.y, -forward.x);
-            Disc(mesh, p, 8, new Color(.035f, .055f, .07f, .9f), 16);
+            Disc(mesh, p, 10, new Color(.035f, .055f, .07f, .95f), 16);
+            Ring(mesh, p, 10, 1.2f, new Color(.47f, .82f, .84f), 20);
             Polygon(mesh, Color.white, p + forward * 8, p - forward * 5 - right * 5, p - forward * 2, p - forward * 5 + right * 5);
         }
     }

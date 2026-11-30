@@ -43,12 +43,12 @@ namespace Lumen.Editor
                 var regular = Resources.Load<Font>("Fonts/BarlowSemiCondensed-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 var strong = Resources.Load<Font>("Fonts/BarlowSemiCondensed-SemiBold") ?? regular;
                 Set(hud, "font", regular); Set(hud, "strongFont", strong); Set(hud, "headingFont", strong);
-                foreach (var window in new[] {new Vector2(1280, 720), new Vector2(1024, 768), new Vector2(768, 1024), new Vector2(390, 844), new Vector2(941, 764)})
-                    foreach (float scale in new[] {1f, .85f})
+                foreach (var window in new[] {new Vector2(1280, 720), new Vector2(1024, 768), new Vector2(768, 1024), new Vector2(390, 844), new Vector2(941, 764), new Vector2(844, 390), new Vector2(320, 568)})
+                    foreach (float scale in new[] {1f, .85f, 1.2f})
                         CheckScreen(hud, root, new Vector2(window.x, window.y - 48), scale);
                 Require(errors.Count == 0, "Actual Unity character editor errors: " + string.Join(" | ", errors));
                 Debug.Log("NUMERION_PROFILE_UI_PASSED: " + checks + " checks across " + screens
-                    + " actual production profile layouts; fixed preview and save action, independent options scroll,44px controls, draft isolation and confirm behavior. GPU preview rendering is not exercised by this headless check.");
+                    + " actual production profile layouts including 844x390 short landscape and 320x568 portrait at 85/100/120 percent; fixed preview/save bounds and separation, independent options scroll,44px controls, draft isolation and confirm behavior. GPU preview rendering is not exercised by this headless check.");
             }
             finally { if (root) Object.DestroyImmediate(root); Application.logMessageReceived -= capture; }
         }
@@ -82,12 +82,32 @@ namespace Lumen.Editor
             Require(!outer.vertical && !outer.horizontal, context + " modal cannot scroll the preview offscreen.");
             Require(options is LumenScrollRect && options.vertical && !options.horizontal, context + " only options use the normalized scroll implementation.");
             Require(options.viewport.rect.height >= 79, context + " useful options viewport stays visible.");
-            Require((bool)Get(hud, "profileWide") == (rootRect.rect.width >= 740), context + " correct responsive split.");
+            float availableHeight = rootRect.rect.height - 44f / Mathf.Min(1, scale) - 10;
+            bool expectedWide = rootRect.rect.width >= 740 || (availableHeight < 260 && rootRect.rect.width >= 500);
+            Require((bool)Get(hud, "profileWide") == expectedWide, context + " height-aware responsive split.");
+            AssertRectInside(body, rootRect, context + " fixed editor cannot overflow its actual body viewport.");
+            AssertRectInside(body, options.GetComponent<RectTransform>(), context + " complete options panel stays inside the modal.");
+            Require(image.rect.width * scale >= 56 && image.rect.height * scale >= 44,
+                context + " a useful live image remains visible beside the editing controls.");
             AssertInside(body, preview, context + " full preview panel stays inside the modal.");
             AssertInside(body, footer, context + " confirmation stays inside the modal.");
             AssertInside(preview, image, context + " image stays inside preview frame.");
             AssertInside(preview, rotation, context + " rotation controls stay inside preview frame.");
+            Bounds previewBounds = RectBounds(rootRect, preview);
+            Bounds optionsBounds = RectBounds(rootRect, options.GetComponent<RectTransform>());
+            Bounds footerBounds = RectBounds(rootRect, footer);
+            Require(footerBounds.max.y <= Mathf.Min(previewBounds.min.y, optionsBounds.min.y) - 8,
+                context + " fixed confirmation remains separated from both editor panels.");
+            if (expectedWide) Require(previewBounds.max.x <= optionsBounds.min.x - 8,
+                context + " landscape preview and options columns never overlap.");
+            else Require(optionsBounds.max.y <= previewBounds.min.y - 8,
+                context + " portrait preview and options rows never overlap.");
             Require(footer.rect.height * scale >= 43.5f, context + " confirm retains44CSS height.");
+            var imageBounds = RectBounds(preview, image);
+            var rotationBounds = RectBounds(preview, rotation);
+            Require(imageBounds.max.x <= rotationBounds.min.x + 1 || imageBounds.min.x >= rotationBounds.max.x - 1
+                || imageBounds.max.y <= rotationBounds.min.y + 1 || imageBounds.min.y >= rotationBounds.max.y - 1,
+                context + " image and rotation targets occupy separate regions.");
             var rotationButtons = rotation.GetComponentsInChildren<Button>();
             Require(rotationButtons.Length == 3, context + " left, front and right rotation controls exist.");
             foreach (var button in rotationButtons)
@@ -104,9 +124,26 @@ namespace Lumen.Editor
             var input = options.content.GetComponentInChildren<InputField>();
             input.text = "Nový objaviteľ";
             var buttons = options.content.GetComponentsInChildren<Button>();
+            foreach (var button in buttons)
+            {
+                var control = (RectTransform)button.transform;
+                Require(control.rect.width * scale >= 43.5f && control.rect.height * scale >= 43.5f,
+                    context + " every palette, grade and accessory control retains44CSS targets.");
+            }
+            Require(input.GetComponent<RectTransform>().rect.height * scale >= 43.5f,
+                context + " name input retains44CSS height.");
+            for (int chosen = 7; chosen <= 9; chosen++)
+            {
+                var caption = buttons.Single(b => b.name == "Grade option " + chosen).GetComponentInChildren<Text>();
+                Require(caption.text == chosen + "." && caption.preferredWidth <= caption.rectTransform.rect.width + .5f,
+                    context + " compact grade caption fits its actual available width.");
+                caption.cachedTextGenerator.Populate(caption.text, caption.GetGenerationSettings(caption.rectTransform.rect.size));
+                Require(caption.cachedTextGenerator.lineCount == 1,
+                    context + " grade choice stays on one line without stranded letters.");
+            }
             buttons.Single(b => b.name == "POKOŽKA 5").onClick.Invoke();
             buttons.Single(b => b.name == "OBLEČENIE 8").onClick.Invoke();
-            buttons.Single(b => b.GetComponentInChildren<Text>().text.StartsWith("9. ročník")).onClick.Invoke();
+            buttons.Single(b => b.name == "Grade option 9").onClick.Invoke();
             buttons.Single(b => b.GetComponentInChildren<Text>().text.StartsWith("Účes:")).onClick.Invoke();
             var accessoryButton = buttons.Single(b => b.GetComponentInChildren<Text>().text.StartsWith("Doplnok:"));
             accessoryButton.onClick.Invoke(); accessoryButton.onClick.Invoke();
@@ -141,6 +178,20 @@ namespace Lumen.Editor
                 LayoutRebuilder.ForceRebuildLayoutImmediate(options.content);
                 LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Get(hud, "profileRotationRow"));
             }
+        }
+        private static Bounds RectBounds(RectTransform parent, RectTransform child)
+        {
+            // Panel bounds intentionally exclude its masked, scrollable descendants.
+            var corners = new Vector3[4]; child.GetWorldCorners(corners);
+            var bounds = new Bounds(parent.InverseTransformPoint(corners[0]), Vector3.zero);
+            for (int i = 1; i < corners.Length; i++) bounds.Encapsulate(parent.InverseTransformPoint(corners[i]));
+            return bounds;
+        }
+        private static void AssertRectInside(RectTransform parent, RectTransform child, string message)
+        {
+            Bounds bounds = RectBounds(parent, child);
+            Require(bounds.min.x >= parent.rect.xMin - 1 && bounds.max.x <= parent.rect.xMax + 1
+                && bounds.min.y >= parent.rect.yMin - 1 && bounds.max.y <= parent.rect.yMax + 1, message);
         }
         private static void AssertInside(RectTransform parent, RectTransform child, string message)
         {

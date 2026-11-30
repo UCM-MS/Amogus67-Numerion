@@ -114,9 +114,7 @@ namespace Lumen.Runtime
                 Anchor(hudInteraction,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(0,TouchInterface?160:74),new Vector2(Mathf.Min(520,safeWidth-32),64));
                 interact.gameObject.SetActive(!TouchInterface);
                 Anchor(hudNotification,new Vector2(.5f,1),new Vector2(.5f,1),new Vector2(0,portrait?-144:-12),new Vector2(Mathf.Min(480,safeWidth-32),54));
-                Anchor(hudGuide,new Vector2(portrait?0:1,1),new Vector2(portrait?0:1,1),new Vector2(portrait?16:-16,portrait?-144:-80),new Vector2(Mathf.Min(300,safeWidth-32),compact?116:154));
-                tutorialText.gameObject.SetActive(false);
-                tutorialSkip.gameObject.SetActive(!compact);
+                LayoutTutorialHud(safeWidth,safeHeight,portrait,compact);
             }
             if (modalPanel)
             {
