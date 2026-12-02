@@ -65,7 +65,7 @@ namespace Lumen.Runtime
 #if UNITY_WEBGL && !UNITY_EDITOR
                 return LumenWebPlatform.TouchViewport;
 #else
-                return Application.isMobilePlatform;
+                return Application.isMobilePlatform||(LumenTouchControls.Instance&&LumenTouchControls.Instance.Requested);
 #endif
             }
         }
@@ -92,28 +92,32 @@ namespace Lumen.Runtime
             if (modalSafeRoot) Stretch(modalSafeRoot, min, max);
 
             float safeWidth=reference.x*safe.width/Screen.width,safeHeight=reference.y*safe.height/Screen.height;
+            if(modalSafeRoot&&TouchInterface&&mobileKeyboardInsetCss>0)
+            {modalSafeRoot.offsetMin=new Vector2(0,mobileKeyboardInsetCss/interfaceScale);safeHeight=Mathf.Max(1,safeHeight-mobileKeyboardInsetCss/interfaceScale);}
             foreach(var button in canvas.GetComponentsInChildren<LumenButtonLayout>(true))
             {
                 button.MinimumHeight=MinimumTargetSize;
                 var element=button.GetComponent<LayoutElement>();if(element)element.minHeight=button.MinimumHeight;
             }
-            foreach(var tabs in canvas.GetComponentsInChildren<LumenMenuTabLayout>(true)) tabs.MinimumCellHeight=MinimumTargetSize;
+            foreach(var tabs in canvas.GetComponentsInChildren<LumenMenuTabLayout>(true))
+            {tabs.MinimumCellHeight=MinimumTargetSize;tabs.ColumnThreshold=TouchInterface?520/interfaceScale:520;}
             foreach(var scrollbar in canvas.GetComponentsInChildren<LumenScrollbarTarget>(true)) scrollbar.Configure(MinimumTargetSize);
             if (hudBrand)
             {
-                hudBrand.gameObject.SetActive(!compact);
+                hudBrand.gameObject.SetActive(false);
+                hudStats.gameObject.SetActive(false);
                 Anchor(hudBrand,new Vector2(0,1),new Vector2(0,1),new Vector2(16,-16),new Vector2(154,44));
                 Anchor(hudStats,new Vector2(1,1),new Vector2(1,1),new Vector2(compact?-108:-16,-12),new Vector2(Mathf.Min(260,safeWidth-132),54));
-                Anchor(hudMenu,new Vector2(1,compact?1:0),new Vector2(1,compact?1:0),new Vector2(-12,compact?-12:16),new Vector2(84,MinimumTargetSize));
-                Anchor(hudChat,TouchInterface?new Vector2(.5f,0):Vector2.zero,TouchInterface?new Vector2(.5f,0):Vector2.zero,new Vector2(TouchInterface?0:16,TouchInterface?16:62),new Vector2(96,MinimumTargetSize));
-                Anchor(hudQuest,new Vector2(0,1),new Vector2(0,1),new Vector2(16,compact&&!portrait?-12:-72),new Vector2(Mathf.Min(310,safeWidth-32),64));
+                Anchor(hudMenu,new Vector2(1,1),new Vector2(1,1),new Vector2(-12,-12),new Vector2(84,MinimumTargetSize));
+                Anchor(hudChat,TouchInterface?new Vector2(.5f,0):Vector2.zero,TouchInterface?new Vector2(.5f,0):Vector2.zero,new Vector2(TouchInterface?0:16,TouchInterface?16/interfaceScale:62),TouchInterface?new Vector2(96/interfaceScale,44/interfaceScale):new Vector2(96,MinimumTargetSize));
+                Anchor(hudQuest,new Vector2(0,1),new Vector2(0,1),new Vector2(12,-12),new Vector2(Mathf.Min(360,safeWidth-120),64));
                 Anchor(hudControls,Vector2.zero,Vector2.zero,new Vector2(16,16),new Vector2(310,36));
-                hudControls.gameObject.SetActive(viewport.x>=1100&&!TouchInterface);
-                hudQuickbar.gameObject.SetActive(viewport.x>=1000&&!TouchInterface);
+                hudControls.gameObject.SetActive(false);
+                hudQuickbar.gameObject.SetActive(false);
                 Anchor(hudQuickbar,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(0,16),new Vector2(360,MinimumTargetSize));
-                Anchor(hudInteraction,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(0,TouchInterface?160:74),new Vector2(Mathf.Min(520,safeWidth-32),64));
+                Anchor(hudInteraction,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(0,TouchInterface?160/interfaceScale:74),new Vector2(Mathf.Min(520,safeWidth-32),TouchInterface?64/interfaceScale:64));
                 interact.gameObject.SetActive(!TouchInterface);
-                Anchor(hudNotification,new Vector2(.5f,1),new Vector2(.5f,1),new Vector2(0,portrait?-144:-12),new Vector2(Mathf.Min(480,safeWidth-32),54));
+                Anchor(hudNotification,new Vector2(0,1),new Vector2(0,1),new Vector2(portrait?16:12,portrait?-72:-12),new Vector2(Mathf.Min(480,safeWidth-(portrait?32:120)),64));
                 LayoutTutorialHud(safeWidth,safeHeight,portrait,compact);
             }
             if (modalPanel)
@@ -137,6 +141,7 @@ namespace Lumen.Runtime
                     var identity=titlePlayerCard.GetComponent<RectTransform>();
                     Anchor(identity,new Vector2(1,1),new Vector2(1,1),new Vector2(-16,-16),new Vector2(230,112));
                 }
+                ApplyMobileModalLayout(safeWidth,safeHeight);
             }
         }
 
@@ -166,7 +171,7 @@ namespace Lumen.Runtime
             if(menuEntryIndex++%2==0) menuEntryRow=CardRow(body);
             var card=Card(menuEntryRow,Cream);
             NavigationLink(card,title+"   →",action);
-            Label(card,description,23,Muted);
+            // Route descriptions belong on their destination page, not under every menu button.
         }
 
         private RectTransform CardRow(Transform parent)
@@ -313,10 +318,11 @@ namespace Lumen.Runtime
     internal sealed class LumenMenuTabLayout : MonoBehaviour
     {
         public float MinimumCellHeight=44;
+        public float ColumnThreshold=520;
         private void LateUpdate()
         {
             var rect=(RectTransform)transform;var grid=GetComponent<GridLayoutGroup>();
-            int columns=rect.rect.width<520?2:4;
+            int columns=rect.rect.width<ColumnThreshold?2:4;
             float height=MinimumCellHeight;
             var desired=new Vector2(Mathf.Max(80,(rect.rect.width-(columns-1)*grid.spacing.x)/columns),height);
             if(grid.cellSize!=desired){grid.cellSize=desired;grid.constraintCount=columns;}

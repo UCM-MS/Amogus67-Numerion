@@ -11,42 +11,50 @@ namespace Lumen.Runtime
     {
         public void ShowStudy()
         {
-            Open("Učebnice a tematické testy", "MATEMATIKA / KNIŽNICA"); FeaturePanel = "study";
-            Label(body, "Vyber ročník a matematickú tému.", 26, Muted);
-            var grades = Row(body, 76);
+            Open("Učivo", ""); FeaturePanel = "study";
+            var grades = CSSRow(body, MinimumTargetSize, true);
             for (int value = 7; value <= 9; value++)
             {
                 int grade = value;
-                ButtonNode(grades, CurriculumLabels.Grade(grade), () => { game.SetStudyGrade(grade); ShowStudy(); },
-                    game.Profile.Grade == grade ? Selected : Lavender, Ink, 25);
+                CompactButton(grades, grade + ". ročník", () => { game.SetStudyGrade(grade); ShowStudy(); },
+                    game.Profile.Grade == grade ? Selected : Lavender, 16);
             }
             var active = game.Save.ActiveStudyTest;
             if (active != null)
             {
-                var resume = Card(body, Mint);
-                Label(resume, active.Completed ? "Tvoj posledný test" : "Rozpracovaný test", 26, Purple);
-                Label(resume, CurriculumLabels.Grade(active.Grade) + " · " + CurriculumLabels.SubjectName(active.Subject)
-                    + " · " + active.NextIndex + "/" + active.QuestionIds.Length + " odpovedí", 24, Ink);
-                ButtonNode(resume, active.Completed ? "Výsledky a vysvetlenia" : "Pokračovať v teste", () =>
-                { game.SetStudyGrade(active.Grade); if (active.Completed) ShowStudyResults(); else ShowStudyTest(); }, Lime);
+                string resume = active.Completed ? "Výsledky · " + active.Grade + ". ročník"
+                    : "Pokračovať · " + active.Grade + ". r. · " + active.NextIndex + "/" + active.QuestionIds.Length;
+                CompactButton(body, resume, () =>
+                { game.SetStudyGrade(active.Grade); if (active.Completed) ShowStudyResults(); else ShowStudyTest(); }, Lime, 17);
             }
-            RectTransform lessonRow=null;int lessonIndex=0;
             foreach (var section in game.Catalog.Sections)
             {
                 Subject topic = section.Subject;
-                var lessons = LessonCatalog.GetLessons(game.Profile.Grade, topic);
-                var lesson = lessons.FirstOrDefault();
-                if(lessonIndex++%2==0)lessonRow=CardRow(body);
-                var card = Card(lessonRow, Cream);
-                Label(card, section.Name, 30, Ink);
-                Label(card, lesson == null ? section.Description : lesson.Title + "\n" + lesson.Takeaway, 24, Muted);
-                bool passed = game.Profile.Progress.ClaimedQuestIds.Contains("study.pass.g" + game.Profile.Grade + ".s" + (int)topic);
-                Label(card, passed ? "✓ Prvý tematický test zvládnutý · ďalšie pokusy sú precvičovanie" : "6 otázok · prvá úspešnosť aspoň 70 %: +50 XP, +40 mincí, +25 XP spoločníka", 22, passed ? Purple : Muted);
-                if (lesson != null) ButtonNode(card, "Otvoriť učebnicu  →", () => ShowLesson(lesson), Lavender, Ink, 25);
-                ButtonNode(card, "Tematický test  →", () => game.BeginStudyTest(topic), Lime, Ink, 25);
-                ButtonNode(card, "Voľné precvičovanie", () => game.BeginQuiz(topic), Mint, Ink, 23);
+                CompactButton(body, section.Name, () => ShowStudyTopic(topic), Lavender, 18);
             }
-            Label(body, "Otázky sú určené na učenie, nie na časový tlak. Texty a výsledky môžeš kedykoľvek posúvať; test sa priebežne ukladá.", 23, Muted);
+            ApplyViewportLayout(true);
+        }
+
+        private void ShowStudyTopic(Subject topic)
+        {
+            var section = game.Catalog.Sections.FirstOrDefault(s => s.Subject == topic);
+            if (section == null) { ShowStudy(); return; }
+            int grade = game.Profile.Grade;
+            var lesson = LessonCatalog.GetLessons(grade, topic).FirstOrDefault();
+            Open(section.Name, CurriculumLabels.Grade(grade)); FeaturePanel = "study-topic";
+            CompactLabel(body, CurriculumLabels.Grade(grade), 14, Muted);
+            if (lesson != null) CompactLabel(body, lesson.Takeaway, 16, Muted);
+            if (lesson != null) CompactButton(body, "Učebnica", () =>
+            { game.SetStudyGrade(grade); ShowLesson(lesson); }, Lavender, 18);
+            CompactButton(body, "Test", () =>
+            { game.SetStudyGrade(grade); game.BeginStudyTest(topic); }, Lime, 18);
+            CompactButton(body, "Precvičovať", () =>
+            { game.SetStudyGrade(grade); game.BeginQuiz(topic); }, Lavender, 18);
+            bool passed = game.Profile.Progress.ClaimedQuestIds.Contains("study.pass.g" + grade + ".s" + (int)topic);
+            CompactLabel(body, passed ? "Test zvládnutý · ďalšie pokusy sú precvičovanie"
+                : "6 otázok · prvé zvládnutie od 70 %: +50 XP, +40 mincí, +25 XP spoločníka", 14, Muted);
+            CompactButton(body, "Späť k témam", ShowStudy, Cream, 17);
+            ApplyViewportLayout(true);
         }
 
         public void ShowLesson(Lesson lesson)
@@ -104,7 +112,7 @@ namespace Lumen.Runtime
                 ButtonNode(body, "Nový test tejto témy", () => game.BeginStudyTest(test.Subject, true), Lime);
                 ButtonNode(body, "Späť do knižnice", ShowStudy, Lavender); return;
             }
-            BuildStudyQuestionContent(body,question,CurriculumLabels.Grade(test.Grade)+" · otázka "+(test.NextIndex+1)+"/"+test.QuestionIds.Length+" · náročnosť "+question.Difficulty+"/4",
+            BuildStudyQuestionContent(body,question,CurriculumLabels.Grade(test.Grade)+" · otázka "+(test.NextIndex+1)+"/"+test.QuestionIds.Length,
                 test.NextIndex/(float)test.QuestionIds.Length,game.SubmitStudyAnswer,game.Save.Options.PetHelp?(Action)ShowPetHelper:null,ShowStudy);
         }
 
@@ -118,7 +126,6 @@ namespace Lumen.Runtime
             var footer=CSSRow(parent);
             if(help!=null)CompactButton(footer,"Pomoc",help,Mint);
             CompactButton(footer,"Odložiť test",pause,Cream);
-            CompactLabel(parent,"Bez časového limitu · odpovede sa priebežne ukladajú",13,Muted);
         }
 
         public void ShowStudyFeedback(Question question, StudyAnswerResult answer)

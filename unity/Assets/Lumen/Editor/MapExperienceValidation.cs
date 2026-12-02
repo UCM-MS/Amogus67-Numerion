@@ -30,7 +30,7 @@ namespace Lumen.Editor
                 foreach (int category in new[] { 0, 1, 2 })
                 {
                     var places = AcademyMapPlaces.ForCategory(world, category);
-                    Require(places.Count == (category == 0 ? 6 : category == 1 ? 4 : 9), "All authored named map destinations must remain discoverable.");
+                    Require(places.Count == (category == 0 ? 6 : category == 1 ? 4 : 9+CampusResidents.All.Length), "All authored named map destinations must remain discoverable.");
                     foreach (var place in places)
                     {
                         var station = world.Stations.Single(s => s.Id == place.Id);
@@ -93,7 +93,7 @@ namespace Lumen.Editor
                     graphic.SetState(Vector3.zero, 90, 0, null);
                     Require(graphic.RouteLegCount == 0 && graphic.PortalLegCount == 0, "Clearing the goal must also clear the route preview.");
                 }
-                Debug.Log("NUMERION_MAP_EXPERIENCE_PASSED: " + checks + " checks; 19 actual named destinations, 400 ten-island route previews, walking floor samples, explicit real portal jumps, bounded marker meshes and clear-goal behavior; obstacle avoidance remains player-controlled.");
+                Debug.Log("NUMERION_MAP_EXPERIENCE_PASSED: " + checks + " checks; "+ids.Count+" actual named destinations, 400 ten-island route previews, walking floor samples, explicit real portal jumps, bounded marker meshes and clear-goal behavior; obstacle avoidance remains player-controlled.");
             }
             finally
             {

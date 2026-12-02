@@ -10,6 +10,7 @@ namespace Lumen.Runtime
         public void ShowNpc(string id)
         {
             if (!game.Save.HasCreatedProfile) { ShowProfile(true); return; }
+            if(ShowCampusResident(id))return;
             string name = id == "npc-tobi" ? "Tobi" : id == "npc-ema" ? "Ema" : "Mira";
             string role = id == "npc-tobi" ? "MATEMATICKÝ MENTOR" : id == "npc-ema" ? "STRATÉGIA PET DUELU" : "SPRIEVODKYŇA AKADÉMIOU";
             Open(name, "AKADÉMIA / " + role); FeaturePanel = "NPC";

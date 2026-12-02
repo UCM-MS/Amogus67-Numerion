@@ -16,6 +16,8 @@ namespace Lumen.Runtime
         private RectTransform profileRotationRow;
         private Vector2 profileLastSize;
         private bool profileWide;
+        private bool profileKeyboardLayout;
+        private CanvasGroup profilePreviewVisibility;
 
         public void ShowProfileEditor(bool initial)
         {
@@ -53,6 +55,7 @@ namespace Lumen.Runtime
             profileEditorRoot.SetParent(body, false);
             var flexible = profileEditorRoot.GetComponent<LayoutElement>(); flexible.minHeight = 0; flexible.preferredHeight = 0; flexible.flexibleHeight = 1;
             profilePreviewPanel = ImageNode("Fixed 3D character preview", profileEditorRoot, new Color(.055f, .075f, .09f)).rectTransform;
+            profilePreviewVisibility=profilePreviewPanel.gameObject.AddComponent<CanvasGroup>();
             profilePreviewName = CompactLabel(profilePreviewPanel, playerName, 20, Ink);
             profilePreviewName.alignment = TextAnchor.MiddleCenter;
             profilePreviewHint = CompactLabel(profilePreviewPanel, "Potiahni a otoč · 0° = spredu", 13, Muted);
@@ -183,7 +186,7 @@ namespace Lumen.Runtime
         private bool ConfigureProfileFrame()
         {
             if (!modalHeading || !modalKicker) return false;
-            bool compact = UiViewportSize.y < 500 || UiViewportSize.x < 360;
+            bool compact = MobileKeyboardEditing || UiViewportSize.y < 500 || UiViewportSize.x < 360;
             bool changed = modalKicker.gameObject.activeSelf == compact;
             modalKicker.gameObject.SetActive(!compact);
             int headingSize = compact ? 22 : UiTextSize(38);
@@ -202,6 +205,10 @@ namespace Lumen.Runtime
         private void RefreshProfileEditor()
         {
             if (!profileEditorRoot || !profilePreviewPanel || !profileControlsPanel || !profileFooter) return;
+            bool typing=MobileKeyboardEditing;
+            if(profileKeyboardLayout!=typing){profileKeyboardLayout=typing;profileLastSize=Vector2.zero;}
+            if(profilePreviewVisibility){profilePreviewVisibility.alpha=typing?0:1;profilePreviewVisibility.blocksRaycasts=!typing;profilePreviewVisibility.interactable=!typing;}
+            profilePreview?.SetRenderingSuspended(typing);
             if (ConfigureProfileFrame())
             {
                 Canvas.ForceUpdateCanvases();
@@ -213,6 +220,15 @@ namespace Lumen.Runtime
             foreach (var palette in profileControlsPanel.GetComponentsInChildren<LumenProfilePaletteGrid>())
                 palette.MinimumCell = MinimumTargetSize;
             float footerHeight = MinimumTargetSize, gap = 10, availableHeight = size.y - footerHeight - gap;
+            if(typing)
+            {
+                // Keep the draft/model alive while giving the name field and save action the visible space.
+                profileWide=false;
+                ProfileRect(profilePreviewPanel,0,0,size.x,0);
+                ProfileRect(profileControlsPanel,0,0,size.x,availableHeight);
+                ProfileRect(profileFooter,0,size.y-footerHeight,size.x,footerHeight);
+                return;
+            }
             // Short landscape benefits from the available width even at a larger UI scale.
             profileWide = size.x >= 740 || (availableHeight < 260 && size.x >= 500);
             if (profileWide)
@@ -273,6 +289,7 @@ namespace Lumen.Runtime
             profilePreview = null;
             profileEditorRoot = profilePreviewPanel = profileControlsPanel = profileFooter = profileImageRect = null;
             profileControlsScroll = null;
+            profilePreviewVisibility=null;profileKeyboardLayout=false;
         }
     }
 
