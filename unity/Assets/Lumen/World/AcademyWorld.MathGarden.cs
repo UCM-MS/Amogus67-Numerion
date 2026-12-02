@@ -64,13 +64,17 @@ namespace Lumen.World
                     var avatar = AvatarFactory.Create(name, appearance);
                     holder = avatar.transform; holder.SetParent(root, false); holder.localPosition = position;
                     holder.localRotation = Quaternion.Euler(0, yaw, 0);
-                    holder.gameObject.AddComponent<NpcMentorMotion>().Initialize(avatar);
                     WorldLabels.Create(holder, role, new Vector3(0, 2.7f, 0), .28f, ink);
                 }
                 var station = holder.gameObject.AddComponent<InteractiveStation>();
                 station.Id = id; station.Subject = "math"; station.Mode = "npc";
                 station.Prompt = "Porozprávať sa: " + name; station.InteractionRadius = 2.6f;
                 layout.Stations.Add(station);
+                // Friendly mentors use a query-only capsule: their local presentation cannot block
+                // authoritative multiplayer movement. Both hit volume and interaction follow the actor.
+                var capsule = holder.gameObject.AddComponent<CapsuleCollider>();
+                capsule.center = new Vector3(0,.94f,0); capsule.radius=.30f; capsule.height=1.78f; capsule.isTrigger=true;
+                if (!headless) holder.gameObject.AddComponent<NpcMentorMotion>().Initialize(holder.GetComponent<AvatarVisual>(),id);
             }
 
             private void FractionWheel(Transform fixedArt, Transform moving, Transform caption, MathExhibitMotion motion)

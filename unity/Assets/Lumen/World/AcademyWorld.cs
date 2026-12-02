@@ -53,6 +53,7 @@ namespace Lumen.World
                 MathDiscoveryGarden();
                 AcademyLandmark();
                 CommonsGardens();
+                AcademyRestGarden();
                 CampusWayfinding();
 
                 for (int i = 0; i < SectionPositions.Length; i++)
@@ -92,6 +93,7 @@ namespace Lumen.World
                     DistantScenery();
                     AcademyAtmosphere();
                     AcademyPolish();
+                    AcademyLivingCampus();
                 }
                 SyntyAcademyDecor.Attach(root, headless);
                 return layout;
