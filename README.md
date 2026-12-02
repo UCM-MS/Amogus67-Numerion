@@ -2,7 +2,9 @@
 
 Numerion je matematická hra pre 7. až 9. ročník ZŠ. Na ostrovoch akadémie zbieraš spoločníkov, vyberáš im výbavu a bojuješ s nimi v ťahových súbojoch. Pri silnejšom útoku riešiš úlohu zo svojej témy. Keď si ešte neveríš, môžeš zvoliť slabší výpad bez otázky alebo si postup precvičiť v učebnici.
 
-Na vetve `main` je spoločná verzia **0.11.0 za 2. týždeň**. Obsahuje hru v Unity pre Windows a web, 144 matematických úloh, 18 kapitol, desať spoločníkov a tri expedičné ostrovy. [Pôvodná akadémia](#pôvodná-akadémia) sa dá spustiť samostatne aj bez Unity.
+Akadémia má 144 matematických úloh, 18 kapitol, desať spoločníkov a tri expedičné ostrovy. [Pôvodnú akadémiu](#pôvodná-akadémia) si môžeš zahrať aj bez Unity.
+
+**Stav hlavnej vetvy k 2. decembru 2026.** V projekte Unity je nastavená verzia 0.13.0. Na `main` pribudol úvod s Mirou, denník výprav a pravidlá offline režimov z piateho týždňa. Pre zostavenie zo súčasného `main` ešte treba spojiť rozhranie s animáciami mentorov a bublinami reči. Kým sa vetvy spoja, môžeš spustiť [testy jadra](#testy) alebo otvoriť spoločnú verziu 0.11.0 z druhého týždňa. [Animácie a reč mentorov vo W03](https://github.com/UCM-MS/Amogus67-Numerion/commit/c469abcee849ebb91625993077f56be086ff68c2)
 
 ## Spustenie v Unity
 
@@ -11,11 +13,17 @@ Na vetve `main` je spoločná verzia **0.11.0 za 2. týždeň**. Obsahuje hru v 
 3. Otvor ho v editore **6000.6.6f1** a počkaj na dokončenie prvého importu. Verzia je uvedená v [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt).
 4. V okne **Project** otvor scénu [Assets/Lumen/Generated/Academy.unity](unity/Assets/Lumen/Generated/Academy.unity) a stlač **Play**. Ak potrebuješ znova pripraviť scénu a jej nastavenia, v editore vyber **Numerion > Prepare Academy**.
 
+Ak chceš otvoriť **spoločnú W02 (0.11.0)**, v koreni klonu spusti `git worktree add ../Numerion-W02 7e46df3`. V Unity Hube potom vyber `Numerion-W02/unity`. Tak môžeš porovnať hrateľnú verziu s novšími zdrojmi v hlavnom priečinku.
+
 ## Prvé minúty v akadémii
 
-Na titulnej obrazovke stlač **Hrať**, vyber si ročník a prejdi úvod so sprievodcom. V menu otvor **Výprava > Učebnice a testy**, zvoľ si tému a prečítaj si riešený príklad. V siedmackej kapitole *Zlomky bez hádania* uvidíš, prečo 1/3 + 1/6 dáva polovicu. Tematický test vyberie šesť otázok. Päť správnych odpovedí stačí na úspech. Po teste si môžeš prejsť chyby aj s vysvetlením.
+Na titulnej obrazovke stlač **Hrať** a vyber si ročník. V úvode W03 prejdi po nádvorí k Mire a oslov ju klávesom **E**. Vyber si prvého spoločníka, nasaď ho, otvor mapu a nájdi pavilón **Čísla a zlomky**. Úvod dokončíš správnou odpoveďou na prvý príklad. Za prvé dokončenie dostaneš 120 mincí, 20 XP a vajíčko.
 
-Mapu otvoríš klávesom **M**. Nájdeš na nej pavilóny aj portály na výpravy **Príliv zlomkov**, **Geometrické ruiny** a **Observatórium rovníc**. Na ostrovy sa dostaneš cez portály. Ak chceš vyzvať spoluhráča, v menu otvor **Spoločne > Hrať s priateľmi**, založ miestnosť a daj mu jej šesťznakový kód.
+V menu otvor **Výprava > Učebnice a testy**, zvoľ si tému a prečítaj si riešený príklad. V siedmackej kapitole *Zlomky bez hádania* uvidíš, prečo 1/3 + 1/6 dáva polovicu. Tematický test vyberie šesť otázok. Päť správnych odpovedí stačí na úspech. Po teste si môžeš prejsť chyby aj s vysvetlením.
+
+Mapu otvoríš klávesom **M**. Nájdeš na nej pavilóny aj portály na **Príliv zlomkov**, do **Geometrických ruín** a do **Observatória rovníc**. V menu **Výprava > Výpravy** sleduj tri ciele vybraného ostrova. Navštív ho, otvor tematickú učebnicu a zvládni celý test z príslušnej témy. Tlačidlo navigácie ťa nasmeruje k ďalšiemu cieľu. Odmenu 100 mincí, 35 XP a 15 XP pre spoločníka si môžeš vyzdvihnúť raz za každý ostrov a ročník.
+
+Ak chceš vyzvať spoluhráča, v menu otvor **Spoločne > Hrať s priateľmi**, založ miestnosť a daj mu jej šesťznakový kód.
 
 | Akcia | Klávesnica a myš |
 | --- | --- |
@@ -72,6 +80,15 @@ Otvor `http://127.0.0.1:4173/` a vyber **Ideme objavovať**. Začínaš so 150 m
 | Pôvodná akadémia, 8. október 2026 | Prvý ostrov v prehliadači, tri pavilóny s 24 otázkami, vajíčka a liaheň. |
 | Týždeň 1 | Akadémia v Unity, základné rozhranie a sieťová hra. Matematické jadro obsahovalo 108 úloh v šiestich témach, 18 kapitol a pravidlá súbojov spoločníkov. [Matematické jadro prvého týždňa](docs/odovzdavky/w01/ivan-beneda.md) |
 | Týždeň 2 | Všetky tri ročníky dostali po 12 úloh navyše. Pribudli expedičné ostrovy, mapa s navigáciou, úprava postavy a chat v miestnosti. Uložené výsledky hráča sa prenášajú aj do rozšíreného učiva. |
+| Týždeň 3 · 0.13.0 | Osem krokov s Mirou, navádzanie cez mosty a portály a denník, ktorý si pamätá návštevu, učebnicu, test aj vyzdvihnutú odmenu. |
+| Týždeň 4 · 0.15.1 | Na tímových vetvách pribudli [animácie spoločníkov a zvuk súbojov](https://github.com/UCM-MS/Amogus67-Numerion/commit/35c083eb7a0f519970d09ea02965f991e42ad267) a [nové zobrazenie súbojov, efektov a mobilného ovládania](https://github.com/UCM-MS/Amogus67-Numerion/commit/ba8f8563f0d3fa6bab6a9ac6890fe733fb388a03). |
+| Týždeň 5 · 0.19.0 | `main` obsahuje pravidlá pre troch trénerov, šesť etáp Cesty poznania a šesť terénnych výprav. Ich začlenenie do scény a menu je samostatnou súčasťou tímovej verzie. [Zmeny herného jadra](https://github.com/UCM-MS/Amogus67-Numerion/commit/c7e9a7211657a324f0a00e2c05edd861436978ab) |
+
+### Ako fungujú offline výzvy vo W05
+
+- **Tréningový súboj.** Tobi častejšie bráni a lieči, Klára si pripravuje zosilnený útok a Ema môže vymeniť spoločníka podľa typovej výhody. [Rozhodovanie trénerov](unity/Assets/Lumen/Core/OfflineTrainerRules.cs)
+- **Cesta poznania.** Šesť etáp sa otvára postupne pre každý ročník. Na postup potrebuješ vyhrať a počas súboja aspoň dvakrát správne odpovedať. Bonus patrí za prvé splnenie každej etapy v danom ročníku. [Pravidlá etáp](unity/Assets/Lumen/Core/OfflineJourneyRules.cs)
+- **Terénna výprava.** Na dvoch stanovištiach postupne zozbieraš pozorovania a pri druhom použiješ zistené údaje v matematickej úlohe pre svoj ročník. Pri prílivovom bazéne napríklad siedmak sčíta 3/8 a 1/4 vody, ôsmak zo známej časti dopočíta objem celého bazéna. [Stanovištia, otázky a podmienky odmeny](unity/Assets/Lumen/Core/OfflineFieldExpeditionRules.cs)
 
 ## Úprava hry
 
@@ -96,6 +113,8 @@ dotnet run --project unity/Tests/CoreHarness/CoreHarness.csproj
 dotnet run --project unity/Tests/CompanionHarness/CompanionHarness.csproj
 node prototypy/og/tests/academy-engine.test.mjs
 node web/tests/unity-chat.test.mjs
+node web/tests/unity-hosting.test.mjs
+node web/tests/unity-release.test.mjs
 ```
 
 Matematický test kontroluje aj výber podľa ročníka a načítanie staršieho profilu. Testy spoločníkov overujú súboj, výbavu a odmeny. Pri hlásení chyby uveď platformu a postup, ktorým ju vieš zopakovať. Pri chybnej matematickej úlohe pomôže jej znenie a zadaná odpoveď. [GitHub Issues](https://github.com/UCM-MS/Amogus67-Numerion/issues)
