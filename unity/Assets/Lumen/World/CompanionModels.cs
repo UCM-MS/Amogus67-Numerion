@@ -19,21 +19,145 @@ namespace Lumen.World
             var root = new GameObject("Companion / " + Names[style]).transform;
             root.SetParent(parent, false);
             var motion = root.gameObject.AddComponent<CompanionModelMotion>();
+            var visual = new GameObject("Companion pose rig").transform;visual.SetParent(root,false);
             switch (style)
             {
-                case 1: Fox(root, motion); break;
-                case 2: Robot(root, motion); break;
-                case 3: Owl(root, motion); break;
-                case 4: Slime(root, motion); break;
-                case 5: Dragon(root, motion); break;
-                case 6: Guardian(root, motion); break;
-                case 7: Turtle(root, motion); break;
-                case 8: Manta(root, motion); break;
-                case 9: Beetle(root, motion); break;
-                case 10: Rabbit(root, motion); break;
+                case 1: Fox(visual, motion); break;
+                case 2: Robot(visual, motion); break;
+                case 3: Owl(visual, motion); break;
+                case 4: Slime(visual, motion); break;
+                case 5: Dragon(visual, motion); break;
+                case 6: Guardian(visual, motion); break;
+                case 7: Turtle(visual, motion); break;
+                case 8: Manta(visual, motion); break;
+                case 9: Beetle(visual, motion); break;
+                case 10: Rabbit(visual, motion); break;
             }
-            Gear(root, style, accent, Mathf.Clamp(gear, 0, 2));
+            CraftDetails(visual,style);
+            SignatureDetails(visual,motion,style);
+            Gear(visual, style, accent, Mathf.Clamp(gear, 0, 2));
+            motion.Configure(style,visual);
             return root;
+        }
+
+        private static void SignatureDetails(Transform r,CompanionModelMotion motion,int style)
+        {
+            // Authored silhouettes and articulated secondary parts; every mesh/material remains shared.
+            if(style==1)
+            {
+                for(int i=0;i<3;i++)D("Fox layered neck ruff",r,(i-1)*.12f,.02f,.31f,.18f,.22f,.10f,Cream).localRotation=Quaternion.Euler(0,0,(i-1)*18);
+                var tail=r.Find("Fox tail pivot");var tip=tail?tail.Find("Fox cream tail tip"):null;
+                if(tip){var bend=Pivot("Fox tail tip bend",tail,0,.10f,-.43f);tip.SetParent(bend,true);motion.Sway(bend,Vector3.up,12,2.2f,1.1f);}
+                for(int side=-1;side<=1;side+=2)P("Fox expressive brow",PrimitiveType.Cube,r,side*.14f,.34f,.50f,.12f,.024f,.022f,new Color(.58f,.27f,.17f)).localRotation=Quaternion.Euler(0,0,side*9);
+            }
+            if(style==2)
+            {
+                var antenna=Pivot("Robot antenna spring pivot",r,0,.51f,.13f);
+                foreach(string name in new[]{"Robot antenna","Robot signal orb"}){var item=r.Find(name);if(item)item.SetParent(antenna,true);}
+                motion.Sway(antenna,Vector3.forward,5,2.1f,0);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var arm=r.Find("Robot arm pivot");
+                    // The two arm pivots share a name; select the correct side without scene lookup.
+                    foreach(Transform child in r)if(child.name=="Robot arm pivot"&&Mathf.Sign(child.localPosition.x)==side){arm=child;break;}
+                    if(arm)for(int finger=-1;finger<=1;finger+=2)P("Robot articulated grip",PrimitiveType.Cube,arm,finger*.05f,-.31f,.07f,.035f,.10f,.10f,Gold,.5f);
+                    P("Robot recessed shoulder joint",PrimitiveType.Sphere,r,side*.31f,.04f,.02f,.12f,.12f,.12f,Ink,.5f);
+                }
+                P("Robot charge indicator",PrimitiveType.Cube,r,0,-.18f,.25f,.20f,.035f,.025f,Cyan,.3f,.5f);
+            }
+            if(style==3)
+            {
+                var fan=Pivot("Owl tail feather fan",r,0,-.18f,-.27f);
+                for(int i=-1;i<=1;i++)P("Owl tail primary feather",PrimitiveType.Capsule,fan,i*.10f,-.04f,-.12f,.10f,.21f,.13f,new Color(.35f,.25f,.56f)).localRotation=Quaternion.Euler(70,0,-i*15);
+                motion.Sway(fan,Vector3.right,9,1.5f,.7f);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    D("Owl swept eyebrow plume",r,side*.18f,.43f,.28f,.26f,.09f,.08f,new Color(.35f,.25f,.56f)).localRotation=Quaternion.Euler(0,0,side*12);
+                    Transform wing=null;foreach(Transform child in r)if(child.name=="Owl wing pivot"&&Mathf.Sign(child.localPosition.x)==side){wing=child;break;}
+                    if(wing){var tip=Pivot("Owl outer feather bend",wing,side*.04f,-.30f,-.14f);D("Owl wing primary silhouette",tip,side*.02f,-.11f,0,.12f,.32f,.13f,Cream);motion.Sway(tip,Vector3.forward,9,2.2f,side*.8f);}
+                }
+            }
+            if(style==4)
+            {
+                var crown=Pivot("Slime soft crest sway",r,-.18f,.19f,-.04f);
+                P("Slime small gel crest",PrimitiveType.Sphere,crown,0,.06f,0,.18f,.19f,.17f,new Color(.48f,.93f,.70f),.08f);
+                P("Slime tiny gel crest",PrimitiveType.Sphere,crown,-.10f,.025f,0,.10f,.12f,.11f,new Color(.72f,1,.83f),.08f);
+                motion.Sway(crown,Vector3.forward,12,2.2f,.8f);
+                for(int side=-1;side<=1;side+=2)P("Slime rosy cheek",PrimitiveType.Sphere,r,side*.25f,-.11f,.29f,.10f,.06f,.022f,new Color(.98f,.69f,.50f));
+            }
+            if(style==5)
+            {
+                for(int i=0;i<4;i++)D("Dragon dorsal crest",r,0,.26f-i*.045f,.02f-i*.16f,.12f,.18f-i*.02f,.13f,Gold);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Transform wing=null;foreach(Transform child in r)if(child.name=="Dragon wing pivot"&&Mathf.Sign(child.localPosition.x)==side){wing=child;break;}
+                    if(wing){var tip=Pivot("Dragon wingtip joint",wing,side*.37f,.23f,-.02f);D("Dragon pointed wingtip",tip,side*.04f,.04f,0,.16f,.20f,.07f,Cream);motion.Sway(tip,Vector3.forward,8,2.6f,side);}
+                }
+                var tail=r.Find("Dragon tail pivot");var gem=tail?tail.Find("Dragon tail gem"):null;
+                if(gem){var tip=Pivot("Dragon tail tip curl",tail,.17f,.02f,-.49f);gem.SetParent(tip,true);motion.Sway(tip,Vector3.up,14,1.9f,1.2f);}
+            }
+            if(style==6)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    D("Guardian proud eyebrow",r,side*.17f,.35f,.48f,.24f,.075f,.085f,Ink).localRotation=Quaternion.Euler(0,0,-side*9);
+                    for(int fore=-1;fore<=1;fore+=2)P("Guardian hoof ankle band",PrimitiveType.Cube,r,side*.23f,-.24f,fore*.20f,.23f,.07f,.25f,Gold,.4f);
+                }
+                var tail=Pivot("Guardian short tail pivot",r,0,.02f,-.39f);D("Guardian tail tuft",tail,0,-.02f,-.08f,.13f,.17f,.25f,Cream);motion.Sway(tail,Vector3.up,17,1.5f,0);
+            }
+            if(style==7)
+            {
+                for(int i=0;i<5;i++){float a=(i*72+20)*Mathf.Deg2Rad;D("Turtle distinct shell scute",r,Mathf.Sin(a)*.22f,.235f,Mathf.Cos(a)*.22f-.07f,.20f,.065f,.21f,new Color(.38f,.66f,.40f));}
+                var tail=r.Find("Turtle pointed tail");if(tail){var bend=Pivot("Turtle tail hinge",r,0,-.12f,-.43f);tail.SetParent(bend,true);motion.Sway(bend,Vector3.up,11,1.2f,.3f);}
+            }
+            if(style==8)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var fin=Pivot("Manta cephalic fin hinge",r,side*.20f,.04f,.32f);D("Manta rolled front fin",fin,side*.045f,.035f,.12f,.13f,.16f,.28f,Cream);motion.Sway(fin,Vector3.right,15,1.8f,side*.7f);
+                    Transform wing=null;foreach(Transform child in r)if(child.name=="Manta wing pivot"&&Mathf.Sign(child.localPosition.x)==side){wing=child;break;}
+                    if(wing){var edge=Pivot("Manta flexible wing edge",wing,side*.53f,.02f,-.17f);D("Manta wing edge ribbon",edge,side*.05f,0,-.06f,.22f,.055f,.35f,Cream);motion.Sway(edge,Vector3.forward,10,2,side*.8f);}
+                }
+            }
+            if(style==9)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Transform casing=null;foreach(Transform child in r)if(child.name=="Beetle wing casing"&&Mathf.Sign(child.localPosition.x)==side){casing=child;break;}
+                    if(casing){var hinge=Pivot("Beetle wing shield pivot",r,side*.10f,.11f,-.10f);casing.SetParent(hinge,true);motion.Sway(hinge,Vector3.forward,3,1.4f,side);}
+                    for(int leg=0;leg<3;leg++)P("Beetle upper legs knee",PrimitiveType.Sphere,r,side*.40f,-.23f,-.28f+leg*.23f,.095f,.095f,.095f,Gold,.4f);
+                }
+            }
+            if(style==10)
+            {
+                for(int side=-1;side<=1;side+=2)
+                {
+                    D("Rabbit hind paw hock",r,side*.25f,-.19f,-.12f,.22f,.26f,.28f,new Color(.28f,.56f,.67f));
+                    Transform ear=null;foreach(Transform child in r)if(child.name=="Rabbit long ear pivot"&&Mathf.Sign(child.localPosition.x)==side){ear=child;break;}
+                    if(ear){var bend=Pivot("Rabbit soft ear tip bend",ear,0,.16f,0);var children=new System.Collections.Generic.List<Transform>();foreach(Transform child in ear)if(child!=bend)children.Add(child);foreach(var child in children)child.SetParent(bend,true);motion.Sway(bend,Vector3.right,10,1.7f,side*.6f);}
+                    var toe=P("Rabbit toe marking",PrimitiveType.Cube,r,side*.23f,-.34f,.23f,.13f,.017f,.025f,new Color(.77f,.86f,.79f));
+                    foreach(Transform child in r)if(child.name=="Rabbit hind paw"&&Mathf.Sign(child.localPosition.x)==side){toe.SetParent(child,true);break;}
+                }
+            }
+        }
+
+        private static void CraftDetails(Transform r,int style)
+        {
+            // Few shared-geometry details sharpen the species silhouettes without new textures or lights.
+            for(int side=-1;side<=1;side+=2)
+            {
+                if(style==1)D("Fox cheek tuft",r,side*.27f,.15f,.39f,.17f,.12f,.15f,Cream);
+                if(style==2)for(int vent=0;vent<2;vent++)P("Robot side ventilation",PrimitiveType.Cube,r,side*.274f,-.02f+vent*.08f,-.02f,.015f,.025f,.22f,Ink);
+                if(style==3)P("Owl chest feather edging",PrimitiveType.Capsule,r,side*.12f,-.16f,.32f,.055f,.10f,.025f,new Color(.83f,.76f,.58f)).localRotation=Quaternion.Euler(0,0,side*20);
+                if(style==5)P("Dragon nostril",PrimitiveType.Sphere,r,side*.09f,.29f,.672f,.037f,.025f,.018f,Ink);
+                if(style==6)D("Guardian shoulder armour",r,side*.33f,.12f,-.16f,.12f,.29f,.32f,new Color(.57f,.69f,.57f));
+                if(style==7)P("Turtle shell border",PrimitiveType.Sphere,r,side*.26f,-.05f,-.07f,.25f,.10f,.65f,new Color(.67f,.72f,.43f));
+                if(style==9)D("Beetle curved mandible",r,side*.12f,-.04f,.57f,.08f,.10f,.17f,Gold);
+                if(style==10)P("Rabbit whisker",PrimitiveType.Cube,r,side*.18f,.17f,.435f,.17f,.012f,.018f,Cream).localRotation=Quaternion.Euler(0,0,side*8);
+            }
+            if(style==4)P("Slime second soft glint",PrimitiveType.Sphere,r,-.16f,.06f,.30f,.06f,.12f,.024f,new Color(.74f,1,.85f));
+            if(style==8){D("Manta pale underside",r,0,-.10f,.07f,.43f,.12f,.62f,Cream);for(int line=0;line<3;line++)P("Manta gill line",PrimitiveType.Cube,r,0,-.17f,.05f+line*.09f,.17f,.012f,.016f,new Color(.26f,.43f,.56f));}
+            if(style==9)P("Beetle shell centre seam",PrimitiveType.Cube,r,0,.268f,-.10f,.018f,.018f,.48f,Ink);
         }
 
         private static void Fox(Transform r, CompanionModelMotion motion)

@@ -67,6 +67,9 @@ namespace Lumen.World
         private Transform mentorProp;
         private int mentorRole = -1;
         private Transform pet;
+        private CompanionLife companionLife;
+        private bool companionWorld;
+        public CompanionLife CompanionBehaviour => companionLife;
         private TextMesh label;
         private float gait, locomotion;
         private bool visible = true;
@@ -101,6 +104,7 @@ namespace Lumen.World
             mentorProp = null;
             mentorRole = -1;
             locomotion = 0;
+            companionLife = null;
             Color outfit = LumenMaterials.OutfitColors[LumenMaterials.Wrap(Appearance.ColorIndex, LumenMaterials.OutfitColors.Length)];
             Color skin = LumenMaterials.SkinColors[LumenMaterials.Wrap(Appearance.SkinIndex, LumenMaterials.SkinColors.Length)];
             Color dark = new Color(0.17f, 0.22f, 0.32f);
@@ -231,6 +235,26 @@ namespace Lumen.World
         {
             pet = CompanionModels.Build(transform, style, accent, Appearance.PetGear);
             if (pet) pet.localPosition = new Vector3(1.1f, 0.5f, -0.8f);
+            if (companionWorld) ConfigureCompanionWorld();
+        }
+
+        /// <summary>Opt-in only for actual world avatars. Portraits, statues and battle models keep presentation-only pets.</summary>
+        public void ConfigureCompanionWorld(bool active = true)
+        {
+            companionWorld = active;
+            if (!pet) { companionLife = null; return; }
+            var motion = pet.GetComponent<CompanionModelMotion>();
+            if (active)
+            {
+                companionLife = pet.GetComponent<CompanionLife>() ?? pet.gameObject.AddComponent<CompanionLife>();
+                companionLife.enabled = true; companionLife.Initialize(transform,motion);
+            }
+            else
+            {
+                if (companionLife) { companionLife.enabled = false; if (Application.isPlaying) Destroy(companionLife); else DestroyImmediate(companionLife); }
+                companionLife = null;if(motion){motion.ExternalDriver=false;if(motion.VisualRig)motion.VisualRig.gameObject.SetActive(true);motion.ResetPose();}
+                pet.localPosition = new Vector3(1.1f,.5f,-.8f);pet.localRotation=Quaternion.identity;
+            }
         }
 
         public void Tick(float deltaTime, bool moving)
@@ -258,7 +282,7 @@ namespace Lumen.World
                 if (glints[i]) glints[i].localScale = Vector3.one * (.019f * Mathf.Max(.06f,open));
                 if (brows[i]) brows[i].localRotation = Quaternion.Euler(0,0,i == 0 ? 7 : -7);
             }
-            if (pet)
+            if (pet && !companionLife)
             {
                 pet.localPosition = new Vector3(1.1f, 0.5f + Mathf.Sin(gait * 0.8f) * 0.07f, -0.8f);
                 pet.localRotation = Quaternion.Euler(0, Mathf.Sin(gait * 0.4f) * 8, 0);
