@@ -69,7 +69,7 @@ namespace Lumen.Editor
 
             PlayerSettings.companyName = "Lumen Academy";
             PlayerSettings.productName = "Numerion";
-            PlayerSettings.bundleVersion = "0.13.0-web";
+            PlayerSettings.bundleVersion = "0.19.0-web";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.WebGL, "sk.lumen.academy.web");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.WebGL, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);

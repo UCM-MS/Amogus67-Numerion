@@ -17,6 +17,8 @@ namespace Lumen.Runtime
         public int PendingBattleSlot { get; private set; }
         public bool BattleQuestionOpen { get; private set; }
         public string BattleExplanation { get; private set; } = "";
+        private string journeyRewardBattleId = "", journeyRewardMessage = "";
+        public string JourneyRewardMessage => !IsOnlineBattle && Save?.PracticeBattle?.Id == journeyRewardBattleId ? journeyRewardMessage : "";
         private bool preferPractice;
         public PetBattleState BattleState => SaveNormalization.NormalizeBattleState(IsOnlineBattle ? Online.Battle.state : Save.PracticeBattle);
         public bool IsOnlineBattle => !preferPractice && Online?.Battle?.state != null && (Online.Battle.status == "active" || Online.Battle.status == "finished");
@@ -24,6 +26,9 @@ namespace Lumen.Runtime
         private readonly Dictionary<string, AvatarVisual> sharedAvatars = new Dictionary<string, AvatarVisual>();
         private readonly Dictionary<string, OnlinePeer> sharedTargets = new Dictionary<string, OnlinePeer>();
         private readonly Dictionary<string, string> sharedLooks = new Dictionary<string, string>();
+        private readonly Dictionary<string, SharedPeerPlayback> sharedPlayback = new Dictionary<string, SharedPeerPlayback>();
+        private readonly HashSet<string> sharedPresent = new HashSet<string>(StringComparer.Ordinal);
+        private string sharedPlaybackRoom = "";
         private string sharedRoster = "";
         private float pendingRespawnUntil;
         private Vector3 pendingRespawnPosition;
@@ -71,7 +76,7 @@ namespace Lumen.Runtime
             if (Save.BattleParty.Contains(id)) { if (Save.BattleParty.Count > 1) Save.BattleParty.Remove(id); }
             else if (Save.BattleParty.Count < 3) Save.BattleParty.Add(id);
             else { Notify("V aréne môžeš mať najviac troch spoločníkov."); return; }
-            ProfileStore.Save(Save); Hud.ShowArena();
+            ProfileStore.Save(Save); Hud.ShowBattlePartySetup();
         }
         private OnlinePresence Presence()
         {
@@ -80,23 +85,44 @@ namespace Lumen.Runtime
                 accessory = a.Accessory, pet = Save.Companions.EquippedId ?? "", petGear = Save.Companions.Equipped?.Gear ?? 0,
                 grade = Profile.Grade, x = p.x, y = p.y, z = p.z, yaw = offline != null ? offline.transform.eulerAngles.y : yaw, party = BattleParty() };
         }
+        private void ClearSharedPeers()
+        {
+            foreach (var avatar in sharedAvatars.Values) if (avatar) {
+                LumenEmoteBubble.Clear(avatar.transform); avatar.CancelEmote(); avatar.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(avatar.gameObject); else DestroyImmediate(avatar.gameObject);
+            }
+            foreach (var playback in sharedPlayback.Values) playback.Reset();
+            sharedAvatars.Clear(); sharedTargets.Clear(); sharedLooks.Clear(); sharedPlayback.Clear(); sharedPresent.Clear();
+            sharedPlaybackRoom = ""; sharedRoster = "";
+        }
         private void ReceiveSharedRoom(OnlineRoom room)
         {
-            ResetRoomChatContext(room);
-            sharedTargets.Clear();
+            string code = room?.code ?? "";
+            if (code != sharedPlaybackRoom) { ClearSharedPeers(); sharedPlaybackRoom = code; }
+            ResetRoomChatContext(room); sharedPresent.Clear();
             if (room != null) foreach (var peer in room.players ?? Array.Empty<OnlinePeer>()) {
-                if (peer.id == Online.IdentityId) {
+                if (peer == null || string.IsNullOrWhiteSpace(peer.id) || peer.id.Length > 128) continue;
+                if (peer.id == Online?.IdentityId) {
+                    if (!SharedPeerPlayback.IsValidSnapshot(peer)) continue;
                     Vector3 approved = new Vector3(peer.x, peer.y, peer.z);
                     if (Time.unscaledTime < pendingRespawnUntil) {
                         if (Vector3.Distance(approved, pendingRespawnPosition) < 2) pendingRespawnUntil = 0;
                     } else if (!Connected && Vector3.Distance(PlayerPosition, approved) > 2.5f) TeleportOffline(approved);
                     continue;
                 }
+                sharedPresent.Add(peer.id);
+                if (!sharedPlayback.TryGetValue(peer.id, out var playback)) {
+                    if (sharedPlayback.Count >= 16) continue; // Existing server room cap; malformed rosters cannot grow cosmetic actors without bound.
+                    playback = new SharedPeerPlayback();
+                    if (!playback.TryReceive(peer, Time.unscaledTime)) continue;
+                    sharedPlayback[peer.id] = playback;
+                } else if (!playback.TryReceive(peer, Time.unscaledTime)) continue;
                 sharedTargets[peer.id] = peer;
-                if (!sharedAvatars.TryGetValue(peer.id, out var avatar)) {
-                    avatar = AvatarFactory.Create(peer.name); avatar.transform.position = new Vector3(peer.x, peer.y, peer.z);
-                    sharedAvatars[peer.id] = avatar;
+                if (!sharedAvatars.TryGetValue(peer.id, out var avatar) || !avatar) {
+                    avatar = AvatarFactory.Create(peer.name); avatar.transform.SetPositionAndRotation(playback.TargetPosition, playback.TargetRotation); playback.ApplyPendingSnap(avatar);
+                    avatar.ConfigureCompanionWorld(); sharedAvatars[peer.id] = avatar;
                 }
+                playback.ApplyPendingSnap(avatar);
                 string look = peer.name + ":" + peer.skin + ":" + peer.outfit + ":" + peer.hair + ":" + peer.accessory + ":" + peer.pet + ":" + peer.petGear;
                 if (!sharedLooks.TryGetValue(peer.id, out var previous) || previous != look) {
                     var species = CompanionRules.Find(peer.pet);
@@ -105,20 +131,22 @@ namespace Lumen.Runtime
                         Pet = species?.Visual ?? 0, PetGear = peer.petGear }); sharedLooks[peer.id] = look;
                 }
             }
-            foreach (string id in sharedAvatars.Keys.Where(id => !sharedTargets.ContainsKey(id)).ToArray()) {
-                if (sharedAvatars[id] != null) Destroy(sharedAvatars[id].gameObject); sharedAvatars.Remove(id); sharedLooks.Remove(id);
+            foreach (string id in sharedAvatars.Keys.Where(id => !sharedPresent.Contains(id)).ToArray()) {
+                var avatar = sharedAvatars[id];
+                if (avatar) { LumenEmoteBubble.Clear(avatar.transform); avatar.CancelEmote(); avatar.gameObject.SetActive(false);
+                    if (Application.isPlaying) Destroy(avatar.gameObject); else DestroyImmediate(avatar.gameObject); }
+                sharedAvatars.Remove(id); sharedLooks.Remove(id); sharedTargets.Remove(id);
+                if (sharedPlayback.TryGetValue(id, out var playback)) playback.Reset(); sharedPlayback.Remove(id);
             }
-            string roster = room == null ? "" : string.Join("|", room.players.Select(p => p.id));
-            if (roster != sharedRoster) { sharedRoster = roster; if (Hud.FeaturePanel == "ONLINE") Hud.ShowMultiplayer(); }
+            // Null or invalid roster entries are not players and cannot break the roster summary.
+            string roster = room == null ? "" : string.Join("|", (room.players ?? Array.Empty<OnlinePeer>()).Where(p => p != null && !string.IsNullOrWhiteSpace(p.id) && p.id.Length <= 128).Select(p => p.id));
+            if (roster != sharedRoster) { sharedRoster = roster; if (Hud && Hud.FeaturePanel == "ONLINE") Hud.ShowMultiplayer(); }
         }
         private void UpdateSharedAcademy(float dt)
         {
-            foreach (var pair in sharedAvatars) if (pair.Value != null && sharedTargets.TryGetValue(pair.Key, out var target)) {
-                Vector3 goal = new Vector3(target.x, target.y, target.z); bool moving = (goal - pair.Value.transform.position).sqrMagnitude > .0025f;
-                pair.Value.transform.position = Vector3.Lerp(pair.Value.transform.position, goal, 1 - Mathf.Exp(-12 * dt));
-                pair.Value.transform.rotation = Quaternion.Slerp(pair.Value.transform.rotation, Quaternion.Euler(0, target.yaw, 0), 1 - Mathf.Exp(-12 * dt));
-                if (!PhotoMode) pair.Value.Tick(dt, moving);
-            }
+            foreach (var pair in sharedAvatars)
+                if (pair.Value && sharedTargets.ContainsKey(pair.Key) && sharedPlayback.TryGetValue(pair.Key, out var playback))
+                    playback.Advance(pair.Value, dt, Time.unscaledTime, !PhotoMode);
         }
         private void ReceiveSharedBattle(OnlineBattle battle)
         {
@@ -142,30 +170,61 @@ namespace Lumen.Runtime
         }
         public void StartPracticeBattle()
         {
-            if (BattleParty().Length == 0) { Notify("Najprv si vyber prvého spoločníka zadarmo."); Hud.ShowPets(); return; }
-            if (Online?.Battle?.status == "active") { Hud.ShowBattle(); return; }
-            if (!PetBattleRules.IsValidState(Save.PracticeBattle) || Save.PracticeBattle.Complete) {
-                Save.PracticeBattleSequence++;
-                var selected = new CompanionCollection { Owned = BattleParty().Select(id => Save.Companions.Owned.First(p => p.SpeciesId == id)).ToList(), EquippedId = Save.Companions.EquippedId };
-                Save.PracticeBattle = PetBattleRules.CreatePractice(selected, "practice-" + Guid.NewGuid().ToString("N"), Save.PracticeBattleSequence);
-                for (int i = 0; i < Save.PracticeBattle.Teams[0].Pets.Length; i++) {
-                    var bonus = ArtifactRules.Bonus(Save.Artifacts, Save.PracticeBattle.Teams[0].Pets[i].SpeciesId);
-                    PetBattleRules.SetLoadoutBonus(Save.PracticeBattle, 0, i, bonus.HP, bonus.Attack);
-                }
-            }
+            if (PetBattleRules.IsValidState(Save.PracticeBattle) && !Save.PracticeBattle.Complete) { ResumePracticeBattle(); return; }
+            if (OfflineJourneyRules.TryRead(Save.PracticeBattle, out var stage, out int journeyGrade)) { Hud.ShowOfflineJourney(journeyGrade, stage.Index); return; }
+            if (OfflineTrainerRules.TryRead(Save.PracticeBattle, out var previous, out int grade, out var topic))
+                StartTrainerBattle(previous.Id, grade, topic);
+            else StartTrainerBattle("tobi", Profile.Grade, BattleTopic);
+        }
+        public void ResumePracticeBattle()
+        {
+            if (Online?.Battle?.status == "active") { preferPractice = false; Hud.ShowBattle(); return; }
+            if (!PetBattleRules.IsValidState(Save.PracticeBattle) || Save.PracticeBattle.Complete) { Hud.ShowArena(); return; }
+            if (OfflineTrainerRules.TryRead(Save.PracticeBattle, out _, out int grade, out var topic)) { SetStudyGrade(grade); BattleTopic = topic; }
             preferPractice = true; BattleQuestionOpen = false; BattleExplanation = ""; ProfileStore.Save(Save); Hud.ShowBattle();
+        }
+        public void StartTrainerBattle(string trainerId, int grade, Subject topic, bool replaceCurrent = false)
+            => StartLocalPractice((selected, sequence) => OfflineTrainerRules.Create(selected, trainerId, grade, topic, Guid.NewGuid().ToString("N"), sequence), grade, topic, replaceCurrent);
+        public void StartJourneyBattle(int index, int grade, bool replaceCurrent = false)
+        {
+            var stage = OfflineJourneyRules.Find(index);
+            if (stage == null || !OfflineJourneyRules.IsUnlocked(Save.Purchases, grade, index)) { Notify("Najprv dokonči predchádzajúcu výzvu tohto ročníka."); Hud.ShowOfflineJourney(grade, index); return; }
+            StartLocalPractice((selected, sequence) => OfflineJourneyRules.Create(selected, index, grade, Save.Purchases, Guid.NewGuid().ToString("N"), sequence), grade, stage.Topic, replaceCurrent);
+        }
+        private void StartLocalPractice(Func<CompanionCollection, int, PetBattleState> create, int grade, Subject topic, bool replaceCurrent)
+        {
+            if (BattleParty().Length == 0) { Notify("Najprv si vyber prvého spoločníka zadarmo."); Hud.ShowPets(); return; }
+            if (Online?.Battle?.status == "active") { preferPractice = false; Hud.ShowBattle(); return; }
+            if (PetBattleRules.IsValidState(Save.PracticeBattle) && !Save.PracticeBattle.Complete && !replaceCurrent) { ResumePracticeBattle(); return; }
+            var selected = new CompanionCollection { Owned = BattleParty().Select(id => Save.Companions.Owned.First(p => p.SpeciesId == id)).ToList(), EquippedId = Save.Companions.EquippedId };
+            int sequence = Save.PracticeBattleSequence == int.MaxValue ? 1 : Math.Max(0, Save.PracticeBattleSequence) + 1;
+            var next = create(selected, sequence);
+            if (next == null) { Notify("Vyber platného trénera, ročník a učivo."); return; }
+            if (PetBattleRules.IsValidState(Save.PracticeBattle) && !Save.PracticeBattle.Complete)
+                PetBattleRules.Forfeit(Save.PracticeBattle, 0, Save.PracticeBattle.Round);
+            Save.PracticeBattleSequence = sequence; Save.PracticeBattle = next; BattleTopic = topic; SetStudyGrade(grade);
+            for (int i = 0; i < next.Teams[0].Pets.Length; i++) {
+                var bonus = ArtifactRules.Bonus(Save.Artifacts, next.Teams[0].Pets[i].SpeciesId);
+                PetBattleRules.SetLoadoutBonus(next, 0, i, bonus.HP, bonus.Attack);
+            }
+            preferPractice = true; BattleQuestionOpen = false; BattleQuestion = null; BattleExplanation = "";
+            journeyRewardBattleId = journeyRewardMessage = ""; ProfileStore.Save(Save); Hud.ShowBattle();
         }
         public void ViewOnlineBattle() { preferPractice = false; BattleQuestionOpen = false; Hud.ShowBattle(); }
         public void SelectBattleMove(PetBattleActionKind kind, int slot = 0)
         {
             var state = BattleState; int side = BattleSide;
             if (state == null || !PetBattleRules.CanUse(state, side, kind, slot)) { Notify(PetBattleRules.AvailabilityError(state, side, kind, slot)); return; }
+            if (Hud && Hud.IsBattlePlaybackBusy(state.Id)) return;
             PendingBattleMove = kind; PendingBattleSlot = slot;
             if (!PetBattleRules.RequiresAnswer(kind)) { SubmitBattleAnswer(-1); return; }
             if (IsOnlineBattle) {
                 var q = Online.Battle.question; if (q == null) { Notify("Čakáme na matematickú úlohu zo servera."); return; }
                 BattleQuestion = new Question { Id = q.id, Grade = q.grade, Subject = (Subject)Math.Clamp(q.subject, 0, 5), Prompt = q.prompt, Options = q.options, CorrectOption = -1 };
-            } else BattleQuestion = Learning.BeginQuestion(Profile, BattleTopic, DateTime.UtcNow, true);
+            } else {
+                if (OfflineTrainerRules.TryRead(state, out _, out int grade, out var topic)) { SetStudyGrade(grade); BattleTopic = topic; }
+                BattleQuestion = Learning.BeginQuestion(Profile, BattleTopic, DateTime.UtcNow, true);
+            }
             questionRound = state.Round; BattleQuestionOpen = BattleQuestion != null; Hud.ShowBattle();
         }
         public void SubmitBattleAnswer(int answer)
@@ -190,11 +249,21 @@ namespace Lumen.Runtime
                 Topic = BattleQuestion == null ? -1 : (int)BattleQuestion.Subject, ActionId = PetBattleRules.ActionId(state, 0) };
             var accepted = PetBattleRules.Submit(state, 0, round, command);
             if (!accepted.Accepted) { Notify(accepted.Error); return; }
-            var ai = PetBattleRules.ChooseAi(state, 1); if (ai != null) {
-                ai.Correct = ((state.Seed * 17 + round * 11) & 15) > 2; ai.Topic = (int)PetBattleRules.GetTopicAffinity(state.Teams[1].Fighter.SpeciesId);
+            var ai = OfflineJourneyRules.Choose(state) ?? OfflineTrainerRules.Choose(state) ?? PetBattleRules.ChooseAi(state, 1); if (ai != null) {
+                if (!OfflineTrainerRules.TryRead(state, out _, out _, out _)) {
+                    ai.Correct = ((state.Seed * 17 + round * 11) & 15) > 2; ai.Topic = (int)PetBattleRules.GetTopicAffinity(state.Teams[1].Fighter.SpeciesId);
+                }
                 PetBattleRules.Submit(state, 1, round, ai);
             }
-            if (state.Complete) { var reward = PetBattleRules.ClaimVictory(state, 0); if (reward.Claimed) ApplyProgressReward("battle:" + state.Id, reward.XP, reward.Coins, reward.PetXP); }
+            if (state.Complete) {
+                var reward = PetBattleRules.ClaimVictory(state, 0); if (reward.Claimed) ApplyProgressReward("battle:" + state.Id, reward.XP, reward.Coins, reward.PetXP);
+                var clear = OfflineJourneyRules.EvaluateCompletion(state, Save.Purchases);
+                if (clear.Eligible) {
+                    journeyRewardBattleId = state.Id;
+                    journeyRewardMessage = "Nový bonus: +" + clear.XP + " XP · +" + clear.Coins + " mincí · +" + clear.PetXP + " XP spoločníka";
+                    ApplyProgressReward(clear.Receipt, clear.XP, clear.Coins, clear.PetXP);
+                }
+            }
             BattleQuestionOpen = false; ProfileStore.Save(Save); Hud.ShowBattle();
         }
         public void EndBattle()

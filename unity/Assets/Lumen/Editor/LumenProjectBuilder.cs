@@ -96,7 +96,7 @@ namespace Lumen.Editor
         {
             PlayerSettings.companyName = "Lumen Academy";
             PlayerSettings.productName = "Numerion";
-            PlayerSettings.bundleVersion = "0.13.0";
+            PlayerSettings.bundleVersion = "0.19.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "sk.lumen.academy");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             PlayerSettings.runInBackground = true;
@@ -134,6 +134,17 @@ namespace Lumen.Editor
         public static void Validate()
         {
             Prepare();
+            SurveyorCraftValidation.Run();
+            SharedPeerPlaybackValidation.Run();
+            OnlineInterfaceValidation.Run();
+            OfflineFieldExpeditionValidation.Run();
+            SimpleUiValidation.Run();
+            OfflineTrainerValidation.Run();
+            OfflineJourneyValidation.Run();
+            EmoteExperienceValidation.Run();
+            AvatarCraftValidation.Run();
+            ValidateImmersion();
+            ValidatePetExperience();
             PersistenceValidation.Run();
             UiLayoutValidation.Run();
             ChatValidation.Run();
@@ -143,6 +154,7 @@ namespace Lumen.Editor
             NavigationValidation.Run();
             ValidateLivingCampus();
             var layout = AcademyWorld.Build(true);
+            WorldPlacementValidation.Validate(layout);
             AcademyRouteValidation.Validate(layout);
             MapValidation.Validate(layout);
             if (layout.Root.GetComponentsInChildren<Renderer>(true).Length != 0)
@@ -184,6 +196,28 @@ namespace Lumen.Editor
                 try{check();}catch(Exception error){failures.Add(error);Debug.LogException(error);}
             }
             if(failures.Count>0)throw new AggregateException("Social campus validation failed.",failures);
+        }
+
+        [MenuItem("Numerion/Validate Companion Life, Battles and Mobile Controls")]
+        public static void ValidatePetExperience()
+        {
+            var failures=new System.Collections.Generic.List<Exception>();
+            foreach(Action check in new Action[]{WildlifeValidation.Run,CompanionLifeValidation.Run,BattlePresentationValidation.Run,MobileControlValidation.Run})
+            {
+                try{check();}catch(Exception error){failures.Add(error);Debug.LogException(error);}
+            }
+            if(failures.Count>0)throw new AggregateException("Companion experience validation failed.",failures);
+        }
+
+        [MenuItem("Numerion/Validate World, Residents and Presentation")]
+        public static void ValidateImmersion()
+        {
+            var failures=new System.Collections.Generic.List<Exception>();
+            foreach(Action check in new Action[]{PetAnimationValidation.Run,BattleEffectsValidation.Run,AtmosphereValidation.Run,ResidentAudioValidation.Run,MobileExperienceValidation.Run})
+            {
+                try{check();}catch(Exception error){failures.Add(error);Debug.LogException(error);}
+            }
+            if(failures.Count>0)throw new AggregateException("World presentation validation failed.",failures);
         }
 
         private static void EnsureFolder(string path)

@@ -38,7 +38,7 @@ try {
   equal(message.createdAt,time,'server clock owns timestamps');
   check(Number.isSafeInteger(message.id)&&message.id>1,'server generates monotonic integer ids');
   const wire=JSON.stringify(reply.chat);check(!wire.includes(alice.identityToken)&&!wire.includes(eve.identityToken)&&!wire.includes('saveJson')&&!wire.includes('secret_hash'),'chat never projects private credentials or saves');
-  equal(reply.chat.messages.slice(0,6).map(m=>m.emoteId),CHAT_EMOTES,'all six allowed emotes retained in order');
+  equal(reply.chat.messages.slice(0,CHAT_EMOTES.length).map(m=>m.emoteId),CHAT_EMOTES,'all allowed body gestures retained in order');
   await send(alice,code,'🙂'.repeat(241),'',400);
   await send(alice,code,'','teleport',400);await send(alice,code,'both','wave',400);await send(alice,code,'','',400);
   await send(alice,code,'bad\u0001control','',400);await send(alice,code,'bad\u202ebidi','',400);

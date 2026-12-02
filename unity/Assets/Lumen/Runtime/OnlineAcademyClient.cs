@@ -63,6 +63,7 @@ namespace Lumen.Runtime
         public bool HasLocalBackup => PlayerPrefs.HasKey(StorageKey + "-before-cloud");
         public int ProfileRevision { get; private set; }
         public bool CloudConflict { get; private set; }
+        public bool IdentityNeedsRecovery { get; private set; }
         public bool Busy => commandsInFlight > 0 || profileInFlight || creatingIdentity;
         public bool InRoom => Room != null;
         public string RoomCode => Room?.code ?? "";
@@ -124,7 +125,7 @@ namespace Lumen.Runtime
                 nextPulse = Time.unscaledTime + (failures > 0 ? Mathf.Min(4, failures) : .2f);
                 StartCoroutine(Pulse());
             }
-            if (identityToken.Length > 0 && !profileInFlight && !CloudConflict && Time.unscaledTime >= nextCloudCheck)
+            if (identityToken.Length > 0 && !profileInFlight && !CloudConflict && !IdentityNeedsRecovery && Time.unscaledTime >= nextCloudCheck)
             {
                 nextCloudCheck = Time.unscaledTime + 30;
                 var current = save?.Invoke();
@@ -167,6 +168,7 @@ namespace Lumen.Runtime
         }
         public void SaveCloud()
         {
+            if (IdentityNeedsRecovery) { SetStatus("Najprv obnov pripojenie alebo prepoj platný profil. Lokálny postup zostáva zachovaný."); return; }
             if (profileInFlight || CloudConflict) { if (CloudConflict) SetStatus("Cloud má novšiu verziu. Najprv načítaj cloud alebo obnov spojenie."); return; }
             StartCoroutine(SaveProfile());
         }
@@ -187,7 +189,7 @@ namespace Lumen.Runtime
             if (InRoom || Busy || profileInFlight || creatingIdentity) { SetStatus("Pred zmenou servera odíď z miestnosti a počkaj na dokončenie ukladania."); return false; }
             var selected = (origin ?? "").Trim().TrimEnd('/');
             if (!ValidOrigin(selected)) { SetStatus("Použi HTTPS alebo adresu lokálneho servera vrátane portu."); return false; }
-            BaseUrl = selected; generation++; sequence = 0; lastCloudJson = ""; CloudConflict = false; LoadIdentityForOrigin();
+            BaseUrl = selected; generation++; sequence = 0; lastCloudJson = ""; CloudConflict = false; IdentityNeedsRecovery = false; LoadIdentityForOrigin();
             SyncChatRoom();
 #if !UNITY_WEBGL || UNITY_EDITOR
             PlayerPrefs.SetString("lumen-server-origin-v1-" + ProfileStore.ProfileSuffix, selected); PlayerPrefs.Save();
@@ -229,6 +231,27 @@ namespace Lumen.Runtime
                 SetStatus("Cloudový profil pripravený. Súkromný kód prenesie postup na druhé zariadenie.");
             }, null, "");
             creatingIdentity = false;
+        }
+        public void RecoverOnlineIdentity()
+        {
+            if (!IdentityNeedsRecovery || Busy || InRoom) return;
+            if (save?.Invoke()?.Profile == null) { SetStatus("Lokálny profil ešte nie je pripravený."); return; }
+            StartCoroutine(CreateReplacementIdentity());
+        }
+        private IEnumerator CreateReplacementIdentity()
+        {
+            creatingIdentity = true;
+            string localJson = SaveNormalization.ToJson(save.Invoke());
+            SetStatus("Obnovujem pripojenie zo súčasného lokálneho postupu…");
+            // A replacement is explicit. Keep the rejected identity until creation succeeds,
+            // preserve the local save, and never overwrite an earlier pre-cloud backup.
+            yield return Send("profile/create", new RequestBody { saveJson = localJson }, response => {
+                if (!PlayerPrefs.HasKey(StorageKey + "-before-cloud")) PlayerPrefs.SetString(StorageKey + "-before-cloud", localJson);
+                SetIdentity(response.identityToken, response.identityId, response.profileRevision);
+                lastCloudJson = localJson; CloudConflict = false;
+                SetStatus("Spojenie obnovené. Teraz sa môžeš pripojiť kódom miestnosti.");
+            }, null, "");
+            creatingIdentity = false; StatusChanged?.Invoke(Status);
         }
         private IEnumerator Pulse()
         {
@@ -311,6 +334,7 @@ namespace Lumen.Runtime
                 ResponseBody response = null;
                 try { if (request.downloadHandler != null) response = JsonUtility.FromJson<ResponseBody>(request.downloadHandler.text); } catch (ArgumentException) { }
                 if (request.result != UnityWebRequest.Result.Success || response == null || !response.ok) {
+                    if (request.responseCode == 401 && token.Length > 0 && token == identityToken) IdentityNeedsRecovery = true;
                     LastError = !string.IsNullOrEmpty(response?.message) ? response.message : "Spojenie sa nepodarilo. Skontroluj internet; sólo hranie zostáva dostupné.";
                     if (failure != null) failure(request.responseCode, LastError); else SetStatus(LastError);
                     yield break;
@@ -320,7 +344,7 @@ namespace Lumen.Runtime
         }
         private void SetIdentity(string token, string id, int revision)
         {
-            identityToken = token ?? ""; IdentityId = id ?? IdentityFromToken(identityToken); ProfileRevision = revision;
+            identityToken = token ?? ""; IdentityId = id ?? IdentityFromToken(identityToken); ProfileRevision = revision; IdentityNeedsRecovery = false;
             PlayerPrefs.SetString(StorageKey, identityToken); RememberRevision();
         }
         private void RememberRevision() { PlayerPrefs.SetInt(StorageKey + "-revision", ProfileRevision); PlayerPrefs.Save(); }

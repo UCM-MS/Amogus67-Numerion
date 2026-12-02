@@ -43,24 +43,24 @@ namespace Lumen.World
 
         private float ClearDistance(Vector3 pivot, Vector3 direction, float requested, Transform owner)
         {
-            int count = Physics.SphereCastNonAlloc(pivot, Radius, direction, hits, requested, ~0, QueryTriggerInteraction.Ignore);
+            int count = Physics.SphereCastNonAlloc(pivot, Radius, direction, hits, requested, ~0, QueryTriggerInteraction.Collide);
             RaycastHit[] results = hits;
             if (count == hits.Length)
             {
-                count = Physics.SphereCastNonAlloc(pivot, Radius, direction, crowdedHits, requested, ~0, QueryTriggerInteraction.Ignore);
+                count = Physics.SphereCastNonAlloc(pivot, Radius, direction, crowdedHits, requested, ~0, QueryTriggerInteraction.Collide);
                 results = crowdedHits;
             }
             float nearest = requested;
             for (int i = 0; i < count; i++)
-                if (results[i].collider && !Owned(results[i].transform, owner))
+                if (Obstacle(results[i].collider, owner))
                     nearest = Mathf.Min(nearest, Mathf.Max(0, results[i].distance - Clearance));
             if (count == crowdedHits.Length)
             {
                 LastQuerySaturated = true;
                 // NonAlloc's saturated array is an unordered subset. An independent closest-hit
                 // query is authoritative if external; when an owner blocks it, fail conservatively.
-                if (Physics.SphereCast(pivot, Radius, direction, out RaycastHit closest, requested, ~0, QueryTriggerInteraction.Ignore)
-                    && closest.collider && !Owned(closest.transform, owner))
+                if (Physics.SphereCast(pivot, Radius, direction, out RaycastHit closest, requested, ~0, QueryTriggerInteraction.Collide)
+                    && Obstacle(closest.collider, owner))
                     nearest = Mathf.Min(nearest, Mathf.Max(0, closest.distance - Clearance));
                 else nearest = Mathf.Min(nearest, MinimumDistance);
             }
@@ -69,19 +69,21 @@ namespace Lumen.World
 
         private bool InitialOverlap(Vector3 pivot, Transform owner)
         {
-            int count = Physics.OverlapSphereNonAlloc(pivot, Radius, overlaps, ~0, QueryTriggerInteraction.Ignore);
+            int count = Physics.OverlapSphereNonAlloc(pivot, Radius, overlaps, ~0, QueryTriggerInteraction.Collide);
             Collider[] results = overlaps;
             if (count == overlaps.Length)
             {
-                count = Physics.OverlapSphereNonAlloc(pivot, Radius, crowdedOverlaps, ~0, QueryTriggerInteraction.Ignore);
+                count = Physics.OverlapSphereNonAlloc(pivot, Radius, crowdedOverlaps, ~0, QueryTriggerInteraction.Collide);
                 results = crowdedOverlaps;
             }
             for (int i = 0; i < count; i++)
-                if (results[i] && !Owned(results[i].transform, owner)) return true;
+                if (Obstacle(results[i], owner)) return true;
             if (count == crowdedOverlaps.Length) { LastQuerySaturated = true; return true; }
             return false;
         }
         private static bool Owned(Transform candidate, Transform owner) => owner && candidate && candidate.IsChildOf(owner);
+        private static bool Obstacle(Collider candidate, Transform owner) => candidate && !Owned(candidate.transform, owner)
+            && (!candidate.isTrigger || candidate.GetComponent<ExplorerCameraOccluder>());
         private static bool Finite(Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);
     }
 }
