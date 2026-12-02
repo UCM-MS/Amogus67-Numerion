@@ -53,6 +53,8 @@ namespace Lumen.World
                     new AvatarAppearance { ColorIndex = 4, SkinIndex = 3, Hair = 0, Hat = 0, Backpack = 0 });
                 AcademyMentor("npc-ema", "Ema", "STRATÉGKA ARÉNY", new Vector3(5, .05f, 1), -35,
                     new AvatarAppearance { ColorIndex = 0, SkinIndex = 2, Hair = 1, Hat = 1, Backpack = 2 });
+                foreach(var resident in CampusResidents.All)
+                    AcademyMentor(resident.Id,resident.Name,resident.Role,resident.Home,30,resident.Appearance);
             }
 
             private void AcademyMentor(string id, string name, string role, Vector3 position, float yaw, AvatarAppearance appearance)

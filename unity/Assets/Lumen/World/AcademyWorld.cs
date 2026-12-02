@@ -94,6 +94,8 @@ namespace Lumen.World
                     AcademyAtmosphere();
                     AcademyPolish();
                     AcademyLivingCampus();
+                    AcademyWildlife();
+                    CampusAtmosphere.Attach(root);
                 }
                 SyntyAcademyDecor.Attach(root, headless);
                 return layout;
@@ -293,7 +295,9 @@ namespace Lumen.World
                 {
                     if (!meshes.TryGetValue(primitive, out var mesh))
                     {
-                        var source = GameObject.CreatePrimitive(primitive); source.SetActive(false); mesh = source.GetComponent<MeshFilter>().sharedMesh; Object.Destroy(source); meshes[primitive] = mesh;
+                        var source = GameObject.CreatePrimitive(primitive); source.SetActive(false); mesh = source.GetComponent<MeshFilter>().sharedMesh;
+                        if(Application.isPlaying)Object.Destroy(source);else Object.DestroyImmediate(source);
+                        meshes[primitive] = mesh;
                     }
                     obj.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var renderer = obj.AddComponent<MeshRenderer>();

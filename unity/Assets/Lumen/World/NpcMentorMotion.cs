@@ -42,7 +42,7 @@ namespace Lumen.World
             // Explicit initialization also supports editor/build probes before play-mode callbacks run.
             if (!Active.Contains(this)) Active.Add(this);
             avatar = visual; NpcId = id ?? "npc-mira";
-            role = NpcId == "npc-tobi" ? 1 : NpcId == "npc-ema" ? 2 : 0;
+            role = CampusResidents.RoleIndex(NpcId);
             HomePosition = transform.position; homeYaw = transform.eulerAngles.y;
             body = GetComponent<CapsuleCollider>();
             wait = 1.2f + role * 2.1f; clock = role * .7f; waypoint = 0;

@@ -148,8 +148,8 @@ namespace Lumen.World
             if(free==null)return;
             bool greet=!chosen.Greeted;
             free.Speaker=chosen;free.Start=now;free.End=now+SpeechSeconds;
-            free.Name.text=NameFor(chosen.Role);
-            free.Words.text=LineFor(chosen.Role,chosen.NextLine++,context);
+            free.Name.text=CampusResidents.Name(chosen.Mentor.NpcId);
+            free.Words.text=CampusResidents.Speech(chosen.Mentor.NpcId,chosen.NextLine++)??LineFor(chosen.Role,chosen.NextLine-1,context);
             chosen.NextAt=now+28+chosen.Role*2;chosen.Greeted=true;
             chosen.Mentor.SetAmbientSpeech(true,greet);
             Place(free,chosenFrame,chosenAnchor,size,scale);free.Group.alpha=reduceMotion?1:0;
@@ -231,7 +231,7 @@ namespace Lumen.World
         }
         private bool IsInSlot(Speaker speaker)
         { for(int i=0;i<slots.Length;i++)if(slots[i].Speaker==speaker)return true;return false; }
-        private static int Role(string id)=>id=="npc-tobi"?1:id=="npc-ema"?2:0;
+        private static int Role(string id)=>CampusResidents.RoleIndex(id);
         public static string NameFor(int role)=>role==1?"Tobi":role==2?"Ema":"Mira";
         public static string LineFor(int role,int line,NpcSpeechContext context)
         {

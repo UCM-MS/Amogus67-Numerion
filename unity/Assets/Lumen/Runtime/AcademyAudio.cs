@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Lumen.Runtime
 {
     /// <summary>Original synthesized ambient score and soft interface cues; no downloaded audio.</summary>
-    public sealed class AcademyAudio : MonoBehaviour
+    public sealed partial class AcademyAudio : MonoBehaviour
     {
         private AudioSource music, effects;
         private static readonly double[] Notes = { 440, 554.365, 659.255, 880, 659.255, 554.365, 493.883, 659.255 };
@@ -31,15 +31,17 @@ namespace Lumen.Runtime
             stoneRight = Footstep("Numerion / stone right", false, 1);
             grassLeft = Footstep("Numerion / meadow left", true, 0);
             grassRight = Footstep("Numerion / meadow right", true, 1);
+            InitializeSoundscape(options);
             music.clip = ambience; Apply(options); music.Play();
         }
-        public void Apply(GameOptions options) { AudioListener.volume = options.MasterVolume; if (music) music.volume = options.MusicVolume; if (effects) effects.volume = options.EffectsVolume; }
+        public void Apply(GameOptions options) { AudioListener.volume = options.MasterVolume; if (music) music.volume = options.MusicVolume; if (effects) effects.volume = options.EffectsVolume; ApplySoundscape(options); }
         public void Click() { if (effects && click) effects.PlayOneShot(click, .25f); }
         public void Answer(bool success) { if (effects) effects.PlayOneShot(success ? correct : incorrect, .4f); }
 
         /// <summary>One local player's real ground travel; shared room peers do not generate extra footsteps.</summary>
         public void TickWorld(Vector3 position, bool canMove, float dt)
         {
+            TickSoundscape(canMove,dt);
             bool audible = effects && effects.volume > 0 && AudioListener.volume > 0;
             if (!footsteps.Advance(position, canMove && audible, dt, Time.fixedDeltaTime)) return;
             // The ray begins inside the actor's capsule. Unity normally omits that initial
@@ -92,6 +94,7 @@ namespace Lumen.Runtime
         }
         private void OnDestroy()
         {
+            ReleaseSoundscape();
             foreach (var clip in new[] { ambience, click, correct, incorrect, stoneLeft, stoneRight, grassLeft, grassRight })
                 if (clip) { if (Application.isPlaying) Destroy(clip); else DestroyImmediate(clip); }
         }
