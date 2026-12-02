@@ -50,8 +50,8 @@ namespace Lumen.Editor
                         Require(Flat(life.transform.position,avatar.transform.position)<=CompanionLife.IdleRadius+.05f,"Idle discovery remains within the owner's small safe neighborhood.");
                         if(tick%25==0)Require(Physics.Raycast(life.transform.position+Vector3.up,Vector3.down,out _,3,~0,QueryTriggerInteraction.Ignore),"An exploring companion remains above an actual academy floor.");
                     }
-                    Require(states.Count>=4&&states.Contains(CompanionActivity.Resting)&&states.Contains(CompanionActivity.Sitting),
-                        "An idle owner gets varied exploration/look/play/sit/rest behaviour rather than a fixed follow animation.");
+                    Require(states.Count>=4&&states.Contains(CompanionActivity.Resting)&&states.Contains(CompanionActivity.Sitting)&&states.Contains(CompanionActivity.Stretching),
+                        "An idle owner gets varied exploration/look/play/sit/rest/stretch behaviour rather than a fixed follow animation.");
                     Require(!life.Interact((CompanionAction)999),"An unknown action fails without changing the companion.");
                     Require(life.Interact(CompanionAction.Pet),"A nearby world companion accepts a reward-free pet interaction.");life.Advance(.05f);
                     Require(life.Activity==CompanionActivity.Affection&&motion.Pose==CompanionPose.Affection,"Petting drives the actual affection pose.");
@@ -72,6 +72,11 @@ namespace Lumen.Editor
                     }
                     for(int tick=0;tick<70;tick++)life.Advance(.05f);
                     Require(life.Activity!=CompanionActivity.Following,"When its owner stops the pet settles instead of looping a walking gait forever.");
+                    Require(life.Interact(CompanionAction.Recall),"Recall requests a local reunion without awarding learning progress.");
+                    bool greeted=false;
+                    for(int tick=0;tick<70;tick++){life.Advance(.05f);greeted|=life.Activity==CompanionActivity.Greeting&&motion.Pose==CompanionPose.Greet;}
+                    Require(greeted,"A returning companion recognises its stationary owner with an actual greeting pose.");
+                    Require(float.IsFinite(life.TravelSpeed)&&life.TravelSpeed>=0&&life.TravelSpeed<=8.8f,"Eased travel stays bounded through follow, braking and reunion.");
                     avatar.transform.position+=Vector3.up*.35f;life.Advance(.05f);
                     Require(life.Activity==CompanionActivity.Jumping&&motion.Pose==CompanionPose.Jump,"The companion reacts to an actual owner jump.");
                     avatar.transform.position-=Vector3.up*.35f;
@@ -93,6 +98,17 @@ namespace Lumen.Editor
                     avatar.transform.position=new Vector3(1000,.05f,1100);Physics.SyncTransforms();
                     for(int tick=0;tick<5;tick++)life.Advance(.05f);
                     Require(life.HasSafePosition&&motion.VisualRig.gameObject.activeSelf,"A pet safely reappears after its owner returns to valid ground.");
+                    Require(life.Interact(CompanionAction.Play),"A companion on the isolated real floor can begin a physical play interaction.");
+                    var playStart=life.transform.position;float playTravel=0;bool playGait=false;
+                    for(int tick=0;tick<60;tick++)
+                    {
+                        life.Advance(.05f);Physics.SyncTransforms();playTravel=Mathf.Max(playTravel,Flat(playStart,life.transform.position));
+                        playGait|=motion.Pose==CompanionPose.Play&&motion.LocomotionBlend>.1f;
+                        Require(life.HasSafePosition&&Flat(life.transform.position,avatar.transform.position)<=CompanionLife.IdleRadius+.002f,
+                            "Every actual playful arc remains above a probed floor and inside the small owner neighborhood.");
+                    }
+                    if(style==1||style==10)Require(playTravel>.06f&&playGait,"Energetic fox/rabbit play makes actual safe travel with coordinated feet, beyond bobbing in one place.");
+                    if(style==2||style==6||style==7)Require(playTravel<.001f,"Robot/armour/shell species retain a planted personality during play instead of sliding around an ungrounded loop.");
                     wall.SetActive(true);Physics.SyncTransforms();
                     var probe=life.gameObject.AddComponent<CapsuleCollider>();probe.isTrigger=true;probe.radius=.25f;probe.height=1.18f;
                     probe.center=Vector3.up*(.64f-CompanionLife.RootHeight(style));
@@ -131,7 +147,8 @@ namespace Lumen.Editor
             motion.ResetPose();for(int frame=0;frame<4;frame++)motion.ApplyPose(.05f,CompanionPose.Hit);
             Require(motion.VisualRig.localPosition.z<-.025f,"Hit reaction differs from the attack pose.");
             motion.ResetPose();for(int frame=0;frame<10;frame++)motion.ApplyPose(.05f,CompanionPose.Guard);
-            Require(motion.VisualRig.localScale.y<.95f,"Guard has a clear crouched species pose.");
+            Require(motion.VisualRig.localPosition.y<-.04f&&(motion.RigidBody?motion.VisualRig.localScale.y>.999f:motion.VisualRig.localScale.y<.97f),
+                "Guard crouches through real joints while rigid robots/shells keep their authored proportions.");
             motion.ResetPose();for(int frame=0;frame<10;frame++)motion.ApplyPose(.05f,CompanionPose.Defeat);
             Require(Quaternion.Angle(motion.VisualRig.localRotation,Quaternion.identity)>50,"Defeat has its own persistent presentation pose.");
             Require(motion.transform.position==rootPosition,"Battle presentation never moves the actor's authoritative/root transform.");

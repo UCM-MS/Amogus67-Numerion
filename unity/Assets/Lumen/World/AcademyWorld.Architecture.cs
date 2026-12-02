@@ -207,7 +207,7 @@ namespace Lumen.World
                 {
                     for (int shelf = 0; shelf < 2; shelf++)
                         for (int book = 0; book < 7; book++)
-                            Shape("Outdoor library book", PrimitiveType.Cube, group, new Vector3(-7.6f + book * 0.27f, 0.75f + shelf * 1.05f, 2.6f), new Vector3(0.2f, 0.8f + book % 2 * 0.15f, 0.6f), CampusAccents[book % 6], false);
+                            Shape("Outdoor library book", PrimitiveType.Cube, group, new Vector3(-7.8f + book * 0.27f, 0.75f + shelf * 1.05f, -2.8f), new Vector3(0.2f, 0.8f + book % 2 * 0.15f, 0.6f), CampusAccents[book % 6], false);
                 }
             }
 

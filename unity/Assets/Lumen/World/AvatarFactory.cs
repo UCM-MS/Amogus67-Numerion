@@ -53,13 +53,18 @@ namespace Lumen.World
         }
     }
 
-    public sealed class AvatarVisual : MonoBehaviour
+    public sealed partial class AvatarVisual : MonoBehaviour
     {
         public GameObject Root => gameObject;
         public AvatarAppearance Appearance { get; private set; }
         public string PlayerName { get; private set; }
         private Transform model;
         private Transform armLeft, armRight, legLeft, legRight, head;
+        private Transform elbowLeft,elbowRight,kneeLeft,kneeRight,handLeft,handRight,ankleLeft,ankleRight,jacket,capeHem;
+        private MeshRenderer soleLeft,soleRight;
+        private float turnWeight,craftClock;
+        private Quaternion lastRootRotation;
+        private bool rigSampled;
         private readonly Transform[] eyes = new Transform[2];
         private readonly Transform[] glints = new Transform[2];
         private readonly Transform[] brows = new Transform[2];
@@ -102,19 +107,22 @@ namespace Lumen.World
             if (pet) { pet.gameObject.SetActive(false); if (Application.isPlaying) Destroy(pet.gameObject); else DestroyImmediate(pet.gameObject); }
             var group = new GameObject("Customizable explorer"); group.transform.SetParent(transform, false); model = group.transform;
             mentorProp = null;
+            capeHem=null;
             mentorRole = -1;
             locomotion = 0;
+            turnWeight=craftClock=0;rigSampled=false;
             companionLife = null;
             Color outfit = LumenMaterials.OutfitColors[LumenMaterials.Wrap(Appearance.ColorIndex, LumenMaterials.OutfitColors.Length)];
             Color skin = LumenMaterials.SkinColors[LumenMaterials.Wrap(Appearance.SkinIndex, LumenMaterials.SkinColors.Length)];
             Color dark = new Color(0.17f, 0.22f, 0.32f);
             Color hair = Appearance.SkinIndex % 2 == 0 ? new Color(0.25f, 0.19f, 0.22f) : new Color(0.4f, 0.26f, 0.16f);
             Color pale = new Color(0.98f, 0.95f, 0.86f);
-            AvatarFactory.Part("Explorer jacket", PrimitiveType.Cube, model, new Vector3(0, 1, 0), new Vector3(0.67f, 0.58f, 0.36f), outfit);
+            jacket=AvatarFactory.Part("Explorer jacket", PrimitiveType.Cube, model, new Vector3(0, 1, 0), new Vector3(0.67f, 0.58f, 0.36f), outfit);
             AvatarFactory.Part("Jacket zip", PrimitiveType.Cube, model, new Vector3(0, 1, 0.19f), new Vector3(0.025f, 0.55f, 0.02f), pale);
             AvatarFactory.Part("Academy badge", PrimitiveType.Sphere, model, new Vector3(-0.19f, 1.15f, 0.2f), Vector3.one * 0.1f, new Color(0.97f, 0.81f, 0.35f), 0.7f);
             head = new GameObject("Expressive head pivot").transform; head.SetParent(model, false); head.localPosition = new Vector3(0, 1.52f, 0);
-            FacePart("Face", PrimitiveType.Sphere, new Vector3(0, 1.52f, 0), new Vector3(0.58f, 0.58f, 0.53f), skin);
+            FacePart("Face", PrimitiveType.Sphere, new Vector3(0, 1.52f, 0), new Vector3(0.58f, 0.58f, 0.53f), skin).GetComponent<MeshFilter>().sharedMesh=AvatarCraftDetails.HeadMesh;
+            AvatarFactory.Part("Explorer neck",PrimitiveType.Cylinder,model,new Vector3(0,1.285f,0),new Vector3(.235f,.11f,.22f),skin);
             for (int side = -1; side <= 1; side += 2)
             {
                 int index = side < 0 ? 0 : 1;
@@ -126,18 +134,22 @@ namespace Lumen.World
                 brows[index] = brow;
             }
             mouth = FacePart("Smile", PrimitiveType.Cube, new Vector3(0, 1.405f, 0.255f), new Vector3(0.13f, 0.025f, 0.02f), dark);
-            armLeft = Limb("Left arm", new Vector3(-0.42f, 1.2f, 0), new Vector3(0.21f, 0.49f, 0.24f), outfit);
-            armRight = Limb("Right arm", new Vector3(0.42f, 1.2f, 0), new Vector3(0.21f, 0.49f, 0.24f), outfit);
-            AvatarFactory.Part("Left hand", PrimitiveType.Sphere, armLeft, new Vector3(0, -0.52f, 0), new Vector3(0.19f, 0.19f, 0.19f), skin);
-            AvatarFactory.Part("Right hand", PrimitiveType.Sphere, armRight, new Vector3(0, -0.52f, 0), new Vector3(0.19f, 0.19f, 0.19f), skin);
-            legLeft = Limb("Left leg", new Vector3(-0.18f, 0.72f, 0), new Vector3(0.26f, 0.57f, 0.28f), dark);
-            legRight = Limb("Right leg", new Vector3(0.18f, 0.72f, 0), new Vector3(0.26f, 0.57f, 0.28f), dark);
-            AvatarFactory.Part("Left shoe", PrimitiveType.Cube, legLeft, new Vector3(0, -0.63f, 0.07f), new Vector3(0.29f, 0.17f, 0.42f), pale);
-            AvatarFactory.Part("Right shoe", PrimitiveType.Cube, legRight, new Vector3(0, -0.63f, 0.07f), new Vector3(0.29f, 0.17f, 0.42f), pale);
+            mouth.GetComponent<MeshFilter>().sharedMesh=AvatarCraftDetails.SmileMesh;
+            armLeft = Limb("Left arm", new Vector3(-0.42f, 1.2f, 0), new Vector3(0.22f, 0.29f, 0.25f), outfit);
+            armRight = Limb("Right arm", new Vector3(0.42f, 1.2f, 0), new Vector3(0.22f, 0.29f, 0.25f), outfit);
+            elbowLeft=ChildLimb("Left forearm",armLeft,new Vector3(0,-.27f,0),new Vector3(.19f,.235f,.22f),outfit);
+            elbowRight=ChildLimb("Right forearm",armRight,new Vector3(0,-.27f,0),new Vector3(.19f,.235f,.22f),outfit);
+            handLeft=Hand("Left hand",elbowLeft,skin,-1);handRight=Hand("Right hand",elbowRight,skin,1);
+            legLeft = Limb("Left leg", new Vector3(-0.18f, 0.72f, 0), new Vector3(0.26f, 0.30f, 0.29f), dark);
+            legRight = Limb("Right leg", new Vector3(0.18f, 0.72f, 0), new Vector3(0.26f, 0.30f, 0.29f), dark);
+            kneeLeft=ChildLimb("Left shin",legLeft,new Vector3(0,-.28f,0),new Vector3(.235f,.30f,.255f),dark);
+            kneeRight=ChildLimb("Right shin",legRight,new Vector3(0,-.28f,0),new Vector3(.235f,.30f,.255f),dark);
+            ankleLeft=Boot("Left",kneeLeft,pale);ankleRight=Boot("Right",kneeRight,pale);
             BuildGarmentCraft(outfit, pale, dark);
             BuildHair(hair);
             BuildHat(outfit, pale);
             BuildBackpack(outfit, dark);
+            AvatarCraftDetails.Add(model,head,armLeft,armRight,elbowLeft,elbowRight,handLeft,handRight,ankleLeft,ankleRight,skin,outfit,hair);
             BuildPet(Appearance.Pet, outfit);
             SetVisible(visible);
         }
@@ -147,6 +159,22 @@ namespace Lumen.World
             var pivot = new GameObject(name).transform; pivot.SetParent(model, false); pivot.localPosition = position;
             AvatarFactory.Part("Clothing", PrimitiveType.Cube, pivot, Vector3.down * size.y * 0.5f, size, tint);
             return pivot;
+        }
+        private static Transform ChildLimb(string name,Transform parent,Vector3 position,Vector3 size,Color tint)
+        {
+            var pivot=new GameObject(name).transform;pivot.SetParent(parent,false);pivot.localPosition=position;
+            AvatarFactory.Part("Tailored articulated sleeve or trouser",PrimitiveType.Cube,pivot,Vector3.down*size.y*.5f,size,tint);return pivot;
+        }
+        private static Transform Hand(string name,Transform parent,Color skin,int side)
+        {
+            var pivot=new GameObject(name).transform;pivot.SetParent(parent,false);pivot.localPosition=new Vector3(0,-.25f,0);
+            AvatarCraftDetails.Attach("Sculpted palm and relaxed fingers",pivot,AvatarCraftDetails.HandMesh(side),skin,true);return pivot;
+        }
+        private static Transform Boot(string side,Transform parent,Color pale)
+        {
+            var pivot=new GameObject(side+" ankle").transform;pivot.SetParent(parent,false);pivot.localPosition=new Vector3(0,-.35f,.07f);
+            var boot=AvatarFactory.Part(side+" shoe",PrimitiveType.Cube,pivot,Vector3.zero,new Vector3(.29f,.17f,.42f),pale);
+            boot.GetComponent<MeshFilter>().sharedMesh=AvatarCraftDetails.BootMesh;return pivot;
         }
 
         private Transform FacePart(string name, PrimitiveType type, Vector3 position, Vector3 size, Color color, float metallic = 0)
@@ -164,29 +192,15 @@ namespace Lumen.World
                 AvatarFactory.Part("Pocket flap",PrimitiveType.Cube,model,new Vector3(side*.215f,.965f,.21f),new Vector3(.18f,.035f,.025f),outfit);
             }
             AvatarFactory.Part("Jacket lower hem",PrimitiveType.Cube,model,new Vector3(0,.725f,0),new Vector3(.67f,.045f,.37f),seam);
-            AvatarFactory.Part("Left boot sole",PrimitiveType.Cube,legLeft,new Vector3(0,-.705f,.07f),new Vector3(.30f,.035f,.43f),dark);
-            AvatarFactory.Part("Right boot sole",PrimitiveType.Cube,legRight,new Vector3(0,-.705f,.07f),new Vector3(.30f,.035f,.43f),dark);
+            soleLeft=AvatarFactory.Part("Left boot sole",PrimitiveType.Cube,ankleLeft,new Vector3(0,-.075f,0),new Vector3(.30f,.035f,.43f),dark).GetComponent<MeshRenderer>();
+            soleRight=AvatarFactory.Part("Right boot sole",PrimitiveType.Cube,ankleRight,new Vector3(0,-.075f,0),new Vector3(.30f,.035f,.43f),dark).GetComponent<MeshRenderer>();
         }
 
         private void BuildHair(Color hairColor)
         {
             int style = LumenMaterials.Wrap(Appearance.Hair, 4);
             if (style == 3) return;
-            FacePart("Hair cap", PrimitiveType.Sphere, new Vector3(0, 1.75f, -0.035f), new Vector3(0.61f, 0.25f, 0.55f), hairColor);
-            if (style == 1)
-            {
-                for (int i = -1; i <= 1; i++)
-                {
-                    var tuft = FacePart("Playful hair tuft", PrimitiveType.Cube, new Vector3(i * 0.15f, 1.86f, 0), new Vector3(0.14f, 0.25f, 0.22f), hairColor);
-                    tuft.localRotation = Quaternion.Euler(0, 0, i * 18);
-                }
-            }
-            else if (style == 2)
-            {
-                FacePart("Long hair", PrimitiveType.Sphere, new Vector3(0, 1.45f, -0.23f), new Vector3(0.64f, 0.7f, 0.3f), hairColor);
-                FacePart("Hair bun", PrimitiveType.Sphere, new Vector3(0, 1.89f, -0.12f), Vector3.one * 0.32f, hairColor);
-            }
-            else FacePart("Side fringe", PrimitiveType.Cube, new Vector3(-0.15f, 1.69f, 0.23f), new Vector3(0.24f, 0.2f, 0.13f), hairColor);
+            AvatarCraftDetails.Attach("Sculpted layered hair",head,AvatarCraftDetails.HairMesh(style),hairColor,true);
         }
 
         private void BuildHat(Color outfit, Color pale)
@@ -220,7 +234,7 @@ namespace Lumen.World
             for (int side = -1; side <= 1; side += 2)
                 AvatarFactory.Part("Woven pack shoulder strap",PrimitiveType.Cube,model,new Vector3(side*.245f,1.02f,.192f),new Vector3(.06f,.56f,.028f),Color.Lerp(outfit,dark,.55f));
             if (style == 2)
-                AvatarFactory.Part("Explorer cape", PrimitiveType.Cube, model, new Vector3(0, 0.85f, -0.27f), new Vector3(0.67f, 0.84f, 0.045f), outfit);
+                capeHem=AvatarCraftDetails.AddCape(model,outfit);
             else
             {
                 AvatarFactory.Part("Field backpack", PrimitiveType.Cube, model, new Vector3(0, 1.02f, -0.27f), new Vector3(0.5f, 0.54f, 0.3f), Color.Lerp(outfit, dark, 0.3f));
@@ -262,16 +276,19 @@ namespace Lumen.World
             if (!model || WorldAnimation.Frozen) return;
             if (!float.IsFinite(deltaTime) || deltaTime <= 0) return;
             float dt = Mathf.Min(deltaTime,.1f);
+            float turn=rigSampled?Mathf.Clamp(Mathf.DeltaAngle(lastRootRotation.eulerAngles.y,transform.eulerAngles.y)/(dt*180),-1,1):0;
+            lastRootRotation=transform.rotation;rigSampled=true;craftClock+=dt;
+            turnWeight=Mathf.Lerp(turnWeight,turn,1-Mathf.Exp(-dt*7));
             locomotion = Mathf.MoveTowards(locomotion, moving ? 1 : 0, dt * 6);
             gait += dt * Mathf.Lerp(1.8f, 9, locomotion);
-            float swing = Mathf.Sin(gait) * Mathf.Lerp(2, 29, locomotion);
+            float swing = Mathf.Sin(gait) * Mathf.Lerp(1.2f, 25, locomotion);
             armLeft.localRotation = Quaternion.Euler(swing, 0, -3);
             armRight.localRotation = Quaternion.Euler(-swing, 0, 3);
             legLeft.localRotation = Quaternion.Euler(-swing, 0, 0);
             legRight.localRotation = Quaternion.Euler(swing, 0, 0);
-            model.localPosition = new Vector3(0, Mathf.Lerp(Mathf.Sin(gait) * .012f, Mathf.Abs(Mathf.Sin(gait)) * .035f, locomotion), 0);
-            model.localRotation = Quaternion.Euler(0, Mathf.Sin(gait) * 1.8f * locomotion, 0);
-            if (head) head.localRotation = Quaternion.Euler(Mathf.Lerp(Mathf.Sin(gait*.65f)*1.1f,-2,locomotion),Mathf.Sin(gait*.31f)*2,0);
+            model.localPosition = new Vector3(0, Mathf.Lerp(Mathf.Sin(gait) * .006f, Mathf.Abs(Mathf.Sin(gait)) * .025f, locomotion), 0);
+            model.localRotation = Quaternion.Euler(locomotion*1.5f, Mathf.Sin(gait) * 2.2f * locomotion, -turnWeight*(moving?4:1.5f));
+            if (head) head.localRotation = Quaternion.Euler(Mathf.Lerp(Mathf.Sin(gait*.65f)*1.1f,-2,locomotion),Mathf.Sin(gait*.31f)*2+turnWeight*9,turnWeight*1.5f);
             if (mouth) mouth.localScale = new Vector3(.13f,.025f,.02f);
             // A short eyelid motion, rather than constantly changing the whole facial expression.
             float blinkPhase = Mathf.Repeat(gait * .48f + Appearance.SkinIndex * .41f, 6.8f);
@@ -286,6 +303,49 @@ namespace Lumen.World
             {
                 pet.localPosition = new Vector3(1.1f, 0.5f + Mathf.Sin(gait * 0.8f) * 0.07f, -0.8f);
                 pet.localRotation = Quaternion.Euler(0, Mathf.Sin(gait * 0.4f) * 8, 0);
+            }
+            AdvanceEmote(dt, moving);
+            AdvanceCraftRig(dt);
+        }
+
+        private void AdvanceCraftRig(float dt)
+        {
+            if(!elbowLeft||!kneeLeft||!ankleLeft)return;
+            float blend=1-Mathf.Exp(-dt*15),beat=Mathf.Sin(gait);
+            float leftBend=-7-locomotion*(11+beat*5),rightBend=-7-locomotion*(11-beat*5),leftWrist=0,rightWrist=0,rightElbowRoll=0;
+            switch(ActiveEmote)
+            {
+                case "wave":rightBend=-14;break;
+                case "clap":leftBend=rightBend=-4;leftWrist=75;rightWrist=-75;break;
+                case "salute":rightBend=0;rightElbowRoll=100;rightWrist=-6;break;
+                case "point":rightBend=-8;rightWrist=-12;break;
+                case "heart":leftBend=rightBend=-38;leftWrist=20;rightWrist=-20;break;
+                case "laugh":leftBend=rightBend=-22;break;
+                case "think":rightBend=-37;leftBend=-15;break;
+                case "cheer":case "dance":leftBend=-26-Mathf.Sin(EmoteTime*6)*12;rightBend=-26+Mathf.Sin(EmoteTime*6)*12;break;
+            }
+            elbowLeft.localRotation=Quaternion.Slerp(elbowLeft.localRotation,Quaternion.Euler(leftBend,0,0),blend);
+            elbowRight.localRotation=Quaternion.Slerp(elbowRight.localRotation,Quaternion.Euler(rightBend,0,rightElbowRoll),blend);
+            float leftKnee=Mathf.Max(0,-beat)*34*locomotion,rightKnee=Mathf.Max(0,beat)*34*locomotion;
+            if(ActiveEmote=="dance"||ActiveEmote=="cheer")
+            {leftKnee+=Mathf.Max(0,Mathf.Sin(EmoteTime*6))*14;rightKnee+=Mathf.Max(0,-Mathf.Sin(EmoteTime*6))*14;}
+            kneeLeft.localRotation=Quaternion.Slerp(kneeLeft.localRotation,Quaternion.Euler(leftKnee,0,0),blend);
+            kneeRight.localRotation=Quaternion.Slerp(kneeRight.localRotation,Quaternion.Euler(rightKnee,0,0),blend);
+            handLeft.localRotation=Quaternion.Slerp(handLeft.localRotation,Quaternion.Euler(-3-locomotion*beat*3,leftWrist,locomotion*3),blend);
+            handRight.localRotation=Quaternion.Slerp(handRight.localRotation,Quaternion.Euler(-3+locomotion*beat*3,rightWrist,-locomotion*3),blend);
+            // Counter-rotate the shaped boots so their soles keep a clear ground plane while hips and knees carry the stride.
+            ankleLeft.localRotation=Quaternion.Inverse(model.localRotation*legLeft.localRotation*kneeLeft.localRotation);
+            ankleRight.localRotation=Quaternion.Inverse(model.localRotation*legRight.localRotation*kneeRight.localRotation);
+            if(ActiveEmote.Length==0&&soleLeft&&soleRight)
+            {
+                float contact=Mathf.Min(soleLeft.bounds.min.y,soleRight.bounds.min.y),floor=transform.position.y-.0025f;
+                model.position+=Vector3.up*Mathf.Clamp(floor-contact,-.16f,.16f);
+            }
+            if(jacket)jacket.localScale=new Vector3(.67f,.58f*(1+Mathf.Sin(craftClock*1.65f)*.004f),.36f*(1+Mathf.Sin(craftClock*1.65f)*.006f));
+            if(capeHem)
+            {
+                capeHem.parent.localRotation=Quaternion.Euler(2+locomotion*9,Mathf.Sin(craftClock)*1.2f,turnWeight*-3);
+                capeHem.localRotation=Quaternion.Euler(3+Mathf.Sin(craftClock*(2+locomotion*3))*(2+locomotion*6),0,Mathf.Sin(craftClock*1.3f)*1.5f);
             }
         }
 
@@ -326,7 +386,7 @@ namespace Lumen.World
                 var needle=AvatarFactory.Part("Compass needle",PrimitiveType.Cube,mentorProp,Vector3.up*.035f,new Vector3(.018f,.008f,.11f),ink);
                 needle.localRotation=Quaternion.Euler(0,28,0);
             }
-            if (role != 1) mentorProp.SetParent(armLeft,true);
+            if (role != 1) mentorProp.SetParent(handLeft,true);
         }
 
         public void TickMentor(float deltaTime, bool moving, AvatarGesture gesture, float phase, bool speaking = false)
@@ -379,6 +439,13 @@ namespace Lumen.World
             head.localRotation = Quaternion.Slerp(previousHead,head.localRotation,1-Mathf.Exp(-Mathf.Min(deltaTime,.1f)*8));
             if (!moving && mouth && (speaking || gesture == AvatarGesture.Explain))
                 mouth.localScale = new Vector3(.12f,.025f+Mathf.Max(0,Mathf.Sin(phase*11))*.018f,.02f);
+            if(!moving&&elbowLeft)
+            {
+                float left=gesture==AvatarGesture.Read?-33:gesture==AvatarGesture.Encourage?-25:-9;
+                float right=gesture==AvatarGesture.Read?-33:gesture==AvatarGesture.Think?-37:gesture==AvatarGesture.Encourage?-25:gesture==AvatarGesture.Explain?-18:-10;
+                elbowLeft.localRotation=Quaternion.Slerp(elbowLeft.localRotation,Quaternion.Euler(left,0,0),blend);
+                elbowRight.localRotation=Quaternion.Slerp(elbowRight.localRotation,Quaternion.Euler(right,0,0),blend);
+            }
         }
 
         public void SetVisible(bool show)

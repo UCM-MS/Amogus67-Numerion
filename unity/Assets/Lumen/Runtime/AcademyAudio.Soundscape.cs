@@ -63,7 +63,10 @@ namespace Lumen.Runtime
         {
             if(!effects||effects.volume<=0||AudioListener.volume<=0)return;
             if((cue&BattleVisualCue.Strike)!=0)ScheduleBattle(battleWhoosh,0,.18f,side);
-            if((cue&BattleVisualCue.Hit)!=0)ScheduleBattle(battleImpact,.26f,.25f,side);
+            // The presentation owner dispatches strike/hit at release/contact, including non-3D mobile views.
+            // Do not add a second DSP delay: it would drift during a frozen presentation or modal rebuild.
+            if((cue&BattleVisualCue.Hit)!=0)ScheduleBattle(battleImpact,0,.25f,side);
+            else if((cue&BattleVisualCue.ShieldBlock)!=0)ScheduleBattle(battleGuard,0,.40f,side);
             if((cue&(BattleVisualCue.Heal|BattleVisualCue.Focus))!=0)ScheduleBattle(battleHeal,0,.6f,side);
             else if((cue&BattleVisualCue.Guard)!=0)ScheduleBattle(battleGuard,0,.65f,side);
         }

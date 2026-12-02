@@ -16,7 +16,7 @@ namespace Lumen.World
             {Id=id;Name=name;Role=role;Welcome=welcome;Home=home;GestureRole=gesture;Appearance=appearance;Lines=lines;}
         }
         public static readonly Resident[] All={
-            new Resident("npc-nela","Nela","OPATROVATEĽKA SPOLOČNÍKOV","Každý spoločník má svoj vlastný rytmus.",new Vector3(11.6f,.05f,5),2,
+            new Resident("npc-nela","Nela","OPATROVATEĽKA SPOLOČNÍKOV","Každý spoločník má svoj vlastný rytmus.",new Vector3(11.6f,.30f,5),2,
                 new AvatarAppearance{ColorIndex=3,SkinIndex=2,Hair=2,Hat=0,Backpack=1},
                 new[]{"Keď si oddýchneš, tvoj pet preskúma okolie. Skús sa s ním pohrať.","Spoločný čas nájdeš v zbierke petov alebo na klávese P.","Petom prospieva pestrý tím. Každý sa vyzná v inej matematike.","Pohladenie je zadarmo. Výbavu a skúsenosti získavate učením."}),
             new Resident("npc-klara","Klára","SPRÁVKYŇA KNIŽNICE","Vedomosti rastú, keď si ich vyskúšaš.",new Vector3(-12.8f,.05f,-4.5f),1,

@@ -10,6 +10,7 @@ namespace Lumen.Runtime
         private static readonly double[] Notes = { 440, 554.365, 659.255, 880, 659.255, 554.365, 493.883, 659.255 };
         private AudioClip ambience, click, correct, incorrect;
         private AudioClip stoneLeft, stoneRight, grassLeft, grassRight;
+        private AudioClip[] gestureSounds;
         private readonly RaycastHit[] groundHits = new RaycastHit[8];
         private AcademyFootstepCadence footsteps;
         private bool rightFoot;
@@ -31,12 +32,20 @@ namespace Lumen.Runtime
             stoneRight = Footstep("Numerion / stone right", false, 1);
             grassLeft = Footstep("Numerion / meadow left", true, 0);
             grassRight = Footstep("Numerion / meadow right", true, 1);
+            gestureSounds = new AudioClip[LumenEmotes.Ids.Length];
+            for (int i = 0; i < gestureSounds.Length; i++) gestureSounds[i] = Resources.Load<AudioClip>("Audio/emote-" + LumenEmotes.Ids[i]);
             InitializeSoundscape(options);
             music.clip = ambience; Apply(options); music.Play();
         }
         public void Apply(GameOptions options) { AudioListener.volume = options.MasterVolume; if (music) music.volume = options.MusicVolume; if (effects) effects.volume = options.EffectsVolume; ApplySoundscape(options); }
         public void Click() { if (effects && click) effects.PlayOneShot(click, .25f); }
         public void Answer(bool success) { if (effects) effects.PlayOneShot(success ? correct : incorrect, .4f); }
+        public void PlayEmote(string id)
+        {
+            if (!effects || effects.volume <= 0 || AudioListener.volume <= 0 || gestureSounds == null) return;
+            int index = Array.IndexOf(LumenEmotes.Ids, id);
+            if (index >= 0 && gestureSounds[index]) effects.PlayOneShot(gestureSounds[index], .40f);
+        }
 
         /// <summary>One local player's real ground travel; shared room peers do not generate extra footsteps.</summary>
         public void TickWorld(Vector3 position, bool canMove, float dt)
