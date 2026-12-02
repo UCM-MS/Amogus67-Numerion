@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace Lumen.World
 {
+    public enum AvatarGesture { None, Wave, Explain, Read, Think, Point, Encourage }
+
     [Serializable]
     public sealed class AvatarAppearance
     {
@@ -34,9 +36,14 @@ namespace Lumen.World
         {
             if (!Meshes.TryGetValue(type, out var mesh))
             {
-                var sample = GameObject.CreatePrimitive(type); sample.SetActive(false);
-                mesh = sample.GetComponent<MeshFilter>().sharedMesh;
-                UnityEngine.Object.Destroy(sample); Meshes[type] = mesh;
+                if (type == PrimitiveType.Cube) mesh = ExplorerCraftMesh.SoftBox;
+                else
+                {
+                    var sample = GameObject.CreatePrimitive(type); sample.SetActive(false);
+                    mesh = sample.GetComponent<MeshFilter>().sharedMesh;
+                    if (Application.isPlaying) UnityEngine.Object.Destroy(sample); else UnityEngine.Object.DestroyImmediate(sample);
+                }
+                Meshes[type] = mesh;
             }
             var obj = new GameObject(name);
             obj.transform.SetParent(parent, false); obj.transform.localPosition = position; obj.transform.localScale = scale;
@@ -53,9 +60,15 @@ namespace Lumen.World
         public string PlayerName { get; private set; }
         private Transform model;
         private Transform armLeft, armRight, legLeft, legRight, head;
+        private readonly Transform[] eyes = new Transform[2];
+        private readonly Transform[] glints = new Transform[2];
+        private readonly Transform[] brows = new Transform[2];
+        private Transform mouth;
+        private Transform mentorProp;
+        private int mentorRole = -1;
         private Transform pet;
         private TextMesh label;
-        private float gait;
+        private float gait, locomotion;
         private bool visible = true;
         private bool nameVisible = true;
 
@@ -82,9 +95,12 @@ namespace Lumen.World
         public void ApplyAppearance(AvatarAppearance appearance)
         {
             Appearance = (appearance ?? new AvatarAppearance()).Copy();
-            if (model) { model.gameObject.SetActive(false); Destroy(model.gameObject); }
-            if (pet) { pet.gameObject.SetActive(false); Destroy(pet.gameObject); }
+            if (model) { model.gameObject.SetActive(false); if (Application.isPlaying) Destroy(model.gameObject); else DestroyImmediate(model.gameObject); }
+            if (pet) { pet.gameObject.SetActive(false); if (Application.isPlaying) Destroy(pet.gameObject); else DestroyImmediate(pet.gameObject); }
             var group = new GameObject("Customizable explorer"); group.transform.SetParent(transform, false); model = group.transform;
+            mentorProp = null;
+            mentorRole = -1;
+            locomotion = 0;
             Color outfit = LumenMaterials.OutfitColors[LumenMaterials.Wrap(Appearance.ColorIndex, LumenMaterials.OutfitColors.Length)];
             Color skin = LumenMaterials.SkinColors[LumenMaterials.Wrap(Appearance.SkinIndex, LumenMaterials.SkinColors.Length)];
             Color dark = new Color(0.17f, 0.22f, 0.32f);
@@ -93,13 +109,19 @@ namespace Lumen.World
             AvatarFactory.Part("Explorer jacket", PrimitiveType.Cube, model, new Vector3(0, 1, 0), new Vector3(0.67f, 0.58f, 0.36f), outfit);
             AvatarFactory.Part("Jacket zip", PrimitiveType.Cube, model, new Vector3(0, 1, 0.19f), new Vector3(0.025f, 0.55f, 0.02f), pale);
             AvatarFactory.Part("Academy badge", PrimitiveType.Sphere, model, new Vector3(-0.19f, 1.15f, 0.2f), Vector3.one * 0.1f, new Color(0.97f, 0.81f, 0.35f), 0.7f);
-            head = AvatarFactory.Part("Face", PrimitiveType.Sphere, model, new Vector3(0, 1.52f, 0), new Vector3(0.58f, 0.58f, 0.53f), skin);
+            head = new GameObject("Expressive head pivot").transform; head.SetParent(model, false); head.localPosition = new Vector3(0, 1.52f, 0);
+            FacePart("Face", PrimitiveType.Sphere, new Vector3(0, 1.52f, 0), new Vector3(0.58f, 0.58f, 0.53f), skin);
             for (int side = -1; side <= 1; side += 2)
             {
-                AvatarFactory.Part("Eye", PrimitiveType.Sphere, model, new Vector3(side * 0.12f, 1.56f, 0.247f), new Vector3(0.055f, 0.07f, 0.035f), dark);
-                AvatarFactory.Part("Eye glint", PrimitiveType.Sphere, model, new Vector3(side * 0.12f - 0.008f, 1.575f, 0.265f), Vector3.one * 0.019f, pale);
+                int index = side < 0 ? 0 : 1;
+                eyes[index] = FacePart("Eye", PrimitiveType.Sphere, new Vector3(side * 0.12f, 1.56f, 0.247f), new Vector3(0.055f, 0.07f, 0.035f), dark);
+                glints[index] = FacePart("Eye glint", PrimitiveType.Sphere, new Vector3(side * 0.12f - 0.008f, 1.575f, 0.265f), Vector3.one * 0.019f, pale);
+                FacePart("Ear", PrimitiveType.Sphere, new Vector3(side * .285f, 1.51f, -.005f), new Vector3(.085f,.14f,.085f), skin);
+                var brow = FacePart("Eyebrow", PrimitiveType.Cube, new Vector3(side * .12f,1.64f,.235f), new Vector3(.083f,.021f,.025f), hair);
+                brow.localRotation = Quaternion.Euler(0,0,-side*7);
+                brows[index] = brow;
             }
-            AvatarFactory.Part("Smile", PrimitiveType.Cube, model, new Vector3(0, 1.405f, 0.255f), new Vector3(0.13f, 0.025f, 0.02f), dark);
+            mouth = FacePart("Smile", PrimitiveType.Cube, new Vector3(0, 1.405f, 0.255f), new Vector3(0.13f, 0.025f, 0.02f), dark);
             armLeft = Limb("Left arm", new Vector3(-0.42f, 1.2f, 0), new Vector3(0.21f, 0.49f, 0.24f), outfit);
             armRight = Limb("Right arm", new Vector3(0.42f, 1.2f, 0), new Vector3(0.21f, 0.49f, 0.24f), outfit);
             AvatarFactory.Part("Left hand", PrimitiveType.Sphere, armLeft, new Vector3(0, -0.52f, 0), new Vector3(0.19f, 0.19f, 0.19f), skin);
@@ -108,6 +130,7 @@ namespace Lumen.World
             legRight = Limb("Right leg", new Vector3(0.18f, 0.72f, 0), new Vector3(0.26f, 0.57f, 0.28f), dark);
             AvatarFactory.Part("Left shoe", PrimitiveType.Cube, legLeft, new Vector3(0, -0.63f, 0.07f), new Vector3(0.29f, 0.17f, 0.42f), pale);
             AvatarFactory.Part("Right shoe", PrimitiveType.Cube, legRight, new Vector3(0, -0.63f, 0.07f), new Vector3(0.29f, 0.17f, 0.42f), pale);
+            BuildGarmentCraft(outfit, pale, dark);
             BuildHair(hair);
             BuildHat(outfit, pale);
             BuildBackpack(outfit, dark);
@@ -122,25 +145,44 @@ namespace Lumen.World
             return pivot;
         }
 
+        private Transform FacePart(string name, PrimitiveType type, Vector3 position, Vector3 size, Color color, float metallic = 0)
+        { return AvatarFactory.Part(name, type, head, position - Vector3.up * 1.52f, size, color, metallic); }
+
+        private void BuildGarmentCraft(Color outfit, Color pale, Color dark)
+        {
+            Color seam = Color.Lerp(outfit, dark, .35f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var collar = AvatarFactory.Part("Folded field-jacket collar", PrimitiveType.Cube, model,
+                    new Vector3(side * .105f, 1.29f,.17f),new Vector3(.16f,.12f,.08f),pale);
+                collar.localRotation=Quaternion.Euler(15,0,side*22);
+                AvatarFactory.Part("Jacket stitched pocket",PrimitiveType.Cube,model,new Vector3(side*.215f,.89f,.19f),new Vector3(.17f,.13f,.025f),seam);
+                AvatarFactory.Part("Pocket flap",PrimitiveType.Cube,model,new Vector3(side*.215f,.965f,.21f),new Vector3(.18f,.035f,.025f),outfit);
+            }
+            AvatarFactory.Part("Jacket lower hem",PrimitiveType.Cube,model,new Vector3(0,.725f,0),new Vector3(.67f,.045f,.37f),seam);
+            AvatarFactory.Part("Left boot sole",PrimitiveType.Cube,legLeft,new Vector3(0,-.705f,.07f),new Vector3(.30f,.035f,.43f),dark);
+            AvatarFactory.Part("Right boot sole",PrimitiveType.Cube,legRight,new Vector3(0,-.705f,.07f),new Vector3(.30f,.035f,.43f),dark);
+        }
+
         private void BuildHair(Color hairColor)
         {
             int style = LumenMaterials.Wrap(Appearance.Hair, 4);
             if (style == 3) return;
-            AvatarFactory.Part("Hair cap", PrimitiveType.Sphere, model, new Vector3(0, 1.75f, -0.035f), new Vector3(0.61f, 0.25f, 0.55f), hairColor);
+            FacePart("Hair cap", PrimitiveType.Sphere, new Vector3(0, 1.75f, -0.035f), new Vector3(0.61f, 0.25f, 0.55f), hairColor);
             if (style == 1)
             {
                 for (int i = -1; i <= 1; i++)
                 {
-                    var tuft = AvatarFactory.Part("Playful hair tuft", PrimitiveType.Cube, model, new Vector3(i * 0.15f, 1.86f, 0), new Vector3(0.14f, 0.25f, 0.22f), hairColor);
+                    var tuft = FacePart("Playful hair tuft", PrimitiveType.Cube, new Vector3(i * 0.15f, 1.86f, 0), new Vector3(0.14f, 0.25f, 0.22f), hairColor);
                     tuft.localRotation = Quaternion.Euler(0, 0, i * 18);
                 }
             }
             else if (style == 2)
             {
-                AvatarFactory.Part("Long hair", PrimitiveType.Sphere, model, new Vector3(0, 1.45f, -0.23f), new Vector3(0.64f, 0.7f, 0.3f), hairColor);
-                AvatarFactory.Part("Hair bun", PrimitiveType.Sphere, model, new Vector3(0, 1.89f, -0.12f), Vector3.one * 0.32f, hairColor);
+                FacePart("Long hair", PrimitiveType.Sphere, new Vector3(0, 1.45f, -0.23f), new Vector3(0.64f, 0.7f, 0.3f), hairColor);
+                FacePart("Hair bun", PrimitiveType.Sphere, new Vector3(0, 1.89f, -0.12f), Vector3.one * 0.32f, hairColor);
             }
-            else AvatarFactory.Part("Side fringe", PrimitiveType.Cube, model, new Vector3(-0.15f, 1.69f, 0.23f), new Vector3(0.24f, 0.2f, 0.13f), hairColor);
+            else FacePart("Side fringe", PrimitiveType.Cube, new Vector3(-0.15f, 1.69f, 0.23f), new Vector3(0.24f, 0.2f, 0.13f), hairColor);
         }
 
         private void BuildHat(Color outfit, Color pale)
@@ -148,20 +190,20 @@ namespace Lumen.World
             switch (LumenMaterials.Wrap(Appearance.Hat, 4))
             {
                 case 1:
-                    AvatarFactory.Part("Explorer cap", PrimitiveType.Sphere, model, new Vector3(0, 1.8f, 0), new Vector3(0.69f, 0.24f, 0.66f), outfit);
-                    AvatarFactory.Part("Cap visor", PrimitiveType.Cube, model, new Vector3(0, 1.77f, 0.3f), new Vector3(0.56f, 0.055f, 0.34f), outfit);
+                    FacePart("Explorer cap", PrimitiveType.Sphere, new Vector3(0, 1.8f, 0), new Vector3(0.69f, 0.24f, 0.66f), outfit);
+                    FacePart("Cap visor", PrimitiveType.Cube, new Vector3(0, 1.77f, 0.3f), new Vector3(0.56f, 0.055f, 0.34f), outfit);
                     break;
                 case 2:
-                    AvatarFactory.Part("Academy hat brim", PrimitiveType.Cylinder, model, new Vector3(0, 1.85f, 0), new Vector3(0.85f, 0.04f, 0.85f), outfit);
-                    AvatarFactory.Part("Academy hat", PrimitiveType.Cylinder, model, new Vector3(0, 2, 0), new Vector3(0.55f, 0.18f, 0.55f), outfit);
-                    AvatarFactory.Part("Hat band", PrimitiveType.Cylinder, model, new Vector3(0, 1.91f, 0), new Vector3(0.57f, 0.035f, 0.57f), pale);
+                    FacePart("Academy hat brim", PrimitiveType.Cylinder, new Vector3(0, 1.85f, 0), new Vector3(0.85f, 0.04f, 0.85f), outfit);
+                    FacePart("Academy hat", PrimitiveType.Cylinder, new Vector3(0, 2, 0), new Vector3(0.55f, 0.18f, 0.55f), outfit);
+                    FacePart("Hat band", PrimitiveType.Cylinder, new Vector3(0, 1.91f, 0), new Vector3(0.57f, 0.035f, 0.57f), pale);
                     break;
                 case 3:
-                    AvatarFactory.Part("Achievement crown", PrimitiveType.Cylinder, model, new Vector3(0, 1.84f, 0), new Vector3(0.64f, 0.07f, 0.64f), new Color(0.97f, 0.8f, 0.3f), 0.6f);
+                    FacePart("Achievement crown", PrimitiveType.Cylinder, new Vector3(0, 1.84f, 0), new Vector3(0.64f, 0.07f, 0.64f), new Color(0.97f, 0.8f, 0.3f), 0.6f);
                     for (int point = 0; point < 5; point++)
                     {
                         float a = point * Mathf.PI * 2 / 5;
-                        AvatarFactory.Part("Crown point", PrimitiveType.Cube, model, new Vector3(Mathf.Cos(a) * 0.25f, 1.98f, Mathf.Sin(a) * 0.25f), new Vector3(0.1f, 0.23f, 0.1f), new Color(0.97f, 0.8f, 0.3f), 0.6f);
+                        FacePart("Crown point", PrimitiveType.Cube, new Vector3(Mathf.Cos(a) * 0.25f, 1.98f, Mathf.Sin(a) * 0.25f), new Vector3(0.1f, 0.23f, 0.1f), new Color(0.97f, 0.8f, 0.3f), 0.6f);
                     }
                     break;
             }
@@ -171,6 +213,8 @@ namespace Lumen.World
         {
             int style = LumenMaterials.Wrap(Appearance.Backpack, 4);
             if (style == 0) return;
+            for (int side = -1; side <= 1; side += 2)
+                AvatarFactory.Part("Woven pack shoulder strap",PrimitiveType.Cube,model,new Vector3(side*.245f,1.02f,.192f),new Vector3(.06f,.56f,.028f),Color.Lerp(outfit,dark,.55f));
             if (style == 2)
                 AvatarFactory.Part("Explorer cape", PrimitiveType.Cube, model, new Vector3(0, 0.85f, -0.27f), new Vector3(0.67f, 0.84f, 0.045f), outfit);
             else
@@ -192,18 +236,125 @@ namespace Lumen.World
         public void Tick(float deltaTime, bool moving)
         {
             if (!model || WorldAnimation.Frozen) return;
-            gait += deltaTime * (moving ? 9 : 1.8f);
-            float swing = moving ? Mathf.Sin(gait) * 29 : Mathf.Sin(gait) * 2;
+            if (!float.IsFinite(deltaTime) || deltaTime <= 0) return;
+            float dt = Mathf.Min(deltaTime,.1f);
+            locomotion = Mathf.MoveTowards(locomotion, moving ? 1 : 0, dt * 6);
+            gait += dt * Mathf.Lerp(1.8f, 9, locomotion);
+            float swing = Mathf.Sin(gait) * Mathf.Lerp(2, 29, locomotion);
             armLeft.localRotation = Quaternion.Euler(swing, 0, -3);
             armRight.localRotation = Quaternion.Euler(-swing, 0, 3);
             legLeft.localRotation = Quaternion.Euler(-swing, 0, 0);
             legRight.localRotation = Quaternion.Euler(swing, 0, 0);
-            model.localPosition = new Vector3(0, moving ? Mathf.Abs(Mathf.Sin(gait)) * 0.035f : Mathf.Sin(gait) * 0.012f, 0);
+            model.localPosition = new Vector3(0, Mathf.Lerp(Mathf.Sin(gait) * .012f, Mathf.Abs(Mathf.Sin(gait)) * .035f, locomotion), 0);
+            model.localRotation = Quaternion.Euler(0, Mathf.Sin(gait) * 1.8f * locomotion, 0);
+            if (head) head.localRotation = Quaternion.Euler(Mathf.Lerp(Mathf.Sin(gait*.65f)*1.1f,-2,locomotion),Mathf.Sin(gait*.31f)*2,0);
+            if (mouth) mouth.localScale = new Vector3(.13f,.025f,.02f);
+            // A short eyelid motion, rather than constantly changing the whole facial expression.
+            float blinkPhase = Mathf.Repeat(gait * .48f + Appearance.SkinIndex * .41f, 6.8f);
+            float open = blinkPhase < .16f ? Mathf.Abs(blinkPhase-.08f)/.08f : 1;
+            for (int i=0;i<eyes.Length;i++)
+            {
+                if (eyes[i]) eyes[i].localScale = new Vector3(.055f, .07f * Mathf.Max(.06f,open), .035f);
+                if (glints[i]) glints[i].localScale = Vector3.one * (.019f * Mathf.Max(.06f,open));
+                if (brows[i]) brows[i].localRotation = Quaternion.Euler(0,0,i == 0 ? 7 : -7);
+            }
             if (pet)
             {
                 pet.localPosition = new Vector3(1.1f, 0.5f + Mathf.Sin(gait * 0.8f) * 0.07f, -0.8f);
                 pet.localRotation = Quaternion.Euler(0, Mathf.Sin(gait * 0.4f) * 8, 0);
             }
+        }
+
+        /// <summary>Small role props are created only for mentors and their dialogue portraits.</summary>
+        public void ConfigureMentor(int role)
+        {
+            if (!model || mentorProp) return;
+            mentorRole = Mathf.Clamp(role,0,2);
+            mentorProp = new GameObject(role == 1 ? "Tobi / open field textbook" : role == 2 ? "Ema / arena tactics folio" : "Mira / explorer compass").transform;
+            mentorProp.SetParent(model,false);
+            Color brass = new Color(.72f,.56f,.29f), paper = new Color(.90f,.86f,.72f), ink = new Color(.18f,.27f,.29f);
+            if (role == 1)
+            {
+                mentorProp.localPosition = new Vector3(0,1.14f,.40f); mentorProp.localRotation=Quaternion.Euler(18,0,0);
+                for (int side=-1;side<=1;side+=2)
+                {
+                    var cover=AvatarFactory.Part("Cloth-bound textbook cover",PrimitiveType.Cube,mentorProp,new Vector3(side*.15f,-.025f,0),new Vector3(.29f,.038f,.30f),ink);
+                    cover.localRotation=Quaternion.Euler(0,0,side*9);
+                    var pages=AvatarFactory.Part("Ivory paper pages",PrimitiveType.Cube,mentorProp,new Vector3(side*.14f,.014f,0),new Vector3(.26f,.035f,.275f),paper);
+                    pages.localRotation=cover.localRotation;
+                    for(int line=0;line<3;line++)
+                        AvatarFactory.Part("Fine ruled explanation",PrimitiveType.Cube,mentorProp,new Vector3(side*.14f,.042f,-.07f+line*.055f),new Vector3(.15f,.004f,.008f),new Color(.49f,.49f,.42f));
+                }
+                AvatarFactory.Part("Book spine",PrimitiveType.Cube,mentorProp,Vector3.down*.03f,new Vector3(.027f,.05f,.31f),brass);
+            }
+            else if (role == 2)
+            {
+                mentorProp.localPosition = new Vector3(-.43f,.83f,.20f); mentorProp.localRotation=Quaternion.Euler(-15,0,-8);
+                AvatarFactory.Part("Leather tactics folio",PrimitiveType.Cube,mentorProp,Vector3.zero,new Vector3(.27f,.35f,.055f),ink);
+                AvatarFactory.Part("Paper insert",PrimitiveType.Cube,mentorProp,new Vector3(0,.015f,.034f),new Vector3(.22f,.29f,.008f),paper);
+                AvatarFactory.Part("Folio brass clasp",PrimitiveType.Cube,mentorProp,new Vector3(0,.17f,.045f),new Vector3(.10f,.045f,.02f),brass,.45f);
+            }
+            else
+            {
+                mentorProp.localPosition=new Vector3(-.39f,.79f,.13f); mentorProp.localRotation=Quaternion.Euler(25,0,0);
+                AvatarFactory.Part("Compass brass rim",PrimitiveType.Cylinder,mentorProp,Vector3.zero,new Vector3(.19f,.025f,.19f),brass,.55f);
+                AvatarFactory.Part("Compass face",PrimitiveType.Cylinder,mentorProp,Vector3.up*.027f,new Vector3(.15f,.004f,.15f),paper);
+                var needle=AvatarFactory.Part("Compass needle",PrimitiveType.Cube,mentorProp,Vector3.up*.035f,new Vector3(.018f,.008f,.11f),ink);
+                needle.localRotation=Quaternion.Euler(0,28,0);
+            }
+            if (role != 1) mentorProp.SetParent(armLeft,true);
+        }
+
+        public void TickMentor(float deltaTime, bool moving, AvatarGesture gesture, float phase, bool speaking = false)
+        {
+            if (!model || WorldAnimation.Frozen || !float.IsFinite(phase) || !float.IsFinite(deltaTime) || deltaTime <= 0) return;
+            Quaternion previousLeft = armLeft.localRotation, previousRight = armRight.localRotation, previousHead = head.localRotation;
+            Tick(deltaTime,moving);
+            if (mentorProp) mentorProp.gameObject.SetActive(!moving && gesture != AvatarGesture.Wave && (mentorRole != 1 || gesture == AvatarGesture.Read));
+            float beat = Mathf.Sin(phase*2.8f);
+            if (!moving && gesture == AvatarGesture.Wave)
+            {
+                armRight.localRotation=Quaternion.Euler(-14,5,150+Mathf.Sin(phase*8)*13);
+                head.localRotation=Quaternion.Euler(0,-5,Mathf.Sin(phase*2)*3);
+            }
+            else if (!moving && gesture == AvatarGesture.Read)
+            {
+                armLeft.localRotation=Quaternion.Euler(-62,-12,-18);
+                armRight.localRotation=Quaternion.Euler(-62,12,18);
+                head.localRotation=Quaternion.Euler((speaking ? 6 : 13)+beat*1.2f,Mathf.Sin(phase*.5f)*3,0);
+            }
+            else if (!moving && gesture == AvatarGesture.Think)
+            {
+                armRight.localRotation=Quaternion.Euler(-125,16,14);
+                armLeft.localRotation=Quaternion.Euler(-28,-12,-12);
+                head.localRotation=Quaternion.Euler(-3,7,4);
+                if (brows[1]) brows[1].localRotation=Quaternion.Euler(0,0,4);
+            }
+            else if (!moving && gesture == AvatarGesture.Explain)
+            {
+                armRight.localRotation=Quaternion.Euler(-48+beat*8,-14,-30+beat*6);
+                armLeft.localRotation=Quaternion.Euler(-15,0,-8);
+                head.localRotation=Quaternion.Euler(beat*2.3f,Mathf.Sin(phase*.7f)*4,0);
+            }
+            else if (!moving && gesture == AvatarGesture.Point)
+            {
+                armRight.localRotation=Quaternion.Euler(-76,-12,28+beat*4);
+                armLeft.localRotation=Quaternion.Euler(-12,0,-10);
+                head.localRotation=Quaternion.Euler(-2,Mathf.Sin(phase*.6f)*5,-2);
+            }
+            else if (!moving && gesture == AvatarGesture.Encourage)
+            {
+                armLeft.localRotation=Quaternion.Euler(-50+beat*4,-8,-32);
+                armRight.localRotation=Quaternion.Euler(-58+beat*4,8,32);
+                head.localRotation=Quaternion.Euler(Mathf.Sin(phase*1.7f)*3,0,0);
+            }
+            // Poses blend through the previous rig instead of snapping between walk, book and welcome.
+            float blend = 1 - Mathf.Exp(-Mathf.Min(deltaTime,.1f) * 12);
+            armLeft.localRotation = Quaternion.Slerp(previousLeft,armLeft.localRotation,blend);
+            armRight.localRotation = Quaternion.Slerp(previousRight,armRight.localRotation,blend);
+            head.localRotation = Quaternion.Slerp(previousHead,head.localRotation,1-Mathf.Exp(-Mathf.Min(deltaTime,.1f)*8));
+            if (!moving && mouth && (speaking || gesture == AvatarGesture.Explain))
+                mouth.localScale = new Vector3(.12f,.025f+Mathf.Max(0,Mathf.Sin(phase*11))*.018f,.02f);
         }
 
         public void SetVisible(bool show)
