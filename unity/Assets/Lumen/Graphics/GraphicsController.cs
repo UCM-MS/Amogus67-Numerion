@@ -63,8 +63,8 @@ namespace Lumen.Graphics
             environment.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
             var sky = profile.Add<GradientSky>(true);
             sky.top.Override(new Color(0.22f, 0.49f, 0.72f));
-            sky.middle.Override(new Color(0.61f, 0.8f, 0.87f));
-            sky.bottom.Override(new Color(0.87f, 0.86f, 0.79f));
+            sky.middle.Override(new Color(0.63f, 0.79f, 0.85f));
+            sky.bottom.Override(new Color(0.87f, 0.84f, 0.75f));
             sky.gradientDiffusion.Override(1.3f);
             sky.skyIntensityMode.Override(SkyIntensityMode.Lux);
             sky.desiredLuxValue.Override(18000);
@@ -122,7 +122,7 @@ namespace Lumen.Graphics
             lightObject.transform.rotation = Quaternion.Euler(43, -32, 0);
             sun = lightObject.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1, 0.94f, 0.82f);
+            sun.color = new Color(1, 0.92f, 0.80f);
             sun.lightUnit = LightUnit.Lux;
             sun.intensity = 55000;
             sun.shadows = LightShadows.Soft;

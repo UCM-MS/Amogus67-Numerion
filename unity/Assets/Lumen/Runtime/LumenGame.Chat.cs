@@ -11,6 +11,31 @@ namespace Lumen.Runtime
         private string emoteRoom = "";
         private long emoteCursor;
         private bool emoteHistoryPrimed;
+        private float nextLocalEmote;
+
+        public void PerformEmote(string id)
+        {
+            if (!LumenEmotes.IsValid(id) || PhotoMode || Time.unscaledTime < nextLocalEmote) return;
+            if (VR != null && VR.OwnsCamera) { Notify("Gestá si môžeš pozrieť pri hraní na obrazovke."); return; }
+            if (SharedConnected)
+            {
+                if (Online.ChatSending || ChatMuted) return;
+                Online.SendEmote(id); nextLocalEmote = Time.unscaledTime + 3;
+            }
+            else
+            {
+                Transform actor = Connected ? Session.LocalPlayer.transform : offline ? offline.transform : null;
+                if (!actor) return;
+                PresentAvatarEmote(actor, id, true); nextLocalEmote = Time.unscaledTime + 3;
+            }
+            Hud?.CloseModal();
+        }
+        private void PresentAvatarEmote(Transform actor, string id, bool local)
+        {
+            LumenEmoteBubble.Show(actor, id, Save.Options.ReduceMotion);
+            if (!Save.Options.ReduceMotion) actor.GetComponentInChildren<AvatarVisual>()?.PlayEmote(id);
+            if (local) Audio?.PlayEmote(id);
+        }
 
         public void SetChatMuted(bool muted)
         {
@@ -53,7 +78,7 @@ namespace Lumen.Runtime
                         actor = Connected ? Session.LocalPlayer.transform : offline != null ? offline.transform : null;
                     else if (sharedAvatars.TryGetValue(message.authorId, out var avatar) && avatar)
                         actor = avatar.transform;
-                    if (actor) LumenEmoteBubble.Show(actor, message.emoteId, Save.Options.ReduceMotion);
+                    if (actor) PresentAvatarEmote(actor, message.emoteId, message.authorId == Online.IdentityId);
                 }
                 else if (!string.IsNullOrEmpty(message.text) && message.authorId != Online.IdentityId)
                     notification = message;

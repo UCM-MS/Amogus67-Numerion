@@ -244,9 +244,115 @@ internal static class Program
         Console.WriteLine("Exported " + vectors.Count + " server conformance vectors: " + Path.GetFullPath(path));
     }
 
+    private static void OfflineTrainers()
+    {
+        var owned = new CompanionCollection { Owned = new[] { "ember", "bolt", "astra" }
+            .Select(id => new CompanionProgress { SpeciesId = id, Nickname = "Test " + id }).ToList(), EquippedId = "ember" };
+        var catalog = ContentCatalog.CreateDefault(); var learning = new LearningService(catalog); int matches = 0, localRounds = 0;
+        foreach (var trainer in OfflineTrainerRules.Trainers)
+        for (int grade = 7; grade <= 9; grade++)
+        foreach (Subject topic in Enum.GetValues(typeof(Subject)))
+        {
+            var state = OfflineTrainerRules.Create(owned, trainer.Id, grade, topic, "harness-" + matches, grade + (int)topic);
+            var profile = new PlayerProfile { Grade = grade };
+            Check(state != null && state.IsPractice && state.Teams[1].Name == trainer.Name, "named offline trainer created without a server");
+            while (!state.Complete)
+            {
+                int round = state.Round; var before = OfflineTrainerRules.Choose(state); var left = PetBattleRules.ChooseAi(state, 0);
+                Check(before != null && PetBattleRules.CanUse(state, 1, before.Kind, before.TargetSlot), "offline trainer always chooses a legal move");
+                if (PetBattleRules.RequiresAnswer(left.Kind))
+                {
+                    var question = learning.BeginQuestion(profile, topic, DateTime.UtcNow, true);
+                    Check(question != null && question.Grade == grade && question.Subject == topic, "offline selected grade/topic produces a real math question");
+                    var answer = learning.SubmitAnswer(profile, question.Id, round % 4 == 0 ? (question.CorrectOption + 1) % 4 : question.CorrectOption, DateTime.UtcNow);
+                    Check(answer.Accepted, "local learning service accepts the actual answer"); left.Correct = answer.Correct; left.Topic = (int)topic;
+                }
+                Check(PetBattleRules.Submit(state, 0, round, left).Accepted, "offline player action committed");
+                var right = OfflineTrainerRules.Choose(state);
+                Check(before.Kind == right.Kind && before.TargetSlot == right.TargetSlot && before.Correct == right.Correct, "trainer policy never reads the committed player action");
+                Check(PetBattleRules.Submit(state, 1, round, right).RoundResolved, "offline round resolves through unchanged core rules");
+                state = JsonSerializer.Deserialize<PetBattleState>(JsonSerializer.Serialize(state, Wire), Wire);
+                Check(OfflineTrainerRules.TryRead(state, out var read, out int savedGrade, out var savedTopic)
+                    && read.Id == trainer.Id && savedGrade == grade && savedTopic == topic, "trainer context survives existing battle serialization");
+                localRounds++;
+            }
+            Check(state.RoundsResolved <= PetBattleRules.MaxRounds, "offline match terminates");
+            var reward = PetBattleRules.ClaimVictory(state, 0);
+            Check(reward.Claimed == (state.Winner == 0 && state.CorrectAnswers[0] > 0), "offline rewards require correct math and victory");
+            Check(!PetBattleRules.ClaimVictory(state, 0).Claimed, "offline victory reward cannot be claimed twice");
+            matches++;
+        }
+        Console.WriteLine("Offline trainers: " + matches + " complete 3-pet matches / " + localRounds + " local rounds across grades7–9 and all6topics.");
+    }
+
+    private static void OfflineJourney()
+    {
+        Check(OfflineJourneyRules.Stages.Count == 6 && OfflineJourneyRules.Stages.Select(s => s.Topic).Distinct().Count() == 6,
+            "journey covers each of the six actual math topics exactly once");
+        var catalog = ContentCatalog.CreateDefault(); var learning = new LearningService(catalog); int completed = 0, resolved = 0;
+        foreach (string starter in new[] { "ember", "bolt", "astra" })
+        for (int grade = 7; grade <= 9; grade++)
+        for (int partySize = 1; partySize <= 3; partySize++)
+        {
+            var receipts = new List<string>();
+            var owned = new CompanionCollection { Owned = new[] { starter, "ember", "bolt", "astra" }.Distinct().Take(partySize)
+                .Select(id => new CompanionProgress { SpeciesId = id, Nickname = "Starter" }).ToList(), EquippedId = starter };
+            var profile = new PlayerProfile { Grade = grade };
+            for (int index = 0; index < 6; index++)
+            {
+                Check(OfflineJourneyRules.IsUnlocked(receipts, grade, index), "next sequential stage is unlocked");
+                if (index < 5) Check(!OfflineJourneyRules.IsUnlocked(receipts, grade, index + 1), "future stage stays locked");
+                PetBattleState winning = null;
+                for (int seed = 0; seed < 32 && winning == null; seed++)
+                {
+                    var state = OfflineJourneyRules.Create(owned, index, grade, receipts, Guid.NewGuid().ToString("N"), seed);
+                    Check(state != null && state.Teams.All(t => t.Pets.Length == partySize), "every challenge matches the actual owned party size");
+                    Check(!OfflineJourneyRules.EvaluateCompletion(state, receipts).Eligible, "unfinished battle cannot clear a challenge");
+                    while (!state.Complete)
+                    {
+                        int round = state.Round; var left = PetBattleRules.ChooseAi(state, 0);
+                        if (PetBattleRules.RequiresAnswer(left.Kind))
+                        {
+                            var stage = OfflineJourneyRules.Find(index); var question = learning.BeginQuestion(profile, stage.Topic, DateTime.UtcNow, true);
+                            Check(question != null && question.Grade == grade && question.Subject == stage.Topic, "journey uses the selected grade and stage topic");
+                            var answer = learning.SubmitAnswer(profile, question.Id, question.CorrectOption, DateTime.UtcNow);
+                            Check(answer.Accepted && answer.Correct, "real local math answer accepted"); left.Correct = answer.Correct; left.Topic = (int)question.Subject;
+                        }
+                        Check(PetBattleRules.Submit(state, 0, round, left).Accepted, "journey player submits one legal turn");
+                        var right = OfflineJourneyRules.Choose(state);
+                        Check(right != null && PetBattleRules.Submit(state, 1, round, right).RoundResolved, "journey trainer resolves the real local turn");
+                        state = JsonSerializer.Deserialize<PetBattleState>(JsonSerializer.Serialize(state, Wire), Wire); resolved++;
+                        Check(OfflineJourneyRules.TryRead(state, out var restoredStage, out int restoredGrade) && restoredStage.Index == index && restoredGrade == grade,
+                            "journey context survives existing battle JSON storage");
+                    }
+                    if (state.Winner == 0 && state.CorrectAnswers[0] >= 2) winning = state;
+                    else Check(!OfflineJourneyRules.EvaluateCompletion(state, receipts).Eligible, "loss or insufficient math never clears a stage");
+                }
+                Check(winning != null, "an unupgraded " + starter + " party of " + partySize + " can complete stage " + index + " with legal math-driven play");
+                var clear = OfflineJourneyRules.EvaluateCompletion(winning, receipts);
+                Check(clear.Eligible && clear.XP == 25 && clear.Coins == 40 && clear.PetXP == 15 && clear.Grade == grade && clear.Stage.Index == index,
+                    "first qualifying clear returns the exact bounded bonus");
+                receipts.Add(clear.Receipt);
+                Check(OfflineJourneyRules.Progress(receipts, grade) == index + 1, "one clear advances exactly one stage");
+                var repeated = OfflineJourneyRules.EvaluateCompletion(winning, receipts);
+                Check(!repeated.Eligible && repeated.AlreadyCleared && repeated.XP == 0 && repeated.Coins == 0 && repeated.PetXP == 0, "duplicate clear never repeats the bonus");
+                completed++;
+            }
+            Check(OfflineJourneyRules.Progress(receipts, grade == 9 ? 7 : grade + 1) == 0, "grade progress is independent");
+            Check(OfflineJourneyRules.Progress(receipts.Concat(receipts), grade) == 6, "duplicated receipts cannot increase progress beyond six");
+        }
+        var own = new CompanionCollection { Owned = new List<CompanionProgress> { new CompanionProgress { SpeciesId = "ember" } } };
+        Check(OfflineJourneyRules.Create(own, 1, 7, new List<string>(), new string('a', 32), 1) == null, "locked stage cannot be created directly");
+        Check(OfflineJourneyRules.Create(own, 0, 7, new List<string>(), "bad-nonce", 1) == null, "noncanonical journey nonce rejected");
+        var tampered = OfflineJourneyRules.Create(own, 0, 7, new List<string>(), new string('a', 32), 1);
+        tampered.Id = tampered.Id.Replace(":tobi:7:0:", ":klara:7:0:");
+        Check(!OfflineJourneyRules.TryRead(tampered, out _, out _) && !OfflineJourneyRules.EvaluateCompletion(tampered, new List<string>()).Eligible, "wrong trainer context cannot clear the stage");
+        Console.WriteLine("Offline journey: " + completed + " sequential first clears across3starterpets×grades7–9×parties1–3, " + resolved + " real local rounds; first-clear receipts deduplicated.");
+    }
+
     public static void Main(string[] args)
     {
-        CollectionAndMoves(); AttacksAndResources(); ReplaySwitchAndKnockout(); LoadoutsSerializationAndAi();
+        CollectionAndMoves(); AttacksAndResources(); ReplaySwitchAndKnockout(); LoadoutsSerializationAndAi(); OfflineTrainers(); OfflineJourney();
         Console.WriteLine("Pet battle harness: " + assertions + " assertions passed.");
         if (args.Length == 2 && args[0] == "--export") Export(args[1]);
         if (args.Length == 2 && args[0] == "--fixtures") ExportFixtures(args[1]);

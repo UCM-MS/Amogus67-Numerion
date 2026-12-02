@@ -95,7 +95,7 @@ namespace Lumen.Runtime
             if (SharedConnected) RequestSharedRespawn("expedition", index, Expeditions[index].Anchor);
             else TeleportOffline(Expeditions[index].Anchor);
             if (ViewCamera != null) UpdateCamera(1);
-            Notify(Expeditions[index].Name + " · učebnica vľavo, tematický test vpravo. Návratový portál je pri mieste príchodu.");
+            Notify(Expeditions[index].Name + " · preskúmaj body A a B. Učebnica a test sú pri chodníku; návratový portál je pri príchode.");
         }
 
         public void ReturnFromExpedition()
@@ -131,6 +131,7 @@ namespace Lumen.Runtime
         private void InteractWithExpeditionStation()
         {
             string id = Target?.Id ?? "";
+            if (OfflineFieldExpeditionRules.TryParseStation(id, out int fieldIsland, out int fieldStep)) { InteractWithFieldExpeditionPoint(fieldIsland, fieldStep); return; }
             if (id == "expedition-hub") { Hud.ShowExpeditions(); return; }
             if (id.StartsWith("expedition-return-", StringComparison.Ordinal)) { ReturnFromExpedition(); return; }
             int separator = id.LastIndexOf('-');

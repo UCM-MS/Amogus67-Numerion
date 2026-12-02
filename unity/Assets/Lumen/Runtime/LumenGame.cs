@@ -20,6 +20,7 @@ namespace Lumen.Runtime
         public NetworkSession Session { get; private set; }
         public Lumen.Graphics.GraphicsController Graphics { get; private set; }
         public LumenHud Hud { get; private set; }
+        public LumenTouchControls Touch { get; private set; }
         public NativeVRRuntime VR { get; private set; }
         public Camera ViewCamera { get; private set; }
         public bool ModalOpen => Hud != null && Hud.ModalOpen;
@@ -94,6 +95,7 @@ namespace Lumen.Runtime
             ExplorerPhysics.Configure(offlineController);
             offlineAvatar = AvatarFactory.Create(Profile.DisplayName, Appearance());
             offlineAvatar.transform.SetParent(offline.transform, false);
+            offlineAvatar.ConfigureCompanionWorld();
             offlineAvatar.SetNameVisible(false);
             NpcMentorMotion.BindAll(offline.transform);
             stationFocus = StationFocus.Create();
@@ -104,6 +106,7 @@ namespace Lumen.Runtime
             Graphics = Lumen.Graphics.GraphicsController.Create(ViewCamera);
             Graphics.PhotoModeChanged += active => { if (active) Notify("Fotorežim · nepohybuj kamerou, kým sa obraz vyčistí. Esc otvorí menu."); };
             Hud = gameObject.AddComponent<LumenHud>(); Hud.Initialize(this);
+            Touch=gameObject.AddComponent<LumenTouchControls>();Touch.Initialize(this);
             VR = gameObject.AddComponent<NativeVRRuntime>(); VR.Initialize(this);
             InitializeSharedAcademy();
             InitializeOptions();
@@ -121,12 +124,18 @@ namespace Lumen.Runtime
         private void Update()
         {
             if (headless) return;
+            Touch?.SetInputAllowed(Application.isFocused&&!ModalOpen&&!PhotoMode&&!(VR!=null&&VR.OwnsCamera));
+            Vector2 touchLook=Touch?Touch.ConsumeLookDelta():Vector2.zero;
+            bool touchJump=Touch&&Touch.ConsumeJump(),touchInteract=Touch&&Touch.ConsumeInteract();
+            bool touchRecenter=Touch&&Touch.ConsumeCameraRecenter();
             float dt = Mathf.Min(Time.deltaTime, .1f);
             var keyboard = Keyboard.current;
             if (onlineQuestionDeadline > 0 && Time.unscaledTime > onlineQuestionDeadline) { onlineQuestionDeadline = 0; Hud.CloseModal(); Notify("Server neodpovedá. Otázku môžeš otvoriť znova; odmeny sa neduplikujú."); }
             if (Connected) { lastOnlinePosition = Session.LocalPlayer.transform.position; wasOnline = true; }
             else if (wasOnline) { wasOnline = false; offline.SetActive(true); TeleportOffline(lastOnlinePosition); NpcMentorMotion.BindAll(offline.transform); CourseActive = false; Notify("Spojenie sa ukončilo. Pokračuješ v sólo svete."); }
             if (!ModalOpen && !PhotoMode) jumpQueued |= keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
+            if(!ModalOpen&&!PhotoMode)jumpQueued|=touchJump;
+            if(touchInteract&&!ModalOpen&&!PhotoMode)Interact();
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Hud.ToggleMenu();
             if (keyboard != null && keyboard.mKey.wasPressedThisFrame && (!ModalOpen || Hud.FeaturePanel == "MAP")) Hud.ToggleMap();
             if (keyboard != null && !ModalOpen && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)) Hud.ShowChat();
@@ -135,8 +144,16 @@ namespace Lumen.Runtime
                 if (keyboard.eKey.wasPressedThisFrame) Interact();
                 if (keyboard.kKey.wasPressedThisFrame) Hud.ShowCurriculum();
                 if (keyboard.jKey.wasPressedThisFrame) Hud.ShowJournal();
+                if (keyboard.pKey.wasPressedThisFrame) Hud.ShowPetCare();
+                if (keyboard.bKey.wasPressedThisFrame) Hud.ShowEmotes();
             }
             var mouse = Mouse.current;
+            if(!ModalOpen&&!PhotoMode&&!(VR!=null&&VR.OwnsCamera))
+            {
+                if (touchRecenter) RecenterTouchCamera();
+                yaw+=touchLook.x*.16f*Save.Options.MouseSensitivity;
+                pitch=Mathf.Clamp(pitch-touchLook.y*.12f*Save.Options.MouseSensitivity*(Save.Options.InvertCamera?-1:1),8,65);
+            }
             if (!ModalOpen && !(VR != null && VR.OwnsCamera) && mouse != null && mouse.rightButton.isPressed)
             {
                 Vector2 delta = mouse.delta.ReadValue(); yaw += delta.x * .16f * Save.Options.MouseSensitivity;
@@ -179,6 +196,7 @@ namespace Lumen.Runtime
                     sprint = k.leftShiftKey.isPressed;
                 }
                 if (Gamepad.current != null) { move += Gamepad.current.leftStick.ReadValue(); sprint |= Gamepad.current.leftStickButton.isPressed; }
+                if(Touch){move+=Touch.Move;sprint|=Touch.Sprint;}
                 jump = jumpQueued;
                 if (VR != null && VR.Active) {
                     move += VR.Move; yaw = VR.HeadYaw; jump |= xrJump; sprint = false;
@@ -203,6 +221,14 @@ namespace Lumen.Runtime
                 else TeleportOffline(world.SpawnPosition);
             }
             if (!PhotoMode) offlineAvatar.Tick(Time.fixedDeltaTime, move.sqrMagnitude > .01f);
+        }
+
+        private void RecenterTouchCamera()
+        {
+            if (ModalOpen || PhotoMode || (VR != null && VR.OwnsCamera)) return;
+            Transform actor = Connected ? Session.LocalPlayer?.transform : offline ? offline.transform : null;
+            if (!actor) return;
+            yaw = actor.eulerAngles.y; pitch = 24;
         }
 
         private void UpdateCamera(float dt)
@@ -286,6 +312,7 @@ namespace Lumen.Runtime
             if (headless) return;
             var avatar = AvatarFactory.Create(explorer.DisplayName, explorer.IsOwner ? Appearance() : Appearance(explorer.Appearance));
             avatar.transform.SetParent(explorer.transform, false); avatar.SetNameVisible(!explorer.IsOwner && Save.Options.ShowNames);
+            avatar.ConfigureCompanionWorld();
             peers[explorer] = avatar;
             if (explorer.IsOwner && VR != null && VR.Active) avatar.SetVisible(false);
             explorer.AppearanceChanged += () => { if (avatar != null) { avatar.SetName(explorer.DisplayName); avatar.ApplyAppearance(explorer.IsOwner ? Appearance() : Appearance(explorer.Appearance)); } };
@@ -514,6 +541,6 @@ namespace Lumen.Runtime
         public WorldLayout World => world;
         private void OnApplicationPause(bool paused) { if (!headless && paused && Save != null) ProfileStore.Save(Save); }
         private void OnApplicationQuit() { if (!headless && Save != null) ProfileStore.Save(Save); }
-        private void OnDestroy() { NetworkExplorer.Spawned -= AddPeer; NetworkExplorer.Despawned -= RemovePeer; if (!headless && Save != null) ProfileStore.Save(Save); }
+        private void OnDestroy() { NetworkExplorer.Spawned -= AddPeer; NetworkExplorer.Despawned -= RemovePeer; ClearSharedPeers(); if (!headless && Save != null) ProfileStore.Save(Save); }
     }
 }

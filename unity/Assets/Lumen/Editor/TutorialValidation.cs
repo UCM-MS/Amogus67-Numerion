@@ -131,7 +131,8 @@ namespace Lumen.Editor
             {
                 SetStep(game.Save.Tutorial, step); Call(hud, "RefreshTutorialHud"); Canvas.ForceUpdateCanvases();
                 Require(card.activeSelf, context + " active step " + step + " is visible even with a startup toast.");
-                foreach (string field in new[] { "tutorialKicker", "tutorialTitle", "tutorialText" })
+                Require(!((Text)Get(hud,"tutorialKicker")).gameObject.activeSelf,context+" redundant tutorial kicker remains hidden.");
+                foreach (string field in new[] { "tutorialTitle", "tutorialText" })
                 {
                     var text = (Text)Get(hud, field);
                     Require(text.gameObject.activeSelf && !string.IsNullOrWhiteSpace(text.text), context + " actual " + field + " has visible content.");
@@ -160,8 +161,20 @@ namespace Lumen.Editor
             }
             var scroll = body.GetComponentInParent<ScrollRect>();
             Require(scroll is LumenScrollRect && scroll.vertical && !scroll.horizontal, context + " guide uses the repaired vertical scroller.");
-            Require(body.rect.height > scroll.viewport.rect.height, context + " full eight-step guide has reachable scrollable content.");
-            Require(body.GetComponentsInChildren<Button>().Length >= 2, context + " immediate continue and pause actions exist before the long guide.");
+            var actions=body.GetComponentsInChildren<Button>();
+            Require(actions.Length>=3&&Array.Exists(actions,b=>b.GetComponentInChildren<Text>().text=="Všetky kroky a ovládanie"),context+" current-step guide keeps continue,pause and explicit access to all steps.");
+            Require(!Array.Exists(body.GetComponentsInChildren<Text>(),t=>t.text==AcademyTutorial.Titles[1]),context+" next steps are not automatically stacked on the current-step page.");
+            Object.DestroyImmediate((GameObject)Get(hud,"modal"));Set(hud,"modal",null);
+            Call(hud,"ShowTutorialOverview");body=(RectTransform)Get(hud,"body");
+            for(int pass=0;pass<3;pass++){Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Get(hud,"modalPanel"));LayoutRebuilder.ForceRebuildLayoutImmediate(body);}
+            scroll=body.GetComponentInParent<ScrollRect>();
+            Require(scroll is LumenScrollRect&&scroll.vertical&&!scroll.horizontal,context+" requested full guide retains repaired vertical scrolling.");
+            Require(body.rect.height>scroll.viewport.rect.height,context+" requested eight-step overview remains scrollable.");
+            foreach(string title in AcademyTutorial.Titles)
+            {
+                if(title==AcademyTutorial.Titles[AcademyTutorial.TotalSteps])continue;
+                Require(Array.Exists(body.GetComponentsInChildren<Text>(),t=>t.text.EndsWith(title)),context+" requested overview contains"+title);
+            }
             Object.DestroyImmediate((GameObject)Get(hud, "modal")); Set(hud, "modal", null);
         }
 

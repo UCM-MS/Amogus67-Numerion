@@ -22,7 +22,7 @@ namespace Lumen.Runtime
 
     public sealed partial class OnlineAcademyClient
     {
-        public static readonly string[] EmoteIds = { "wave", "cheer", "heart", "laugh", "think", "gg" };
+        public static readonly string[] EmoteIds = LumenEmotes.Ids;
         public OnlineRoomMessage[] RoomMessages { get; private set; } = Array.Empty<OnlineRoomMessage>();
         public string ChatStatus { get; private set; } = "Chat je dostupný hráčom v rovnakej miestnosti.";
         public bool ChatSending => pendingChat != null || chatSending;

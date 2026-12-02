@@ -184,7 +184,7 @@ def main() -> None:
             relative = path.relative_to(source / "Assets/Lumen" / folder)
             if "Tests" in relative.parts or "Smoke" in path.name or path.name.startswith("NativeVRRuntime"): continue
             if path.suffix in (".cs", ".meta", ".asmdef"): copy(path)
-    for folder in ("Content", "Textures", "Fonts"):
+    for folder in ("Content", "Textures", "Fonts", "Audio"):
         for path in (source / "Assets/Lumen/Resources" / folder).rglob("*"):
             if path.is_file(): copy(path)
     for name in ("Explorer.prefab", "Explorer.prefab.meta"):
