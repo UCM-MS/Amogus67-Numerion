@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Lumen.Core;
 
 namespace Lumen.World
 {
@@ -58,6 +59,7 @@ namespace Lumen.World
                     ExpeditionTerminal(island, new Vector3(-4 * facing, 0, 0), "UČEBNICA", CampusAccents[i]);
                     ExpeditionTerminal(island, new Vector3(4 * facing, 0, 0), "6 OTÁZOK", brass);
                     ExpeditionLandmarkPhysics(island, i);
+                    ExpeditionFieldPoints(island, i);
                     // Ground colliders and interactive nodes above are identical on headless hosts.
                     if (headless) continue;
                     Cone("Expedition fractured limestone cliff", island, new Vector3(0, -.4f, 0), 10.8f, 7.3f, 5.2f, stone);
@@ -88,6 +90,21 @@ namespace Lumen.World
                     StaticBatchingUtility.Combine(staticGeometry.ToArray(), island.gameObject);
                 }
                 if (!headless) LivelyNumerionEnvironment();
+            }
+
+            private void ExpeditionFieldPoints(Transform island, int index)
+            {
+                var mission = OfflineFieldExpeditionRules.Find(index);
+                if (mission == null) return;
+                foreach (var point in mission.Points)
+                {
+                    Vector3 position = new Vector3(point.LocalX, 0, point.LocalZ);
+                    ExpeditionNode(point.StationId, SubjectIds[(int)mission.Topic], point.Label, island, position, OfflineFieldExpeditionRules.InteractionRadius);
+                    if (headless) continue;
+                    Disc("Field observation ground medallion", island, position + Vector3.up * .022f, .48f, .015f, brass, false);
+                    Disc("Field observation dark inset", island, position + Vector3.up * .026f, .39f, .012f, ink, false);
+                    WorldLabels.Create(island, point.Step == 0 ? "A" : "B", position + Vector3.up * .4f, 1.6f, cream);
+                }
             }
 
             private void ExpeditionNode(string id, string subject, string prompt, Transform parent, Vector3 position, float radius)

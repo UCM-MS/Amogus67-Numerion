@@ -122,7 +122,7 @@ namespace Lumen.Editor
                 for(int frame=1;frame<=8;frame++)visual.TickMentor(.05f,false,AvatarGesture.Wave,4+frame*.05f);
                 Require(Quaternion.Angle(waveBeginning,right.localRotation)>5,"Greeting blends through intermediate rig poses rather than snapping.");
                 Require(Quaternion.Angle(right.localRotation,Quaternion.identity)>100,"Greeting actually raises the rigged arm.");
-                Require(visual.transform.InverseTransformPoint(right.Find("Right hand").position).x>.5f,"Friendly wave lifts the hand outside the face silhouette.");
+                Require(visual.transform.InverseTransformPoint(right.Find("Right forearm/Right hand").position).x>.5f,"Friendly wave lifts the articulated hand outside the face silhouette.");
                 Quaternion frozenArm=right.localRotation;WorldAnimation.Frozen=true;visual.TickMentor(.05f,false,AvatarGesture.Read,9);
                 Require(right.localRotation==frozenArm,"Freeze preserves actual expressive rig pose.");WorldAnimation.Frozen=false;
                 visual.TickMentor(float.NaN,false,AvatarGesture.Read,9);Require(right.localRotation==frozenArm,"Invalid mentor animation delta cannot change the pose.");

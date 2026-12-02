@@ -35,6 +35,7 @@ namespace Lumen.World
             }
             CraftDetails(visual,style);
             SignatureDetails(visual,motion,style);
+            CompanionCraftDetails.Add(visual,style);
             Gear(visual, style, accent, Mathf.Clamp(gear, 0, 2));
             motion.Configure(style,visual);
             return root;
@@ -60,7 +61,12 @@ namespace Lumen.World
                     var arm=r.Find("Robot arm pivot");
                     // The two arm pivots share a name; select the correct side without scene lookup.
                     foreach(Transform child in r)if(child.name=="Robot arm pivot"&&Mathf.Sign(child.localPosition.x)==side){arm=child;break;}
-                    if(arm)for(int finger=-1;finger<=1;finger+=2)P("Robot articulated grip",PrimitiveType.Cube,arm,finger*.05f,-.31f,.07f,.035f,.10f,.10f,Gold,.5f);
+                    if(arm)for(int finger=-1;finger<=1;finger+=2)
+                    {
+                        var joint=Pivot("Robot grip finger joint",arm,finger*.05f,-.26f,.07f);
+                        P("Robot articulated grip",PrimitiveType.Cube,joint,0,-.05f,0,.035f,.10f,.10f,Gold,.5f);
+                        motion.Sway(joint,Vector3.forward,4,2.1f,finger*.7f);
+                    }
                     P("Robot recessed shoulder joint",PrimitiveType.Sphere,r,side*.31f,.04f,.02f,.12f,.12f,.12f,Ink,.5f);
                 }
                 P("Robot charge indicator",PrimitiveType.Cube,r,0,-.18f,.25f,.20f,.035f,.025f,Cyan,.3f,.5f);
@@ -95,6 +101,17 @@ namespace Lumen.World
                 }
                 var tail=r.Find("Dragon tail pivot");var gem=tail?tail.Find("Dragon tail gem"):null;
                 if(gem){var tip=Pivot("Dragon tail tip curl",tail,.17f,.02f,-.49f);gem.SetParent(tip,true);motion.Sway(tip,Vector3.up,14,1.9f,1.2f);}
+                if(tail)
+                {
+                    var links=new System.Collections.Generic.List<Transform>();foreach(Transform child in tail)if(child.name=="Dragon tail link")links.Add(child);
+                    if(links.Count==3)
+                    {
+                        var middle=Pivot("Dragon middle tail hinge",tail,.07f,.01f,-.20f);links[1].SetParent(middle,true);
+                        var end=Pivot("Dragon distal tail hinge",tail,.14f,.01f,-.37f);end.SetParent(middle,true);links[2].SetParent(end,true);
+                        var tip=tail.Find("Dragon tail tip curl");if(tip)tip.SetParent(end,true);
+                        motion.Sway(middle,Vector3.up,5,2.3f,.6f);motion.Sway(end,Vector3.up,8,2.6f,1.1f);
+                    }
+                }
             }
             if(style==6)
             {
@@ -121,6 +138,12 @@ namespace Lumen.World
             }
             if(style==9)
             {
+                var mandibles=new System.Collections.Generic.List<Transform>();foreach(Transform child in r)if(child.name=="Beetle curved mandible")mandibles.Add(child);
+                foreach(var mandible in mandibles)
+                {
+                    var joint=Pivot("Beetle mandible hinge",r,mandible.localPosition.x,-.025f,.515f);mandible.SetParent(joint,true);
+                    motion.Sway(joint,Vector3.up,5,2.1f,mandible.localPosition.x);
+                }
                 for(int side=-1;side<=1;side+=2)
                 {
                     Transform casing=null;foreach(Transform child in r)if(child.name=="Beetle wing casing"&&Mathf.Sign(child.localPosition.x)==side){casing=child;break;}
@@ -130,6 +153,7 @@ namespace Lumen.World
             }
             if(style==10)
             {
+                var tuft=r.Find("Rabbit cotton tail");if(tuft){var joint=Pivot("Rabbit tail pivot",r,0,-.04f,-.41f);tuft.SetParent(joint,true);motion.Sway(joint,Vector3.up,11,2.2f,.4f);}
                 for(int side=-1;side<=1;side+=2)
                 {
                     D("Rabbit hind paw hock",r,side*.25f,-.19f,-.12f,.22f,.26f,.28f,new Color(.28f,.56f,.67f));
@@ -240,7 +264,6 @@ namespace Lumen.World
                 P("Slime puddle lobe", PrimitiveType.Sphere, r, Mathf.Cos(a) * .27f, -.34f, Mathf.Sin(a) * .25f, .31f, .13f, .29f, mint, .10f);
             }
             Eyes(r, .16f, -.02f, .326f, .09f, Ink);
-            P("Slime smile", PrimitiveType.Capsule, r, 0, -.14f, .361f, .12f, .025f, .025f, Ink).localRotation = Quaternion.Euler(0, 0, 90);
             P("Fraction bar", PrimitiveType.Cube, r, -.23f, .17f, .22f, .22f, .025f, .035f, Cream);
             P("Fraction numerator", PrimitiveType.Sphere, r, -.23f, .24f, .22f, .055f, .055f, .04f, Cream);
             for (int s = -1; s <= 1; s += 2) P("Fraction denominator", PrimitiveType.Sphere, r, -.23f + s * .05f, .10f, .22f, .047f, .047f, .04f, Cream);
@@ -326,6 +349,7 @@ namespace Lumen.World
         {
             Color ice = new Color(.53f, .77f, .97f), lilac = new Color(.67f, .54f, .91f);
             D("Manta faceted body", r, 0, .03f, .01f, .62f, .43f, .82f, ice);
+            P("Manta soft facial mask",PrimitiveType.Sphere,r,0,.045f,.31f,.42f,.20f,.19f,new Color(.69f,.85f,.91f));
             D("Manta back prism", r, 0, .26f, -.10f, .25f, .31f, .38f, lilac);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -336,8 +360,11 @@ namespace Lumen.World
             }
             Eyes(r, .14f, .09f, .363f, .085f, Ink);
             var tail = Pivot("Manta tail pivot", r, 0, .0f, -.37f);
-            P("Manta trailing tail", PrimitiveType.Capsule, tail, 0, -.02f, -.28f, .055f, .29f, .055f, ice).localRotation = Quaternion.Euler(90, 0, 0);
-            D("Manta tail prism", tail, 0, .01f, -.59f, .12f, .19f, .17f, Gold);
+            P("Manta trailing tail base", PrimitiveType.Capsule, tail, 0, -.02f, -.14f, .055f, .15f, .055f, ice).localRotation = Quaternion.Euler(90, 0, 0);
+            var distal=Pivot("Manta distal tail joint",tail,0,-.02f,-.28f);
+            P("Manta trailing tail tip",PrimitiveType.Capsule,distal,0,0,-.14f,.052f,.15f,.052f,ice).localRotation=Quaternion.Euler(90,0,0);
+            D("Manta tail prism", distal, 0, .03f, -.31f, .12f, .19f, .17f, Gold);
+            motion.Sway(distal,Vector3.up,8,1.8f,1.0f);
             motion.Sway(tail, Vector3.up, 14, 1.3f, 0);
             P("Manta front volume glyph", PrimitiveType.Cube, r, 0, -.10f, .28f, .12f, .12f, .12f, Gold, .45f).localRotation = Quaternion.Euler(20, 30, 0);
         }

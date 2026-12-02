@@ -26,7 +26,7 @@ namespace Lumen.Editor
             {
                 WorldAnimation.Frozen=false;world=AcademyWorld.Build(true);Physics.SyncTransforms();
                 ValidateResidents(world);ValidateDialogues(world);ValidateSamples();ValidateAudioMixer();ValidateOptions();
-                Debug.Log("NUMERION_RESIDENT_AUDIO_PASSED: "+checks+" checks; three new named residents, six unique NPC/38 station definitions, real headless trigger volumes and floor/obstruction-safe patrols, map destinations, "+screens
+                Debug.Log("NUMERION_RESIDENT_AUDIO_PASSED: "+checks+" checks; three new named residents, six unique NPC and "+world.Stations.Count+" station definitions including "+OfflineFieldExpeditionRules.Missions.Sum(m=>m.Points.Count)+" field observation nodes, real headless trigger volumes and floor/obstruction-safe patrols, map destinations, "+screens
                     +" production mobile dialogue layouts at85/100/120%, real isolated role portraits,44px reachable actions and unchanged save JSON; three imported original eighteen-second soundscape clips and four short battle cues with finite/nonclipping/non-DC/seam samples, stereo wind, bounded spatial sources and four fixed battle voices, ambience/master buses, dialogue ducking, exact cleanup and options JSON/normalization. No audible-quality or physical-device claim.");
             }
             finally { WorldAnimation.Frozen=frozen;AudioListener.volume=listener;NpcMentorMotion.SetTalking(null,false);NpcMentorMotion.BindAll(null);if(world?.Root)Object.DestroyImmediate(world.Root); }
@@ -34,7 +34,8 @@ namespace Lumen.Editor
 
         private static void ValidateResidents(WorldLayout world)
         {
-            Require(CampusResidents.All.Length==3&&world.Stations.Count==38,"The three new residents extend the actual38-station world.");
+            // Field activities extend the existing38-station campus; they never replace its residents.
+            Require(CampusResidents.All.Length==3&&world.Stations.Count==38+OfflineFieldExpeditionRules.Missions.Sum(m=>m.Points.Count),"Every field observation extends the existing38-station campus without replacing residents.");
             Require(world.Stations.Select(s=>s.Id).Distinct().Count()==world.Stations.Count,"All actual interaction station IDs remain unique.");
             var npcs=world.Stations.Where(s=>s.Mode=="npc").ToArray();
             Require(npcs.Length==6&&npcs.Select(s=>s.Id).Distinct().Count()==6,"All six original/new NPC identities remain distinct.");

@@ -63,13 +63,6 @@ namespace Lumen.World
                     Island(SubjectNames[i], position, 16.5f, Color.Lerp(grass, accent, 0.18f));
                     Bridge(Vector3.zero, position, accent, i);
                     BuildSection(i, position, accent);
-                    for (int tree = 0; tree < 5; tree++)
-                    {
-                        float angle = tree * 1.1f + i * 0.4f;
-                        Vector3 treePosition = position + new Vector3(Mathf.Cos(angle) * 12, 0, Mathf.Sin(angle) * 12);
-                        if ((treePosition - Vector3.zero).magnitude > position.magnitude - 4)
-                            Tree(treePosition, 0.9f + (tree % 3) * 0.15f, i);
-                    }
                     Station("section-" + SubjectIds[i], SubjectIds[i], "quiz", "Preskúmať: " + SubjectNames[i], position + new Vector3(-3.4f, 0, 4), accent);
                     Station("challenge-" + SubjectIds[i], SubjectIds[i], "challenge", "Majstrovská skúška", position + new Vector3(3.4f, 0, 4), accent);
                     Collectible("beacon-" + i, position + new Vector3(0, 0, -8), true, i, accent);
@@ -82,17 +75,15 @@ namespace Lumen.World
 
                 Parkour();
                 ExpeditionArchipelago();
-                Tree(new Vector3(-11, 0, 9), 1.3f, 1);
-                Tree(new Vector3(11, 0, 9), 1.15f, 3);
-                Tree(new Vector3(-13, 0, -7), 1.05f, 0);
-                Tree(new Vector3(13, 0, -7), 1.1f, 5);
-                Bench(new Vector3(-8, 0, 4), 90);
-                Bench(new Vector3(8, 0, 4), -90);
+                AcademyFieldMissions();
+                foreach (var plot in CampusPlacementPlan.Trees) Tree(plot.Position, plot.Scale, plot.Style);
+                foreach (var plot in CampusPlacementPlan.CommonsBenches) Bench(plot.Position, plot.Yaw);
                 if (!headless)
                 {
                     DistantScenery();
                     AcademyAtmosphere();
                     AcademyPolish();
+                    AcademySurveyorCraft();
                     AcademyLivingCampus();
                     AcademyWildlife();
                     CampusAtmosphere.Attach(root);
@@ -163,11 +154,10 @@ namespace Lumen.World
                 // Open arcades are approachable from every bridge; no wall hides the subject exhibit.
                 PavilionArchitecture(group.transform, index, accent);
                 Shape("Exhibit plinth", PrimitiveType.Cylinder, group.transform, new Vector3(0, 0.65f, -1.2f), new Vector3(2.8f, 0.65f, 2.8f), cream, true);
+                foreach (Vector3 offset in CampusPlacementPlan.SectionBenchOffsets) Bench(center + offset, 180);
                 if (headless) return;
                 WorldLabels.Create(group.transform, SubjectNames[index], new Vector3(0, 6.35f, 2.2f), 2.4f, cream);
                 WorldLabels.Create(group.transform, "UČEBNICA  ·  CVIČENIE  ·  TEST", new Vector3(0, 0.85f, 7.5f), 0.55f, stone);
-                Bench(center + new Vector3(-8, 0, 0), 90);
-                Bench(center + new Vector3(8, 0, 0), -90);
                 SubjectGarden(group.transform, index, accent);
             }
 
@@ -256,9 +246,13 @@ namespace Lumen.World
                 group.transform.SetParent(root, false); group.transform.position = position; group.transform.localScale = Vector3.one * scale;
                 Shape("Tree trunk", PrimitiveType.Cylinder, group.transform, new Vector3(0, 1.1f, 0), new Vector3(0.55f, 1.1f, 0.55f), trunk, true);
                 if (headless) return;
-                Color foliage = style % 3 == 0 ? new Color(0.57f, 0.7f, 0.9f) : style % 3 == 1 ? new Color(0.42f, 0.7f, 0.55f) : new Color(0.78f, 0.63f, 0.77f);
-                Shape("Faceted canopy", PrimitiveType.Sphere, group.transform, new Vector3(0, 3.2f, 0), new Vector3(3.2f, 3.5f, 3.1f), foliage, false);
-                Shape("Canopy highlight", PrimitiveType.Sphere, group.transform, new Vector3(0.9f, 3, 0.3f), new Vector3(2.1f, 2.4f, 2.2f), Color.Lerp(foliage, cream, 0.16f), false);
+                Color foliage = style % 3 == 0 ? new Color(.27f,.39f,.27f) : style % 3 == 1 ? new Color(.37f,.46f,.30f) : new Color(.45f,.48f,.30f);
+                var crown = Shape("Faceted canopy", PrimitiveType.Sphere, group.transform, new Vector3(0, 3.2f, 0), new Vector3(3.2f, 3.5f, 3.1f), foliage, false);
+                crown.GetComponent<MeshFilter>().sharedMesh = CraftedCanopy();
+                ExplorerCameraOccluder.Attach(crown);
+                var shoulder = Shape("Canopy highlight", PrimitiveType.Sphere, group.transform, new Vector3(.85f, 3.0f, .3f), new Vector3(2.1f, 2.4f, 2.2f), Color.Lerp(foliage, cream, .16f), false);
+                shoulder.GetComponent<MeshFilter>().sharedMesh = CraftedCanopy(); shoulder.transform.localRotation = Quaternion.Euler(0, style * 37 + 21, -8);
+                ExplorerCameraOccluder.Attach(shoulder);
             }
 
             private void Bench(Vector3 position, float yaw)
