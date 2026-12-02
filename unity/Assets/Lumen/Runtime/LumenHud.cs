@@ -112,6 +112,7 @@ namespace Lumen.Runtime
             if (game == null) return;
             RefreshMobileExperience();
             ApplyViewportLayout();
+            RefreshBattleViewport();
             RefreshProfileEditor();
             RefreshNpcSpeech();
             if (Time.unscaledTime < nextRefresh) return;
@@ -218,6 +219,7 @@ namespace Lumen.Runtime
                 case 2:
                     NavigationLink(body,"Hrať s priateľmi",ShowMultiplayer);
                     NavigationLink(body,"Chat",ShowChat);
+                    NavigationLink(body,"Gestá · B",ShowEmotes);
                     break;
                 default:
                     NavigationLink(body,"Nastavenia",ShowSettings);

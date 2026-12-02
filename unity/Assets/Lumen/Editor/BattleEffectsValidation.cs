@@ -26,7 +26,7 @@ namespace Lumen.Editor
                 var view = root.AddComponent<RawImage>(); view.rectTransform.sizeDelta = new Vector2(768, 256);
                 var stage = root.AddComponent<LumenBattlePresentation>(); var state = Battle("effects-live");
                 int sounds = 0; BattleVisualCue[] audioCues = new BattleVisualCue[2];
-                stage.BattleCuePresented += (cue, side) => { sounds++; audioCues[side] = cue; };
+                stage.BattleCuePresented += (cue, side) => { sounds++; audioCues[side] |= cue; };
                 stage.Bind(view, null, null, state, 0, false); var fx = stage.Effects;
                 Check(fx != null && fx.PoolSize == 52 && fx.OwnedMeshCount == 3 && fx.MeshVertexCount <= 512,
                     "Exactly52 preallocated mesh slots share3 meshes with no more than512 source vertices.");
@@ -45,28 +45,42 @@ namespace Lumen.Editor
                 Check(PetBattleRules.Submit(state, 0, round, Command(state, 0, PetBattleActionKind.Strike)).Accepted, "Actual pending strike is accepted.");
                 stage.Observe(state); Check(sounds == 0 && fx.ActiveCount == 0, "Pending commands cannot trigger effects or sound before resolution.");
                 Check(PetBattleRules.Submit(state, 1, round, Command(state, 1, PetBattleActionKind.Guard)).RoundResolved, "Actual guard resolves the strike.");
-                string actual = Snapshot(state); stage.Bind(view, null, null, state, 0, false);
-                Check(sounds == 2 && Has(audioCues[0], BattleVisualCue.Strike) && Has(audioCues[1], BattleVisualCue.Guard),
-                    "Confirmed cues expose one sound event per actual canonical side.");
-                Step(stage, 4); // Actual .20s projectile travel, with opponent's confirmed shield.
+                string actual = Snapshot(state); WorldAnimation.Frozen = true; stage.Bind(view, null, null, state, 0, false);
+                Check(sounds == 0 && stage.EffectClock == 0, "A confirmed round arriving during global freeze queues no audible playback or animation advance.");
+                WorldAnimation.Frozen = false; stage.Advance(0);
+                Check(sounds == 1 && Has(audioCues[1], BattleVisualCue.Guard) && !Has(audioCues[0], BattleVisualCue.Strike) && !Has(audioCues[1], BattleVisualCue.Hit),
+                    "On resume only the actual support cue sounds; release and contact remain queued for their own visual phases.");
+                Step(stage, 1); // Actual .05s anticipation, before a projectile has been released.
+                Check(sounds == 1, "Anticipation cannot play the release or contact sound early.");
+                Check(Enabled(fx, 0, 0, 5) == 0 && Enabled(fx, 0, 16, 6) == 3 && Enabled(fx, 0, 13, 3) == 1,
+                    "A confirmed attack has a bounded planted charge cue before any travelling projectile appears.");
+                Check(Enabled(fx, 1, 5, 8) == 0, "A confirmed HP loss does not create impact geometry during anticipation.");
+                Step(stage, 3); // Actual .20s projectile travel, with opponent's confirmed shield.
+                Check(sounds == 2 && Has(audioCues[0], BattleVisualCue.Strike) && !Has(audioCues[1], BattleVisualCue.Hit),
+                    "The confirmed attack sound dispatches once at release while the hit sound still waits for contact.");
                 Check(Enabled(fx, 0, 0, 5) > 0 && Enabled(fx, 1, 13, 3) == 3,
                     "A real strike has visible pooled projectile/trail geometry while the actual guard displays its3-ring shell.");
                 Check(Enabled(fx, 1, 5, 8) == 0, "Impact shards wait for the projectile's arrival phase.");
                 Check(fx.Tint(0) == LumenBattleEffects.SpeciesTint("ember") && fx.Tint(0) != fx.Tint(1), "Actual species/math affinity controls projectile mineral colors.");
                 AssertFiniteAndBudget(fx);
                 Step(stage, 5); // .45s arrival.
+                Check(sounds == 3 && Has(audioCues[1], BattleVisualCue.Hit), "Confirmed contact dispatches its hit sound once at the same phase as visible impact.");
                 Check(Enabled(fx, 0, 0, 5) == 0 && Enabled(fx, 1, 5, 8) == 8, "Projectile retires and8 bounded impact shards illustrate the actual HP loss.");
                 Check(Snapshot(state) == actual, "Rendering does not alter actual HP, PP, energy, pending actions, logs or rewards.");
                 int presentations = fx.PresentationCount; float clock = stage.EffectClock;
                 for (int i = 0; i < 40; i++) stage.Bind(view, null, null, Restore(actual), i % 2, false);
-                Check(sounds == 2 && fx.PresentationCount == presentations && stage.EffectClock == clock,
+                Check(sounds == 3 && fx.PresentationCount == presentations && stage.EffectClock == clock,
                     "Forty equivalent deserialized polls/viewer changes cannot retrigger sound or restart a visual event.");
                 stage.Bind(view, null, null, Restore(initial), 0, false);
-                Check(sounds == 2 && stage.EffectClock == clock && fx.Cue(0) == stage.Tracker.Cue(0), "A stale poll cannot rewind FX or its timer.");
+                Check(sounds == 3 && stage.EffectClock == clock && fx.Cue(0) == stage.Tracker.Cue(0), "A stale poll cannot rewind FX or its timer.");
                 stage.Bind(view, null, null, state, 0, false);
                 var transforms = nodes.Select(t => t.localToWorldMatrix).ToArray();
                 bool[] visible = filters.Select(f => f.GetComponent<MeshRenderer>().enabled).ToArray();
+                var actorNodes=stage.Stage.GetComponentsInChildren<CompanionModelMotion>().SelectMany(m=>m.GetComponentsInChildren<Transform>(true)).ToArray();
+                var actorTransforms=actorNodes.Select(t=>t.localToWorldMatrix).ToArray();
                 WorldAnimation.Frozen = true; Step(stage, 4);
+                Check(actorNodes.Select((t,i)=>t.localToWorldMatrix==actorTransforms[i]).All(x=>x),
+                    "Photo freeze holds whole actual fighter roots and every articulated battle joint, rather than snapping them to idle/home.");
                 Check(nodes.Select((t, i) => t.localToWorldMatrix == transforms[i]).All(x => x)
                     && filters.Select((f, i) => f.GetComponent<MeshRenderer>().enabled == visible[i]).All(x => x),
                     "Global freeze preserves every pooled particle's actual transform and visibility.");
@@ -89,6 +103,8 @@ namespace Lumen.Editor
                 Round(state, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard, 0, false); stage.Bind(view, null, null, state, 0, false); Step(stage, 5);
                 Check(Has(fx.Cue(1), BattleVisualCue.Defeat) && Has(fx.Cue(1), BattleVisualCue.Switch) && stage.Tracker.CurrentHP(1) > 0,
                     "Actual knockout/replacement cues do not claim that the newly switched-in pet is defeated.");
+                Check(Enabled(fx, 1, 5, 8) == 0 && stage.Tracker.HPBeforeRound(1) == stage.Tracker.CurrentHP(1),
+                    "The healthy incoming replacement receives no outgoing pet's impact shards or fabricated HP drain.");
                 Step(stage, 30); Check(fx.ActiveCount == 0, "Every animated effect expires; there is no immortal accumulating particle.");
                 for (int i = 0; i < 100; i++) stage.Advance(.05f);
                 Check(fx.Root.GetComponentsInChildren<Transform>(true).SequenceEqual(identity),
@@ -115,11 +131,98 @@ namespace Lumen.Editor
                 Check(stage.Effects == null && !fxRoot && finalMeshes.All(m => !m) && owned.All(m => !m),
                     "Leaving/replacing the battle destroys all owned pools and meshes, including those from earlier battle IDs.");
                 stage.ReleaseStage(); Check(stage.Effects == null, "Repeated release is harmless.");
+                CheckAudioWithoutPreview(stage);
+                CheckAttackProfiles(stage, view);
+                CheckShieldContact(stage, view);
                 CheckRestingGrounding(stage, view);
                 Debug.Log("NUMERION_BATTLE_EFFECTS_PASSED: " + checks + " checks; actual pending/resolved strike/guard/heal/focus/switch/KO/skipped/forfeit rounds, deduplicated audio hook,52 fixed slots/3 shared meshes, freeze/reduced motion, finite transforms, no extra lights/physics and exact ownership cleanup.");
             }
             finally { WorldAnimation.Frozen = frozen; if (root) Object.DestroyImmediate(root); }
         }
+        private static void CheckAudioWithoutPreview(LumenBattlePresentation stage)
+        {
+            var state = Battle("audio-without-3D"); int calls = 0; BattleVisualCue heard = BattleVisualCue.None;
+            void Hear(BattleVisualCue cue, int side) { calls++; heard |= cue; }
+            stage.BattleCuePresented += Hear;
+            try
+            {
+                stage.Observe(state, 1, false);
+                Round(state, PetBattleActionKind.Strike, PetBattleActionKind.Guard);
+                stage.Observe(state, 1, false); stage.Advance(.05f);
+                Check(!stage.HasStage && calls == 1 && Has(heard, BattleVisualCue.Guard) && !Has(heard, BattleVisualCue.Strike),
+                    "A real compact/mobile battle without a3Dstage still presents only its support audio during anticipation.");
+                WorldAnimation.Frozen = true; Step(stage, 10);
+                Check(calls == 1 && stage.EffectClock == .05f, "Freezing a non-3D battle also pauses queued release/contact audio.");
+                WorldAnimation.Frozen = false; Step(stage, 8);
+                Check(calls == 3 && Has(heard, BattleVisualCue.Strike) && Has(heard, BattleVisualCue.Hit) && stage.ViewerSide == 1,
+                    "Resuming the compact view dispatches actual release/contact once with the configured viewer side.");
+                for (int i = 0; i < 12; i++) { stage.Observe(state, i % 2, false); stage.Advance(.05f); }
+                Check(calls == 3, "Repeated compact-view polls cannot replay already dispatched audio.");
+                var quiet = Battle("audio-reduced"); stage.Observe(quiet, 0, true);
+                Round(quiet, PetBattleActionKind.Strike, PetBattleActionKind.Guard); stage.Observe(quiet, 0, true); stage.Advance(0);
+                Check(calls == 5 && stage.EffectClock == 0, "Reduced motion conveys each side's confirmed cue once immediately without waiting on its frozen visual clock.");
+                for (int i = 0; i < 12; i++) { stage.Observe(quiet, 0, true); stage.Advance(.05f); }
+                Check(calls == 5, "Reduced-motion polling never queues repeated attack or hit sounds.");
+                var leave = Battle("audio-leave"); stage.Observe(leave, 0, false);
+                Round(leave, PetBattleActionKind.Strike, PetBattleActionKind.Guard); stage.Observe(leave, 0, false);
+                stage.ReleaseStage(); Step(stage, 12);
+                stage.Observe(leave, 0, false); stage.Advance(0);
+                Check(calls == 5, "Leaving cancels unreleased cues; rebinding the same resolved event cannot replay cancelled audio.");
+            }
+            finally { WorldAnimation.Frozen = false; stage.BattleCuePresented -= Hear; stage.ReleaseStage(); }
+        }
+
+        private static void CheckAttackProfiles(LumenBattlePresentation stage, RawImage view)
+        {
+            float cinderHeight = 0, pulseHeight = 0, orbitHeight = 0;
+            foreach (var species in CompanionRules.Species)
+            {
+                string opponent = species.Id == "bolt" ? "ember" : "bolt";
+                var state = PetBattleRules.Create("actual-attack-profile-" + species.Id, new[] { species.Id }, new[] { opponent }, 17);
+                stage.Bind(view, null, null, state, 0, false);
+                var fx = stage.Effects; var nodes = fx.Root.GetComponentsInChildren<Transform>(true);
+                var meshes = fx.Root.GetComponentsInChildren<MeshFilter>(true).Select(f => f.sharedMesh).Distinct().ToArray();
+                Round(state, PetBattleActionKind.Strike, PetBattleActionKind.Guard); stage.Bind(view, null, null, state, 0, false); Step(stage, 5);
+                var lead = fx.Root.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Battle FX side 0 / 0");
+                Check(lead.enabled && fx.AttackStyle(0) == LumenBattleEffects.AttackStyleFor(species.Id), "A real resolved signature uses the actual species' attack profile: " + species.Id);
+                var actualMotion=stage.Stage.GetComponentsInChildren<CompanionModelMotion>().Single(m=>m.Style==species.Visual);
+                Check(actualMotion.BattleSwing>0&&actualMotion.BattleRecoil==0,"The actual signature profile also drives that real species' retained body/limb/head release, not only detached particles: "+species.Id);
+                Check(lead.GetComponent<MeshFilter>().sharedMesh.name.Contains(species.BattleAffinity == 2 ? "ring" : "crystal"),
+                    "Spatial signatures use outlined orbit geometry while count/algebra use their bounded shard/pulse geometry: " + species.Id);
+                if (species.Id == "ember") cinderHeight = lead.transform.localPosition.y;
+                if (species.Id == "bolt") pulseHeight = lead.transform.localPosition.y;
+                if (species.Id == "astra") orbitHeight = lead.transform.localPosition.y;
+                AssertFiniteAndBudget(fx);
+                for (int i = 0; i < 12; i++) stage.Bind(view, null, null, Restore(Snapshot(state)), 0, false);
+                Check(fx.Root.GetComponentsInChildren<Transform>(true).SequenceEqual(nodes)
+                    && fx.Root.GetComponentsInChildren<MeshFilter>(true).All(f => meshes.Contains(f.sharedMesh)),
+                    "Species profiles retain exactly the original pool and its three meshes during duplicate polls: " + species.Id);
+            }
+            Check(Mathf.Abs(cinderHeight - pulseHeight) > .05f && Mathf.Abs(orbitHeight - pulseHeight) > .05f && Mathf.Abs(cinderHeight - orbitHeight) > .05f,
+                "Actual rendered lead transforms distinguish a lobbed cinder, measured algebraic pulse and spatial orbit at the same real-round phase.");
+            stage.ReleaseStage();
+        }
+        private static void CheckShieldContact(LumenBattlePresentation stage, RawImage view)
+        {
+            var block = Battle("actual-shield-full-block"); stage.Bind(view, null, null, block, 0, false);
+            Round(block, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard); stage.Bind(view, null, null, block, 0, false); Step(stage, 4);
+            var fx = stage.Effects;
+            var ring = fx.Root.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Battle FX side 1 / 13");
+            float readyWidth = ring.transform.localScale.x; Step(stage, 6);
+            Check(Has(fx.Cue(1), BattleVisualCue.ShieldBlock) && !Has(fx.Cue(1), BattleVisualCue.ShieldBreak) && !Has(fx.Cue(1), BattleVisualCue.Hit)
+                && stage.Tracker.HPDelta(1) == 0 && Enabled(fx, 1, 5, 8) == 0,
+                "A real guard fully blocking a real quick strike emits a block cue with no invented damage, impact shards or pierced shield.");
+            Check(ring.enabled && ring.transform.localScale.x < readyWidth, "The actual intact shield visibly compresses at confirmed contact instead of breaking.");
+            Check(Enabled(fx,1,16,6)==3,"A confirmed complete block deflects exactly three reused contact motes, without damage shards or extra pooled objects.");
+            var pierced = Battle("actual-shield-pierced"); stage.Bind(view, null, null, pierced, 0, false);
+            Round(pierced, PetBattleActionKind.Strike, PetBattleActionKind.Guard); stage.Bind(view, null, null, pierced, 0, false); Step(stage, 9); fx = stage.Effects;
+            Check(Has(fx.Cue(1), BattleVisualCue.ShieldBreak) && !Has(fx.Cue(1), BattleVisualCue.ShieldBlock) && stage.Tracker.HPDelta(1) < 0,
+                "A real signature piercing a guard is distinguished only by its confirmed remaining HP loss.");
+            Step(stage, 7);
+            Check(Enabled(fx, 1, 13, 3) == 0, "A truly pierced shield has retired its three opening rings instead of displaying an intact shell after impact.");
+            stage.ReleaseStage();
+        }
+
         private static int Enabled(LumenBattleEffects fx, int side, int offset, int count)
         {
             int visible = 0;

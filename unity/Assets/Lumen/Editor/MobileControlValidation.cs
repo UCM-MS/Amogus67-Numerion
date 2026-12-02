@@ -169,6 +169,44 @@ namespace Lumen.Editor
             AssertReleased(c, "Orientation change resets ownership before reflow."); c.SetInputAllowed(true);
             Send(stick, first, ExecuteEvents.dragHandler); Near(c.Move, Vector2.zero, "Stale pre-rotation drag is ignored after reflow.");
             c.SetEnabled(false); c.SetInputAllowed(true); AssertReleased(c, "Explicit touch OFF stays off and clears input."); c.SetEnabled(true); c.SetInputAllowed(true);
+            CheckCameraRecenter(c, look, events);
+        }
+
+        private static void CheckCameraRecenter(LumenTouchControls controls, LumenTouchVector look, EventSystem events)
+        {
+            look.Clear();
+            var tap = Pointer(events, 710, new Vector2(400, 600));
+            void Tap() { Send(look, tap, ExecuteEvents.pointerDownHandler); Send(look, tap, ExecuteEvents.pointerUpHandler); }
+            Tap(); Require(!controls.ConsumeCameraRecenter(), "A single camera tap never resets the view.");
+            tap.pointerId = 711; Tap();
+            Require(controls.ConsumeCameraRecenter() && !controls.ConsumeCameraRecenter(), "Two short neighbouring taps queue exactly one camera reset across touch IDs.");
+            look.Clear(); Tap(); look.Clear(); Tap();
+            Require(!controls.ConsumeCameraRecenter(), "Modal/orientation clearing prevents a tap pair from crossing input contexts.");
+            look.Clear(); Tap();
+            Send(look, tap, ExecuteEvents.pointerDownHandler); tap.position += Vector2.right * 50;
+            Send(look, tap, ExecuteEvents.dragHandler); Send(look, tap, ExecuteEvents.pointerUpHandler);
+            Require(!controls.ConsumeCameraRecenter() && controls.ConsumeLookDelta().x > 0, "A real camera drag keeps its accumulated look and cannot count as a recenter tap.");
+            look.Clear(); Tap(); Set(look, "lastTapAt", Time.unscaledTime - .5f); Tap();
+            Require(!controls.ConsumeCameraRecenter(), "Two taps outside the double-tap window remain ordinary taps.");
+            look.Clear(); Tap();
+            Send(look, tap, ExecuteEvents.pointerDownHandler); Set(look, "pressedAt", Time.unscaledTime - 1);
+            Send(look, tap, ExecuteEvents.pointerUpHandler);
+            Require(!controls.ConsumeCameraRecenter(), "Holding the camera is not a short tap.");
+            look.Clear(); Tap(); Tap(); controls.SetInputAllowed(false);
+            Require(!controls.ConsumeCameraRecenter(), "A pending recenter is discarded when a modal or focus loss disables controls.");
+            controls.SetInputAllowed(true);
+            var owner = new GameObject("Isolated touch recenter camera owner"); owner.SetActive(false);
+            try
+            {
+                var game = owner.AddComponent<LumenGame>(); var actor = new GameObject("Physical heading fixture"); actor.transform.SetParent(owner.transform, false);
+                actor.transform.rotation = Quaternion.Euler(0, 37, 0); Set(game, "offline", actor); Set(game, "yaw", 251f); Set(game, "pitch", 61f);
+                Invoke(game, "RecenterTouchCamera");
+                Require(Mathf.Abs(Mathf.DeltaAngle((float)Get(game, "yaw"), 37)) < .001f && (float)Get(game, "pitch") == 24,
+                    "The production reset aligns with the actor heading and comfortable pitch, without moving the actor.");
+                Require(actor.transform.position == Vector3.zero && Mathf.Abs(Mathf.DeltaAngle(actor.transform.eulerAngles.y, 37)) < .001f, "Camera reset never teleports or rotates the player.");
+                Set(game, "offline", null); Invoke(game, "RecenterTouchCamera");
+            }
+            finally { Object.DestroyImmediate(owner); }
         }
 
         private static void CheckHud(GameObject fixture, LumenTouchControls controls)

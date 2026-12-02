@@ -92,6 +92,11 @@ namespace Lumen.Runtime
         }
         public bool ConsumeJump() => Consume(jump);
         public bool ConsumeInteract() => Consume(interact);
+        public bool ConsumeCameraRecenter()
+        {
+            if (!CanRead) { ReleaseInput(); return false; }
+            return look.ConsumeDoubleTap();
+        }
         private bool Consume(LumenTouchButton button)
         {
             if (!CanRead) { ReleaseInput(); return false; }
@@ -261,13 +266,16 @@ namespace Lumen.Runtime
         public Vector2 Value { get; private set; }
         public bool GestureUsed { get; private set; }
         public bool HasPointer => pointer != int.MinValue;
-        private Vector2 previous, pending;
-        private float gestureDistance;
+        private Vector2 previous, pending, pressPosition, lastTapPosition;
+        private float gestureDistance, strokeDistance, pressedAt, lastTapAt = float.NegativeInfinity;
+        private bool doubleTap;
         private int pointer = int.MinValue;
         public void OnPointerDown(PointerEventData e)
         {
             if (!isActiveAndEnabled || pointer != int.MinValue || e.button != PointerEventData.InputButton.Left || !LumenTouchControls.Finite(e.position)) return;
-            pointer = e.pointerId; previous = e.position; if (!Swipe) UpdateStick(e);
+            pointer = e.pointerId; previous = pressPosition = e.position;
+            strokeDistance = 0; pressedAt = Time.unscaledTime;
+            if (!Swipe) UpdateStick(e);
             if (Feedback) Feedback.color = ActiveTint;
         }
         public void OnDrag(PointerEventData e)
@@ -276,7 +284,7 @@ namespace Lumen.Runtime
             if (!Swipe) { UpdateStick(e); return; }
             Vector2 delta = (e.position - previous) / Mathf.Max(.1f, PixelScale); previous = e.position;
             if (delta.magnitude <= MaximumSegment)
-            { pending += delta; gestureDistance += delta.magnitude; GestureUsed |= gestureDistance >= 10; }
+            { pending += delta; gestureDistance += delta.magnitude; strokeDistance += delta.magnitude; GestureUsed |= gestureDistance >= 10; }
         }
         private void UpdateStick(PointerEventData e)
         {
@@ -287,9 +295,24 @@ namespace Lumen.Runtime
             if (Knob) Knob.anchoredPosition = Value * TravelRadius;
         }
         public void OnPointerUp(PointerEventData e)
-        { if (e.pointerId == pointer && e.button == PointerEventData.InputButton.Left) { pointer = int.MinValue; Value = Vector2.zero; if (Knob) Knob.anchoredPosition = Vector2.zero; if(Feedback)Feedback.color=IdleTint; } }
+        {
+            if (e.pointerId != pointer || e.button != PointerEventData.InputButton.Left) return;
+            if (Swipe)
+            {
+                float now = Time.unscaledTime, scale = Mathf.Max(.1f, PixelScale);
+                bool tap = LumenTouchControls.Finite(e.position) && strokeDistance < 9
+                    && Vector2.Distance(e.position, pressPosition) / scale < 9 && now - pressedAt <= .28f;
+                if (tap && now - lastTapAt <= .32f && Vector2.Distance(e.position, lastTapPosition) / scale <= 32)
+                { doubleTap = true; lastTapAt = float.NegativeInfinity; }
+                else lastTapAt = tap ? now : float.NegativeInfinity;
+                if (tap) lastTapPosition = e.position;
+            }
+            pointer = int.MinValue; Value = Vector2.zero;
+            if (Knob) Knob.anchoredPosition = Vector2.zero; if (Feedback) Feedback.color = IdleTint;
+        }
         public Vector2 ConsumeDelta() { Vector2 value = pending; pending = Vector2.zero; return value; }
-        public void Clear() { pointer = int.MinValue; Value = pending = Vector2.zero; if (Knob) Knob.anchoredPosition = Vector2.zero; if(Feedback)Feedback.color=IdleTint; }
+        public bool ConsumeDoubleTap() { bool value = doubleTap; doubleTap = false; return value; }
+        public void Clear() { pointer = int.MinValue; Value = pending = Vector2.zero; doubleTap = false; lastTapAt = float.NegativeInfinity; if (Knob) Knob.anchoredPosition = Vector2.zero; if(Feedback)Feedback.color=IdleTint; }
         private void OnDisable() { Clear(); }
     }
 

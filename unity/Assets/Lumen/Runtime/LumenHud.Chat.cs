@@ -238,7 +238,7 @@ namespace Lumen.Runtime
                 if (!string.IsNullOrEmpty(message.emoteId))
                 {
                     int index = Array.IndexOf(ChatEmoteIds, message.emoteId);
-                    CompactLabel(entry, "Reakcia: " + (index >= 0 ? ChatEmoteLabels[index] : "reakcia"), 16, Ink);
+                    CompactLabel(entry, "Reakcia: " + (index >= 0 ? ChatEmoteLabels[index] : LumenEmotes.Label(message.emoteId)), 16, Ink);
                 }
                 if (!string.IsNullOrEmpty(message.text)) CompactLabel(entry, message.text, 16, Ink);
             }

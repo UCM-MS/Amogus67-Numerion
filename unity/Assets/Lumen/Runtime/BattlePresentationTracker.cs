@@ -5,7 +5,16 @@ using Lumen.Core;
 namespace Lumen.Runtime
 {
     [Flags]
-    public enum BattleVisualCue { None = 0, Strike = 1, Hit = 2, Heal = 4, Guard = 8, Focus = 16, Switch = 32, Defeat = 64, Finish = 128 }
+    public enum BattleVisualCue { None = 0, Strike = 1, Hit = 2, Heal = 4, Guard = 8, Focus = 16, Switch = 32, Defeat = 64, Finish = 128, ShieldBlock = 256, ShieldBreak = 512 }
+
+    /// <summary>One shared presentation timeline: anticipation, travel, contact and recovery. No rule time is delayed.</summary>
+    public static class BattleVisualTiming
+    {
+        public const float Release = .16f;
+        public const float Impact = .42f;
+        public const float Recovery = .88f;
+        public const float NumberEnd = 1.55f;
+    }
 
     /// <summary>Read-only comparison of authoritative battle snapshots. Never submits actions or changes a fighter.</summary>
     public sealed class BattlePresentationTracker
@@ -19,7 +28,8 @@ namespace Lumen.Runtime
         private readonly Fighter[,] previous = new Fighter[2, 3];
         private readonly int[] active = new int[2], sizes = new int[2];
         private readonly BattleVisualCue[] cues = new BattleVisualCue[2];
-        private readonly int[] hpDelta = new int[2];
+        private readonly int[] hpDelta = new int[2], hpBeforeRound = new int[2];
+        private readonly string[] actingSpecies = new string[2];
         private string id;
         private int round, resolved;
         private bool complete;
@@ -30,6 +40,10 @@ namespace Lumen.Runtime
         public int HPDelta(int side) => side >= 0 && side < 2 ? hpDelta[side] : 0;
         public string Species(int side) => id != null && side >= 0 && side < 2 ? previous[side, active[side]].Species : "";
         public int CurrentHP(int side) => id != null && side >= 0 && side < 2 ? previous[side, active[side]].HP : 0;
+        public int MaximumHP(int side) => id != null && side >= 0 && side < 2 ? previous[side, active[side]].MaxHP : 1;
+        /// <summary>The same active pet's pre-round HP. Incoming replacements deliberately start at their own actual HP.</summary>
+        public int HPBeforeRound(int side) => side >= 0 && side < 2 ? hpBeforeRound[side] : 0;
+        public string ActingSpecies(int side) => side >= 0 && side < 2 ? actingSpecies[side] ?? Species(side) : "";
         public string Summary { get; private set; } = "Obaja tréneri vyberajú ťah súčasne.";
 
         public bool Observe(PetBattleState state)
@@ -39,19 +53,24 @@ namespace Lumen.Runtime
             {
                 id = state.Id; Array.Clear(cues, 0, cues.Length); Array.Clear(hpDelta, 0, hpDelta.Length);
                 Summary = state.Complete ? "Súboj je ukončený." : "Obaja tréneri vyberajú ťah súčasne.";
-                Capture(state); return false;
+                Capture(state); for (int side = 0; side < 2; side++) { hpBeforeRound[side] = CurrentHP(side); actingSpecies[side] = Species(side); } return false;
             }
             // A delayed HTTP poll must not rewind a more recent resolved presentation.
             if (state.RoundsResolved < resolved || state.Round < round) return false;
             bool advanced = state.RoundsResolved > resolved, finished = state.Complete && !complete;
-            if (!advanced && !finished) { if (!SameFighters(state)) Capture(state); return false; }
+            if (!advanced && !finished)
+            {
+                if (!SameFighters(state)) { Capture(state); for (int side = 0; side < 2; side++) { hpBeforeRound[side] = CurrentHP(side); actingSpecies[side] = Species(side); } }
+                return false;
+            }
             bool contiguous = state.RoundsResolved == resolved + 1;
             Array.Clear(cues, 0, cues.Length); Array.Clear(hpDelta, 0, hpDelta.Length);
             for (int side = 0; side < 2; side++)
             {
                 var team = state.Teams[side]; int oldSlot = active[side];
                 if (oldSlot >= team.Pets.Length) continue;
-                Fighter old = previous[side, oldSlot]; var after = team.Pets[oldSlot];
+                Fighter old = previous[side, oldSlot]; var after = team.Pets[oldSlot]; actingSpecies[side] = old.Species;
+                hpBeforeRound[side] = team.Active == oldSlot && old.Species == team.Fighter.SpeciesId ? old.HP : team.Fighter.HP;
                 for (int slot = 0; slot < Math.Min(sizes[side], team.Pets.Length); slot++)
                     if (previous[side, slot].Species == team.Pets[slot].SpeciesId) hpDelta[side] += team.Pets[slot].HP - previous[side, slot].HP;
                 if (team.Active != oldSlot || old.Species != team.Fighter.SpeciesId) cues[side] |= BattleVisualCue.Switch;
@@ -67,6 +86,18 @@ namespace Lumen.Runtime
                 }
                 if (finished) cues[side] |= BattleVisualCue.Finish;
             }
+            if (advanced && contiguous)
+                for (int side = 0; side < 2; side++)
+                {
+                    bool guarded = (cues[side] & BattleVisualCue.Guard) != 0;
+                    bool incomingAttack = (cues[1 - side] & BattleVisualCue.Strike) != 0;
+                    bool samePet = (cues[side] & BattleVisualCue.Switch) == 0;
+                    // Guard and heal are mutually exclusive in one resolved round. A confirmed incoming attack
+                    // plus that defender's net HP therefore distinguishes a full block from a pierced shield.
+                    // Ambiguous nicknames/skipped rounds never guess that contact happened.
+                    if (guarded && incomingAttack && samePet && hpDelta[side] <= 0)
+                        cues[side] |= hpDelta[side] == 0 ? BattleVisualCue.ShieldBlock : BattleVisualCue.ShieldBreak;
+                }
             // Positive HP changes can be cancelled by a hit in the same round; attack attribution
             // therefore uses spent PP or an unambiguous actual log, not a guessed damage formula.
             Summary = state.Log != null && state.Log.Length > 0 ? state.Log[state.Log.Length - 1] : "Kolo bolo vyhodnotené.";
@@ -118,8 +149,11 @@ namespace Lumen.Runtime
         /// <summary>The teaching surface takes priority over decorative 3D, especially on phones and short windows.</summary>
         public static float PreviewCssHeight(float width, float height, bool question)
         {
-            if (!float.IsFinite(width) || !float.IsFinite(height) || width < 620 || height < 560 || question && height < 960) return 0;
-            return question ? 100 : height >= 840 ? 164 : 112;
+            if (!float.IsFinite(width) || !float.IsFinite(height) || width < 360 || height < 560) return 0;
+            if (question) return width >= 620 && height >= 960 ? 100 : 0;
+            // Tall phones can keep a small live face-off while choosing a move; questions retain the full teaching surface.
+            if (width < 620) return height >= 740 ? 90 : 0;
+            return height >= 840 ? 164 : 112;
         }
     }
 }

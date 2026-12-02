@@ -22,8 +22,12 @@ namespace Lumen.Runtime
             CompactButton(body,"Späť do sveta",CloseModal,Lime,18);
             CompactButton(body,"Mapa",ShowMap,SoftInk,18);
             CompactButton(body,"Učivo a testy",ShowStudy,SoftInk,18);
-            CompactButton(body,"Spoločníci",ShowPets,SoftInk,18);
-            CompactButton(body,"Hrať spolu",ShowMultiplayer,SoftInk,18);
+            var pets = CSSRow(body, MinimumTargetSize, true);
+            CompactButton(pets,"Spoločníci",ShowPets,SoftInk,17);
+            CompactButton(pets,"Aréna",ShowArena,SoftInk,17);
+            var social = CSSRow(body, MinimumTargetSize, true);
+            CompactButton(social,"Hrať spolu",ShowMultiplayer,SoftInk,17);
+            CompactButton(social,"Gestá",ShowEmotes,SoftInk,17);
             CompactButton(body,"Nastavenia",ShowSettings,SoftInk,18);
             CompactButton(body,"Všetky funkcie",()=>ShowMenuGroup(0),Lavender,17);
             ApplyViewportLayout(true); return true;
@@ -85,7 +89,7 @@ namespace Lumen.Runtime
                     Anchor(titleNavigation,new Vector2(0,1),new Vector2(0,1),new Vector2(12,-12)*unit,new Vector2(width,(44*(4/columns)+8*(4/columns-1))*unit));
                 }
             }
-            else Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min(980*unit,safeWidth-16*unit),Mathf.Min(740*unit,safeHeight-16*unit)));
+            else Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min((FeaturePanel=="EMOTES"?520:980)*unit,safeWidth-16*unit),Mathf.Min((FeaturePanel=="EMOTES"?520:740)*unit,safeHeight-16*unit)));
             if(FeaturePanel!="PROFILE")
             {
                 if(modalKicker)modalKicker.gameObject.SetActive(false);

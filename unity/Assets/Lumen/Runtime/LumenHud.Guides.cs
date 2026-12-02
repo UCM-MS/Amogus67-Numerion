@@ -21,6 +21,7 @@ namespace Lumen.Runtime
             {
                 CompactLabel(body, "Nemusíš hádať. Najprv si ujasni, čo poznáš, čo hľadáš a ktorý postup sa hodí. Čo si dnes precvičíme?", 18, Muted);
                 CompactButton(body, "Vybrať učebnicu pre " + CurriculumLabels.Grade(game.Profile.Grade), () => ShowGuideTopics(id), Lime);
+                CompactButton(body, "Vyzvať Tobiho · offline súboj", () => ShowOfflineTrainer("tobi"), Lavender);
                 CompactButton(body, "Ako rozumne vyriešiť slovnú úlohu?", () => ShowGuideBranch(id, "reading"), Lavender);
                 CompactButton(body, "Čo keď odpoviem nesprávne?", () => ShowGuideBranch(id, "mistakes"), Cream);
                 CompactButton(body, "Učebnice a tematické testy", ShowStudy, Mint);
@@ -29,6 +30,7 @@ namespace Lumen.Runtime
             {
                 CompactLabel(body, "V aréne nerozhoduje iba sila. Sleduj energiu, zásoby schopností a ďalšieho peta v zostave. Ukážem ti, ako nad tým premýšľať.", 18, Muted);
                 CompactButton(body, "Vysvetli mi prvý súboj", () => ShowGuideBranch(id, "battle"), Lime);
+                CompactButton(body, "Vyzvať Emu · offline súboj", () => ShowOfflineTrainer("ema"), Lavender);
                 CompactButton(body, "Na čo sú typy a matematická špecializácia?", () => ShowGuideBranch(id, "affinity"), Lavender);
                 CompactButton(body, "Ako pomáhajú artefakty?", () => ShowGuideBranch(id, "artifacts"), Cream);
                 CompactButton(body, "Zostava a aréna spoločníkov", ShowArena, Mint);

@@ -36,7 +36,7 @@ namespace Lumen.Runtime
             ButtonNode(body, "Ovládanie a sprievodca", ShowTutorial, Cream);
             ButtonNode(body, "Postava a ročník", () => ShowProfile(false), Cream);
             ButtonNode(body, "Ukladanie a prenos postupu", ShowCloud, Cream);
-            Label(body, TouchInterface?"Páčka ovláda pohyb. Kameru potiahni na druhej strane. Objav sa ukáže pri blízkom cieli; Beh môžeš držať alebo prepínať ťuknutím.":"WASD / šípky: pohyb · Shift: beh · medzerník: skok · pravé tlačidlo myši: kamera · E: interakcia · M: mapa · K: učivo · J: denník · Esc: menu. Vo VR určuje zorné pole headset.", 23, Muted);
+            Label(body, TouchInterface?"Páčka ovláda pohyb. Kameru potiahni na druhej strane; dvojitým ťuknutím ju zarovnáš za postavu. Objav sa ukáže pri blízkom cieli; Beh môžeš držať alebo prepínať ťuknutím.":"WASD / šípky: pohyb · Shift: beh · medzerník: skok · pravé tlačidlo myši: kamera · E: interakcia · M: mapa · K: učivo · J: denník · Esc: menu. Vo VR určuje zorné pole headset.", 23, Muted);
             ButtonNode(body, "Obnoviť tieto nastavenia…", () => { Open("Obnoviť nastavenia?", "NASTAVENIA"); Label(body, "Zvuk, kamera a rozhranie sa vrátia na predvolené hodnoty. Tvoj herný postup zostáva uložený.", 26, Ink); ButtonNode(body, "Obnoviť nastavenia", () => { game.Save.Options = new GameOptions(); game.ApplyUserOptions(); ProfileStore.Save(game.Save); ShowSettings(); }, Lavender); ButtonNode(body, "Späť", ShowSettings, Lime); }, Cream, Muted, 23);
             ButtonNode(body, "Uložiť a pokračovať", () => { ProfileStore.Save(game.Save); CloseModal(); }, Lime);
             ApplyViewportLayout(true);

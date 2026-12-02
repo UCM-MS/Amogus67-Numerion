@@ -27,7 +27,7 @@ namespace Lumen.Editor
             checks = layouts = 0; bool frozen = WorldAnimation.Frozen; WorldAnimation.Frozen = false;
             try
             {
-                CheckSnapshots(); CheckStage(); CheckLayouts();
+                CheckSnapshots(); CheckStage(); CheckPlaybackAndHealth(); CheckLayouts(); CheckViewportLifecycle();
                 Debug.Log("NUMERION_BATTLE_PRESENTATION_PASSED: " + checks + " checks / " + layouts
                     + " actual UI layouts; real core strike/guard/heal/focus/switch/KO/forfeit snapshots, exact net HP deltas, duplicate and stale poll suppression, loadout baselines, explicit skipped-round behavior, layer/light/camera/mesh release, reduced motion, compact questions/actions and44CSS controls. GPU appearance and physical devices require separate playtests.");
             }
@@ -97,17 +97,20 @@ namespace Lumen.Editor
                     if (Math.Abs(p.r - after[i].r) + Math.Abs(p.g - after[i].g) + Math.Abs(p.b - after[i].b) > 35) changed++;
                 }
                 Require(distinct.Count > 100 && changed > 150, "Actual GPU frames must be shaded/nonuniform and differ after a real resolved action.");
-                string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../Artifacts/numerion-social-qa")); Directory.CreateDirectory(directory);
-                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-idle-0.15.0.png"), idle.EncodeToPNG());
-                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-strike-0.15.0.png"), action.EncodeToPNG());
-                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-impact-0.15.0.png"), impact.EncodeToPNG());
-                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-guard-heal-0.15.0.png"), support.EncodeToPNG());
+                string directory = Path.GetFullPath(Path.Combine(Application.dataPath, "../Artifacts/numerion-battle-qa"));
+                string[] args = Environment.GetCommandLineArgs(); int output = Array.IndexOf(args, "-numerionBattleProofDir");
+                if (output >= 0 && output + 1 < args.Length) directory = Path.GetFullPath(args[output + 1]);
+                Directory.CreateDirectory(directory); string version = Application.version.Replace("-web", "");
+                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-idle-" + version + ".png"), idle.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-strike-" + version + ".png"), action.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-impact-" + version + ".png"), impact.EncodeToPNG());
+                File.WriteAllBytes(Path.Combine(directory, "battle-built-in-guard-heal-" + version + ".png"), support.EncodeToPNG());
                 string report = "{\"status\":\"PASS\",\"actual_gpu_render\":true,\"engine\":\"" + Application.unityVersion
                     + "\",\"graphics\":\"" + SystemInfo.graphicsDeviceType + "\",\"width\":" + target.width + ",\"height\":" + target.height
                     + ",\"left_pet_color_pixels\":" + orange + ",\"right_pet_color_pixels\":" + plum + ",\"distinct_colors\":" + distinct.Count
                     + ",\"pixels_changed_after_real_round\":" + changed + ",\"strike_fx_visible_pixels\":" + actionFX + ",\"impact_fx_visible_pixels\":" + impactFX
                     + ",\"guard_heal_fx_visible_pixels\":" + supportFX + ",\"frames\":4,\"resolved_rounds\":" + state.RoundsResolved + ",\"rules_or_rewards_modified_by_presentation\":false}";
-                File.WriteAllText(Path.Combine(directory, "battle-built-in-render-0.15.0.json"), report);
+                File.WriteAllText(Path.Combine(directory, "battle-built-in-render-" + version + ".json"), report);
                 Debug.Log("NUMERION_BATTLE_GPU_PROOF_PASSED: " + report + " / " + directory);
             }
             finally
@@ -206,6 +209,8 @@ namespace Lumen.Editor
             string resolved = Snapshot(state), oldResolved = resolved;
             Require(tracker.Observe(state) && Has(tracker, 0, BattleVisualCue.Strike) && Has(tracker, 1, BattleVisualCue.Guard), "Spent strike PP and unambiguous real guard log produce their cues.");
             Require(tracker.HPDelta(1) == state.Teams[1].Fighter.HP - before && tracker.HPDelta(1) < 0, "Displayed damage equals the actual net HP change including shield/type rules.");
+            Require(Has(tracker, 1, BattleVisualCue.ShieldBreak) && !Has(tracker, 1, BattleVisualCue.ShieldBlock)
+                && tracker.HPBeforeRound(1) == before, "A contiguous actual guarded hit captures the true pre-round HP and pierced-shield cue.");
             Require(Snapshot(state) == resolved, "Presentation comparison does not mutate fighters, log, pending moves or rewards.");
             int serial = tracker.EventSerial, observations = tracker.ObservedSnapshots;
             for (int i = 0; i < 40; i++) Require(!tracker.Observe(Restore(resolved)), "Equivalent deserialized polling snapshots cannot replay an animation.");
@@ -219,7 +224,8 @@ namespace Lumen.Editor
             Require(tracker.Observe(state) && Has(tracker, 0, BattleVisualCue.Strike) && Has(tracker, 1, BattleVisualCue.Strike), "Signature and actual quick-strike logs produce attack cues.");
             Round(state, PetBattleActionKind.Switch, PetBattleActionKind.Guard, true, true, 1);
             Require(tracker.Observe(state) && Has(tracker, 0, BattleVisualCue.Switch) && tracker.Species(0) == "bolt", "A resolved switch selects the actual new active species.");
-            Require(tracker.HPDelta(0) == 0 && !Has(tracker, 0, BattleVisualCue.Heal), "Switching to a fresh pet must not invent healing from a different HP pool.");
+            Require(tracker.HPDelta(0) == 0 && !Has(tracker, 0, BattleVisualCue.Heal) && tracker.HPBeforeRound(0) == tracker.CurrentHP(0),
+                "Switching to a fresh pet must not invent healing or interpolate from a different HP pool.");
             state.Teams[1].Fighter.HP = 8; tracker.Observe(state);
             Round(state, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard, true, false);
             Require(tracker.Observe(state) && Has(tracker, 1, BattleVisualCue.Defeat) && Has(tracker, 1, BattleVisualCue.Switch) && tracker.Species(1) == "zlomko",
@@ -242,6 +248,14 @@ namespace Lumen.Editor
             var skipped = Battle("presentation-skipped"); tracker.Observe(skipped);
             Round(skipped, PetBattleActionKind.QuickStrike, PetBattleActionKind.QuickStrike); Round(skipped, PetBattleActionKind.QuickStrike, PetBattleActionKind.QuickStrike);
             Require(tracker.Observe(skipped) && tracker.HPDelta(0) == -16 && !Has(tracker, 0, BattleVisualCue.Strike), "Missed rounds show their real net change without fabricating a sequence of unseen moves.");
+            var failedGuard = Battle("presentation-failed-guard"); tracker.Observe(failedGuard);
+            Round(failedGuard, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard, true, false); tracker.Observe(failedGuard);
+            Require(!Has(tracker, 1, BattleVisualCue.ShieldBlock) && !Has(tracker, 1, BattleVisualCue.ShieldBreak)
+                && !Has(tracker, 1, BattleVisualCue.Guard), "An incorrect guard answer cannot fabricate a shield contact or break.");
+            var quietGuard = Battle("presentation-no-incoming-attack"); tracker.Observe(quietGuard);
+            Round(quietGuard, PetBattleActionKind.Focus, PetBattleActionKind.Guard); tracker.Observe(quietGuard);
+            Require(Has(tracker, 1, BattleVisualCue.Guard) && !Has(tracker, 1, BattleVisualCue.ShieldBlock) && !Has(tracker, 1, BattleVisualCue.ShieldBreak),
+                "An actual guard without an incoming attack is an intact support pose, never a fabricated blocked hit.");
             var ambiguous = Battle("presentation-ambiguous"); ambiguous.Teams[0].Fighter.Nickname = ambiguous.Teams[1].Fighter.Nickname = "Dvojča"; tracker.Observe(ambiguous);
             Round(ambiguous, PetBattleActionKind.Guard, PetBattleActionKind.QuickStrike);
             Require(tracker.Observe(ambiguous) && !Has(tracker, 1, BattleVisualCue.Guard), "Identical nicknames cannot attribute another pet's guard to the wrong actor.");
@@ -262,7 +276,11 @@ namespace Lumen.Editor
                     var image = new GameObject(title, typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>(); image.transform.SetParent(root.transform, false);
                     image.rectTransform.sizeDelta = new Vector2(900, 164); return image;
                 }
-                var first = View("First battle view"); renderer.Bind(first, null, null, state, 0, false);
+                var first = View("First battle view");
+                var leftNumber = new GameObject("Actual left HP delta", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                var rightNumber = new GameObject("Actual right HP delta", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                leftNumber.transform.SetParent(root.transform, false); rightNumber.transform.SetParent(root.transform, false);
+                renderer.Bind(first, leftNumber, rightNumber, state, 0, false);
                 var stage = renderer.Stage; var camera = renderer.PreviewCamera;
                 Require(stage && camera && stage.transform.position.y < -10000 && camera.cullingMask == 1 << LumenBattlePresentation.PreviewLayer, "Actual stage is off-world and camera renders only its reserved layer.");
                 Require(stage.GetComponentsInChildren<Collider>(true).Length == 0, "Battle models cannot collide with players or alter world physics.");
@@ -286,7 +304,10 @@ namespace Lumen.Editor
                     "Both actual model fronts face inward toward the opposing pet.");
                 var owned = stage.GetComponentsInChildren<MeshFilter>().Select(m => m.sharedMesh).Where(m => m.name.StartsWith("Numerion campus / Arena", StringComparison.Ordinal)).Distinct().ToArray();
                 Require(owned.Length == 3 && owned.Sum(m => m.vertexCount) < 6000,
-                    "Three bounded original arena meshes provide architecture, brass inlay and contact grounding.");
+                    "Three bounded original arena meshes provide framed courtyard architecture, compass inlay and contact grounding.");
+                var architecture = owned.Single(m => m.name.Contains("limestone"));
+                Require(architecture.bounds.max.y >= 1.15f && architecture.bounds.size.x >= 10,
+                    "The actual architecture contains raised rear arcades and retaining steps, with an open central fighting area.");
                 if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Require(!renderer.HasTarget && !camera.enabled, "Headless checks must not allocate a fake GPU target.");
                 else
                 {
@@ -294,13 +315,24 @@ namespace Lumen.Editor
                     Require(target && target.width <= LumenBattlePresentation.MaximumTargetWidth && target.height <= LumenBattlePresentation.MaximumTargetHeight,
                         "Real GPU target remains bounded independently of4K displays.");
                 }
-                Round(state, PetBattleActionKind.Strike, PetBattleActionKind.Guard); renderer.Bind(first, null, null, state, 0, false); renderer.Advance(.05f);
+                Round(state, PetBattleActionKind.Strike, PetBattleActionKind.Guard); renderer.Bind(first, leftNumber, rightNumber, state, 0, false); renderer.Advance(.05f);
                 var guarded = motions.Single(m => m.Style == CompanionRules.Find("astra").Visual);
                 Require(guarded.Pose == CompanionPose.Guard, "The real guarded model shows its confirmed shield pose before a later hit reaction.");
-                Require(camera.WorldToViewportPoint(ownerModel.transform.position).x > ownerIdleX && camera.WorldToViewportPoint(ownerModel.transform.position).x < .5f,
-                    "Confirmed owner strike lunges toward the center while staying on the owner's screen half.");
-                for (int i = 0; i < 6; i++) renderer.Advance(.05f);
-                Require(guarded.Pose == CompanionPose.Hit, "The same real guarded model then reacts to actual remaining damage.");
+                Require(ownerModel.Pose == CompanionPose.Guard && camera.WorldToViewportPoint(ownerModel.transform.position).x < ownerIdleX,
+                    "The actual attacking model first plants/loads backward, making anticipation distinct from its forward release.");
+                Require(leftNumber.text == "" && rightNumber.text == "", "Confirmed damage numbers wait for visual contact rather than appearing before the projectile.");
+                for (int i = 0; i < 3; i++) renderer.Advance(.05f);
+                Require(ownerModel.Pose == CompanionPose.Strike && camera.WorldToViewportPoint(ownerModel.transform.position).x > ownerIdleX
+                    && camera.WorldToViewportPoint(ownerModel.transform.position).x < .5f,
+                    "After anticipation, the real owner strike lunges toward center while remaining in its own half.");
+                Require(guarded.Pose == CompanionPose.Guard && rightNumber.text == "", "The opponent keeps the shield pose and no HP number during projectile travel.");
+                for (int i = 0; i < 5; i++) renderer.Advance(.05f);
+                Require(guarded.Pose == CompanionPose.Hit && rightNumber.text == renderer.Tracker.HPDelta(1) + " HP",
+                    "At contact, the real guarded model reacts and its label shows the exact authoritative net HP loss.");
+                string exactNumber = rightNumber.text;
+                renderer.Bind(first, leftNumber, rightNumber, state, 1, false);
+                Require(leftNumber.text == exactNumber && rightNumber.text == "", "Viewer-side changes remap exact HP labels to the correct screen side without altering the event.");
+                renderer.Bind(first, leftNumber, rightNumber, state, 0, false);
                 float clock = renderer.EffectClock; int serial = renderer.Tracker.EventSerial;
                 var next = View("Rebuilt polling battle view"); renderer.Bind(next, null, null, Restore(Snapshot(state)), 0, false);
                 Require(renderer.Stage == stage && renderer.PreviewCamera == camera, "Rebuilding the battle page retains the same actual stage and camera.");
@@ -309,12 +341,64 @@ namespace Lumen.Editor
                 Require(renderer.EffectClock == clock, "Reduced motion freezes the presentation phase.");
                 WorldAnimation.Frozen = true; renderer.Bind(next, null, null, state, 0, false); renderer.Advance(.05f);
                 Require(renderer.EffectClock == clock, "Global photo/reduced motion also freezes presentation time.");
-                WorldAnimation.Frozen = false; renderer.HidePreview();
+                WorldAnimation.Frozen = false; renderer.Bind(next, leftNumber, rightNumber, state, 0, false);
+                for (int i = 0; i < 25; i++) renderer.Advance(.05f);
+                Require(Mathf.Abs(camera.WorldToViewportPoint(ownerModel.transform.position).x - ownerIdleX) < .0001f
+                    && leftNumber.text == "" && rightNumber.text == "" && renderer.Effects.ActiveCount == 0,
+                    "Recovery returns the actual fighter to its home mark and retires all damage numbers/FX without accumulating objects.");
+                renderer.HidePreview();
                 Require(!camera.enabled && !next.texture && renderer.HasStage, "A question can hide rendering while retaining the bounded stage for the next resolved round.");
                 renderer.ReleaseStage();
                 Require(!renderer.HasStage && !renderer.HasTarget && !renderer.PreviewCamera && !next.texture, "Leaving the battle releases all rendering links.");
                 Require(worldLight.cullingMask == originalMask && owned.All(m => !m), "Release restores exact world light masks and destroys all owned arena meshes.");
                 renderer.ReleaseStage(); Require(worldLight.cullingMask == originalMask, "Repeated cleanup remains harmless.");
+            }
+            finally { WorldAnimation.Frozen = frozen; if (root) Object.DestroyImmediate(root); }
+        }
+
+        private static void CheckPlaybackAndHealth()
+        {
+            GameObject root = null; bool frozen = WorldAnimation.Frozen;
+            try
+            {
+                WorldAnimation.Frozen = false;
+                root = new GameObject("Actual playback and HP validation", typeof(RectTransform));
+                var stage = root.AddComponent<LumenBattlePresentation>(); int completed = 0;
+                stage.RoundPlaybackCompleted += () => completed++;
+                var fill = new GameObject("Actual retained HP fill", typeof(RectTransform), typeof(Image)).GetComponent<Image>(); fill.transform.SetParent(root.transform, false);
+                fill.type = Image.Type.Filled; fill.fillMethod = Image.FillMethod.Horizontal;
+                var state = Battle("actual-playback-health"); stage.Observe(state, 0, false); stage.BindHealthBar(fill, 1);
+                Require(!stage.IsRoundPlaybackBusy && completed == 0 && fill.fillAmount == 1, "Initial snapshots cannot create a historical playback gate or HP drain.");
+                Round(state, PetBattleActionKind.Strike, PetBattleActionKind.Guard); stage.Observe(state, 0, false);
+                Require(stage.IsPlaybackBusyFor(state.Id) && !stage.IsPlaybackBusyFor("another-battle") && stage.RoundPlaybackRemaining > .8f,
+                    "Only the actual newly confirmed battle result gates new input through its recovery window.");
+                for (int i = 0; i < 30; i++) stage.Observe(Restore(Snapshot(state)), 0, false);
+                Require(stage.IsRoundPlaybackBusy && stage.EffectClock == 0 && completed == 0, "Repeated snapshot/UI polls cannot skip or complete playback.");
+                for (int i = 0; i < 8; i++) stage.Advance(.05f);
+                Require(fill.fillAmount == 1 && stage.IsRoundPlaybackBusy, "The real bound HP bar keeps pre-round HP through anticipation and travel.");
+                for (int i = 0; i < 3; i++) stage.Advance(.05f);
+                float actual = state.Teams[1].Fighter.HP / (float)state.Teams[1].Fighter.MaxHP;
+                Require(fill.fillAmount > actual && fill.fillAmount < 1, "Between contact and recovery the real HP fill visibly drains toward the exact authoritative value.");
+                float amount = fill.fillAmount, clock = stage.EffectClock;
+                WorldAnimation.Frozen = true; for (int i = 0; i < 8; i++) stage.Advance(.05f);
+                Require(fill.fillAmount == amount && stage.EffectClock == clock && stage.IsRoundPlaybackBusy && completed == 0,
+                    "Global freeze holds the actual HP interpolation and input gate without prematurely unlocking a move.");
+                WorldAnimation.Frozen = false; for (int i = 0; i < 8; i++) stage.Advance(.05f);
+                Require(!stage.IsRoundPlaybackBusy && stage.RoundPlaybackRemaining == 0 && completed == 1 && Mathf.Abs(fill.fillAmount - actual) < .0001f,
+                    "At confirmed recovery the real HP bar reaches exact HP and the no-argument completion callback unlocks input once.");
+                for (int i = 0; i < 12; i++) { stage.Observe(state, 0, false); stage.Advance(.05f); }
+                Require(completed == 1, "Post-recovery polls cannot fire another completion callback.");
+                Round(state, PetBattleActionKind.Guard, PetBattleActionKind.Heal); stage.Observe(state, 0, true); stage.Advance(0);
+                Require(!stage.IsRoundPlaybackBusy && completed == 2 && fill.fillAmount == 1,
+                    "Reduced motion snaps the actual HP restoration and unlocks immediately instead of trapping input on a frozen visual clock.");
+                Round(state, PetBattleActionKind.Switch, PetBattleActionKind.Guard, true, true, 1); stage.Observe(state, 0, false);
+                Require(stage.PresentedHP(0) == state.Teams[0].Fighter.HP, "A real switch presents the incoming fighter's own HP without a false heal animation.");
+                var leave = Battle("actual-playback-leave"); stage.Observe(leave, 1, false);
+                Round(leave, PetBattleActionKind.Strike, PetBattleActionKind.Guard); stage.Observe(leave, 1, false); stage.ReleaseStage(); stage.Observe(leave, 1, false);
+                Require(stage.IsPlaybackBusyFor(leave.Id), "Closing/rebinding a modal cannot bypass a still-running confirmed recovery window.");
+                for (int i = 0; i < 18; i++) stage.Advance(.05f);
+                Require(!stage.HasStage && !stage.IsRoundPlaybackBusy && completed == 3,
+                    "A portrait/no-3D battle still advances and completes the input gate without requiring a render texture.");
             }
             finally { WorldAnimation.Frozen = frozen; if (root) Object.DestroyImmediate(root); }
         }
@@ -333,7 +417,7 @@ namespace Lumen.Editor
                 var font = Resources.Load<Font>("Fonts/BarlowSemiCondensed-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 Set(hud, "font", font); Set(hud, "strongFont", font); Set(hud, "headingFont", font);
                 var state = Battle("battle-layout"); var question = ContentCatalog.CreateDefault().Questions.OrderByDescending(q => q.Prompt.Length + q.Options.Sum(o => o.Length)).First();
-                foreach (Vector2 window in new[] { new Vector2(320, 568), new Vector2(844, 390), new Vector2(1024, 768), new Vector2(1280, 900), new Vector2(768, 1024) })
+                foreach (Vector2 window in new[] { new Vector2(320, 568), new Vector2(390, 844), new Vector2(844, 390), new Vector2(1024, 768), new Vector2(1280, 900), new Vector2(768, 1024) })
                     foreach (float scale in new[] { .85f, 1f, 1.2f })
                         foreach (bool answering in new[] { false, true })
                         {
@@ -369,6 +453,80 @@ namespace Lumen.Editor
             }
             finally { if (game) typeof(LumenGame).GetProperty("Save").SetValue(game, null); if (root) Object.DestroyImmediate(root); }
         }
+        private static void CheckViewportLifecycle()
+        {
+            Type type=typeof(SimpleUiValidation).GetNestedType("Fixture",BindingFlags.NonPublic);
+            foreach(float scale in new[]{.85f,1f,1.2f})
+            {
+                object fixture=Activator.CreateInstance(type,true);
+                try
+                {
+                    var hud=(LumenHud)type.GetField("Hud").GetValue(fixture);var game=(LumenGame)type.GetField("Game").GetValue(fixture);
+                    var save=(GameSave)type.GetField("Save").GetValue(fixture);save.PracticeBattle=Battle("resize-lifecycle-"+scale);
+                    void Layout(){type.GetMethod("Layout").Invoke(fixture,null);}
+                    void View(Vector2 viewport){type.GetMethod("Viewport").Invoke(fixture,new object[]{viewport,scale,viewport.x<1000});type.GetMethod("RefreshHud").Invoke(fixture,null);}
+                    void Show()
+                    {
+                        // The production Open owns deferred destruction in play mode; release the old test surface explicitly in EditMode.
+                        var old=(GameObject)Get(hud,"modal");Set(hud,"modal",null);if(old)old.SetActive(false);
+                        try{hud.ShowBattle();Layout();}finally{if(old)Object.DestroyImmediate(old);}
+                    }
+                    View(new Vector2(1005,716));Show();
+                    var stage=(LumenBattlePresentation)Get(hud,"battlePresentation");GameObject retained=stage.Stage;
+                    var view=((RectTransform)Get(hud,"body")).GetComponentsInChildren<RawImage>().Single(v=>v.name=="Live battle arena");
+                    var actions=((RectTransform)Get(hud,"body")).GetComponentsInChildren<Button>();int serial=stage.Tracker.EventSerial;float clock=stage.EffectClock;
+                    View(new Vector2(390,796));
+                    Require(view.gameObject.activeInHierarchy&&Mathf.Abs(view.rectTransform.rect.height*scale-90)<1,
+                        "A1005x716-to390x796 resize immediately keeps the same live arena at90CSSpx on a tall phone: "+scale);
+                    Require(((RectTransform)Get(hud,"body")).GetComponentsInChildren<Button>().SequenceEqual(actions)
+                        &&stage.Stage==retained&&stage.Tracker.EventSerial==serial&&stage.EffectClock==clock,
+                        "Resize retains every real move/callback object and the same stage/event clock, rather than replacing a page under a pointer.");
+                    CheckResizeActions(hud,scale);
+                    var strike=actions.Single(b=>b.GetComponentInChildren<Text>().text.StartsWith(PetBattleRules.MoveLabel(PetBattleActionKind.Strike,"ember"),StringComparison.Ordinal));
+                    type.GetMethod("InvokeNavigation").Invoke(fixture,new object[]{strike});Layout();
+                    Require(game.BattleQuestionOpen&&game.PendingBattleMove==PetBattleActionKind.Strike&&game.BattleQuestion!=null,
+                        "The retained actual signature button still opens its Strike question after resize, never a displaced Heal callback.");
+                    var question=game.BattleQuestion;var questionButtons=((RectTransform)Get(hud,"body")).GetComponentsInChildren<Button>();
+                    Require(!((RectTransform)Get(hud,"body")).GetComponentsInChildren<RawImage>().Any(v=>v.name=="Live battle arena")&&stage.HasStage,
+                        "The phone question hides its decorative preview while retaining the real stage for the confirmed result.");
+                    View(new Vector2(844,342));
+                    Require(game.BattleQuestion==question&&game.PendingBattleMove==PetBattleActionKind.Strike
+                        &&((RectTransform)Get(hud,"body")).GetComponentsInChildren<Button>().SequenceEqual(questionButtons),
+                        "Question rotation keeps the exact pending question/answer callbacks and never submits or replaces an action.");
+                    // Use the actual shared rules to provide a confirmed result without invoking rewards or profile-file writes.
+                    Round(save.PracticeBattle,PetBattleActionKind.Strike,PetBattleActionKind.Guard);
+                    typeof(LumenGame).GetProperty("BattleQuestionOpen").SetValue(game,false);typeof(LumenGame).GetProperty("BattleQuestion").SetValue(game,null);
+                    View(new Vector2(390,796));Show();
+                    var resumed=((RectTransform)Get(hud,"body")).GetComponentsInChildren<RawImage>().Single(v=>v.name=="Live battle arena");
+                    Require(stage.Stage==retained&&resumed.gameObject.activeInHierarchy&&stage.Tracker.EventSerial==serial+1,
+                        "Returning from the question restores the same live3Dstage on a tall phone and observes its one actual resolved round.");
+                    stage.Advance(.05f);clock=stage.EffectClock;serial=stage.Tracker.EventSerial;
+                    View(new Vector2(320,520));Require(!resumed.gameObject.activeInHierarchy&&stage.HasStage,"A short phone hides3D immediately without destroying the retained stage.");
+                    View(new Vector2(1005,716));
+                    Require(resumed.gameObject.activeInHierarchy&&Mathf.Abs(resumed.rectTransform.rect.height*scale-112)<1
+                        &&stage.Stage==retained&&stage.Tracker.EventSerial==serial&&stage.EffectClock==clock,
+                        "Returning to desktop rebinds the original retained preview at112CSSpx with no lost stage, extra observation or replayed FX.");
+                    Require(save.Profile.Progress.XP==0&&save.Profile.Progress.Coins==0&&save.Purchases.Count==0,
+                        "The resize/question lifecycle regression never grants learning rewards, submits an answer or writes a user profile.");
+                }
+                finally{((IDisposable)fixture).Dispose();}
+            }
+        }
+        private static void CheckResizeActions(LumenHud hud,float scale)
+        {
+            var body=(RectTransform)Get(hud,"body");var scroll=body.GetComponentInParent<LumenScrollRect>();scroll.Rebuild(CanvasUpdate.PostLayout);
+            foreach(var button in body.GetComponentsInChildren<Button>())
+            {
+                var rect=(RectTransform)button.transform;
+                Require(rect.rect.width*scale>=43.5f&&rect.rect.height*scale>=43.5f,"Tall-phone battle keeps44CSS real action targets after resize.");
+                Bounds b=RectTransformUtility.CalculateRelativeRectTransformBounds(body,rect);float hidden=Mathf.Max(0,body.rect.height-scroll.viewport.rect.height);
+                scroll.verticalNormalizedPosition=hidden>.001f?1-Mathf.Clamp(body.rect.yMax-b.center.y-scroll.viewport.rect.height*.5f,0,hidden)/hidden:1;
+                Canvas.ForceUpdateCanvases();Bounds visible=RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport,rect);
+                Require(visible.min.y>=scroll.viewport.rect.yMin-1&&visible.max.y<=scroll.viewport.rect.yMax+1,"Every retained move/switch/details action remains fully scroll-reachable with the90px phone arena.");
+            }
+            scroll.verticalNormalizedPosition=1;
+        }
+
         private static object Get(object target, string field) => target.GetType().GetField(field, Private).GetValue(target);
         private static void Set(object target, string field, object value) => target.GetType().GetField(field, Private).SetValue(target, value);
         private static object Call(object target, string method, params object[] args) => target.GetType().GetMethod(method, Private).Invoke(target, args);

@@ -53,7 +53,7 @@ namespace Lumen.Editor
                     {
                         Viewport(hud,root,touch,view,scale);Clear(hud);hud.ShowTitle();Refresh(hud);CheckPage(hud,scale,"title "+view);CheckTitleTabs(hud,scale,view);
                         Clear(hud);Call(hud,"ShowMenu");Refresh(hud);Require(hud.FeaturePanel=="MOBILE-MENU","Touch opens the six-route real mobile menu.");CheckPage(hud,scale,"menu "+view);
-                        string[] menu=Body(hud).GetComponentsInChildren<Button>().Select(b=>b.GetComponentInChildren<Text>().text).ToArray();Require(menu.Length==7&&menu.Contains("Všetky funkcie")&&menu.Contains("Späť do sveta"),"All real features and world return remain reachable without icon overload.");
+                        string[] menu=Body(hud).GetComponentsInChildren<Button>().Select(b=>b.GetComponentInChildren<Text>().text).ToArray();Require(menu.Length==9&&menu.Contains("Všetky funkcie")&&menu.Contains("Späť do sveta")&&menu.Contains("Aréna")&&menu.Contains("Gestá"),"Direct arena/emotes and all real features remain reachable in seven compact rows.");
                         Clear(hud);hud.ShowSettings();Refresh(hud);CheckPage(hud,scale,"settings "+view);
                         CheckSettingsSliderGeometry(hud,scale,"settings "+view);
                         Require(Body(hud).GetComponentsInChildren<Slider>().Length==7,"Volume,ambience,camera,FOV and interface use the actual seven sliders.");

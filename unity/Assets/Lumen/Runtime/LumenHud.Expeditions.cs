@@ -15,6 +15,7 @@ namespace Lumen.Runtime
             int active=game.ActiveExpeditionIndex;
             expeditionSelection=Mathf.Clamp(expeditionSelection,0,game.Expeditions.Count-1);
             Label(body,"Tri ostrovy, tri objavy. Denník si pamätá pokrok pre každý ročník.",23,Muted);
+            CompactButton(body,"Terénne výpravy",ShowFieldExpeditionPicker,Lavender,18);
             var regions=Row(body,64);
             foreach(var destination in game.Expeditions)
             {

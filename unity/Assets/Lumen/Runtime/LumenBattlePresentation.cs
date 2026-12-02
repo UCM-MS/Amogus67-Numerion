@@ -29,6 +29,7 @@ namespace Lumen.Runtime
             public MaterialPropertyBlock Flash;
             public float LastFlash = -1;
             public float RestHeight;
+            public bool Positioned;
         }
         private readonly Actor[] actors = { new Actor(), new Actor() };
         private readonly Dictionary<Light, int> sceneLights = new Dictionary<Light, int>();
@@ -40,8 +41,10 @@ namespace Lumen.Runtime
         private RawImage surface;
         private Text leftNumber, rightNumber;
         private int viewerSide, seenSerial = -1;
-        private bool reducedMotion;
+        private bool reducedMotion, playbackPending;
         private float effectClock = 10;
+        private readonly Image[] healthBars = new Image[2];
+        private readonly BattleVisualCue[] pendingSound = new BattleVisualCue[2], sentSound = new BattleVisualCue[2];
         private LumenBattleEffects effects;
 #if !UNITY_WEBGL
         private VolumeProfile exposureProfile;
@@ -54,27 +57,52 @@ namespace Lumen.Runtime
         public int ViewerSide => viewerSide;
         public float EffectClock => effectClock;
         public LumenBattleEffects Effects => effects;
-        /// <summary>Confirmed, deduplicated canonical side/cue. Audio owners apply their own volume/mute bus.</summary>
+        public bool IsRoundPlaybackBusy => playbackPending && !reducedMotion && effectClock < BattleVisualTiming.Recovery;
+        public float RoundPlaybackRemaining => IsRoundPlaybackBusy ? Mathf.Max(0, BattleVisualTiming.Recovery - effectClock) : 0;
+        public bool IsPlaybackBusyFor(string battleId) => IsRoundPlaybackBusy && string.Equals(battleId, tracker.BattleId, StringComparison.Ordinal);
+        /// <summary>Fires once when the confirmed result has reached recovery; modal rebuilding cannot restart it.</summary>
+        public event Action RoundPlaybackCompleted;
+        public void BindHealthBar(Image fill, int canonicalSide)
+        {
+            if (canonicalSide < 0 || canonicalSide > 1) return;
+            healthBars[canonicalSide] = fill; UpdateHealthBar(canonicalSide);
+        }
+        public float PresentedHP(int canonicalSide)
+        {
+            int current = tracker.CurrentHP(canonicalSide);
+            if (reducedMotion || tracker.BattleId == null) return current;
+            float progress = Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / (BattleVisualTiming.Recovery - BattleVisualTiming.Impact));
+            return Mathf.Lerp(tracker.HPBeforeRound(canonicalSide), current, Mathf.SmoothStep(0, 1, progress));
+        }
+        private void UpdateHealthBar(int side)
+        {
+            if (!healthBars[side]) return;
+            healthBars[side].fillAmount = Mathf.Clamp01(PresentedHP(side) / Mathf.Max(1, tracker.MaximumHP(side)));
+        }
+        /// <summary>Confirmed, deduplicated canonical side/cue at its presentation phase. Audio owners apply their volume/mute bus.</summary>
         public event Action<BattleVisualCue, int> BattleCuePresented;
 
         public void Observe(PetBattleState state)
         {
             string previous = tracker.BattleId;
             tracker.Observe(state);
-            if (tracker.BattleId != previous) { effectClock = 10; seenSerial = tracker.EventSerial; ReleaseStage(); }
+            if (tracker.BattleId != previous) { effectClock = 10; playbackPending = false; seenSerial = tracker.EventSerial; ReleaseStage(); }
             if (tracker.EventSerial != seenSerial)
             {
                 seenSerial = tracker.EventSerial; effectClock = 0;
+                playbackPending = tracker.Cue(0) != BattleVisualCue.None || tracker.Cue(1) != BattleVisualCue.None;
                 for (int side = 0; side < 2; side++)
-                {
-                    BattleVisualCue cue = tracker.Cue(side);
-                    if (cue != BattleVisualCue.None) BattleCuePresented?.Invoke(cue, side);
-                }
+                { pendingSound[side] = tracker.Cue(side); sentSound[side] = BattleVisualCue.None; }
             }
+        }
+        /// <summary>Also configures non-3D/mobile battle views, whose confirmed audio still follows the same retained clock.</summary>
+        public void Observe(PetBattleState state, int side, bool reduceMotion)
+        {
+            viewerSide = Mathf.Clamp(side, 0, 1); reducedMotion = reduceMotion; Observe(state);
         }
         public void Bind(RawImage view, Text left, Text right, PetBattleState state, int side, bool reduceMotion)
         {
-            Observe(state); viewerSide = Mathf.Clamp(side, 0, 1); reducedMotion = reduceMotion;
+            Observe(state, side, reduceMotion);
             if (surface && surface != view) surface.texture = null;
             surface = view; leftNumber = left; rightNumber = right;
             if (!surface || !PetBattleRules.IsValidState(state)) { HidePreview(); return; }
@@ -124,8 +152,35 @@ namespace Lumen.Runtime
             stone.Box(new Vector3(0, .10f, -2.3f), new Vector3(10, .24f, .30f));
             stone.Box(new Vector3(0, .26f, -2.6f), new Vector3(10, .22f, .32f));
             inlay.Box(new Vector3(0, .225f, -2.3f), new Vector3(9.6f, .025f, .055f));
+            // A measured academy courtyard, framed behind the fighters so wings/antlers remain readable.
+            // All architectural detail is batched into the same three stage-owned meshes.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int column = 0; column < 2; column++)
+                {
+                    float x = side * (3.45f + column * .9f);
+                    stone.Box(new Vector3(x, .42f, -2.38f), new Vector3(.34f, .80f, .36f));
+                    stone.Box(new Vector3(x, .06f, -2.38f), new Vector3(.52f, .14f, .52f));
+                    stone.Box(new Vector3(x, .86f, -2.38f), new Vector3(.53f, .15f, .48f));
+                    inlay.Box(new Vector3(x, .88f, -2.12f), new Vector3(.31f, .035f, .025f));
+                }
+                stone.Box(new Vector3(side * 3.90f, 1.03f, -2.38f), new Vector3(1.48f, .18f, .42f));
+                for (int stoneIndex = 0; stoneIndex < 3; stoneIndex++)
+                    stone.Box(new Vector3(side * (3.64f + stoneIndex * .25f), 1.16f, -2.38f), new Vector3(.20f, .08f, .37f));
+                // Layered retaining walls give the space depth without a busy image backdrop.
+                stone.Box(new Vector3(side * 3.65f, -.01f, -1.82f), new Vector3(1.72f, .12f, .24f));
+                inlay.Box(new Vector3(side * 3.65f, .06f, -1.82f), new Vector3(1.54f, .012f, .055f));
+            }
             for (int seam = -4; seam <= 4; seam++)
                 inlay.Box(new Vector3(seam * 1.05f, -.026f, -1.6f), new Vector3(.012f, .012f, 2.5f));
+            // A compass rose connects the arena to Numerion's exploration theme.
+            for (int mark = 0; mark < 8; mark++)
+            {
+                float angle = mark * Mathf.PI / 4;
+                Vector3 tip = new Vector3(Mathf.Sin(angle) * .48f, -.022f, Mathf.Cos(angle) * .48f);
+                Vector3 across = new Vector3(Mathf.Cos(angle), 0, -Mathf.Sin(angle)) * .045f;
+                inlay.Triangle(new Vector3(0, -.022f, 0) - across, tip, new Vector3(0, -.022f, 0) + across, true);
+            }
             for (int i = 0; i < 2; i++)
             {
                 float x = i == 0 ? -1.8f : 1.8f;
@@ -167,7 +222,7 @@ namespace Lumen.Runtime
             var definition = CompanionRules.Find(species);
             actor.Root = CompanionModels.Build(stage.transform, definition.Visual, side == viewerSide ? new Color(.91f, .67f, .30f) : new Color(.43f, .72f, .79f));
             actor.Species = species; actor.Motion = actor.Root.GetComponent<CompanionModelMotion>(); actor.Motion.ExternalDriver = true;
-            actor.LastFlash = -1;
+            actor.LastFlash = -1; actor.Positioned = false;
             actor.Flash ??= new MaterialPropertyBlock();
             actor.Renderers = actor.Root.GetComponentsInChildren<MeshRenderer>(); actor.Colors = new Color[actor.Renderers.Length];
             actor.RestHeight = RestGroundY + (definition.Visual == 8 ? .16f : 0) - MinimumRestY(actor.Root, actor.Renderers);
@@ -202,38 +257,84 @@ namespace Lumen.Runtime
         }
         private void LateUpdate()
         {
-            if (!stage || !surface || !surface.gameObject.activeInHierarchy) { if (arenaCamera) arenaCamera.enabled = false; return; }
+            if (!stage || !surface || !surface.gameObject.activeInHierarchy)
+            { if (arenaCamera) arenaCamera.enabled = false; Advance(Time.unscaledDeltaTime); return; }
             UpdateTarget(); Advance(Time.unscaledDeltaTime);
+        }
+        private void DispatchPresentedAudio()
+        {
+            if (WorldAnimation.Frozen) return;
+            for (int side = 0; side < 2; side++)
+            {
+                BattleVisualCue unsent = pendingSound[side] & ~sentSound[side];
+                const BattleVisualCue contactCues = BattleVisualCue.Hit | BattleVisualCue.ShieldBlock | BattleVisualCue.ShieldBreak;
+                BattleVisualCue ready = unsent & ~(BattleVisualCue.Strike | contactCues);
+                if (reducedMotion || effectClock >= BattleVisualTiming.Release) ready |= unsent & BattleVisualCue.Strike;
+                if (reducedMotion || effectClock >= BattleVisualTiming.Impact) ready |= unsent & contactCues;
+                if (ready == BattleVisualCue.None) continue;
+                // Mark before invoking an owner callback so re-entrant/duplicate binds cannot replay it.
+                sentSound[side] |= ready; BattleCuePresented?.Invoke(ready, side);
+            }
         }
         public void Advance(float deltaTime)
         {
-            if (!stage || !float.IsFinite(deltaTime) || deltaTime < 0) return;
+            if (!float.IsFinite(deltaTime) || deltaTime < 0) return;
             bool still = reducedMotion || WorldAnimation.Frozen;
             if (!still) effectClock += Mathf.Min(deltaTime, .05f);
-            float pulse = still || effectClock > 1 ? 0 : Mathf.Sin(Mathf.Clamp01(effectClock / .8f) * Mathf.PI);
+            DispatchPresentedAudio();
+            UpdateHealthBar(0); UpdateHealthBar(1);
+            if (playbackPending && !WorldAnimation.Frozen && (reducedMotion || effectClock >= BattleVisualTiming.Recovery))
+            { playbackPending = false; RoundPlaybackCompleted?.Invoke(); }
+            if (!stage) return;
             for (int side = 0; side < 2; side++)
             {
-                Actor actor = actors[side]; if (!actor.Root) continue;
+                Actor actor = actors[side]; if (!actor.Root || WorldAnimation.Frozen && actor.Positioned) continue;
                 // The camera looks from +Z: its screen-left is world +X.
                 bool left = side == viewerSide; Vector3 position = new Vector3(left ? 1.8f : -1.8f, actor.RestHeight, 0);
                 BattleVisualCue cue = tracker.Cue(side); CompanionPose pose = CompanionPose.Idle;
+                bool striking = (cue & (BattleVisualCue.Strike | BattleVisualCue.Switch)) == BattleVisualCue.Strike;
+                bool contact = effectClock >= BattleVisualTiming.Impact;
                 if (!still)
                 {
-                    if (actor.Defeated) pose = CompanionPose.Defeat;
-                    else if (effectClock < .28f && (cue & BattleVisualCue.Strike) != 0) { pose = CompanionPose.Strike; position.x += (left ? -1 : 1) * pulse * .42f; }
+                    float swing = striking ? effectClock < BattleVisualTiming.Release ? 0 : !contact
+                        ? Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Release) / (BattleVisualTiming.Impact - BattleVisualTiming.Release))
+                        : 1 - Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Impact) / (BattleVisualTiming.Recovery - BattleVisualTiming.Impact)) : 0;
+                    bool hitCurrentPet = (cue & (BattleVisualCue.Hit | BattleVisualCue.Switch)) == BattleVisualCue.Hit;
+                    float recoil = hitCurrentPet && contact && effectClock < .74f
+                        ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .32f)) : 0;
+                    float brace = (cue & (BattleVisualCue.Guard | BattleVisualCue.Switch)) == BattleVisualCue.Guard ? 1 - Mathf.SmoothStep(0, 1, (effectClock - .72f) / .18f)
+                        : striking && effectClock < BattleVisualTiming.Release ? Mathf.Sin(Mathf.PI * effectClock / BattleVisualTiming.Release) : 0;
+                    if ((cue & BattleVisualCue.ShieldBreak) != 0 && contact) brace *= 1 - Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .30f);
+                    actor.Motion.SetBattleIntent(swing, recoil, brace);
+                    // The feet plant before a release; HP reactions wait for visual contact.
+                    // Rule resolution is already final: this is only a readable illustration of that result.
+                    if (actor.Defeated && contact) pose = CompanionPose.Defeat;
+                    else if (striking && effectClock < BattleVisualTiming.Impact) pose = effectClock < BattleVisualTiming.Release ? CompanionPose.Guard : CompanionPose.Strike;
                     else if (effectClock < .9f && (cue & BattleVisualCue.Switch) != 0) pose = CompanionPose.Jump;
-                    else if (effectClock < .28f && (cue & BattleVisualCue.Guard) != 0) pose = CompanionPose.Guard;
-                    else if (effectClock < .28f && (cue & BattleVisualCue.Heal) != 0) pose = CompanionPose.Heal;
-                    else if (effectClock < .28f && (cue & BattleVisualCue.Focus) != 0) pose = CompanionPose.Curious;
-                    else if (effectClock < .9f && (cue & BattleVisualCue.Hit) != 0) pose = CompanionPose.Hit;
+                    else if (contact && effectClock < .9f && (cue & BattleVisualCue.Hit) != 0) pose = CompanionPose.Hit;
                     else if (effectClock < .9f && (cue & BattleVisualCue.Heal) != 0) pose = CompanionPose.Heal;
                     else if (effectClock < .9f && (cue & BattleVisualCue.Guard) != 0) pose = CompanionPose.Guard;
                     else if (effectClock < .9f && (cue & BattleVisualCue.Focus) != 0) pose = CompanionPose.Curious;
+                    if (striking && effectClock < BattleVisualTiming.Recovery)
+                    {
+                        float displacement;
+                        if (effectClock < BattleVisualTiming.Release)
+                            displacement = -.075f * Mathf.Sin(Mathf.PI * effectClock / BattleVisualTiming.Release);
+                        else if (!contact)
+                            displacement = .42f * Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Release) / (BattleVisualTiming.Impact - BattleVisualTiming.Release));
+                        else displacement = .42f * (1 - Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Impact) / (BattleVisualTiming.Recovery - BattleVisualTiming.Impact)));
+                        position.x += (left ? -1 : 1) * displacement;
+                    }
+                    if (contact && !actor.Defeated && (cue & (BattleVisualCue.Hit | BattleVisualCue.Switch)) == BattleVisualCue.Hit && effectClock < .74f)
+                    {
+                        position.x += (left ? 1 : -1) * recoil * .10f;
+                    }
                     actor.Motion.ApplyPose(deltaTime, pose, 1);
                 }
                 else actor.Motion.ResetPose();
-                actor.Root.localPosition = position; actor.Root.localRotation = Quaternion.Euler(0, left ? -55 : 55, 0);
-                float flash = !still && effectClock > .36f && effectClock < .72f && (cue & BattleVisualCue.Hit) != 0 ? pulse * .5f : 0;
+                actor.Root.localPosition = position; actor.Root.localRotation = Quaternion.Euler(0, left ? -55 : 55, 0); actor.Positioned = true;
+                float flash = !still && contact && effectClock < .64f && (cue & (BattleVisualCue.Hit | BattleVisualCue.Switch)) == BattleVisualCue.Hit
+                    ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .22f)) * .38f : 0;
                 if (Mathf.Abs(actor.LastFlash - flash) > .001f)
                 {
                     actor.LastFlash = flash;
@@ -247,20 +348,22 @@ namespace Lumen.Runtime
                 }
             }
             effects?.Refresh(tracker, viewerSide, effectClock, reducedMotion, WorldAnimation.Frozen);
-            UpdateNumber(leftNumber, viewerSide, still); UpdateNumber(rightNumber, 1 - viewerSide, still);
+            if (!WorldAnimation.Frozen) { UpdateNumber(leftNumber, viewerSide, still); UpdateNumber(rightNumber, 1 - viewerSide, still); }
         }
         private void UpdateNumber(Text label, int side, bool still)
         {
             if (!label) return;
-            int delta = tracker.HPDelta(side); bool visible = delta != 0 && (still || effectClock < 1.25f);
+            int delta = tracker.HPDelta(side);
+            bool visible = delta != 0 && (tracker.Cue(side) & BattleVisualCue.Switch) == 0
+                && (still || effectClock >= BattleVisualTiming.Impact && effectClock < BattleVisualTiming.NumberEnd);
             label.text = visible ? (delta > 0 ? "+" : "") + delta + " HP" : "";
             Color tint = delta < 0 ? new Color(1, .55f, .42f) : new Color(.60f, .88f, .62f);
-            tint.a = !still && visible ? Mathf.Clamp01((1.25f - effectClock) / .35f) : 1; label.color = tint;
+            tint.a = !still && visible ? Mathf.Clamp01((BattleVisualTiming.NumberEnd - effectClock) / .35f) : 1; label.color = tint;
             if (arenaCamera && actors[side].Root)
             {
                 Vector3 point = arenaCamera.WorldToViewportPoint(actors[side].Root.position + Vector3.up * .85f);
                 var rect = label.rectTransform; rect.anchorMin = rect.anchorMax = new Vector2(Mathf.Clamp01(point.x), Mathf.Clamp(point.y, .2f, .85f));
-                rect.anchoredPosition = Vector2.up * (still ? 0 : Mathf.Min(effectClock, 1) * 8);
+                rect.anchoredPosition = Vector2.up * (still ? 0 : Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .8f) * 14);
             }
         }
         public void RefreshTarget() => UpdateTarget();
@@ -289,6 +392,8 @@ namespace Lumen.Runtime
         }
         public void ReleaseStage()
         {
+            Array.Clear(pendingSound, 0, pendingSound.Length); Array.Clear(sentSound, 0, sentSound.Length);
+            healthBars[0] = healthBars[1] = null;
             HidePreview(); ReleaseTarget();
             effects?.Dispose(); effects = null;
             foreach (var pair in sceneLights) if (pair.Key) pair.Key.cullingMask = pair.Value;

@@ -133,7 +133,7 @@ namespace Lumen.Runtime
                         Anchor(titleNavigation,new Vector2(0,1),new Vector2(0,1),new Vector2(16,-16),new Vector2(width,cell*(4/columns)+8*(4/columns-1)));
                     }
                 }
-                else Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min(windowKind==WindowKind.Menu?980:1100,safeWidth-24),Mathf.Min(740,safeHeight-24)));
+                else Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min(FeaturePanel=="EMOTES"?520:windowKind==WindowKind.Menu?980:1100,safeWidth-24),Mathf.Min(FeaturePanel=="EMOTES"?520:740,safeHeight-24)));
                 var stack = modalPanel.GetComponent<VerticalLayoutGroup>();
                 if (stack) {stack.padding=new RectOffset(16,16,16,16);stack.spacing=8;}
                 if(titlePlayerCard)

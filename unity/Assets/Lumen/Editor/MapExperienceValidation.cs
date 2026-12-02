@@ -25,7 +25,17 @@ namespace Lumen.Editor
                 var rest = world.Stations.SingleOrDefault(s => s.Id == "pet-rest-grove");
                 Require(rest && rest.Mode == "pets" && AcademyNavigation.Distance(rest.transform.position, AcademyWorld.PetRestGardenPosition) < .001f,
                     "Rest grove must be a real discoverable pet station on headless and client worlds.");
-                Require(rest.GetComponentsInChildren<Collider>().Length == 0, "Rest grove interaction cannot introduce a hidden blocking collider.");
+                Require(rest.GetComponents<Collider>().Length == 0, "The rest-grove interaction root is not an invisible movement blocker.");
+                // Visible seats/posts now have matching child solids. The actual front approach must remain open.
+                Physics.SyncTransforms();
+                Vector3 restApproach = rest.transform.position;
+                Require(Physics.Raycast(restApproach + Vector3.up * 2, Vector3.down, out var restFloor, 4, ~0, QueryTriggerInteraction.Ignore),
+                    "The rest-grove front approach has a real walkable floor.");
+                Vector3 restFeet = restFloor.point + Vector3.up * .06f;
+                Require(!Physics.CheckCapsule(restFeet + Vector3.up * .35f, restFeet + Vector3.up * 1.45f, .29f, ~0, QueryTriggerInteraction.Ignore),
+                    "Rendered grove seating and its hitboxes leave standing room within interaction distance.");
+                Require(Vector3.Distance(restFeet, rest.transform.position) < rest.InteractionRadius,
+                    "A player standing in the clear grove approach can actually interact with the station.");
                 var ids = new HashSet<string>();
                 foreach (int category in new[] { 0, 1, 2 })
                 {

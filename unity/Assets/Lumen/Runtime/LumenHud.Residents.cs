@@ -21,6 +21,7 @@ namespace Lumen.Runtime
             {
                 CompactLabel(body,"Vyber si konkrétne učivo svojho ročníka. Vysvetlenie, vzorový príklad a tematický test patria k sebe. Po chybe si prečítaj postup a ďalší príklad vyrieš samostatne.",18,Muted);
                 CompactButton(body,"Vybrať učebnicu a test",ShowStudy,Lime);
+                CompactButton(body,"Vyzvať Kláru · offline súboj",()=>ShowOfflineTrainer("klara"),Lavender);
                 CompactButton(body,"Ako čítať slovnú úlohu",()=>ShowGuideBranch("npc-tobi","reading"),Lavender);
                 CompactButton(body,"Ako sa učiť z chýb",()=>ShowGuideBranch("npc-tobi","mistakes"),Cream);
             }

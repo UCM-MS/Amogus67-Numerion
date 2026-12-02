@@ -1,4 +1,6 @@
 using System;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Lumen.Core;
 using UnityEngine;
@@ -11,6 +13,24 @@ namespace Lumen.Runtime
         private bool revealCloudCode;
         private OnlineAcademyClient observedOnline;
         private Text onlinePanelStatus;
+        private string roomJoinDraft = "", serverAddressDraft = "", serverDraftOrigin = "";
+        private bool onlineRecoveryShown;
+        private sealed class OnlineCommandControl { public Button Button; public Func<bool> Allowed; }
+        private readonly List<OnlineCommandControl> onlineCommandControls = new List<OnlineCommandControl>();
+        private void TrackOnlineCommand(Button button, Func<bool> allowed = null)
+        { onlineCommandControls.Add(new OnlineCommandControl { Button = button, Allowed = allowed }); RefreshOnlineCommands(); }
+        private void RefreshOnlineCommands()
+        {
+            bool ready = game?.Online != null && !game.Online.Busy;
+            foreach (var control in onlineCommandControls)
+                if (control.Button) control.Button.interactable = ready && (control.Allowed == null || control.Allowed());
+        }
+        private bool CanChallengePeer(string id)
+        {
+            var room = game.Online?.Room; var peer = room?.players?.FirstOrDefault(p => p != null && p.id == id);
+            return peer != null && string.IsNullOrEmpty(peer.battleId) && game.Save.Companions.Owned.Count > 0
+                && (room.battle == null || room.battle.status != "active" && room.battle.status != "challenge");
+        }
 
         private void ObserveOnlineStatus()
         {
@@ -20,41 +40,50 @@ namespace Lumen.Runtime
                 if (this == null || !ModalOpen) return;
                 if (FeaturePanel == "ONLINE" || FeaturePanel == "CLOUD") Put(onlinePanelStatus, message);
                 if (FeaturePanel == "CLOUD") ShowCloud();
-                else if (FeaturePanel == "ONLINE" && !observedOnline.Busy) ShowMultiplayer();
+                else if (FeaturePanel == "ONLINE")
+                {
+                    if (onlineRecoveryShown != observedOnline.IdentityNeedsRecovery) ShowMultiplayer();
+                    else RefreshOnlineCommands();
+                }
             };
         }
 
         public void ShowMultiplayer()
         {
             if (!game.Save.HasCreatedProfile) { ShowProfile(true); return; }
+            onlineCommandControls.Clear();
             Open("Hrať spolu", "MIESTNOSTI / PC + WEB");
             FeaturePanel = "ONLINE"; ObserveOnlineStatus();
             var online = game.Online;
             if (online == null) { Label(body, "Online služba sa ešte pripravuje. Môžeš pokračovať v sólo svete.", 26, Ink); return; }
+            onlineRecoveryShown = online.IdentityNeedsRecovery;
             onlinePanelStatus = Label(body, online.Status, 24, Purple);
-            Label(body, "Vytvor miestnosť a pošli šesťmiestny kód kamarátom. Rovnaká miestnosť funguje v aplikácii aj v prehliadači.", 25, Muted);
+            ShowOnlineRecovery(online);
+            if (!game.SharedConnected) CompactLabel(body, "Rovnaký kód pre PC aj web. Všetci musia používať rovnaký server.", 17, Muted);
 
             if (!game.SharedConnected)
             {
-                var create = ButtonNode(body, "Vytvoriť spoločný svet  →", () => {
+                var create = CompactButton(body, "Vytvoriť miestnosť", () => {
                     if (game.Connected) game.Disconnect();
                     online.CreateRoom();
                 }, Lime);
-                create.interactable = !online.Busy;
+                TrackOnlineCommand(create, () => !online.IdentityNeedsRecovery);
                 var join = Card(body, Lavender);
-                var roomCode = Input(join, "Kód miestnosti od kamaráta", "", false, 6);
-                roomCode.onValueChanged.AddListener(value => { string upper = value.ToUpperInvariant(); if (upper != value) roomCode.SetTextWithoutNotify(upper); });
-                var joinButton = ButtonNode(join, "Pripojiť sa kódom", () => {
+                var roomCode = Input(join, "Kód miestnosti od kamaráta", roomJoinDraft, false, 6);
+                roomCode.onValueChanged.AddListener(value => { string upper = value.ToUpperInvariant(); roomJoinDraft = upper; if (upper != value) roomCode.SetTextWithoutNotify(upper); RefreshOnlineCommands(); });
+                var joinButton = CompactButton(join, "Pripojiť sa kódom", () => {
                     if (game.Connected) game.Disconnect();
                     online.JoinRoom(roomCode.text);
                 }, Mint);
-                joinButton.interactable = !online.Busy;
+                TrackOnlineCommand(joinButton, () => roomJoinDraft.Length == 6 && !online.IdentityNeedsRecovery);
 
                 var server = Card(body, Cream);
                 Label(server, "Server spoločného sveta", 26, Ink);
-                Label(server, "Pri lokálnom spustení musí aplikácia používať rovnakú adresu servera ako prehliadač. Profil a postup sú pre každý server oddelené.", 22, Muted);
-                var address = Input(server, "Adresa servera", online.BaseUrl, false, 220);
-                ButtonNode(server, "Použiť túto adresu", () => { online.ConfigureOrigin(address.text); ShowMultiplayer(); }, Lavender, Ink, 23);
+                CompactLabel(server, "V aplikácii nastav rovnakú adresu ako v prehliadači. Každý server má vlastný postup.", 16, Muted);
+                if (serverDraftOrigin != online.BaseUrl) { serverDraftOrigin = online.BaseUrl; serverAddressDraft = online.BaseUrl; }
+                var address = Input(server, "Adresa servera", serverAddressDraft, false, 220);
+                address.onValueChanged.AddListener(value => serverAddressDraft = value);
+                TrackOnlineCommand(CompactButton(server, "Použiť túto adresu", () => { online.ConfigureOrigin(address.text); ShowMultiplayer(); }, Lavender, 17));
             }
             else
             {
@@ -78,8 +107,7 @@ namespace Lumen.Runtime
                     if (self) continue;
                     string targetId = peer.id;
                     var challenge = ButtonNode(card, string.IsNullOrEmpty(peer.battleId) ? "Vyzvať na pet duel" : "Hráč má rozbehnutý súboj", () => online.Challenge(targetId), Mint, Ink, 24);
-                    challenge.interactable = !online.Busy && string.IsNullOrEmpty(peer.battleId) &&
-                        game.Save.Companions.Owned.Count > 0 && (room.battle == null || room.battle.status != "active" && room.battle.status != "challenge");
+                    TrackOnlineCommand(challenge, () => CanChallengePeer(targetId));
                 }
                 if (room.players.Length < 2) Label(body, "Zatiaľ si tu sám. Pošli kód kamarátovi; môže hrať na PC alebo vo webovej verzii.", 24, Muted);
                 ButtonNode(body, "Odísť z miestnosti a pokračovať sólo", () => { online.LeaveRoom(); ShowMultiplayer(); }, Lavender);
@@ -87,6 +115,17 @@ namespace Lumen.Runtime
             if (game.Save.Companions.Owned.Count == 0) MenuCard("Vybrať prvého spoločníka", "Prvý pet je zadarmo. Potom ho môžeš vziať do súboja.", ShowPets, Lavender);
             ButtonNode(body, "Spoločný profil a prenos postupu", ShowCloud, Cream, Ink, 24);
             ButtonNode(body, "OG · pôvodná webová verzia", () => Application.OpenURL(OnlineAcademyClient.ProductionOrigin + "/classic"), Cream, Muted, 22);
+        }
+
+        private void ShowOnlineRecovery(OnlineAcademyClient online)
+        {
+            if (!online.IdentityNeedsRecovery) return;
+            var recovery = Card(body, Lavender);
+            CompactLabel(recovery, "Uložené pripojenie neplatí. Lokálny postup zostáva zachovaný.", 18, Ink);
+            CompactLabel(recovery, "Obnova vytvorí nové online prepojenie so súčasným postupom. Platný profil z druhého zariadenia môžeš prepojiť v Ukladaní.", 16, Muted);
+            var button = CompactButton(recovery, "Obnoviť pripojenie", online.RecoverOnlineIdentity, Lime, 18);
+            if (FeaturePanel == "ONLINE") TrackOnlineCommand(button, () => !online.InRoom);
+            else button.interactable = !online.Busy && !online.InRoom;
         }
 
         private void ShowOnlineInvitation(OnlineBattle battle)
@@ -118,20 +157,21 @@ namespace Lumen.Runtime
             var online = game.Online;
             if (online == null) { Label(body, "Cloudový profil sa pripravuje. Lokálne uloženie zostáva dostupné.", 26, Ink); return; }
             onlinePanelStatus = Label(body, online.Status, 24, Purple);
+            ShowOnlineRecovery(online);
             var current = Card(body, Lavender);
             Label(current, game.Profile.DisplayName + " · " + CurriculumLabels.Grade(game.Profile.Grade), 30, Ink);
             Label(current, "Úroveň " + game.Profile.Progress.Level + "  ·  " + game.Save.Companions.Owned.Count + "/" + CompanionRules.Species.Length + " spoločníkov  ·  " + game.Profile.Progress.Coins + " mincí", 24, Muted);
             Label(current, online.IdentityId.Length == 0 ? "Tento lokálny profil ešte nemá cloudový kód." : "Cloudová verzia: " + online.ProfileRevision, 24, Purple);
             Label(current, "Server: " + online.BaseUrl, 21, Muted);
             var saveCloud = ButtonNode(current, online.IdentityId.Length == 0 ? "Vytvoriť cloudový profil a uložiť postup" : "Uložiť aktuálny postup do cloudu", () => online.SaveCloud(), Lime);
-            saveCloud.interactable = !online.Busy && !online.CloudConflict;
+            saveCloud.interactable = !online.Busy && !online.CloudConflict && !online.IdentityNeedsRecovery;
             if (online.CloudConflict)
             {
                 var conflict = Card(body, Mint);
                 Label(conflict, "Na druhom zariadení je novší postup", 28, Ink);
                 Label(conflict, "Aktuálny cloud sme neprepísali. Najprv načítaj novšiu verziu; tvoj terajší lokálny postup sa pred načítaním odloží do zálohy.", 24, Muted);
             }
-            if (online.IdentityId.Length > 0)
+            if (online.IdentityId.Length > 0 && !online.IdentityNeedsRecovery)
             {
                 var cloud = ButtonNode(current, "Načítať cloud · najprv zálohovať lokálny postup", () => online.LoadCloud(), Lavender, Ink, 23);
                 cloud.interactable = !game.SharedConnected && !online.Busy;
