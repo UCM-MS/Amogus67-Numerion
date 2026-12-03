@@ -10,6 +10,7 @@ namespace Lumen.Runtime
         private LumenNavigationArrow navigationArrow;
         private Text navigationTitle, navigationStep;
         private Button navigationClear;
+        private readonly Vector3[] navigationCornersA=new Vector3[4],navigationCornersB=new Vector3[4];
 
         private void BuildNavigationHud()
         {
@@ -45,26 +46,41 @@ namespace Lumen.Runtime
             if (otherInteraction && AcademyNavigation.Distance(game.Target.transform.position, destination) < game.Target.InteractionRadius + .5f)
             { navigationHud.gameObject.SetActive(false); return; }
             navigationHud.gameObject.SetActive(true);
-            float width = Mathf.Clamp(UiViewportSize.x / interfaceScale - 32, 240, 380);
-            float bottom = TouchInterface && UiViewportSize.y > UiViewportSize.x ? 164 : 80;
-            if (otherInteraction) bottom += 74;
-            Anchor(navigationHud, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, bottom), new Vector2(width, 78));
-            Anchor(navigationArrow.rectTransform, new Vector2(0, .5f), new Vector2(.5f, .5f), new Vector2(32, 0), new Vector2(48, 48));
-            Anchor(navigationClear.GetComponent<RectTransform>(), new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-8, 0), new Vector2(MinimumTargetSize, MinimumTargetSize));
-            float textWidth = Mathf.Max(110, width - 72 - MinimumTargetSize);
-            Anchor(navigationTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(64, -10), new Vector2(textWidth, 22));
-            Anchor(navigationStep.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(64, -34), new Vector2(textWidth, 36));
+            bool touch=TouchInterface;float unit=touch?1/interfaceScale:1;
+            float width = Mathf.Min(hudRoot.rect.width-16*unit,Mathf.Clamp(hudRoot.rect.width-32*unit,240*unit,380*unit));
+            float bottom = touch?164*unit:16;
+            if (otherInteraction) bottom += 74*unit;
+            Anchor(navigationHud, new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, bottom), new Vector2(width, 58*unit));
+            Anchor(navigationArrow.rectTransform, new Vector2(0, .5f), new Vector2(.5f, .5f), new Vector2(26*unit, 0), new Vector2(32*unit, 32*unit));
+            float targetSize=touch?44*unit:MinimumTargetSize;
+            Anchor(navigationClear.GetComponent<RectTransform>(), new Vector2(1, .5f), new Vector2(1, .5f), new Vector2(-8*unit, 0), new Vector2(targetSize,targetSize));
+            float textWidth = Mathf.Max(90*unit, width - 72*unit - targetSize);
+            Anchor(navigationTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(50*unit, -7*unit), new Vector2(textWidth, 22*unit));
+            Anchor(navigationStep.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(50*unit, -30*unit), new Vector2(textWidth, 22*unit));
+            navigationTitle.fontSize=Mathf.Max(10,Mathf.RoundToInt(16*unit));navigationStep.fontSize=Mathf.Max(10,Mathf.RoundToInt(13*unit));
+            if(touch&&(NavigationOverlaps(hudStats)||NavigationOverlaps(hudQuest)||NavigationOverlaps(hudGuide)))
+            {
+                // Preserve the destination while a higher-priority instruction occupies a short screen.
+                navigationHud.gameObject.SetActive(false);return;
+            }
             string title = mapDestinationName ?? "Vybraný cieľ";
-            int maxTitle = Mathf.Max(10, Mathf.FloorToInt(textWidth / 8f));
+            int maxTitle = Mathf.Max(10, Mathf.FloorToInt(textWidth / (8f*unit)));
             Put(navigationTitle, title.Length > maxTitle ? title.Substring(0, maxTitle - 1) + "…" : title);
             var step = AcademyNavigation.Next(game.World, player, destination);
             int metres = Mathf.CeilToInt(AcademyNavigation.Distance(player, step.Position));
-            Put(navigationStep, step.Caption + (step.Portal && metres <= 3 ? "" : " · " + metres + " m k bodu"));
+            Put(navigationStep, step.Caption + (step.Portal && metres <= 3 ? "" : " · " + metres + " m"));
             Vector3 direction = step.Position - player; direction.y = 0;
             Vector3 forward = game.ViewCamera ? game.ViewCamera.transform.forward : Quaternion.Euler(0, game.PlayerYaw, 0) * Vector3.forward;
             forward.y = 0;
             float angle = direction.sqrMagnitude < .001f ? 0 : Vector3.SignedAngle(forward, direction, Vector3.up);
             navigationArrow.rectTransform.localRotation = Quaternion.Euler(0, 0, -angle);
+        }
+        private bool NavigationOverlaps(RectTransform other)
+        {
+            if(!other||!other.gameObject.activeInHierarchy)return false;
+            navigationHud.GetWorldCorners(navigationCornersA);other.GetWorldCorners(navigationCornersB);
+            return Rect.MinMaxRect(navigationCornersA[0].x,navigationCornersA[0].y,navigationCornersA[2].x,navigationCornersA[2].y)
+                .Overlaps(Rect.MinMaxRect(navigationCornersB[0].x,navigationCornersB[0].y,navigationCornersB[2].x,navigationCornersB[2].y));
         }
     }
 

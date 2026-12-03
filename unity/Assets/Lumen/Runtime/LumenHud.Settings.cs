@@ -16,36 +16,61 @@ namespace Lumen.Runtime
             Label(body, "ZVUK A HUDBA", 26, Purple);
             OptionSlider("Celková hlasitosť", options.MasterVolume, 0, 1, v => options.MasterVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
             OptionSlider("Hudba akadémie", options.MusicVolume, 0, 1, v => options.MusicVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
+            OptionSlider("Zvuky prostredia",options.AmbienceVolume,0,1,v=>options.AmbienceVolume=v,v=>Mathf.RoundToInt(v*100)+" %");
             OptionSlider("Efekty a spätná väzba", options.EffectsVolume, 0, 1, v => options.EffectsVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
             ButtonNode(body, "Vyskúšať zvuk odmeny", () => game.Audio?.Answer(true), Mint, Ink, 24);
             Label(body, "KAMERA A ČITATEĽNOSŤ", 26, Purple);
-            OptionSlider("Citlivosť myši", options.MouseSensitivity, .4f, 2.5f, v => options.MouseSensitivity = v, v => v.ToString("0.0") + "×");
+            OptionSlider("Citlivosť kamery · myš a dotyk", options.MouseSensitivity, .4f, 2.5f, v => options.MouseSensitivity = v, v => v.ToString("0.0") + "×");
             OptionSlider("Zorné pole kamery", options.FieldOfView, 50, 85, v => options.FieldOfView = v, v => Mathf.RoundToInt(v) + "°");
             OptionSlider("Veľkosť rozhrania", options.InterfaceScale, .85f, 1.2f, v => options.InterfaceScale = v, v => Mathf.RoundToInt(v * 100) + " %");
-            var invert = CheckBox(body, "Obrátiť zvislý pohyb kamery", options.InvertCamera); invert.onValueChanged.AddListener(v => { options.InvertCamera = v; game.ApplyUserOptions(); });
-            var motion = CheckBox(body, "Obmedziť pohyblivé dekorácie", options.ReduceMotion); motion.onValueChanged.AddListener(v => { options.ReduceMotion = v; game.ApplyUserOptions(); });
-            var names = CheckBox(body, "Zobrazovať mená spoluhráčov", options.ShowNames); names.onValueChanged.AddListener(v => { options.ShowNames = v; game.ApplyUserOptions(); });
-            var helper = CheckBox(body, "Zobrazovať pomoc peta pri úlohách", options.PetHelp); helper.onValueChanged.AddListener(v => { options.PetHelp = v; game.ApplyUserOptions(); });
+            var invert = SettingsToggle("Obrátiť zvislý pohyb kamery", options.InvertCamera); invert.onValueChanged.AddListener(v => { options.InvertCamera = v; game.ApplyUserOptions(); });
+            var motion = SettingsToggle("Obmedziť pohyblivé dekorácie", options.ReduceMotion); motion.onValueChanged.AddListener(v => { options.ReduceMotion = v; game.ApplyUserOptions(); });
+            var names = SettingsToggle("Zobrazovať mená spoluhráčov", options.ShowNames); names.onValueChanged.AddListener(v => { options.ShowNames = v; game.ApplyUserOptions(); });
+            var helper = SettingsToggle("Zobrazovať pomoc peta pri úlohách", options.PetHelp); helper.onValueChanged.AddListener(v => { options.PetHelp = v; game.ApplyUserOptions(); });
+            Label(body,"DOTYKOVÉ OVLÁDANIE",26,Purple);
+            var handed = SettingsToggle("Ovládanie pre ľavákov",options.TouchLeftHanded); handed.onValueChanged.AddListener(v=>{options.TouchLeftHanded=v;game.ApplyUserOptions();});
+            var sprintToggle = SettingsToggle("Beh prepínať ťuknutím",options.TouchSprintToggle); sprintToggle.onValueChanged.AddListener(v=>{options.TouchSprintToggle=v;game.ApplyUserOptions();});
             Label(body, "GRAFIKA, OVLÁDANIE A PROFIL", 26, Purple);
             ButtonNode(body, "Grafika a výkon · kvalita, 4K, FPS", ShowGraphics, Lavender);
             ButtonNode(body, "Prepnúť celú obrazovku / okno", () => Screen.fullScreen = !Screen.fullScreen, Cream);
             ButtonNode(body, "Ovládanie a sprievodca", ShowTutorial, Cream);
             ButtonNode(body, "Postava a ročník", () => ShowProfile(false), Cream);
             ButtonNode(body, "Ukladanie a prenos postupu", ShowCloud, Cream);
-            Label(body, "WASD / šípky: pohyb · Shift: beh · medzerník: skok · pravé tlačidlo myši: kamera · E: interakcia · M: mapa · K: učivo · J: denník · Esc: menu. Vo VR určuje zorné pole headset.", 23, Muted);
+            Label(body, TouchInterface?"Páčka ovláda pohyb. Kameru potiahni na druhej strane; dvojitým ťuknutím ju zarovnáš za postavu. Objav sa ukáže pri blízkom cieli; Beh môžeš držať alebo prepínať ťuknutím.":"WASD / šípky: pohyb · Shift: beh · medzerník: skok · pravé tlačidlo myši: kamera · E: interakcia · M: mapa · K: učivo · J: denník · Esc: menu. Vo VR určuje zorné pole headset.", 23, Muted);
             ButtonNode(body, "Obnoviť tieto nastavenia…", () => { Open("Obnoviť nastavenia?", "NASTAVENIA"); Label(body, "Zvuk, kamera a rozhranie sa vrátia na predvolené hodnoty. Tvoj herný postup zostáva uložený.", 26, Ink); ButtonNode(body, "Obnoviť nastavenia", () => { game.Save.Options = new GameOptions(); game.ApplyUserOptions(); ProfileStore.Save(game.Save); ShowSettings(); }, Lavender); ButtonNode(body, "Späť", ShowSettings, Lime); }, Cream, Muted, 23);
             ButtonNode(body, "Uložiť a pokračovať", () => { ProfileStore.Save(game.Save); CloseModal(); }, Lime);
+            ApplyViewportLayout(true);
+        }
+        private Toggle SettingsToggle(string label,bool value)
+        {
+            var toggle=CheckBox(body,label,value);
+            var text=toggle.transform.parent.GetComponentInChildren<Text>();
+            if(text){text.raycastTarget=true;text.gameObject.AddComponent<LumenToggleCaptionTap>().Owner=toggle;}
+            return toggle;
         }
         private void OptionSlider(string name, float value, float min, float max, Action<float> changed, Func<float,string> format)
         {
-            var card = Card(body, Cream); var label = Label(card, name + " · " + format(value), 26, Ink);
-            var track = ImageNode("Slider / " + name, card, Lavender); SetHeight(track.rectTransform, Mathf.Max(46,MinimumTargetSize));
+            float unit=TouchInterface?1/interfaceScale:1;
+            float hitSize=44/interfaceScale;
+            var card = Card(body, Cream); var label = CompactLabel(card, name + " · " + format(value), Mathf.RoundToInt(16*unit), Ink);
+            var stack=card.GetComponent<VerticalLayoutGroup>();if(stack){int pad=Mathf.RoundToInt(8*unit);stack.padding=new RectOffset(pad,pad,pad,pad);stack.spacing=4*unit;}
+            var track = ImageNode("Slider / " + name, card, Color.clear); SetHeight(track.rectTransform, Mathf.Max(44*unit,MinimumTargetSize));
             var slider = track.gameObject.AddComponent<Slider>(); slider.minValue = min; slider.maxValue = max;
-            var fillArea = new GameObject("Fill area", typeof(RectTransform)).GetComponent<RectTransform>(); fillArea.SetParent(track.transform, false); Stretch(fillArea, new Vector2(0,.25f), new Vector2(1,.75f)); fillArea.offsetMin = new Vector2(18,0); fillArea.offsetMax = new Vector2(-18,0);
-            var fill = ImageNode("Fill", fillArea, Purple); Stretch(fill.rectTransform, Vector2.zero, Vector2.one); slider.fillRect = fill.rectTransform;
-            var handleArea = new GameObject("Handle area", typeof(RectTransform)).GetComponent<RectTransform>(); handleArea.SetParent(track.transform, false); Stretch(handleArea, Vector2.zero, Vector2.one); handleArea.offsetMin = new Vector2(18,0); handleArea.offsetMax = new Vector2(-18,0);
-            var handle = ImageNode("Handle", handleArea, Ink); handle.rectTransform.sizeDelta = new Vector2(30,44); slider.handleRect = handle.rectTransform; slider.targetGraphic = handle;
+            var rail=ImageNode("Slider rail",track.transform,Lavender);Stretch(rail.rectTransform,new Vector2(0,.5f),new Vector2(1,.5f));rail.rectTransform.offsetMin=new Vector2(22*unit,-2*unit);rail.rectTransform.offsetMax=new Vector2(-22*unit,2*unit);rail.raycastTarget=false;
+            var fillArea = new GameObject("Fill area", typeof(RectTransform)).GetComponent<RectTransform>(); fillArea.SetParent(track.transform, false); Stretch(fillArea, new Vector2(0,.5f), new Vector2(1,.5f)); fillArea.offsetMin = new Vector2(22*unit,-2*unit); fillArea.offsetMax = new Vector2(-22*unit,2*unit);
+            var fill = ImageNode("Fill", fillArea, Brass); Stretch(fill.rectTransform, Vector2.zero, Vector2.one);fill.raycastTarget=false;slider.fillRect = fill.rectTransform;
+            var handleArea = new GameObject("Handle area", typeof(RectTransform)).GetComponent<RectTransform>(); handleArea.SetParent(track.transform, false); Stretch(handleArea, new Vector2(0,.5f), new Vector2(1,.5f)); handleArea.offsetMin = new Vector2(hitSize*.5f,-hitSize*.5f); handleArea.offsetMax = new Vector2(-hitSize*.5f,hitSize*.5f);
+            // Slider.UpdateVisuals owns the handle's stretch-Y anchors. A zero Y delta preserves
+            // the container's44CSS hit area instead of adding another44CSS to it on every update.
+            var handle = ImageNode("Handle", handleArea, Color.clear); handle.rectTransform.sizeDelta = new Vector2(hitSize,0); slider.handleRect = handle.rectTransform;
+            var grip=ImageNode("Visible brass grip",handle.transform,Brass);Anchor(grip.rectTransform,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(12*unit,26*unit));grip.raycastTarget=false;slider.targetGraphic=grip;
             slider.SetValueWithoutNotify(value); slider.onValueChanged.AddListener(v => { changed(v); label.text = name + " · " + format(v); game.ApplyUserOptions(); });
         }
+    }
+    public sealed class LumenToggleCaptionTap : UnityEngine.MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public Toggle Owner;
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData data)
+        {if(data.button==UnityEngine.EventSystems.PointerEventData.InputButton.Left&&data.eligibleForClick&&Owner&&Owner.IsActive()&&Owner.IsInteractable())Owner.isOn=!Owner.isOn;}
     }
 }

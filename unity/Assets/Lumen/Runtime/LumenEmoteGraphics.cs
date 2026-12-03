@@ -6,8 +6,8 @@ namespace Lumen.Runtime
 {
     public static class LumenEmotes
     {
-        public static readonly string[] Ids = { "wave", "cheer", "heart", "laugh", "think", "gg" };
-        public static bool IsValid(string id) => id == "wave" || id == "cheer" || id == "heart" || id == "laugh" || id == "think" || id == "gg";
+        public static readonly string[] Ids = { "wave", "cheer", "heart", "laugh", "think", "gg", "clap", "salute", "point", "dance" };
+        public static bool IsValid(string id) => System.Array.IndexOf(Ids, id) >= 0;
         public static string Label(string id)
         {
             switch (id)
@@ -18,6 +18,10 @@ namespace Lumen.Runtime
                 case "laugh": return "Smiech";
                 case "think": return "Myslím";
                 case "gg": return "GG";
+                case "clap": return "Potlesk";
+                case "salute": return "Pozdrav";
+                case "point": return "Tadiaľ";
+                case "dance": return "Tanec";
                 default: return "Reakcia";
             }
         }
@@ -95,6 +99,10 @@ namespace Lumen.Runtime
                 case "laugh": DrawLaugh(mesh,t,size); break;
                 case "think": DrawThink(mesh,t,size); break;
                 case "gg": DrawRibbon(mesh,t,size); break;
+                case "clap": DrawClap(mesh,t,size); break;
+                case "salute": DrawSalute(mesh,t,size); break;
+                case "point": DrawPoint(mesh,t,size); break;
+                case "dance": DrawDance(mesh,t,size); break;
                 default: DrawWave(mesh,t,size); break;
             }
         }
@@ -185,6 +193,48 @@ namespace Lumen.Runtime
                 Line(mesh,x+.025f,.015f,x+.225f,.015f,.075f,Ink);
                 Line(mesh,x+.225f,.015f,x+.225f,-.12f,.075f,Ink);
             }
+        }
+
+        private void DrawClap(VertexHelper mesh,float t,float size)
+        {
+            TransformIcon(0,size,Vector2.zero);
+            float gap=.15f+.08f*Mathf.Sin(t*10);
+            Finger(mesh,-gap-.31f,-.49f,-gap+.03f,.34f,.25f);
+            Finger(mesh,gap+.31f,-.49f,gap-.03f,.34f,.25f);
+            Line(mesh,-.40f,.61f,-.50f,.80f,.05f,Gold);
+            Line(mesh,0,.66f,0,.90f,.05f,Pale);
+            Line(mesh,.40f,.61f,.50f,.80f,.05f,Gold);
+        }
+        private void DrawSalute(VertexHelper mesh,float t,float size)
+        {
+            TransformIcon(0,size,Vector2.zero);
+            Disc(mesh,-.10f,.18f,.36f,.39f,Ink);Disc(mesh,-.10f,.20f,.30f,.32f,Gold);
+            Capsule(mesh,-.43f,-.65f,-.33f,-.16f,.18f,Gold);
+            Capsule(mesh,.23f,-.54f,.61f,-.03f,.18f,Gold);
+            Finger(mesh,.61f,-.03f,.25f,.37f,.14f);
+            Line(mesh,-.30f,.22f,.06f,.22f,.045f,Ink);
+            Box(mesh,-.30f,-.72f,.52f,.59f,Gold);
+        }
+        private void DrawPoint(VertexHelper mesh,float t,float size)
+        {
+            TransformIcon(0,size,new Vector2(Mathf.Sin(t*4)*.035f,0));
+            Capsule(mesh,-.70f,-.17f,.16f,-.17f,.36f,Ink);
+            Capsule(mesh,-.68f,-.17f,.14f,-.17f,.28f,Gold);
+            Finger(mesh,.04f,.05f,.76f,.05f,.15f);
+            Disc(mesh,.05f,-.20f,.27f,.27f,Gold);
+            Line(mesh,.73f,.46f,.88f,.46f,.035f,Pale);
+            Line(mesh,.84f,.29f,.94f,.36f,.035f,Gold);
+        }
+        private void DrawDance(VertexHelper mesh,float t,float size)
+        {
+            TransformIcon(Mathf.Sin(t*5)*.10f,size,Vector2.zero);
+            Disc(mesh,0,.56f,.17f,.17f,Gold);
+            Capsule(mesh,0,.23f,0,-.20f,.16f,Gold);
+            Capsule(mesh,0,.13f,-.43f,.40f,.13f,Gold);
+            Capsule(mesh,0,.13f,.42f,-.03f,.13f,Gold);
+            Capsule(mesh,0,-.20f,-.33f,-.70f,.14f,Gold);
+            Capsule(mesh,0,-.20f,.39f,-.51f,.14f,Gold);
+            Spark(mesh,-.66f,.05f,.10f,Pale);Spark(mesh,.63f,.58f,.11f,Gold);
         }
 
         private void TransformIcon(float angle,float scale,Vector2 offset)

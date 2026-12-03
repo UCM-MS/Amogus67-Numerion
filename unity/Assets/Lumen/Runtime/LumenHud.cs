@@ -85,8 +85,8 @@ namespace Lumen.Runtime
             xpFill=ImageNode("Experience fill",track.transform,Brass);xpFill.raycastTarget=false;
             xpFill.type=Image.Type.Filled;xpFill.fillMethod=Image.FillMethod.Horizontal;Stretch(xpFill.rectTransform,Vector2.zero,Vector2.one);
             hudQuest=HudBlock("Current objective",SoftInk);
-            objective=Label(hudQuest,"Preskúmaj akadémiu",25,Chalk);
-            status=Label(hudQuest,"Sólo svet",20,new Color(.73f,.77f,.74f));
+            objective=Label(hudQuest,"Preskúmaj akadémiu",26,Chalk);
+            status=Label(hudQuest,"",18,Muted);
             hudControls=HudBlock("Keyboard hints",new Color(.075f,.12f,.17f,.78f));
             var hint=Label(hudControls,"WASD · E interakcia · M mapa · K učivo",20,Chalk);
             hudMenu=ButtonNode(hudRoot,"PONUKA",ToggleMenu,Lime,Ink,24).GetComponent<RectTransform>();
@@ -110,14 +110,15 @@ namespace Lumen.Runtime
         public void Refresh()
         {
             if (game == null) return;
+            RefreshMobileExperience();
             ApplyViewportLayout();
+            RefreshBattleViewport();
             RefreshProfileEditor();
             RefreshNpcSpeech();
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + .12f;
             RefreshMap();
             RefreshChat();
-            RefreshNavigation();
             var p = game.Profile.Progress;
             hudRoot.gameObject.SetActive(!titleOpen && !ModalOpen);
             Put(coins, p.Coins.ToString("N0") + " M");
@@ -135,8 +136,13 @@ namespace Lumen.Runtime
                     :!ExpeditionFieldGuide.Claimed(game.Save.Purchases,game.Profile.Grade,island)?"Vyzdvihni odmenu vo Výpravách":"Výprava splnená";
                 Put(objective,action+" · "+steps+"/3");
             }
-            Put(status, game.SharedConnected ? "Miestnosť " + game.Online.RoomCode + " · " + game.Online.Room.players.Length + " hráčov" : game.Connected ? game.Session.PlayerCount + " hráčov · LAN" : "Sólo svet · " + CurriculumLabels.Grade(game.Profile.Grade));
+            bool online = game.SharedConnected || game.Connected;
+            Put(status, game.SharedConnected ? game.Online.Room.players.Length + " hráčov · " + game.Online.RoomCode : game.Connected ? game.Session.PlayerCount + " hráčov · LAN" : "");
+            status.gameObject.SetActive(online);
+            hudChat.gameObject.SetActive(game.SharedConnected);
             Put(toast, game.Toast); toastCard.SetActive(!string.IsNullOrEmpty(game.Toast) && !ModalOpen);
+            hudQuest.sizeDelta = new Vector2(hudQuest.sizeDelta.x, online ? 80 : 64);
+            hudNotification.sizeDelta = new Vector2(hudNotification.sizeDelta.x, Mathf.Clamp(toast.preferredHeight + 16, 48, 130));
             bool hasTarget = game.Target != null && !ModalOpen;
             targetCard.SetActive(hasTarget);
             if (hasTarget)
@@ -150,6 +156,8 @@ namespace Lumen.Runtime
             if (vrStart != null) vrStart.interactable = game.VR != null && !game.VR.Active && !game.VR.Busy;
             if (vrStop != null) vrStop.interactable = game.VR != null && game.VR.Active && !game.VR.Busy;
             RefreshTutorialHud();
+            RefreshNavigation();
+            if(FeaturePanel=="PET-CARE"&&petCareStatus)Put(petCareStatus,game.CompanionStatus);
         }
 
         private void TutorialAction() => RunTutorialAction();
@@ -159,6 +167,7 @@ namespace Lumen.Runtime
         {
             if (profileRequired) { game.Notify("Vyber meno a ročník pre svoju výpravu."); return; }
             if (modal != null && !game.Save.HasCreatedProfile) { ShowTitle(); return; }
+            CleanupBattlePresentation();
             CleanupProfilePreview();
             CleanupNpcPresentation();
             if (modal != null) { modal.SetActive(false); Destroy(modal); }
@@ -171,83 +180,83 @@ namespace Lumen.Runtime
         }
 
 
-        private void ShowMenu() => ShowMenuGroup(menuSection);
+        private void ShowMenu() { if(!ShowMobileMenu())ShowMenuGroup(menuSection); }
 
         private void ShowMenuGroup(int section)
         {
             menuSection=Mathf.Clamp(section,0,3);
-            Open("Ponuka","NUMERION / AKADÉMIA");windowKind=WindowKind.Menu;FeaturePanel="MENU";
+            Open("Ponuka","NUMERION");windowKind=WindowKind.Menu;FeaturePanel="MENU";
             menuEntryIndex=0;menuEntryRow=null;
             var tabs=new GameObject("Journal sections",typeof(RectTransform),typeof(GridLayoutGroup),typeof(LayoutElement),typeof(LumenMenuTabLayout)).GetComponent<RectTransform>();tabs.SetParent(body,false);
             tabs.GetComponent<LayoutElement>().minWidth=0;
-            var grid=tabs.GetComponent<GridLayoutGroup>();grid.spacing=new Vector2(10,10);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;
-            SetHeight(tabs,64);
-            string[] names={"VÝPRAVA","SPOLOČNÍCI","SPOLOČNE","MOŽNOSTI"};
-            for(int i=0;i<names.Length;i++) {int selected=i;ButtonNode(tabs,names[i],()=>ShowMenuGroup(selected),i==menuSection?Lime:Lavender,Ink,22);}
-            Rule(body,Frame);
+            var grid=tabs.GetComponent<GridLayoutGroup>();grid.spacing=new Vector2(6,6);grid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;grid.constraintCount=4;
+            SetHeight(tabs,MinimumTargetSize);
+            string[] names={"SVET","PETI","SPOLU","MOŽNOSTI"};
+            for(int i=0;i<names.Length;i++) {int selected=i;ButtonNode(tabs,names[i],()=>ShowMenuGroup(selected),i==menuSection?Lime:Lavender,Ink,20);}
+            CompactLabel(body,"Úroveň "+game.Profile.Progress.Level+" · "+game.Profile.Progress.Coins.ToString("N0")+" mincí",15,Muted);
             switch(menuSection)
             {
                 case 0:
-                    MenuEntry("Výpravy","Tri ostrovy, portály a ciele podľa učiva.",ShowExpeditions);
-                    MenuEntry("Mapa akadémie","Ostrovy, mosty, portály a tvoja aktuálna poloha.",ShowMap);
-                    MenuEntry("Učivo","Výber matematickej sekcie a voľné precvičovanie.",ShowCurriculum);
-                    MenuEntry("Učebnice a testy","Postupy, riešené príklady a test z vybranej témy.",ShowStudy);
-                    MenuEntry("Výpravy a denník","Ciele, odmeny a tvoj postup v matematike.",ShowQuests);
-                    MenuEntry("Zvládnuté učivo","Prehľad tém, séria a odomknuté tituly.",ShowJournal);
-                    MenuEntry("Sprievodca","Ovládanie a prvé kroky v akadémii.",ShowTutorial);
+                    NavigationLink(body,"Učebnice a testy",ShowStudy);
+                    NavigationLink(body,"Výpravy",ShowExpeditions);
+                    NavigationLink(body,"Mapa",ShowMap);
+                    NavigationLink(body,"Denník",()=>
+                    {
+                        Open("Denník","TVOJ POSTUP");windowKind=WindowKind.Menu;FeaturePanel="JOURNAL-MENU";
+                        NavigationLink(body,"Ciele a odmeny",ShowQuests);
+                        NavigationLink(body,"Zvládnuté učivo",ShowJournal);
+                        NavigationLink(body,"Voľné precvičovanie",ShowCurriculum);
+                        CompactButton(body,"Späť do ponuky",()=>ShowMenuGroup(0),Cream,17);
+                        ApplyViewportLayout(true);
+                    });
                     break;
                 case 1:
-                    MenuEntry("Moji spoločníci","Kolekcia, tréning a vybavený pet.",ShowPets);
-                    MenuEntry("Súbojová aréna","Zostav tím a vyzvi trénera alebo spoluhráča.",ShowArena);
-                    MenuEntry("Artefakty a výbava","Odmeny za správne riešenia, sety a vylepšenia.",ShowArtifacts);
-                    MenuEntry("Pomoc spoločníka","Nápoveda k učivu a odporúčaný ďalší krok.",ShowPetHelper);
+                    NavigationLink(body,"Moji spoločníci",ShowPets);
+                    NavigationLink(body,"Aréna",ShowArena);
+                    NavigationLink(body,"Výbava",ShowArtifacts);
+                    NavigationLink(body,"Pomoc spoločníka",ShowPetHelper);
                     break;
                 case 2:
-                    MenuEntry("Hrať s priateľmi","Spoločný svet pre aplikáciu aj prehliadač.",ShowMultiplayer);
-                    MenuEntry("Chat miestnosti","Správy spoluhráčov a animované reakcie.",ShowChat);
-                    MenuEntry("Preniesť postup","Prepoj profil na druhom zariadení.",ShowCloud);
-                    MenuEntry("Moja postava",game.Profile.DisplayName+" · "+CurriculumLabels.Grade(game.Profile.Grade),()=>ShowProfile(false));
+                    NavigationLink(body,"Hrať s priateľmi",ShowMultiplayer);
+                    NavigationLink(body,"Chat",ShowChat);
+                    NavigationLink(body,"Gestá · B",ShowEmotes);
                     break;
                 default:
-                    MenuEntry("Nastavenia hry","Zvuk, kamera, čitateľnosť a pomoc spoločníka.",ShowSettings);
-                    MenuEntry("Obraz a výkon","Kvalita, rozlíšenie a snímková frekvencia.",ShowGraphics);
-                    MenuEntry("Virtuálna realita","Voliteľný PC OpenXR režim.",ShowVR);
-                    MenuEntry("Hlavná ponuka","Návrat na úvodnú obrazovku akadémie.",ShowTitle);
+                    NavigationLink(body,"Nastavenia",ShowSettings);
+                    NavigationLink(body,"Moja postava",()=>ShowProfile(false));
+                    NavigationLink(body,"Ako hrať",ShowTutorial);
+                    NavigationLink(body,"Ďalšie možnosti",()=>
+                    {
+                        Open("Ďalšie možnosti","NUMERION");windowKind=WindowKind.Menu;FeaturePanel="OPTIONS-MENU";
+                        NavigationLink(body,"Obraz a výkon",ShowGraphics);
+                        NavigationLink(body,"Virtuálna realita",ShowVR);
+                        NavigationLink(body,"Hlavná ponuka",ShowTitle);
 #if !UNITY_WEBGL
-                    if(!Application.isMobilePlatform) MenuEntry("Ukončiť hru","Tvoj postup sa pred odchodom uloží.",()=>{ProfileStore.Save(game.Save);Application.Quit();});
+                        if(!Application.isMobilePlatform) NavigationLink(body,"Ukončiť hru",()=>{ProfileStore.Save(game.Save);Application.Quit();});
 #endif
+                        CompactButton(body,"Späť do ponuky",()=>ShowMenuGroup(3),Cream,17);
+                        ApplyViewportLayout(true);
+                    });
                     break;
             }
-            NavigationLink(body,"Späť do sveta",CloseModal,true);
+            CompactButton(body,"Späť do sveta",CloseModal,Lime,18);
             ApplyViewportLayout(true);
         }
 
 
         public void ShowTitle()
         {
-            Open("Numerion","MATEMATICKÁ AKADÉMIA  ·  0.13");
+            Open("Numerion","MATEMATICKÁ AKADÉMIA");
             windowKind=WindowKind.Title;FeaturePanel="TITLE";titleOpen=true;hudRoot.gameObject.SetActive(false);
             profileRequired=!game.Save.HasCreatedProfile;
             modal.GetComponent<Image>().color=new Color(.025f,.035f,.045f,.06f);
             modalPanel.GetComponent<Image>().color=new Color(.065f,.085f,.105f,.90f);
-            modalHeading.color=Chalk;modalHeading.fontSize=UiTextSize(64);modalHeading.font=ChooseFont(modalHeading.text,headingFont);
+            modalHeading.color=Chalk;modalHeading.fontSize=UiTextSize(52);modalHeading.font=ChooseFont(modalHeading.text,headingFont);
             modalKicker.color=Muted;modalClose.gameObject.SetActive(false);
-            CompactLabel(body,game.Save.HasCreatedProfile?"Pokračuj svojím tempom.":"Matematika. Spoločníci. Objavovanie.",15,Muted);
-            NavigationLink(body,game.Save.HasCreatedProfile?"POKRAČOVAŤ  →":"HRAŤ  →",()=>game.EnterAcademy(),true,true);
-            NavigationLink(body,"Ponuka a nastavenia",ShowMenu,false,true);
-            titleNavigation=new GameObject("Game navigation",typeof(RectTransform),typeof(GridLayoutGroup),typeof(LayoutElement),typeof(LumenMenuTabLayout)).GetComponent<RectTransform>();
-            titleNavigation.SetParent(modalSafeRoot,false);
-            var titleTabs=titleNavigation.GetComponent<GridLayoutGroup>();titleTabs.spacing=new Vector2(8,8);titleTabs.constraint=GridLayoutGroup.Constraint.FixedColumnCount;titleTabs.constraintCount=4;
-            ButtonNode(titleNavigation,"HRAŤ",ShowTitle,Selected,Ink,24);
-            ButtonNode(titleNavigation,"VÝPRAVY",ShowExpeditions,SoftInk,Ink,24);
-            ButtonNode(titleNavigation,"SPOLOČNÍCI",ShowArena,SoftInk,Ink,24);
-            ButtonNode(titleNavigation,"KNIŽNICA",ShowStudy,SoftInk,Ink,24);
-            var player=ImageNode("Explorer identity",modalSafeRoot,SoftInk);titlePlayerCard=player.gameObject;
-            Anchor(player.rectTransform,new Vector2(1,1),new Vector2(1,1),new Vector2(-70,-70),new Vector2(340,172));
-            var identity=Stack(player.rectTransform,22,8);
-            Label(identity,game.Save.HasCreatedProfile?"TVOJ PROFIL":"NOVÝ HRÁČ",20,Muted);
-            Label(identity,game.Save.HasCreatedProfile?game.Profile.DisplayName:"Vitaj v akadémii",30,Chalk);
-            Label(identity,CurriculumLabels.Grade(game.Profile.Grade)+" · úroveň "+game.Profile.Progress.Level,23,Chalk);
+            NavigationLink(body,game.Save.HasCreatedProfile?"Pokračovať":"Hrať",()=>game.EnterAcademy(),true,true);
+            var options=CSSRow(body,MinimumTargetSize,true);
+            CompactButton(options,"Postava",()=>ShowProfile(!game.Save.HasCreatedProfile),SoftInk,16);
+            CompactButton(options,"Nastavenia",ShowSettings,SoftInk,16);
             ApplyViewportLayout(true);
         }
 
@@ -257,16 +266,15 @@ namespace Lumen.Runtime
 
         public void ShowQuestion(Question question)
         {
-            Open("Výskumná výzva", "VEDOMOSTI / " + CurriculumLabels.SubjectName(game.CurrentSubject).ToUpperInvariant());
+            Open("Úloha", CurriculumLabels.SubjectName(game.CurrentSubject));
             FeaturePanel = "QUESTION";
             if (question == null)
             {
                 Label(body, "V tejto sekcii už máš všetky nové otázky hotové.", 30, Ink);
                 ButtonNode(body, "Vybrať ďalšiu sekciu", ShowMap, Lime); return;
             }
-            Label(body, CurriculumLabels.Grade(question.Grade) + "  ·  náročnosť " + question.Difficulty + "/4" + (game.OnlineQuestion ? "  ·  overuje server" : ""), 22, Purple);
-            Label(body, question.Prompt, 34, Ink);
-            if (game.Save.Options.PetHelp) ButtonNode(body, "Pomoc od spoločníka", ShowPetHelper, Mint, Ink, 23);
+            Label(body, CurriculumLabels.Grade(question.Grade), 20, Muted);
+            Label(body, question.Prompt, 32, Ink);
             var answerButtons = new List<Button>();RectTransform answerRow=null;
             for (int i = 0; i < question.Options.Length; i++)
             {
@@ -279,12 +287,12 @@ namespace Lumen.Runtime
                 }, Lavender, Ink, 26);
                 answerButtons.Add(button);
             }
-            Label(body, "Premysli si postup. Po odpovedi uvidíš vysvetlenie a správne riešenie.", 22, Muted);
+            if (game.Save.Options.PetHelp) ButtonNode(body, "Nápoveda", ShowPetHelper, Mint, Ink, 23);
         }
 
         public void ShowAnswer(AnswerResult answer)
         {
-            Open(answer.Accepted ? answer.Correct ? "Správna odpoveď" : "Nesprávna odpoveď" : "Odpoveď sa neuložila", "VÝSLEDOK / VÝSKUM");
+            Open(answer.Accepted ? answer.Correct ? "Správne" : "Skús to nabudúce" : "Odpoveď sa neuložila", "");
             if (!answer.Accepted)
             {
                 Label(body, answer.Error, 28, Ink);
@@ -293,13 +301,12 @@ namespace Lumen.Runtime
             if (game.CurrentQuestion != null && answer.CorrectOption >= 0 && answer.CorrectOption < game.CurrentQuestion.Options.Length)
                 Label(body, "Správna odpoveď: " + game.CurrentQuestion.Options[answer.CorrectOption], 30, Purple);
             Label(body, answer.Explanation, 28, Ink);
-            Label(body, answer.Practice ? "Opakovanie · vedomosti si precvičuješ bez opätovného získania odmeny."
+            Label(body, answer.Practice ? "Precvičovanie · bez ďalšej odmeny"
                 : answer.Correct ? $"+{answer.XpAwarded} XP  ·  +{answer.CoinsAwarded} mincí  ·  +{answer.PetXpAwarded} XP spoločníka"
-                : "Tentoraz bez XP. Pozri si vysvetlenie a skús ďalšiu otázku.", 24, Muted);
+                : "Pozri si postup a pokračuj ďalšou úlohou.", 22, Muted);
             if (answer.Streak > 1 && !answer.Practice) Label(body, "Séria správnych odpovedí: " + answer.Streak, 26, Purple);
             ButtonNode(body, "Ďalšia výzva  →", () => game.BeginQuiz(game.CurrentSubject), Lime);
-            ButtonNode(body, "Preskúmať ďalšiu sekciu", ShowMap, Lavender);
-            ButtonNode(body, "Vrátiť sa na ostrov", CloseModal, Cream);
+            ButtonNode(body, "Späť do sveta", CloseModal, Lavender);
         }
 
         public void ShowWaiting(string message)
@@ -353,6 +360,7 @@ namespace Lumen.Runtime
         {
             Open("Spoločníci", "ZBIERKA / TRÉNING / LIAHNUTIE");
             var collection = game.Save.Companions;
+            if(collection.Equipped!=null)ButtonNode(body,"Spoločný čas s "+collection.Equipped.Nickname,ShowPetCare,Lime);
             Label(body, "Zbierka " + collection.Owned.Count + "/" + CompanionRules.Species.Length + "  ·  " + collection.Eggs + " vajíčok  ·  " + game.Profile.Progress.Coins + " mincí", 28, Purple);
             if (!collection.StarterClaimed) Label(body, "Vyber si prvého spoločníka zadarmo. Ďalších objavíš vo vajíčkach. Pri prvých liahnutiach vždy získaš druh, ktorý ešte nemáš.", 25, Ink);
             RectTransform companionRow=null;int companionIndex=0;
@@ -537,6 +545,7 @@ namespace Lumen.Runtime
 
         private void Open(string title, string eyebrow)
         {
+            CleanupBattlePresentation();
             CleanupProfilePreview();
             CleanupNpcPresentation();
             FeaturePanel="";windowKind=WindowKind.Page;titleOpen=false;hudRoot.gameObject.SetActive(false);
@@ -549,6 +558,7 @@ namespace Lumen.Runtime
             var frame=panel.gameObject.AddComponent<Outline>();frame.effectColor=Frame;frame.effectDistance=new Vector2(1,-1);frame.useGraphicAlpha=true;
             var stack=Stack(modalPanel,16,8);
             modalKicker=Label(stack,eyebrow,18,Muted);
+            modalKicker.gameObject.SetActive(false);
             var header=Row(stack,64);
             modalHeading=Label(header,title,38,Ink);modalHeading.font=ChooseFont(title,headingFont);
             modalClose=ButtonNode(header,"Späť",CloseModal,Lavender,Ink,22);SetWidth(modalClose.GetComponent<RectTransform>(),72);
@@ -725,7 +735,7 @@ namespace Lumen.Runtime
         private static string AccessoryLabel(int value) { return new[] { "Doplnok: bez doplnku", "Doplnok: čiapka", "Doplnok: batoh", "Doplnok: akademický klobúk" }[Mathf.Clamp(value,0,3)] + "  ·  zmeniť →"; }
         private static string FrameLabel(int value) => value <= 0 ? "Limit FPS: odomknutý" : "Limit FPS: " + value;
         private static string TextureLabel(int value) => value >= 4096 ? "Textúry: 4K · plný detail" : "Textúry: 2K · úspora pamäte";
-        private void OnDestroy() { CleanupNpcSpeech(); if (rounded != null) Destroy(rounded); if (roundedTexture != null) Destroy(roundedTexture); }
+        private void OnDestroy() { CleanupBattlePresentation(); CleanupNpcSpeech(); if (rounded != null) Destroy(rounded); if (roundedTexture != null) Destroy(roundedTexture); }
     }
 
     /// <summary>Answers grow with wrapped text; lengthy advanced options never overlap adjacent rows.</summary>

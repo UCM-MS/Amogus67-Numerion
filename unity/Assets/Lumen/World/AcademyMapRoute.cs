@@ -36,6 +36,8 @@ namespace Lumen.World
                 Add(places, world, "npc-mira", "Mira · sprievodkyňa", "Prvé kroky a orientácia v akadémii");
                 Add(places, world, "npc-tobi", "Tobi · mentor", "Pomoc s matematickým postupom");
                 Add(places, world, "npc-ema", "Ema · aréna", "Taktika a vysvetlenie súbojov");
+                foreach(var resident in CampusResidents.All)
+                    Add(places,world,resident.Id,resident.Name+" · "+(resident.GestureRole==2?"spoločníci":resident.GestureRole==1?"učebnice":"výpravy"),resident.Welcome);
             }
             return places;
         }

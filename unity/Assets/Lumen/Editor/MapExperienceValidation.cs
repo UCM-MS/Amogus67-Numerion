@@ -25,12 +25,22 @@ namespace Lumen.Editor
                 var rest = world.Stations.SingleOrDefault(s => s.Id == "pet-rest-grove");
                 Require(rest && rest.Mode == "pets" && AcademyNavigation.Distance(rest.transform.position, AcademyWorld.PetRestGardenPosition) < .001f,
                     "Rest grove must be a real discoverable pet station on headless and client worlds.");
-                Require(rest.GetComponentsInChildren<Collider>().Length == 0, "Rest grove interaction cannot introduce a hidden blocking collider.");
+                Require(rest.GetComponents<Collider>().Length == 0, "The rest-grove interaction root is not an invisible movement blocker.");
+                // Visible seats/posts now have matching child solids. The actual front approach must remain open.
+                Physics.SyncTransforms();
+                Vector3 restApproach = rest.transform.position;
+                Require(Physics.Raycast(restApproach + Vector3.up * 2, Vector3.down, out var restFloor, 4, ~0, QueryTriggerInteraction.Ignore),
+                    "The rest-grove front approach has a real walkable floor.");
+                Vector3 restFeet = restFloor.point + Vector3.up * .06f;
+                Require(!Physics.CheckCapsule(restFeet + Vector3.up * .35f, restFeet + Vector3.up * 1.45f, .29f, ~0, QueryTriggerInteraction.Ignore),
+                    "Rendered grove seating and its hitboxes leave standing room within interaction distance.");
+                Require(Vector3.Distance(restFeet, rest.transform.position) < rest.InteractionRadius,
+                    "A player standing in the clear grove approach can actually interact with the station.");
                 var ids = new HashSet<string>();
                 foreach (int category in new[] { 0, 1, 2 })
                 {
                     var places = AcademyMapPlaces.ForCategory(world, category);
-                    Require(places.Count == (category == 0 ? 6 : category == 1 ? 4 : 9), "All authored named map destinations must remain discoverable.");
+                    Require(places.Count == (category == 0 ? 6 : category == 1 ? 4 : 9+CampusResidents.All.Length), "All authored named map destinations must remain discoverable.");
                     foreach (var place in places)
                     {
                         var station = world.Stations.Single(s => s.Id == place.Id);
@@ -93,7 +103,7 @@ namespace Lumen.Editor
                     graphic.SetState(Vector3.zero, 90, 0, null);
                     Require(graphic.RouteLegCount == 0 && graphic.PortalLegCount == 0, "Clearing the goal must also clear the route preview.");
                 }
-                Debug.Log("NUMERION_MAP_EXPERIENCE_PASSED: " + checks + " checks; 19 actual named destinations, 400 ten-island route previews, walking floor samples, explicit real portal jumps, bounded marker meshes and clear-goal behavior; obstacle avoidance remains player-controlled.");
+                Debug.Log("NUMERION_MAP_EXPERIENCE_PASSED: " + checks + " checks; "+ids.Count+" actual named destinations, 400 ten-island route previews, walking floor samples, explicit real portal jumps, bounded marker meshes and clear-goal behavior; obstacle avoidance remains player-controlled.");
             }
             finally
             {

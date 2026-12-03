@@ -2,54 +2,177 @@ using System;
 using System.Linq;
 using Lumen.Core;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Lumen.Runtime
 {
     public sealed partial class LumenHud
     {
         public string FeaturePanel { get; private set; } = "";
+        private LumenBattlePresentation battlePresentation;
+        private bool rebuildingBattleFrame;
+        private RawImage battleArenaView;
+        private Text battleArenaSummary, battleLeftNumber, battleRightNumber;
+        private Vector2 battleArenaViewport;
+        private float battleArenaScale;
+        private bool battleArenaQuestion;
+        private readonly RectTransform[] battleIdentity = new RectTransform[2], battleFallbackPortrait = new RectTransform[2];
+        private readonly string[] battlePortraitSpecies = new string[2];
+        public bool IsBattlePlaybackBusy(string battleId) => battlePresentation && battlePresentation.IsPlaybackBusyFor(battleId);
+        private void RefreshBattleAfterPlayback()
+        { if (game && FeaturePanel == "BATTLE" && !game.BattleQuestionOpen) ShowBattle(); }
+        private void PlayPresentedBattleCue(BattleVisualCue cue,int side)=>game?.Audio?.PlayBattleCue(cue,battlePresentation&&side==battlePresentation.ViewerSide?0:1);
+
+        private void CleanupBattlePresentation()
+        { if (!rebuildingBattleFrame && battlePresentation) {battlePresentation.ReleaseStage();game?.Audio?.StopBattleSounds();} }
 
         public void ShowArena()
         {
-            Open("Aréna spoločníkov", "NUMERION / MATEMATICKÉ DUELY"); FeaturePanel = "ARENA";
-            Label(body, "Zostava a tréning", 30, Ink);
-            Label(body, "Obaja hráči si zvolia ťah súčasne. Silné schopnosti aktivuje správne vyriešená úloha; slabý Rýchly výpad funguje bez otázky. Energia, zásoby schopností a výmena petov rozhodujú o taktike.", 25, Muted);
+            Open("Aréna", ""); FeaturePanel = "ARENA";
+            CompactLabel(body, "Trénerov vyzveš aj bez pripojenia. Správna matematická odpoveď aktivuje silný ťah.", 16, Muted);
             var party = game.BattleParty();
             if (party.Length == 0)
             {
-                var firstCompanion = Card(body, Mint);
-                Label(firstCompanion, "Tvoja zostava sa práve začína.", 29, Ink);
-                Label(firstCompanion, "Na prvý tréning stačí jeden spoločník. Vyber si ho zadarmo v zbierke a potom sa vráť do arény.", 25, Muted);
-                ButtonNode(firstCompanion, "Vybrať prvého spoločníka zadarmo", ShowPets, Lime);
+                CompactButton(body, "Vybrať prvého spoločníka zadarmo", ShowPets, Lime);
             }
-            var row = Row(body, 78);
-            if (party.Length > 0) ButtonNode(row, PetBattleRules.IsValidState(game.Save.PracticeBattle) && !game.Save.PracticeBattle.Complete ? "Pokračovať v tréningu" : "Tréning proti akadémii", game.StartPracticeBattle, Lime);
-            ButtonNode(row, "Súboj s hráčom / miestnosť", ShowMultiplayer, Lavender);
-            if (game.Online?.Battle != null) ButtonNode(body, "Otvoriť online súboj", game.ViewOnlineBattle, Mint);
-            if (party.Length > 0) Label(body, "TVOJA ZOSTAVA · " + party.Length + " z 3 miest · na tréning stačí jeden", 25, Purple);
-            RectTransform partyRow=null;int partyIndex=0;
-            foreach (var pet in game.Save.Companions.Owned)
+            if (PetBattleRules.IsValidState(game.Save.PracticeBattle) && !game.Save.PracticeBattle.Complete)
+                CompactButton(body, "Pokračovať · " + game.Save.PracticeBattle.Teams[1].Name + " · kolo " + game.Save.PracticeBattle.Round, game.ResumePracticeBattle, Lime);
+            CompactButton(body, "Cesta poznania · " + OfflineJourneyRules.Progress(game.Save.Purchases, game.Profile.Grade) + "/6", () => ShowOfflineJourney(), Lime, 18);
+            foreach (var trainer in OfflineTrainerRules.Trainers)
             {
-                var species = CompanionRules.Find(pet.SpeciesId); if (species == null) continue;
-                if(partyIndex++%2==0)partyRow=CardRow(body);
-                var card = Card(partyRow, party.Contains(pet.SpeciesId) ? Selected : Cream);
-                PetPortrait(card, species.Id,false,72);
-                Label(card, (party.Contains(pet.SpeciesId) ? "●  " : "○  ") + pet.Nickname + "  ·  " + species.Name, 29, Ink);
-                Label(card, species.Specialty + "\n" + PetBattleRules.AdvantageDescription(species.Id), 23, Muted);
-                Label(card, ArtifactRules.Bonus(game.Save.Artifacts, species.Id).Description, 23, Purple);
-                string id = species.Id;
-                ButtonNode(card, party.Contains(id) ? "Odobrať zo zostavy" : "Zaradiť do zostavy", () => game.ToggleBattleParty(id), Color.white, Ink, 24);
+                string id = trainer.Id;
+                CompactButton(body, trainer.Name + " · " + trainer.Title, () => ShowOfflineTrainer(id), Lavender, 18);
             }
-            Label(body, "UČIVO PRE TRÉNING", 25, Purple);
-            RectTransform topicRow=null;int topicIndex=0;
+            CompactButton(body, "Zostava · " + party.Length + "/3", ShowBattlePartySetup, Cream);
+            CompactButton(body, "Súboj s hráčom", ShowMultiplayer, Lavender);
+            if (game.Online?.Battle != null) CompactButton(body, "Otvoriť online súboj", game.ViewOnlineBattle, Mint);
+            ApplyViewportLayout(true);
+        }
+
+        public void ShowOfflineTrainer(string id)
+        {
+            var trainer = OfflineTrainerRules.Find(id); if (trainer == null) { ShowArena(); return; }
+            ShowOfflineTrainerSetup(id, game.Profile.Grade, trainer.Topic);
+        }
+
+        public void ShowOfflineJourney(int grade = -1, int index = -1)
+        {
+            grade = grade < 0 ? game.Profile.Grade : CurriculumLabels.NormalizeGrade(grade);
+            int progress = OfflineJourneyRules.Progress(game.Save.Purchases, grade);
+            var active = game.Save.PracticeBattle;
+            bool activeJourney = OfflineJourneyRules.TryRead(active, out var activeStage, out int activeGrade) && !active.Complete;
+            if (index < 0) index = activeJourney && activeGrade == grade ? activeStage.Index : Math.Min(progress, OfflineJourneyRules.Stages.Count - 1);
+            index = Math.Clamp(index, 0, OfflineJourneyRules.Stages.Count - 1);
+            var stage = OfflineJourneyRules.Find(index); int selectedGrade = grade, selectedIndex = index;
+            Open("Cesta poznania", ""); FeaturePanel = "OFFLINE-JOURNEY";
+            var grades = CSSRow(body, MinimumTargetSize, true);
+            for (int value = 7; value <= 9; value++)
+            {
+                int choice = value;
+                CompactButton(grades, choice + ". ročník", () => ShowOfflineJourney(choice), choice == grade ? Selected : Lavender, 16);
+            }
+            CompactLabel(body, progress + "/6 splnených · výzva " + (index + 1) + "/6", 15, Muted);
+            CompactLabel(body, stage.Title, 23, Ink);
+            CompactLabel(body, OfflineTrainerRules.Find(stage.TrainerId).Name + " · " + CurriculumLabels.SubjectName(stage.Topic), 16, Muted);
+            bool unlocked = OfflineJourneyRules.IsUnlocked(game.Save.Purchases, grade, index), cleared = index < progress;
+            if (!unlocked)
+                CompactLabel(body, "Zamknuté · najprv dokonči výzvu " + (progress + 1) + ": " + OfflineJourneyRules.Find(progress).Title + ".", 17, Ink);
+            else
+            {
+                CompactLabel(body, cleared ? "Výzva splnená. Ďalší pokus je tréning bez nového bonusu za prvé zvládnutie."
+                    : "Vyhraj súboj a vyrieš aspoň 2 matematické úlohy správne.", 17, Ink);
+                if (progress == OfflineJourneyRules.Stages.Count) CompactLabel(body, "Cestu v tomto ročníku máš dokončenú.", 17, Ink);
+                if (!cleared) CompactLabel(body, "Prvé zvládnutie: +25 XP · +40 mincí · +15 XP spoločníka", 14, Muted);
+                if (activeJourney && activeGrade == grade && activeStage.Index == index)
+                    CompactButton(body, "Pokračovať · kolo " + active.Round, game.ResumePracticeBattle, Lime, 18);
+                else CompactButton(body, game.BattleParty().Length == 0 ? "Vybrať prvého spoločníka" : cleared ? "Zopakovať výzvu" : "Začať výzvu",
+                    () => ConfirmJourneyStart(selectedGrade, selectedIndex), Lime, 18);
+            }
+            var navigation = CSSRow(body);
+            if (index > 0) CompactButton(navigation, "Predošlá výzva", () => ShowOfflineJourney(selectedGrade, selectedIndex - 1), Cream);
+            if (index + 1 < OfflineJourneyRules.Stages.Count) CompactButton(navigation, "Ďalšia výzva", () => ShowOfflineJourney(selectedGrade, selectedIndex + 1), Lavender);
+            CompactButton(body, "Späť do arény", ShowArena, Cream);
+            ApplyViewportLayout(true);
+        }
+
+        private void ConfirmJourneyStart(int grade, int index)
+        {
+            if (game.BattleParty().Length == 0) { ShowPets(); return; }
+            var active = game.Save.PracticeBattle;
+            if (!PetBattleRules.IsValidState(active) || active.Complete) { game.StartJourneyBattle(index, grade); return; }
+            Open("Rozpracovaný súboj", ""); FeaturePanel = "OFFLINE-JOURNEY";
+            CompactLabel(body, active.Teams[1].Name + " · kolo " + active.Round + ". Novou výzvou tento súboj ukončíš.", 17, Ink);
+            CompactButton(body, "Pokračovať v rozpracovanom", game.ResumePracticeBattle, Lime);
+            CompactButton(body, "Ukončiť a začať výzvu", () => game.StartJourneyBattle(index, grade, true), Lavender);
+            CompactButton(body, "Späť k výzve", () => ShowOfflineJourney(grade, index), Cream);
+            ApplyViewportLayout(true);
+        }
+
+        private void ShowOfflineTrainerSetup(string id, int grade, Subject topic)
+        {
+            var trainer = OfflineTrainerRules.Find(id); if (trainer == null) { ShowArena(); return; }
+            grade = CurriculumLabels.NormalizeGrade(grade);
+            Open(trainer.Name, ""); FeaturePanel = "OFFLINE-TRAINER";
+            CompactLabel(body, trainer.Title + " · bez pripojenia", 14, Muted);
+            CompactLabel(body, trainer.Tactic, 16, Ink);
+            var grades = CSSRow(body, MinimumTargetSize, true);
+            for (int value = 7; value <= 9; value++)
+            {
+                int selected = value;
+                CompactButton(grades, selected + ". ročník", () => ShowOfflineTrainerSetup(id, selected, topic), selected == grade ? Selected : Lavender, 16);
+            }
+            CompactLabel(body, CurriculumLabels.SubjectName(topic), 18, Ink);
+            int battleGrade = grade;
+            CompactButton(body, game.BattleParty().Length == 0 ? "Vybrať prvého spoločníka" : "Vyzvať trénera", () => ConfirmTrainerStart(id, battleGrade, topic), Lime, 18);
+            CompactButton(body, "Zmeniť učivo", () => ShowTrainerTopics(id, battleGrade, topic), Lavender);
+            CompactButton(body, "Zostava a výbava", ShowBattlePartySetup, Cream);
+            CompactButton(body, "Späť do arény", ShowArena, Cream);
+            ApplyViewportLayout(true);
+        }
+
+        private void ShowTrainerTopics(string id, int grade, Subject current)
+        {
+            Open("Učivo pre súboj", ""); FeaturePanel = "OFFLINE-TRAINER";
             foreach (Subject topic in Enum.GetValues(typeof(Subject)))
             {
                 Subject selected = topic;
-                if(topicIndex++%2==0)topicRow=Row(body,64);
-                ButtonNode(topicRow, (game.BattleTopic == topic ? "✓  " : "") + CurriculumLabels.SubjectName(topic), () => { game.BattleTopic = selected; ShowArena(); }, game.BattleTopic == topic ? Selected : Lavender, Ink, 24);
+                CompactButton(body, CurriculumLabels.SubjectName(topic), () => ShowOfflineTrainerSetup(id, grade, selected), topic == current ? Selected : Lavender, 18);
             }
-            Label(body, "Tréning: artefakty pridajú najviac +20 HP a +3 k sile. Online aréna má rovnaké základné štatistiky pre oboch hráčov. Výhra po aspoň jednej správnej odpovedi: 60 XP, 100 mincí, 40 XP spoločníka; každú odmenu získaš raz.", 23, Muted);
-            ButtonNode(body, "Výbava a artefakty", ShowArtifacts, Lavender);
+            CompactButton(body, "Späť k trénerovi", () => ShowOfflineTrainerSetup(id, grade, current), Cream);
+            ApplyViewportLayout(true);
+        }
+
+        private void ConfirmTrainerStart(string id, int grade, Subject topic)
+        {
+            if (game.BattleParty().Length == 0) { ShowPets(); return; }
+            var active = game.Save.PracticeBattle;
+            if (!PetBattleRules.IsValidState(active) || active.Complete) { game.StartTrainerBattle(id, grade, topic); return; }
+            Open("Rozpracovaný súboj", ""); FeaturePanel = "OFFLINE-TRAINER";
+            CompactLabel(body, active.Teams[1].Name + " · kolo " + active.Round + ". Novým súbojom tento tréning ukončíš.", 17, Ink);
+            CompactButton(body, "Pokračovať v rozpracovanom", game.ResumePracticeBattle, Lime);
+            CompactButton(body, "Ukončiť a vyzvať nového trénera", () => game.StartTrainerBattle(id, grade, topic, true), Lavender);
+            CompactButton(body, "Späť k trénerovi", () => ShowOfflineTrainerSetup(id, grade, topic), Cream);
+            ApplyViewportLayout(true);
+        }
+
+        public void ShowBattlePartySetup()
+        {
+            Open("Zostava", ""); FeaturePanel = "BATTLE-PARTY";
+            var party = game.BattleParty();
+            CompactLabel(body, party.Length + " z 3 miest · tréner má rovnaký počet petov ako ty.", 16, Muted);
+            if (game.Save.Companions.Owned.Count == 0) CompactButton(body, "Vybrať prvého spoločníka zadarmo", ShowPets, Lime);
+            foreach (var pet in game.Save.Companions.Owned)
+            {
+                var species = CompanionRules.Find(pet.SpeciesId); if (species == null) continue;
+                var card = CompactCard(body, party.Contains(pet.SpeciesId) ? Selected : Cream);
+                var identity = CSSRow(card, 0, true); var portrait = PetPortrait(identity, species.Id, false, 56); SetWidth(portrait, 56);
+                var names = TextColumn(identity); CompactLabel(names, pet.Nickname, 18, Ink); CompactLabel(names, species.Specialty, 14, Muted);
+                string id = species.Id;
+                CompactButton(card, party.Contains(id) ? "Odobrať zo zostavy" : "Zaradiť do zostavy", () => game.ToggleBattleParty(id), Color.white);
+            }
+            CompactButton(body, "Výbava a artefakty", ShowArtifacts, Lavender);
+            CompactButton(body, "Späť do arény", ShowArena, Lime);
+            ApplyViewportLayout(true);
         }
 
         public void ShowBattle()
@@ -65,7 +188,10 @@ namespace Lumen.Runtime
             var state = game.BattleState;
             if (!PetBattleRules.IsValidState(state)) { ShowArena(); return; }
             int side = game.BattleSide, opponent = 1 - side;
-            Open("Kolo " + state.Round + " · " + (game.IsOnlineBattle ? "Duel hráčov" : "Tréningový duel"), "ARÉNA / " + CurriculumLabels.Grade(game.Profile.Grade).ToUpperInvariant()); FeaturePanel = "BATTLE";
+            rebuildingBattleFrame = true;
+            try { Open("Kolo " + state.Round + " · " + (game.IsOnlineBattle ? "Duel hráčov" : state.Teams[1].Name), "ARÉNA / " + CurriculumLabels.Grade(game.Profile.Grade).ToUpperInvariant()); }
+            finally { rebuildingBattleFrame = false; }
+            FeaturePanel = "BATTLE";
             bool waitingForOpponent=game.IsOnlineBattle&&(game.Online.Busy||(online.submitted!=null&&online.submitted.Length>side&&online.submitted[side]));
             string phase=state.Complete?"SÚBOJ UKONČENÝ":waitingForOpponent?"ŤAH ODOSLANÝ":game.BattleQuestionOpen?"VYRIEŠ ÚLOHU":"VYBER ŤAH";
             BuildBattleFrame(body,state,side,phase);
@@ -73,9 +199,14 @@ namespace Lumen.Runtime
             {
                 CompactLabel(body,state.Winner==side?"Víťazstvo!":state.Winner<0?"Remíza":"Vyhral súper",22,Ink);
                 CompactLabel(body,"Správne riešenia: "+state.CorrectAnswers[side]+" · kolá: "+state.RoundsResolved,16,Muted);
-                var actions=CSSRow(body);
-                CompactButton(actions,"Späť do arény",ShowArena,Lime);
-                if(!game.IsOnlineBattle)CompactButton(actions,"Nový tréning",game.StartPracticeBattle,Lavender);
+                if (!game.IsOnlineBattle && state.RewardClaimed[side]) CompactLabel(body, "Odmena: +60 XP · +100 mincí · +40 XP spoločníka", 15, Muted);
+                if (!game.IsOnlineBattle && OfflineJourneyRules.TryRead(state, out var journeyStage, out int journeyGrade))
+                    BuildJourneyResult(state, journeyStage, journeyGrade);
+                else {
+                    var actions=CSSRow(body);
+                    CompactButton(actions,"Späť do arény",ShowArena,Lime);
+                    if(!game.IsOnlineBattle)CompactButton(actions,"Nový tréning",game.StartPracticeBattle,Lavender);
+                }
             }
             else if (waitingForOpponent)
             {
@@ -94,13 +225,91 @@ namespace Lumen.Runtime
             CompactButton(footer,string.IsNullOrEmpty(game.BattleExplanation)?"Ťahy a priebeh":"Vysvetlenie a priebeh",ShowBattleDetails,string.IsNullOrEmpty(game.BattleExplanation)?Lavender:Selected);
         }
 
+        private void BuildJourneyResult(PetBattleState state, OfflineJourneyStage stage, int grade)
+        {
+            int progress = OfflineJourneyRules.Progress(game.Save.Purchases, grade);
+            bool cleared = stage.Index < progress;
+            CompactLabel(body, stage.Title + " · postup " + progress + "/6", 18, Ink);
+            if (!string.IsNullOrEmpty(game.JourneyRewardMessage)) CompactLabel(body, game.JourneyRewardMessage, 15, Ink);
+            else CompactLabel(body, cleared ? "Bonus za prvé zvládnutie už máš uložený."
+                : state.Winner == 0 ? "Na splnenie výzvy potrebuješ aspoň 2 správne matematické odpovede. Skús ďalší pokus."
+                : "Výzva zatiaľ nie je splnená. Môžeš upraviť taktiku a skúsiť to znova.", 16, Muted);
+            if (progress == OfflineJourneyRules.Stages.Count) CompactLabel(body, "Cesta poznania pre " + grade + ". ročník je dokončená.", 17, Ink);
+            if (cleared && stage.Index + 1 < OfflineJourneyRules.Stages.Count)
+                CompactButton(body, "Ďalšia výzva", () => ShowOfflineJourney(grade, stage.Index + 1), Lime);
+            CompactButton(body, cleared ? "Zopakovať výzvu" : "Skúsiť znova", () => ConfirmJourneyStart(grade, stage.Index), Lavender);
+            CompactButton(body, "Prehľad cesty", () => ShowOfflineJourney(grade), Cream);
+        }
+
+        private void RefreshBattleViewport()
+        {
+            if (FeaturePanel != "BATTLE" || !ModalOpen || !game || !battleArenaView || !battlePresentation) return;
+            Vector2 viewport = UiViewportSize;
+            if (battleArenaViewport == viewport && Mathf.Approximately(battleArenaScale, interfaceScale)) return;
+            var state = game.BattleState; if (!PetBattleRules.IsValidState(state)) return;
+            battleArenaViewport = viewport; battleArenaScale = interfaceScale;
+            float height = BattleArenaLayout.PreviewCssHeight(viewport.x, viewport.y, battleArenaQuestion);
+            battleArenaView.gameObject.SetActive(height > 0); battleArenaSummary.gameObject.SetActive(height > 0);
+            if (height > 0) SetHeight(battleArenaView.rectTransform, height / Mathf.Max(.5f, interfaceScale));
+            for (int side = 0; side < 2; side++) UpdateBattleFallbackPortrait(side, height <= 0 && viewport.x >= 520);
+            // Settle geometry in this resize pass: keep existing action objects/callbacks instead of replacing the page under a pointer.
+            Canvas.ForceUpdateCanvases();
+            if (body) LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+            if (modalPanel) LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
+            if (height > 0) battlePresentation.Bind(battleArenaView, battleLeftNumber, battleRightNumber, state, game.BattleSide, game.Save?.Options?.ReduceMotion ?? false);
+            else battlePresentation.HidePreview();
+        }
+        private void UpdateBattleFallbackPortrait(int side, bool visible)
+        {
+            if (!battleIdentity[side]) return;
+            if (visible && !battleFallbackPortrait[side]) {
+                battleFallbackPortrait[side] = PetPortrait(battleIdentity[side], battlePortraitSpecies[side], false, 64);
+                SetWidth(battleFallbackPortrait[side], 64); battleFallbackPortrait[side].SetAsFirstSibling();
+            }
+            if (battleFallbackPortrait[side]) battleFallbackPortrait[side].gameObject.SetActive(visible);
+        }
+
         private void BuildBattleFrame(Transform parent,PetBattleState state,int side,string phase)
         {
             CompactLabel(parent,"KOLO "+state.Round+" · "+phase,17,Ink);
+            float arenaHeight = game != null ? BattleArenaLayout.PreviewCssHeight(UiViewportSize.x, UiViewportSize.y, phase == "VYRIEŠ ÚLOHU") : 0;
+            if (game != null)
+            {
+                if (!battlePresentation)
+                {
+                    battlePresentation = GetComponent<LumenBattlePresentation>() ?? gameObject.AddComponent<LumenBattlePresentation>();
+                    battlePresentation.BattleCuePresented-=PlayPresentedBattleCue;
+                    battlePresentation.BattleCuePresented+=PlayPresentedBattleCue;
+                    battlePresentation.RoundPlaybackCompleted-=RefreshBattleAfterPlayback;
+                    battlePresentation.RoundPlaybackCompleted+=RefreshBattleAfterPlayback;
+                }
+                battlePresentation.Observe(state, side, game.Save?.Options?.ReduceMotion ?? false);
+                if (arenaHeight <= 0) battlePresentation.HidePreview();
+            }
+            battleArenaQuestion = phase == "VYRIEŠ ÚLOHU"; battleArenaViewport = UiViewportSize; battleArenaScale = interfaceScale;
+            var arena = new GameObject("Live battle arena", typeof(RectTransform), typeof(RawImage), typeof(LayoutElement));
+            arena.transform.SetParent(parent, false); battleArenaView = arena.GetComponent<RawImage>();
+            battleArenaView.color = Color.white; battleArenaView.raycastTarget = false;
+            SetHeight(battleArenaView.rectTransform, Mathf.Max(1, arenaHeight) / Mathf.Max(.5f, interfaceScale));
+            var outline = arena.AddComponent<Outline>(); outline.effectColor = Frame; outline.effectDistance = new Vector2(1, -1);
+            battleLeftNumber = BattleImpactNumber(battleArenaView.transform); battleRightNumber = BattleImpactNumber(battleArenaView.transform);
+            string summary = battlePresentation?.Tracker.Summary ?? "";
+            if (summary.Length > 120) summary = summary.Substring(0, 117) + "…";
+            battleArenaSummary = CompactLabel(parent, summary, 14, Muted);
+            arena.SetActive(arenaHeight > 0); battleArenaSummary.gameObject.SetActive(arenaHeight > 0);
+            if (arenaHeight > 0) battlePresentation.Bind(battleArenaView, battleLeftNumber, battleRightNumber, state, side, game.Save?.Options?.ReduceMotion ?? false);
             var teams=CSSRow(parent,0,true);teams.name="Battle faceoff";
-            BattleTeamCard(teams,state.Teams[side],"TY",Lavender);
+            BattleTeamCard(teams,state.Teams[side],"TY",Lavender,arenaHeight <= 0,side);
             var versus=CompactLabel(teams,"VS",13,Muted);versus.alignment=TextAnchor.MiddleCenter;SetWidth(versus.rectTransform,22);
-            BattleTeamCard(teams,state.Teams[1-side],"SÚPER",Mint);
+            BattleTeamCard(teams,state.Teams[1-side],"SÚPER",Mint,arenaHeight <= 0,1-side);
+        }
+
+        private Text BattleImpactNumber(Transform parent)
+        {
+            var text = CompactLabel(parent, "", 20, Ink); text.alignment = TextAnchor.MiddleCenter; text.raycastTarget = false;
+            text.rectTransform.sizeDelta = new Vector2(120, 32); text.rectTransform.pivot = new Vector2(.5f, .5f);
+            var edge = text.gameObject.AddComponent<UnityEngine.UI.Outline>(); edge.effectColor = new Color(.02f, .03f, .04f, .9f); edge.effectDistance = new Vector2(1, -1);
+            return text;
         }
 
         private void BuildBattleQuestionContent(Transform parent,Question question,string move,Action<int> answer)
@@ -119,6 +328,7 @@ namespace Lumen.Runtime
 
         private void BuildBattleActions(Transform parent,PetBattleState state,int side,Action<PetBattleActionKind,int> choose)
         {
+            bool playbackBusy = IsBattlePlaybackBusy(state.Id);
             RectTransform row=null;int index=0;
             foreach(var kind in new[]{PetBattleActionKind.Strike,PetBattleActionKind.Guard,PetBattleActionKind.Focus,PetBattleActionKind.Heal,PetBattleActionKind.QuickStrike})
             {
@@ -128,29 +338,33 @@ namespace Lumen.Runtime
                 if(!string.IsNullOrEmpty(error))cost=error.Contains("energie")?"chýba energia":"nedostupné";
                 if(index++%2==0)row=CSSRow(parent);
                 var button=CompactButton(row,move.Name+" · "+cost,()=>choose(action,0),kind==PetBattleActionKind.Strike?Lime:Lavender);
-                button.interactable=string.IsNullOrEmpty(error);
+                button.interactable=!playbackBusy&&string.IsNullOrEmpty(error);
             }
             var pets=state.Teams[side].Pets;row=null;index=0;
             for(int i=0;i<pets.Length;i++)if(i!=state.Teams[side].Active)
             {
                 int slot=i;var pet=pets[i];if(index++%2==0)row=CSSRow(parent);
                 var button=CompactButton(row,"Vymeniť: "+pet.Nickname+" · "+pet.HP+" HP",()=>choose(PetBattleActionKind.Switch,slot),Cream,16);
-                button.interactable=PetBattleRules.CanUse(state,side,PetBattleActionKind.Switch,slot);
+                button.interactable=!playbackBusy&&PetBattleRules.CanUse(state,side,PetBattleActionKind.Switch,slot);
             }
         }
 
-        private void BattleTeamCard(Transform parent,PetBattleTeam team,string caption,Color color)
+        private void BattleTeamCard(Transform parent,PetBattleTeam team,string caption,Color color,bool showPortrait = true,int canonicalSide = -1)
         {
             var card=CompactCard(parent,color);card.name="Fighter "+caption;
             var p=team.Fighter;if(p==null)return;
             var identity=CSSRow(card,0,true);
-            if(UiViewportSize.x>=520){var portrait=PetPortrait(identity,p.SpeciesId,false,64);SetWidth(portrait,64);}
+            if(canonicalSide>=0&&canonicalSide<2) {
+                battleIdentity[canonicalSide]=identity; battleFallbackPortrait[canonicalSide]=null; battlePortraitSpecies[canonicalSide]=p.SpeciesId;
+                UpdateBattleFallbackPortrait(canonicalSide, showPortrait && UiViewportSize.x>=520);
+            }
             var names=TextColumn(identity);
             CompactLabel(names,caption,12,Muted);CompactLabel(names,p.Nickname,18,Ink);
             CompactLabel(card,p.HP+"/"+p.MaxHP+" HP · energia "+p.Energy+"/6",16,Ink);
             var hp=ImageNode("HP",card,Lavender);SetHeight(hp.rectTransform,6);
             var fill=ImageNode("HP fill",hp.transform,p.HP*3<p.MaxHP?new Color(.88f,.39f,.33f):new Color(.55f,.73f,.58f));
             fill.type=UnityEngine.UI.Image.Type.Filled;fill.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;fill.fillAmount=p.HP/(float)Math.Max(1,p.MaxHP);Stretch(fill.rectTransform,Vector2.zero,Vector2.one);
+            if(battlePresentation&&canonicalSide>=0)battlePresentation.BindHealthBar(fill,canonicalSide);
             var energy=CSSRow(card,4,true);
             for(int i=0;i<6;i++){var pip=ImageNode("Energy "+(i+1),energy,i<p.Energy?Brass:Lavender);var sizing=pip.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();sizing.flexibleWidth=1;sizing.minHeight=4;}
             if(p.Shield>0||p.Focused)CompactLabel(card,(p.Shield>0?"Štít "+p.Shield:"")+(p.Focused?" · sústredený":""),13,Muted);

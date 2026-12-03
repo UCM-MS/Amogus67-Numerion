@@ -20,13 +20,13 @@ namespace Lumen.Runtime
             var text = TextColumn(row);
             CompactLabel(text, name, 24, Brass);
             CompactLabel(text, role, 13, Muted);
-            CompactLabel(text, id == "npc-tobi" ? "Najprv pochop postup. Potom ho skús sám."
+            CompactLabel(text, CampusResidents.Find(id)?.Welcome??(id == "npc-tobi" ? "Najprv pochop postup. Potom ho skús sám."
                 : id == "npc-ema" ? "Premyslený ťah sa začína dobrým plánom."
-                : "Tvoja cesta akadémiou sa začína malým krokom.", 16, Ink);
+                : "Tvoja cesta akadémiou sa začína malým krokom."), 16, Ink);
             var source = game.World.Stations.FirstOrDefault(s => s && s.Id == id)?.GetComponent<AvatarVisual>();
             dialoguePreview = portrait.GetComponent<LumenCharacterPreview>();
             dialoguePreview.Initialize(source ? source.Appearance : new AvatarAppearance());
-            dialoguePreview.ConfigureDialogue(id == "npc-tobi" ? 1 : id == "npc-ema" ? 2 : 0);
+            dialoguePreview.ConfigureDialogue(CampusResidents.RoleIndex(id));
             NpcMentorMotion.SetTalking(id, true);
         }
 

@@ -22,6 +22,7 @@ namespace Lumen.Runtime
         private RawImage surface;
         private float yaw;
         private bool dialogue;
+        private bool renderingSuspended;
         private int dialogueRole;
         private float dialoguePhase;
         private int dragPointer = int.MinValue;
@@ -32,10 +33,14 @@ namespace Lumen.Runtime
         public AvatarAppearance DraftAppearance => avatar?.Appearance?.Copy();
         public float Rotation => yaw;
         public bool HasRenderingTarget => target != null;
+        public bool RenderingSuspended => renderingSuspended;
+        public void SetRenderingSuspended(bool value)
+        {renderingSuspended=value;if(previewCamera)previewCamera.enabled=!value&&target!=null;}
 
         public void Initialize(AvatarAppearance appearance)
         {
             Release();
+            renderingSuspended = false;
             dialogue = false; dialoguePhase = 0;
             surface = GetComponent<RawImage>(); surface.raycastTarget = true;
             stage = new GameObject("Numerion temporary character preview") { hideFlags = HideFlags.DontSave, layer = PreviewLayer };
@@ -126,7 +131,7 @@ namespace Lumen.Runtime
         public void OnEndDrag(PointerEventData data) { if (dragPointer == data.pointerId) dragPointer = int.MinValue; }
         private void LateUpdate()
         {
-            if (!stage || !isActiveAndEnabled) return;
+            if (!stage || !isActiveAndEnabled || renderingSuspended) return;
             UpdateTarget();
             if (dialogue)
             {
@@ -159,6 +164,7 @@ namespace Lumen.Runtime
         }
         public void Release()
         {
+            renderingSuspended=false;
             dragPointer = int.MinValue;
             if (previewCamera) previewCamera.enabled = false;
             ReleaseTarget();

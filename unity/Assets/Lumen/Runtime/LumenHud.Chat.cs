@@ -15,6 +15,7 @@ namespace Lumen.Runtime
         private LumenChatImeGuard chatIme;
         private ScrollRect chatTranscript;
         private RectTransform chatTranscriptContent, chatReactionGrid;
+        private RectTransform chatToolbar;
         private Text chatState, chatCounter;
         private Button chatSend, chatMute, chatLatest;
         private readonly List<Button> chatReactions = new List<Button>();
@@ -66,6 +67,7 @@ namespace Lumen.Runtime
             Stretch(body, Vector2.zero, Vector2.one); body.pivot = new Vector2(.5f, 1);
 
             var toolbar = CSSRow(body, MinimumTargetSize, true);
+            chatToolbar=toolbar;
             CompactLabel(toolbar, "MIESTNOSŤ", 12, Muted);
             chatLatest = CompactButton(toolbar, "Najnovšie ↓", FollowChat, Lavender, 14);
             SetWidth(chatLatest.GetComponent<RectTransform>(), 112);
@@ -187,6 +189,16 @@ namespace Lumen.Runtime
         private void RefreshChatLayout()
         {
             if (!modalPanel || !chatReactionGrid) return;
+            bool typing=MobileKeyboardEditing;
+            chatReactionGrid.gameObject.SetActive(!typing);
+            if(chatToolbar)chatToolbar.gameObject.SetActive(!typing);
+            if(chatCounter)chatCounter.gameObject.SetActive(!typing);
+            if(chatState)chatState.gameObject.SetActive(!typing);
+            if(chatTranscript)
+            {
+                var transcriptSize=chatTranscript.GetComponent<LayoutElement>();
+                if(transcriptSize)transcriptSize.minHeight=typing?44/interfaceScale:100;
+            }
             Vector2 safe = modalSafeRoot && modalSafeRoot.rect.width > 1 ? modalSafeRoot.rect.size : UiViewportSize / interfaceScale;
             Vector2 desired = new Vector2(Mathf.Min(760, safe.x - 24), Mathf.Min(680, safe.y - 24));
             if ((modalPanel.sizeDelta - desired).sqrMagnitude > .5f)
@@ -226,7 +238,7 @@ namespace Lumen.Runtime
                 if (!string.IsNullOrEmpty(message.emoteId))
                 {
                     int index = Array.IndexOf(ChatEmoteIds, message.emoteId);
-                    CompactLabel(entry, "Reakcia: " + (index >= 0 ? ChatEmoteLabels[index] : "reakcia"), 16, Ink);
+                    CompactLabel(entry, "Reakcia: " + (index >= 0 ? ChatEmoteLabels[index] : LumenEmotes.Label(message.emoteId)), 16, Ink);
                 }
                 if (!string.IsNullOrEmpty(message.text)) CompactLabel(entry, message.text, 16, Ink);
             }
