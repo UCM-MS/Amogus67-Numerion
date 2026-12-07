@@ -1,180 +1,176 @@
 # Numerion
 
-Numerion je matematická hra pre 7. až 9. ročník ZŠ. Na ostrovoch akadémie zbieraš spoločníkov, vyberáš im výbavu a bojuješ s nimi v ťahových súbojoch. Pri silnejšom útoku riešiš úlohu zo svojej témy. Keď si ešte neveríš, môžeš zvoliť slabší výpad bez otázky alebo si postup precvičiť v učebnici.
+Strážca zablokoval Prasknutú bránu. Kým ju Mira otvára, vyberieš Iskre prvý ťah. Kompas má tri štvrtiny energie a jeden záblesk spotrebuje štvrtinu celej kapacity. Koľko ti ostane? S tou istou bránou sa stretneš aj neskôr, tentoraz s vlastným spoločníkom a stratégiou, ktorú si vyskúšaš v akadémii.
 
-**Chceš si zahrať hneď?** Posledná spoločne zostavená a overená verzia je **W05 · 0.19.0**. Obsahuje 144 matematických úloh, 18 kapitol, desať spoločníkov, troch trénerov a šesť terénnych výprav. [Overená verzia W05](https://github.com/UCM-MS/Amogus67-Numerion/tree/8a459e84abd757865879074e158da9fe650dc39a) · [Pôvodná akadémia bez Unity](#pôvodná-akadémia)
+**Numerion je dobrodružná hra pre 7. až 9. ročník ZŠ na Windows a do prehliadača.** Z akadémie na plávajúcich ostrovoch vyrážaš so spoločníkom na výpravy. Zlomky využiješ pri odčítaní hladiny aj proti Prílivníkovi, ktorý pred úderom napĺňa nádrž po štvrtinách. Ak si potrebuješ postup najprv precvičiť, v knižnici ťa čaká výklad, riešený príklad a úlohy pre tvoj ročník.
 
-**W06 · 0.54.0** je ďalší tímový míľnik. Ivanova časť dodáva učivo a pravidlá. Peter pripája scénu, editor pre učiteľa, sieť a zostavenia. Aleksandra dodáva prostredia, modely a zvukové podklady. Alexander pripája hráčske obrazovky a ovládanie. Nasledujúci prehľad opisuje spoločnú W06 po spojení. Overenie celej hry pre Windows a web nasleduje po zlúčení všetkých štyroch častí.
+[Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Spustenie zo zdrojov](#spustenie-zo-zdrojov)
 
-## Čo prináša W06
+## Prvé kroky
 
-| Čo chceš robiť | Kam ísť a čo si vyskúšať v spoločnej verzii |
+Ak máš zostavu pre Windows, rozbaľ celý priečinok a spusti `LumenAcademy.exe`. Vo webovej zostave stačí otvoriť hru v prehliadači s podporou WebGL 2. Ak si hru sťahuješ ako zdrojový kód z GitHubu, začni [návodom pre Unity](#spustenie-zo-zdrojov).
+
+1. Na titulnej obrazovke zvoľ **Nová výprava** a nastav si ročník. Pri bráne môžeš nechať Iskru použiť **Ochranný štít** alebo **Rýchly výpad**. Potom vyber **Naladiť kompas**. Aj keď sa pri prvej otázke pomýliš, dostaneš sa do akadémie.
+2. Na **Námestí objavov** prejdi pár krokov a oslov Miru klávesom **E**. Na dotykovej obrazovke použi **Objav**. Vyber si prvého spoločníka a potvrď **Vziať na výpravu**. Od tej chvíle ho uvidíš pri svojej postave.
+3. Otvor mapu klávesom **M**. Prejdi cez most do pavilónu **Čísla a zlomky**, pristúp ku kvízovému kiosku a vyrieš úlohu. Po správnej odpovedi sa vráť na námestie ku knihe pri tabuli **KNIŽNICA** a otvor prvú kapitolu pre svoj ročník. Za dokončenie úvodu získaš 120 mincí, 20 XP a vajíčko.
+4. Ďalší smer si vyberáš sám. Pri knižnici otvor kroniku, ak chceš pokračovať v príbehu. Ak chceš preskúmať ostrovy, otvor **Denník úloh**, vyber výpravu a stlač **Ukázať cestu**. Značka na mape ťa povedie k najbližšiemu cieľu.
+
+### Ovládanie v akadémii
+
+| Akcia | Klávesnica a myš |
 | --- | --- |
-| Prejsť príbeh s Mirou a spoločníkmi | V úvodnej scéne používaš kompas. Ak je nabitý na 3/4 a záblesk spotrebuje 1/4 celej kapacity, ostane polovica. Po návrate do akadémie ťa vedie Mira. V denníku otvor **Príbeh Akadémie** a sleduj **Kroniku Prasknutej brány**. Šesť kapitol sa otvára postupne. |
-| Pripraviť sa na bossa | Keď má hra dosť odpovedí z tvojho ročníka, môže vybrať učivo, v ktorom si častejšie chyboval. Inak použije tému kapitoly. Prílivníkovi stúpa nádrž po štvrtinách. Pri plnej nádrži pomôže správne vyriešený štít. V Zrkadlovom archíve sleduješ osi odrazu a vo Veži štyroch signálov odhaduješ riziko výboja podľa rozsvietených svetiel. |
-| Objavovať Divočinu | V denníku Divočiny vyber stopu alebo terénny zápis a označ ho na mape. Pri stretnutí môžeš divokého spoločníka oslabiť v súboji a načasovať hod kapsulou. Oslabenie rozšíri úspešnú zónu hodu. Atlas rozlišuje videné a chytené druhy a uvádza ich výskyt. Nájdeš aj vzácne stretnutia a spoločnú výpravu, v ktorej hráči ladia tri signály. |
-| Pretekať | V ponuke **Preteky** vyber motokáru a okruh. **Na čas** sleduje osobný rekord, **Proti akadémii** pridá súperov a **S priateľmi** využíva spoločnú miestnosť. Štyri okruhy a štyri motokáry majú rôzne zákruty, zrýchlenie a zvuk motora. Na trati nájdeš skratky, prekážky, skokové rampy a boxy s ôsmimi druhmi predmetov vrátane turba, štítu, pasce a magnetu. Po vypadnutí z trate sa motokára vráti do pretekov. |
-| Vyskúšať Pulznú arénu | Začni **Tréningom na terče** alebo si nastav mapu, pulznú zbraň a obťažnosť botov. Aréna má tri mapy a päť zbraní. Okrem voľného zápasu ponúka tímový režim **2 na 2** do štyroch vyhraných kôl. Pri hre s kamarátmi vstúpte do rovnakej miestnosti a otvorte **Arénu s priateľmi**. |
-| Upraviť si postavu | V šatníku skombinuj čiapku, okuliare, šatku, bundu a ďalšie doplnky. V obchode sa gestá odomykajú podľa úrovne, mincí alebo splneného cieľa. Príbehové kolekcie odkazujú na Príliv, Archív a Signály. Pri skúšaní gest uvidíš pohyb postavy a počuješ jeho rytmus. |
+| Pohyb, beh, skok | WASD alebo šípky, ľavý Shift, medzerník |
+| Rozhliadnutie a priblíženie | Podrž pravé tlačidlo myši a pohni myšou. Vzdialenosť uprav kolieskom. |
+| Osloviť postavu alebo použiť stanovište | E |
+| Mapa, denník, učivo | M, J, K |
+| Gestá, chat, ponuka | B, Enter, Esc |
 
-**Spoločníci.** K pôvodným desiatim druhom pribudli Machor, Kvapka, Iskrovec a Krysolit. Ak chceš skúsiť súboj skôr, než vyrazíš na lov, v sólo hre navštív **Ostrov spoločníkov**. Pri vstupe čaká Tobi. Oslov ho klávesom **E** alebo dotykovým tlačidlom **Objav**.
+Na mobile ovládaš pohyb virtuálnou páčkou. **Objav** použije blízky objekt alebo osloví postavu. V nastaveniach si môžeš prehodiť dotykové ovládanie na ľavácke rozloženie.
 
-Na orientáciu slúži minimapa, značka sledovanej úlohy, mapa akadémie a samostatná mapa Divočiny. V prístave počuješ iné ruchy než v záhrade. Počas pretekov hudba reaguje na drift aj zrýchlenie a v poslednom kole sa vystupňuje. Do zbierky pečatí z tratí patria tri motívy - Kompas, Oblak a Iskra.
+## Učivo a testy
 
-### Učebnice, testy a práca učiteľa
+Do knižnice môžeš prísť pešo alebo si učivo otvoriť priamo cez **K**. Matematická knižnica má **36 kapitol a 216 otázok**. Precvičíš si čísla a zlomky, percentá a pomer, výrazy a rovnice, geometriu, prácu s dátami aj slovné úlohy. Chémia, fyzika, biológia, geografia a dejepis pridávajú **34 kapitol a 91 otázok**. Ročník určuje, ktoré kapitoly a zadania uvidíš.
 
-Matematika vo W06 obsahuje **216 otázok a 36 kapitol** pre 7., 8. a 9. ročník. Chémia, fyzika, biológia, geografia a dejepis majú spolu ďalších **34 kapitol a 91 otázok**. V učebnici môžeš listovať, skočiť cez obsah na konkrétnu časť a odpovedať pri čítaní. Výsledok testu sa dá otvoriť znova aj s vysvetlením chýb.
+**Ako vyzerá jedna lekcia?** V siedmackej kapitole *Zlomky bez hádania* prelistuješ výklad až k príkladu `1/3 + 1/6`. Jednu tretinu prepíšeš ako dve šestiny, takže spolu dostaneš `3/6 = 1/2`. Potom si postup vyskúšaš priamo v knihe. Na chémii v kapitole *Čo sa dá oddeliť zo zmesi?* zas rozhoduješ, ako oddeliť piesok a soľ zo slanej vody. Filter zachytí piesok, soľ získaš odparením vody.
 
-1. **Učiteľ** otvorí v spojenom projekte Unity položku **Numerion > Editor učebníc**. Vyberie predmet a ročník, doplní výklad, vyriešený príklad, zhrnutie a zdroj.
-2. V **Editore otázok** pripraví zadanie, možnosti, správnu odpoveď a vysvetlenie. V **Editore testov** vyberie šesť otázok danej témy a ročníka. Hra vie test zostaviť aj automaticky.
-3. Po uložení zmien tím vytvorí novú zostavu. **Žiak** otvorí **Učivo** klávesom **K**, zvolí ročník a tému a absolvuje test. Web dovolí stiahnuť výsledok pre učiteľa ako JSON. Na počítači ho možno skopírovať do schránky. [Súbory učiva a postup úprav](unity/Assets/Lumen/Resources/Content/README.md)
-4. Učiteľ otvorí **Numerion > Hodnotenie žiakov**, zadá dohodnutý kód žiaka a načíta výsledok zo súboru alebo zo schránky. Skontroluje konkrétne odpovede, vyberie známku od 1 do 5 a môže exportovať hodnotenie do CSV. Výsledok je lokálna kópia, ktorú žiak odovzdáva učiteľovi.
+**Tematický test** obsahuje šesť otázok z vybranej témy a ročníka. Na úspech potrebuješ aspoň päť správnych odpovedí. Rozpracovaný test môžeš dokončiť neskôr. Pri výsledku vidíš, kde si sa pomýlil, ktorú odpoveď hra uznáva a prečo. Odtiaľ sa môžeš vrátiť rovno do učebnice.
 
-### Čo pridáva Ivanova časť
+## Spoločníci a súboje
 
-Matematické jadro obsahuje nový obsah učebníc, vyhodnocovanie testov, pravidlá prológu a šiestich príbehových kapitol. Ďalšie moduly určujú podmienky chytania a evidencie druhov v atlase, odomykanie gest a výstroja aj pretekárske pečate. Pravidlá sa dajú čítať a testovať mimo scény. Obrazovky a herné objekty, ktoré ich používajú, pribudnú pri spojení s ostatnými časťami. [Herné pravidlá](unity/Assets/Lumen/Core/API.md) · [Učivo a otázky](unity/Assets/Lumen/Resources/Content)
+V zbierke je **14 druhov**. Každý má vlastnú matematickú špecializáciu. Kvapka pracuje so zlomkami, Iskrovec s percentami a Krysolit s geometriou. Aktívny spoločník s tebou chodí po akadémii. Môžeš ho nechať čakať, privolať späť alebo sa s ním pohrať.
 
-Pri spojení Ivanovho jadra s W05 prešli samostatné testy matematiky, postupu aj spoločníkov. Skripty sa skompilovali v Unity 6000.6.6f1. **Kým sa spoja zvyšné časti, vyber si pri offline trénerovi jednu zo šiestich matematických tém.** Menu z W05 ponúkne aj päť ďalších školských predmetov, pre ktoré tento tréner nevie založiť súboj. Alexandrova W06 zúži ponuku a Petrova W06 upraví kontrolu **Validate Offline Trainers** podľa rovnakého pravidla. Po ich pridaní spusti **Numerion > Validate Academy** a potom [hernú skúšku celej verzie](#herná-skúška-po-spojení-w06).
+V súboji vyberajú obaja tréneri ťah pre rovnaké kolo. Sleduj zdravie, energiu a to, či sa súper práve kryje alebo sústredí.
 
-## Spustenie v Unity
+| Ťah | Kedy sa oplatí |
+| --- | --- |
+| Útok spoločníka | Stojí 2 energie a má základnú silu 26. Vyrieš zadanie, aby útok zasiahol. Správne riešenie z vlastnej špecializácie zvýši účinok. |
+| Rýchly výpad | Pri nedostatku energie môžeš zaútočiť aj bez úlohy. Má silu 8, súperov štít ho môže zachytiť a do podmienky správnych odpovedí sa nepočíta. |
+| Ochranný štít | Pri správnej odpovedi zachytí až 14 poškodenia a vráti 2 energie. Hodí sa pred ohláseným silným zásahom. |
+| Sústredenie a Obnova | Sústredenie stojí 1 energiu a posilní ďalší úspešný útok o polovicu. Obnova stojí 3 energie a pri úspechu vráti 30 zdravia. |
+| Vystriedať | Ak máš v tíme ďalšieho spoločníka, môžeš ho poslať do súboja. Výmena prebehne pred útokmi a využije tvoj ťah v tomto kole. |
 
-1. Stiahni projekt a otvor jeho priečinok.
+Prvý tréning si môžeš dať na **Ostrove spoločníkov**, kde pri vstupe čaká Tobi. Tobi sa kryje a lieči, Klára pripravuje zosilnený útok a Ema mení spoločníkov podľa výhody. Pre dlhšiu výzvu otvor **Cestu poznania**. Má šesť etáp. Na postup potrebuješ v jednom súboji vyhrať a aspoň dvakrát správne odpovedať. Odmenu za etapu získaš v danom ročníku raz.
+
+### Výbava, mince a odmeny
+
+Za správne riešenia získavaš skúsenosti, mince a výbavu. Spoločník môže naraz nosiť talizman, čelenku, jadro a náramok. Nová čelenka nahradí tú, ktorú už má nasadenú. Artefakty zlepšuješ za prach. Opakovaním už odmenenej otázky ďalšiu odmenu nezískaš.
+
+V denníku si môžeš sledovať napríklad dennú úlohu **Päť správnych**. Za päť nových správnych odpovedí prináša 45 mincí. V **Obchode** pri geste vidíš potrebnú úroveň a cenu. V šatníku potom môžeš kombinovať oblečenie a doplnky a pozrieť si postavu v 3D. Gestá zahráš klávesom **B**.
+
+## Kronika Prasknutej brány
+
+V ponuke zvoľ **Príbeh akadémie > Začať príbeh**. Prvá kapitola sa začína pri fontáne, kde Tobi našiel úlomok kompasu. Kapitoly sa odomykajú postupne. Keď už má hra pri vhodnej téme aspoň dve tvoje odpovede, môže pri ďalšom stretnutí uprednostniť učivo, v ktorom si robil chyby.
+
+| Kapitola | Čo si v súboji všimnúť |
+| --- | --- |
+| Svetlo vo fontáne | Tobi ťa učí striedať útok so štítom, aby ti nedošla energia. |
+| Ticho pod kupolou | Keď sa Klárin Rovnik sústredí, jeho ďalší výpad zosilnie. |
+| Návrat k bráne | Strážca má dve fázy. Oplatí sa šetriť energiu aj na čas po rozbití kryštálového obalu. |
+| Srdce prílivu | Sleduj štyri rysky nádrže. Pri jednej štvrtine sa oplatí zaútočiť, pri plnej nádrži čakať vlnu a pripraviť štít. |
+| Zrkadlový archív | Spojené zrkadlá tlmia útok. Vyčkaj na rozostúpenie alebo vyrieš úlohu na Sústredenie. |
+| Veža štyroch signálov | Počet červených svetiel napovedá pravdepodobnosť výboja. Podľa nej sa rozhodni, či riskneš útok alebo sa budeš brániť. |
+
+## Výpravy a Divočina
+
+**Terénne výpravy** spájajú pozorovanie s výpočtom. V denníku si vyber jednu zo šiestich úloh. K trom sa ide pešo po akadémii, k trom cez ostrovné portály. Navštív postupne stanovište A a B a až potom vyrieš zadanie. Pri kalibrácii observatória napríklad hľadáš hodnotu `x` v rovnici `2x + 3 = 11`. Pri zásobovaní zas počítaš, koľko zostane zaplatiť po zľave.
+
+**Divočinu** nájdeš pod **Herné zóny > Divočina**. Na prvej výprave *Za hranicou mapy* si vo Vstupnom háji prečítaj odkaz hliadky. Dovedie ťa k jazierku so Zlomkom. Pri stretnutí môžeš skúsiť priamy odchyt alebo so spoločníkom najskôr bojovať. Keď divokému tvorovi klesne zdravie na 60 % alebo menej, máš na presný hod širšie časové okno. Vyber **Chytiť spoločníka** a stlač **Hodiť kapsulu**, keď značka prechádza úspešným pásmom.
+
+V **Atlase spoločníkov** zistíš, ktoré druhy si stretol, ktoré už vlastníš a ktoré si sám chytil. Mapa a terénne zápisky ti napovedia, kde pokračovať. Niektoré vzácne stretnutia sa sprístupnia až po splnení príslušnej výpravy. V spoločnej Divočine môžete s kamarátmi naladiť tri signály. Aspoň jeden musí vyriešiť ďalší člen výpravy.
+
+## Nebeské preteky a Pulzná aréna
+
+**Preteky.** Z ponuky otvor **Preteky**, vyber jednu zo štyroch motokár a trať. Na prvú jazdu sa hodí dvojkolový **Oblačný okruh**. Režim **Na čas** meria osobný rekord, **Proti akadémii** postaví na štart súperov a **S priateľmi** otvorí spoločné preteky.
+
+- Klávesom **W** pridáš plyn, **S** brzdí a **A/D** zatáča. Na rovinke medzerníkom skočíš. V zákrute stlač medzerník a podrž plyn aj smer, aby si driftom nabil krátke turbo.
+- V bráne s boxmi si vyber jeden box. Spoločník použije predmet klávesom **E**, na mobile tlačidlom **Pet** alebo **Použiť**. Medzi ôsmimi predmetmi je turbo, štít, pasca aj magnet.
+- Zlaté značky upozorňujú na skratky, tyrkysové šípky na rampy a oranžový kríž na prekážku. Po páde z trate ťa záchranný dron vráti k bráne. Hudba reaguje na jazdu a v poslednom kole zosilnie. Z tratí zbieraš pečate s motívom Kompas, Oblak alebo Iskra.
+
+**Pulzná aréna.** Pod **Herné zóny > Pulzná aréna** môžeš začať tréningom na terče, zahrať si proti botom alebo vytvoriť zápas pre kamarátov. Vyberáš z troch máp a piatich pulzných zbraní. Pohybuješ sa cez **WASD**, mieriš myšou, kliknutím vystrelíš, **R** dobije a **V** prepne pohľad. V režime **2 na 2** vyradený hráč čaká na ďalšie kolo. Zápas vyhrá tím, ktorý ako prvý získa štyri kolá.
+
+## Hra s priateľmi
+
+1. Na Windows aj na webe používajte rovnakú verziu hry a rovnaký server. Každý hráč potrebuje vlastný profil.
+2. V **Hrať spolu** jeden hráč stlačí **Vytvoriť miestnosť**. Ostatní zvolia **Pripojiť sa kódom** a zadajú jeho šesťznakový kód. V akadémii sa vidíte, môžete spolu chodiť, písať cez **Enter** a používať gestá.
+3. Z miestnosti sa dá prejsť na spoločné preteky, do Divočiny alebo do Pulznej arény. V aréne hostiteľ vytvorí zápas, ostatní sa pridajú a označia **Som pripravený**. Hostiteľ potom spustí zápas.
+
+Na školskej Wi-Fi môže jeden počítač prevádzkovať spoločný server pre zariadenia v triede. Kód hernej miestnosti slúži na pripojenie spoluhráčov. Postup zostavenia aj spustenia servera je nižšie.
+
+## Pre učiteľov
+
+**Príklad hodiny o zlomkoch.** Priprav kapitolu pre 7. ročník s jedným vyriešeným príkladom. K nej vyber šesť otázok, ktoré majú dostať všetci žiaci. Žiak si v knižnici prečíta postup, skúsi cvičenie a až potom spustí test. Pri hodnotení uvidíš konkrétne odpovede, takže vieš so žiakom rozobrať napríklad nesprávny prevod na spoločný menovateľ.
+
+| Krok | Postup |
+| --- | --- |
+| Príprava kapitoly | V Unity otvor **Numerion > Editor učebníc**. Vyber predmet a ročník. Zadaj výklad, riešený príklad, zhrnutie a zdroj. |
+| Príprava otázok | V **Editore otázok** vyplň zadanie, štyri rôzne odpovede, správnu možnosť a vysvetlenie. V **Editore testov** vyber šesť otázok v požadovanom poradí. Ak vlastný výber neuložíš, hra zostaví test z dostupnej banky. |
+| Odovzdanie | Po uložení učiva vytvor aktualizovanú zostavu pre žiakov. Žiak dokončí test a zvolí **Výsledok pre učiteľa**. Prehliadač ponúkne súbor JSON, Windows skopíruje výsledok do schránky. |
+| Hodnotenie | V **Numerion > Hodnotenie žiakov** zadaj dohodnutý kód žiaka, načítaj výsledok zo súboru alebo zo schránky a skontroluj odpovede oproti verzii učiva použitej v teste. Známku od 1 do 5 prideľuje učiteľ. Hodnotenia môžeš exportovať do CSV. |
+
+Pri oprave preklepu zachovaj ID otázky. Ak meníš správnu odpoveď alebo poradie možností, založ novú otázku s novým ID, aby sa dali vyhodnotiť aj staršie výsledky. [Formát učiva a podrobný návod](unity/Assets/Lumen/Resources/Content/README.md)
+
+## Spustenie zo zdrojov
+
+1. Naklonuj repozitár a prejdi do jeho koreňa.
 
    ```sh
    git clone https://github.com/UCM-MS/Amogus67-Numerion.git
    cd Amogus67-Numerion
    ```
 
-2. Pre overenú **W05** spusti `git worktree add --detach ../Numerion-W05 8a459e84abd757865879074e158da9fe650dc39a`. V Unity Hube vyber **Projects > Add > Add project from disk**, pridaj priečinok `Numerion-W05/unity` a otvor ho v **6000.6.6f1**.
-3. Keď sa spoja všetky časti **W06**, aktualizuj hlavný klon pomocou `git pull --ff-only`. Do Hubu pridaj `Amogus67-Numerion/unity`. Spoločná W06 používa **6000.6.8f1**. Pred importom vždy skontroluj verziu uvedenú v [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt) daného klonu.
-4. Po prvom importe otvor v okne **Project** scénu [Assets/Lumen/Generated/Academy.unity](unity/Assets/Lumen/Generated/Academy.unity) a stlač **Play**. Ak potrebuješ znova pripraviť scénu a jej nastavenia, v editore vyber **Numerion > Prepare Academy**.
+2. V Unity Hube vyber **Projects > Add > Add project from disk** a otvor priečinok `unity`. Použi editor uvedený v [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt). Pre úplnú verziu 0.54.0 je to **6000.6.8f1**.
+3. Po prvom importe otvor scénu [Academy.unity](unity/Assets/Lumen/Generated/Academy.unity) a stlač **Play**. Scénu a jej nastavenia pripraví aj **Numerion > Prepare Academy**.
 
-Ak chceš otvoriť **spoločnú W02 (0.11.0)**, v koreni klonu spusti `git worktree add ../Numerion-W02 7e46df3`. V Unity Hube potom vyber `Numerion-W02/unity`. Obe verzie tak môžeš otvoriť vedľa seba.
+<details>
+<summary>Verzia zdrojov a overená zostava</summary>
 
-## Prvé minúty v akadémii vo W05
+Táto príručka opisuje **Numerion 0.54.0**. V revízii [5fb3cb2](https://github.com/UCM-MS/Amogus67-Numerion/tree/5fb3cb2723b96b289f6e6862f3d69c630d07b1a6) je nové jadro a učivo spolu so scénou a rozhraním 0.19.0. Pri offline tréneroch v tejto kombinácii vyber jednu zo šiestich matematických tém. V zostave [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/8a459e84abd757865879074e158da9fe650dc39a) sú spoločne overené aplikácia pre Windows aj WebGL. Jej zdroje otvoríš samostatne príkazom `git worktree add --detach ../Numerion-0.19.0 8a459e8` a pridaním `Numerion-0.19.0/unity` do Hubu s editorom 6000.6.6f1.
 
-Na titulnej obrazovke stlač **Hrať** a vyber si ročník. Prejdi po nádvorí k Mire a oslov ju klávesom **E**. Vyber si prvého spoločníka, nasaď ho, otvor mapu a nájdi pavilón **Čísla a zlomky**. Úvod dokončíš správnou odpoveďou na prvý príklad. Za prvé dokončenie dostaneš 120 mincí, 20 XP a vajíčko.
+</details>
 
-V menu otvor **Výprava > Učebnice a testy**, zvoľ si tému a prečítaj si riešený príklad. V siedmackej kapitole *Zlomky bez hádania* uvidíš, prečo 1/3 + 1/6 dáva polovicu. Tematický test vyberie šesť otázok. Päť správnych odpovedí stačí na úspech. Po teste si môžeš prejsť chyby aj s vysvetlením.
+### Windows a prehliadač
 
-Mapu otvoríš klávesom **M**. Nájdeš na nej pavilóny aj portály na **Príliv zlomkov**, do **Geometrických ruín** a do **Observatória rovníc**. V menu **Výprava > Výpravy** sleduj tri ciele vybraného ostrova. Navštív ho, otvor tematickú učebnicu a zvládni celý test z príslušnej témy. Tlačidlo navigácie ťa nasmeruje k ďalšiemu cieľu. Odmenu 100 mincí, 35 XP a 15 XP pre spoločníka si môžeš vyzdvihnúť raz za každý ostrov a ročník.
+Príkazy spúšťaj v PowerShelli z koreňa repozitára. Pred zostavením zatvor editor s otvoreným projektom.
 
-Ak chceš vyzvať spoluhráča, v menu otvor **Spoločne > Hrať s priateľmi**, založ miestnosť a daj mu jej šesťznakový kód.
-
-| Akcia | Klávesnica a myš |
-| --- | --- |
-| Pohyb, beh a skok | WASD alebo šípky, ľavý Shift, medzerník |
-| Rozhliadnutie a vzdialenosť kamery | Podrž pravé tlačidlo myši a pohni myšou, priblíženie nastav kolieskom |
-| Rozhovor alebo použitie stanovišťa | E |
-| Mapa, denník, výber učiva | M, J, K |
-| Chat a hlavné menu | Enter, Esc |
-
-Na dotykovej obrazovke zapni virtuálne ovládanie. Pohyb ovláda páčka, skok a interakcia majú vlastné tlačidlá. Na menšom displeji odporúčame orientáciu na šírku.
-
-## Zostavenie pre Windows a web
-
-Príkazy spúšťaj v PowerShelli z koreňa repozitára. Pred zostavením zatvor Unity Editor s otvoreným projektom. Pri prvom zostavení potrebuje Unity prístup k svojim balíkom.
-
-| Cieľ | Čo potrebuješ | Výstup |
-| --- | --- | --- |
-| Windows | Unity pre vybraný míľnik s podporou zostavenia pre Windows | `unity/Builds/Windows/LumenAcademy.exe` |
-| Prehliadač | Ten istý editor s modulom **Web Build Support**, Python 3 a Node.js 24 | `lumen-unity-web/Builds/WebGL`, lokálny server ho podáva z `web/public/unity` |
-
-**Windows.** Spusti zostavenie a potom otvor hráča. Pri prenose na druhý počítač skopíruj celý priečinok `unity/Builds/Windows` aj s dátami.
+**Windows** vyžaduje modul zostavenia pre Windows. Pri prenose hry skopíruj celý výstupný priečinok vrátane dát vedľa súboru EXE.
 
 ```powershell
 .\unity\Tools\Build-Unity.ps1 -Action Build
 .\unity\Builds\Windows\LumenAcademy.exe
 ```
 
-**Web.** Prvý príkaz vytvorí webový projekt zo spoločných zdrojov, zostaví ho a pripraví súbory pre server. Druhý otvorí hru v prehliadači na lokálnej adrese `http://127.0.0.1:4174/`.
+**WebGL** vyžaduje **Web Build Support** pre zvolený editor, Python 3 a Node.js 24. Prvý príkaz pripraví webovú zostavu, druhý spustí lokálny server na `http://127.0.0.1:4174/`.
 
 ```powershell
 .\unity\Tools\Build-Web.ps1
 .\unity\Tools\Start-Lumen.ps1 -Mode Web
 ```
 
-**Hra dvoch hráčov.** Po zostavení oboch verzií spusti `.\unity\Tools\Start-Lumen.ps1 -Mode Both`. Otvorí Windows hráča aj web na tom istom serveri. Pre ďalšie zariadenie v rovnakej sieti pridaj `-LAN` a otvor na ňom adresu, ktorú skript vypíše. Každý hráč použije vlastný profil. [Miestnosti a lokálne testovanie](web/UNITY-ONLINE-LOCAL.md)
+Pre Windows a web na jednom serveri použi po zostavení oboch klientov `.\unity\Tools\Start-Lumen.ps1 -Mode Both -LAN`. Na ďalšom zariadení otvor sieťovú adresu, ktorú vypíše skript. Voliteľný WebSocket prenáša polohy v akadémii aj v herných zónach. [Nastavenie miestností a servera](web/UNITY-ONLINE-LOCAL.md)
 
-Vo W06 môže server akadémie, Divočiny, pretekov a Pulznej arény prenášať polohy aj cez WebSocket. Služba zoskupuje pohyb s cieľovou frekvenciou 60 Hz. Skóre, zásahy, predmety a zápis profilu rieši HTTP služba. Šesťznakový kód pri voľbe **Hrať spolu** patrí spoločnej hernej miestnosti.
+Na Windows závisí ponuka grafiky od GPU a konkrétnej zostavy. Podporované konfigurácie ponúkajú DLSS Super Resolution, FSR 2 alebo Intel XeSS. Ray tracing pri hraní a path tracing vo fotorežime vyžadujú kompatibilnú kartu a DirectX 12. Prehliadač používa WebGL 2. [Technické poznámky k webovej verzii](unity/docs/WEB.md)
 
-**Grafika vo W06 na Windows.** Podľa grafickej karty a zostavy si v nastaveniach vyberieš DLSS Super Resolution, FSR 2 alebo Intel XeSS. Ray tracing pri hraní a path tracing vo fotorežime vyžadujú DirectX 12 a kompatibilný hardvér. Ak chceš zostaviť verziu s XeSS, pred otvorením editora spusti v priečinku `unity` skript `.\Tools\Install-IntelXeSS.ps1`, ktorý je súčasťou spoločnej W06.
+### Štruktúra projektu a kontroly
 
-Ak je Unity nainštalované mimo Unity Hubu, zostavovaciemu skriptu zadaj `-UnityPath` s úplnou cestou k `Unity.exe`. Pri chybe skontroluj `unity/Artifacts/build.log` pre Windows alebo `lumen-unity-web/Artifacts/build-6.6.log` pre web. Podrobnosti o vykresľovaní a voliteľných modeloch sú v [poznámkach k webovej verzii](unity/docs/WEB.md) a [prehľade grafických podkladov](unity/docs/ASSETS.md).
-
-## Pôvodná akadémia
-
-**LUMEN · Akadémia objavov** je prvý hrateľný prototyp. S Node.js 24 ho spustíš z koreňa repozitára.
-
-```sh
-cd prototypy/og
-node serve.mjs
-```
-
-Otvor `http://127.0.0.1:4173/` a vyber **Ideme objavovať**. Začínaš so 150 mincami. Kúp lúčne vajce za 40 mincí a zanes ho do liahne. S prvým spoločníkom sa vydaj do jedného z troch pavilónov. Tri rôzne správne odpovede odomknú vedecké vajce. Postup sa ukladá v prehliadači. [Ovládanie a pravidlá pôvodnej akadémie](prototypy/og/README.md)
-
-## Vývoj hry
-
-| Verzia | Čo pribudlo |
+| Oblasť | Kam siahnuť pri úprave |
 | --- | --- |
-| Pôvodná akadémia, 8. október 2026 | Prvý ostrov v prehliadači, tri pavilóny s 24 otázkami, vajíčka a liaheň. |
-| Týždeň 1 | Akadémia v Unity, základné rozhranie a sieťová hra. Matematické jadro obsahovalo 108 úloh v šiestich témach, 18 kapitol a pravidlá súbojov spoločníkov. [Matematické jadro prvého týždňa](docs/odovzdavky/w01/ivan-beneda.md) |
-| Týždeň 2 | Všetky tri ročníky dostali po 12 úloh navyše. Pribudli expedičné ostrovy, mapa s navigáciou, úprava postavy a chat v miestnosti. Uložené výsledky hráča sa prenášajú aj do rozšíreného učiva. |
-| Týždeň 3 · 0.13.0 | Osem krokov s Mirou, navádzanie cez mosty a portály a denník, ktorý si pamätá návštevu, učebnicu, test aj vyzdvihnutú odmenu. |
-| Týždeň 4 · 0.15.1 | Pribudli [animácie spoločníkov a zvuk súbojov](https://github.com/UCM-MS/Amogus67-Numerion/commit/35c083eb7a0f519970d09ea02965f991e42ad267) a [nové zobrazenie súbojov, efektov a mobilného ovládania](https://github.com/UCM-MS/Amogus67-Numerion/commit/ba8f8563f0d3fa6bab6a9ac6890fe733fb388a03). |
-| Týždeň 5 · 0.19.0 | V denníku otvor **Terénne výpravy** a vyber si zo šiestich úloh. Tri sú na ostrovoch za portálmi a k trom sa dostaneš pešo. V ponuke súbojov pribudli traja tréneri a **Cesta poznania**. [Zmeny herného jadra](https://github.com/UCM-MS/Amogus67-Numerion/commit/c7e9a7211657a324f0a00e2c05edd861436978ab) |
-| Týždeň 6 · 0.54.0 | Rozšírené učivo, listovanie v učebniciach, editor pre učiteľa, príbehová kronika, Divočina s atlasom, preteky, Pulzná aréna a nové odmeny. [Priebeh a obsah spoločnej verzie](#čo-prináša-w06) |
-
-### Ako fungujú offline výzvy vo W05
-
-- **Tréningový súboj.** Tobi častejšie bráni a lieči, Klára si pripravuje zosilnený útok a Ema môže vymeniť spoločníka podľa typovej výhody. [Rozhodovanie trénerov](unity/Assets/Lumen/Core/OfflineTrainerRules.cs)
-- **Cesta poznania.** Šesť etáp sa otvára postupne pre každý ročník. Na postup potrebuješ vyhrať a počas súboja aspoň dvakrát správne odpovedať. Bonus patrí za prvé splnenie každej etapy v danom ročníku. [Pravidlá etáp](unity/Assets/Lumen/Core/OfflineJourneyRules.cs)
-- **Terénna výprava.** Na dvoch stanovištiach postupne zozbieraš pozorovania a pri druhom použiješ zistené údaje v matematickej úlohe pre svoj ročník. Pri prílivovom bazéne napríklad siedmak sčíta 3/8 a 1/4 vody, ôsmak zo známej časti dopočíta objem celého bazéna. [Stanovištia, otázky a podmienky odmeny](unity/Assets/Lumen/Core/OfflineFieldExpeditionRules.cs)
-
-## Úprava hry
-
-| Časť | Kde začať |
-| --- | --- |
-| Otázky a vysvetlenia | [Postup pre učiteľa a formát dát](unity/Assets/Lumen/Resources/Content/README.md) a [generátor matematického obsahu](unity/Tests/MathHarness/generate_content.py) |
-| Učebnice a tematické testy | [Kapitoly a riešené príklady](unity/Assets/Lumen/Core/LessonCatalog.cs), [precvičovanie](unity/Assets/Lumen/Core/LearningService.cs) a [vyhodnotenie testu](unity/Assets/Lumen/Core/StudyTests.cs) |
-| Spoločníci, útoky a výbava | [Pravidlá herného jadra](unity/Assets/Lumen/Core/API.md) |
-| Ostrovy, portály a prostredie | [World](unity/Assets/Lumen/World) |
-| Ovládanie, kamera a rozhranie | [Runtime](unity/Assets/Lumen/Runtime) |
-| Spoločné miestnosti | [Server a pravidlá online hry](web/worker) |
-
-Pri úprave existujúcej otázky zachovaj jej ID. Uložený profil podľa neho rozpoznáva vyriešené úlohy.
-
-### Testy
-
-Testy jadra používajú **.NET 10 SDK**, testy prototypu a miestností **Node.js 24**. Spusti ich z koreňa repozitára.
+| Pravidlá a postup hráča | [Herné jadro v C#](unity/Assets/Lumen/Core/API.md) vyhodnocuje odpovede, ťahy, odmeny a stav zbierky. Dá sa testovať samostatne cez .NET 10 SDK. |
+| Učivo | [Dátové súbory](unity/Assets/Lumen/Resources/Content) obsahujú kapitoly, otázky a vysvetlenia pre jednotlivé predmety. |
+| Svet a ovládanie | [World](unity/Assets/Lumen/World) skladá ostrovy a stanovištia. [Runtime](unity/Assets/Lumen/Runtime) prepája scénu s pohybom, interakciami a rozhraním. |
+| Online hra | [Webový server](web/worker) obsluhuje spoločné miestnosti a vyhodnocovanie online udalostí. |
 
 ```sh
 dotnet run --project unity/Tests/MathHarness/MathHarness.csproj
 dotnet run --project unity/Tests/CoreHarness/CoreHarness.csproj
 dotnet run --project unity/Tests/CompanionHarness/CompanionHarness.csproj
-node prototypy/og/tests/academy-engine.test.mjs
-node web/tests/unity-chat.test.mjs
-node web/tests/unity-hosting.test.mjs
-node web/tests/unity-release.test.mjs
+node web/scripts/sync-unity-curriculum.mjs --check
+node --test web/tests/unity-chat.test.mjs web/tests/unity-hosting.test.mjs web/tests/unity-release.test.mjs
 ```
 
-Matematický test kontroluje aj výber podľa ročníka a načítanie staršieho profilu. Testy spoločníkov overujú súboj, výbavu a odmeny. Pri hlásení chyby uveď platformu a postup, ktorým ju vieš zopakovať. Pri chybnej matematickej úlohe pomôže jej znenie a zadaná odpoveď. [GitHub Issues](https://github.com/UCM-MS/Amogus67-Numerion/issues)
+V Unity spusti aj **Numerion > Validate Academy**. Chybu môžeš nahlásiť cez [GitHub Issues](https://github.com/UCM-MS/Amogus67-Numerion/issues). Uveď použitú verziu, platformu a kroky, ktorými sa dá zopakovať. Pri úlohe prilož aj ročník a presné znenie zadania.
 
-### Herná skúška po spojení W06
+## Tím a pôvodná akadémia
 
-| Skúška | Ako spoznáš, že prešla |
-| --- | --- |
-| Nový hráč | Na čistom profile dokonči úvod s kompasom. Po návrate do akadémie nájdi Miru a sleduj cieľ na mape. |
-| Hodina a test | V editore ulož vlastný výber šiestich otázok, vytvor zostavu a otvor rovnaký ročník a tému. Otázky sa zhodujú s výberom. Po dokončení sa dá prečítať vysvetlenie a odovzdať výsledok. |
-| Kronika a Divočina | Dokonči prvú kapitolu, otvor nasledujúcu a potom znovu načítaj profil. V Divočine nájdi druh, chyť ho kapsulou a skontroluj jeho zápis v atlase. |
-| Preteky a aréna | Zdvihni jeden box na okruhu, aktivuj predmet a prejdi cieľom. V aréne dokonči kolo a skontroluj skóre oboch tímov. |
-| Windows a web spolu | Pripoj dva rôzne profily na rovnaký server. Jeden vytvorí miestnosť, druhý zadá kód. Vyskúšaj správu, pohyb v akadémii a spoločnú aktivitu. |
+Numerion je školský projekt tímu **Amogus, tím 3**. Ivan Beneda pracuje na učive a herných pravidlách, Peter Baláž na integrácii, multiplayeri a zostaveniach, Aleksandra Talyzina na prostredí a spoločníkoch a Alexander Brezina na rozhraní a ovládaní.
 
-## Tím 3 · Amogus
-
-| Člen | Zameranie |
-| --- | --- |
-| Ivan Beneda | Matematické učivo, testy a herné pravidlá |
-| Peter Baláž | Integrácia, multiplayer a zostavenia |
-| Aleksandra Talyzina | Prostredie, spoločníci a vizuálne efekty |
-| Alexander Brezina | Rozhranie a jeho ovládanie |
+Prvý prehliadačový prototyp **LUMEN · Akadémia objavov** si môžeš spustiť aj bez Unity. V priečinku `prototypy/og` spusti `node serve.mjs` a otvor `http://127.0.0.1:4173/`. Začínaš na ostrove so 150 mincami, lúčne vajce stojí 40 mincí a o prvého spoločníka sa postaráš v liahni. [Príručka pôvodnej akadémie](prototypy/og/README.md) · [História vývoja](https://github.com/UCM-MS/Amogus67-Numerion/commits/main/)
