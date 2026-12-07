@@ -6,11 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="../../Assets/Lumen/Core/Domain.cs" />
-    <Compile Include="../../Assets/Lumen/Core/ContentCatalog.cs" />
-    <Compile Include="../../Assets/Lumen/Core/QuestionBank.cs" />
-    <Compile Include="../../Assets/Lumen/Core/LearningService.cs" />
-    <Compile Include="../../Assets/Lumen/Core/LessonCatalog.cs" />
-    <Compile Include="../../Assets/Lumen/Core/StudyTests.cs" />
+    <Compile Include="../../Assets/Lumen/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

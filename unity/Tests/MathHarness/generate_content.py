@@ -6,6 +6,7 @@ solutions are original. Grade assignments include deliberate revision topics.
 from pathlib import Path
 from fractions import Fraction
 import ast
+import argparse
 import json
 import hashlib
 import math
@@ -30,7 +31,7 @@ def q(grade, strand, prompt, correct, distractors, explanation, expression=None)
     options = list(map(str, distractors))
     options.insert(position, str(correct))
     row = dict(Id=f'math-g{grade}-s{strand}-{index:02}', Grade=grade,
-               Subject=strand, AgeBand=2, Difficulty=[1, 2, 2, 3, 3, 4, 3, 4][index-1],
+               Subject=strand, AgeBand=2, Difficulty=[1, 2, 2, 3, 3, 4, 3, 4, 2, 3, 2, 4][index-1],
                SectionId=f'section-{strand}', Prompt=prompt, Options=options,
                CorrectOption=position, Explanation=explanation, SourceUrl=SOURCE)
     if expression:
@@ -210,6 +211,103 @@ q(9,4,'Hodíš dvoma nezávislými spravodlivými šesťstennými kockami. Aká 
 q(9,5,'Požičovňa A účtuje 6 € plus 2 € za hodinu. Požičovňa B účtuje iba 3,50 € za hodinu. Na koľko celých hodín si požičiaš bicykel, aby bola A presne o 3 € lacnejšia než B?', '6',['4','5','8'],'Cenu A zapíšeme 6 + 2h a cenu B ako 3,5h. Rozdiel B − A má byť 3 €, takže 3,5h − (6 + 2h) = 3. Dostaneme 1,5h = 9 a h = 6. Skúška: A stojí 18 € a B 21 €.', '(3+6)/(3.5-2)')
 q(9,5,'Otvorená nádrž má vnútornú dĺžku 4 m, šírku 3 m a hĺbku 2 m. Zvnútra sa natiera dno a všetky štyri steny dvoma vrstvami. Jedna vrstva spotrebuje 0,25 litra na m² a liter náteru stojí 10 €. Koľko eur stojí potrebný náter bez odpadu?', '200',['120','240','400'],'Dno má 4 × 3 = 12 m² a steny spolu 2 × 4 × 2 + 2 × 3 × 2 = 28 m², celkom 40 m². Dve vrstvy spotrebujú 40 × 2 × 0,25 = 20 litrov. Náter preto stojí 20 × 10 = 200 €.', '(4*3+2*4*2+2*3*2)*2*0.25*10')
 
+QUESTION_COUNT_BEFORE_EXPANSION = len(ROWS)
+
+# Extra practice for the two textbook chapters in each grade and strand.
+# Questions 09 and 10 accompany the first chapter, 11 and 12 the second.
+# Grade 7
+q(7,0,'O koľko je zlomok 5/6 väčší než zlomok 7/12?', '1/4',['1/12','1/3','3/4'],'Prepíš 5/6 na 10/12. Rozdiel je 10/12 − 7/12 = 3/12, teda 1/4.', '5/6-7/12')
+q(7,0,'Zapíš 1,45 kg ako zlomok kilogramu v základnom tvare.', '29/20',['9/20','14/5','29/10'],'Číslo 1,45 zapíš ako 145/100. Čitateľ aj menovateľ vydel piatimi a dostaneš 29/20 kg.', '145/100')
+q(7,0,'Z 80 korálikov minieš na náramky 1/5. Z toho, čo zostane, použiješ 3/8 na prívesky. Koľko korálikov ešte máš?', '40',['34','24','64'],'Po náramkoch zostane 80 − 16 = 64 korálikov. Na prívesky minieš 3/8 zo 64, teda 24. Ostane 64 − 24 = 40.', '80*(1-1/5)*(1-3/8)')
+q(7,0,'Obsluha predá ráno 3/8 vstupeniek a popoludní 1/5 zo zvyšku. Na konci má 48 vstupeniek. Koľko ich mala na začiatku?', '96',['60','72','80'],'Štyridsaťosem lístkov tvorí 4/5 zo zvyšku po rannom predaji. Po rannom predaji teda bolo 48 × 5/4 = 60 lístkov. To je 5/8 celku, preto na začiatku bolo 60 × 8/5 = 96 lístkov.', '48/(1-1/5)/(1-3/8)')
+
+q(7,1,'Ema získala 42 bodov zo 60 možných. Koľko percent bodov získala?', '70',['42','60','72'],'Získaný podiel je 42 : 60 = 0,7. Násobíme stovkou a dostaneme 70 %.', '42/60*100')
+q(7,1,'Skutočný chodník meria 900 m. Koľko centimetrov meria na mape s mierkou 1 : 15 000?', '6',['0,6','60','13,5'],'Dĺžku premeň na 90 000 cm. Jeden centimeter na mape predstavuje 15 000 cm v teréne. Na mape je preto 90 000 : 15 000 = 6 cm.', '900*100/15000')
+q(7,1,'V zásielke 1 500 dielov tvoria vyradené kusy 6 ‰. Koľko dielov vyradili?', '9',['6','90','15'],'Promile je tisícina. Šesť promile z 1 500 je 1 500 × 6/1 000 = 9 dielov.', '1500*6/1000')
+q(7,1,'Bunda stojí po zľave 15 % presne 68 €. Koľko eur stála pred zľavou?', '80',['78,20','57,80','83'],'Cena po zľave tvorí 85 % pôvodnej ceny. Pôvodnú cenu získaš delením 68 : 0,85 = 80 €. Zľava z 80 € je 12 €, takže po jej odčítaní vyjde 68 €.', '68/(1-15/100)')
+
+q(7,2,'Vypočítaj 35 − 24 : 6 × 3.', '23',['33,5','13','19'],'Delenie a násobenie počítaj zľava doprava. Najprv 24 : 6 = 4, potom 4 × 3 = 12. Teraz odčítaj 35 − 12 = 23.', '35-24/6*3')
+q(7,2,'Kupujúci zaplatil 51 mincí za päť rovnakých štítov a dopravu za 6 mincí. Koľko stojí jeden štít?', '9',['10,2','11,4','45'],'Doprava sa platí raz. Za štíty spolu zaplatil 51 − 6 = 45 mincí. Cena jedného je 45 : 5 = 9 mincí.', '(51-6)/5')
+q(7,2,'Vypočítaj 54 : (12 − 3) + 4 × 2.', '14',['20','12','18'],'Začni zátvorkou, 12 − 3 = 9. Potom 54 : 9 = 6 a 4 × 2 = 8. Výsledok je 6 + 8 = 14.', '54/(12-3)+4*2')
+q(7,2,'Od čísla odčítam 3, výsledok vynásobím 4 a potom vydelím 7. Vyjde 12. Aké bolo pôvodné číslo?', '24',['21','15','84'],'Postupuj odzadu. Vynásob 12 × 7 = 84, potom vydeľ 84 : 4 = 21 a pripočítaj 3. Po dosadení vyjde (24 − 3) × 4 : 7 = 12.', '12*7/4+3')
+
+q(7,3,'Kocka má povrch 150 cm². Koľko centimetrov meria jej hrana?', '5',['6','15','25'],'Šesť rovnakých stien má po 150 : 6 = 25 cm². Štvorec s obsahom 25 cm² má stranu 5 cm, lebo 5 × 5 = 25.', '(150/6)**0.5')
+q(7,3,'Nádoba v tvare kvádra má vnútorné rozmery 25 cm, 16 cm a 10 cm. Koľko mililitrov sa do nej zmestí?', '4000',['400','40','40000'],'Objem kvádra je 25 × 16 × 10 = 4 000 cm³. Jeden cm³ je jeden mililiter, preto sa zmestí 4 000 ml.', '25*16*10')
+q(7,3,'Dvor meria 11 m × 8 m. Celý rybník s rozmermi 4 m × 3 m leží vnútri dvora. Koľko m² dvora zostáva mimo rybníka?', '76',['88','12','52'],'Obsah dvora je 11 × 8 = 88 m². Rybník zaberá 4 × 3 = 12 m². Zostáva 88 − 12 = 76 m².', '11*8-4*3')
+q(7,3,'Z plochy 8 m × 6 m sa nedláždi záhon 4 m × 2 m. Dlaždica má rozmery 0,5 m × 0,4 m. Koľko kusov kúpiš s presne 5 % rezervou, ak bez rezervy pokryješ plochu bez odpadu?', '210',['200','105','252'],'Plocha mimo záhona je 48 − 8 = 40 m². Jedna dlaždica pokryje 0,2 m², takže ich treba 200. Päť percent z 200 je 10 kusov. Spolu kúpiš 210 dlaždíc.', '(8*6-4*2)/(0.5*0.4)*(1+5/100)')
+
+q(7,4,'Zástavu navrhneš zo štyroch farieb podkladu, troch znakov a dvoch okrajov. Z každej skupiny vyberieš jednu možnosť. Koľko zástav môže vzniknúť?', '24',['9','12','16'],'Každý zo štyroch podkladov môžeš skombinovať s tromi znakmi a dvoma okrajmi. Spolu je 4 × 3 × 2 = 24 zástav.', '4*3*2')
+q(7,4,'Na výpravu vyberieš dve z piatich rôznych máp. Poradie výberu sa nerozlišuje. Koľko rôznych dvojíc môžeš vybrať?', '10',['20','25','5'],'Pri rozlíšení poradia máš 5 × 4 = 20 možností. Každá dvojica sa tak počíta dvakrát. Vydelením dvoma dostaneš 10 dvojíc.', '5*4/2')
+q(7,4,'Dvojciferné číslo skladáš z číslic 0, 2, 4 a 6 bez opakovania. Koľko takých čísel existuje?', '9',['12','6','16'],'Cifra desiatok má tri možnosti, lebo nesmie byť nula. Cifra jednotiek má po vybratí desiatok tiež tri možnosti. Spolu 3 × 3 = 9.', '(4-1)*(4-1)')
+q(7,4,'V lese sú dve severné a tri južné trasy. Na konci každej severnej trasy si môžeš vybrať z dvoch rozhľadní a na konci každej južnej z troch. Koľko dvojíc trasa a cieľ môžeš naplánovať?', '13',['25','10','30'],'Strom možností rozdelíme podľa smeru. Sever má 2 × 2 = 4 možnosti a juh 3 × 3 = 9. Rozdielne vetvy sčítame a dostaneme 13.', '2*2+3*3')
+
+q(7,5,'Na opravu mosta treba tri dosky dlhé 85 cm a dve dlhé 1,2 m. Koľko metrov dreva treba bez odpadu?', '4,95',['2,55','5,19','495'],'Premeň 85 cm na 0,85 m. Kratšie dosky spolu merajú 3 × 0,85 = 2,55 m, dlhšie 2 × 1,2 = 2,4 m. Spolu je to 4,95 m.', '3*0.85+2*1.2')
+q(7,5,'Máš 20 €. Kúpiš päť energetických tyčiniek po 1,35 € a dva obväzy po 2,10 €. Koľko eur ti zostane?', '9,05',['10,95','11,15','6,95'],'Za tyčinky zaplatíš 6,75 € a za obväzy 4,20 €. Spočítaj výdavky na 10,95 €. Z dvadsiatich eur zostane 9,05 €.', '20-(5*1.35+2*2.1)')
+q(7,5,'Každý z ôsmich členov výpravy potrebuje 750 ml vody. Koľko 1,5-litrových fliaš naplníš, aby si mal presne dosť vody?', '4',['6','8','12'],'Premeň 750 ml na 0,75 l. Osem ľudí potrebuje 8 × 0,75 = 6 litrov. Vydelením 6 : 1,5 dostaneš 4 fľaše.', '8*0.75/1.5')
+q(7,5,'Na trase prejdeš 2,4 km za prvých 30 minút. Celá trasa meria 6 km. Koľko minút od štartu uplynie do cieľa, ak tempo zachováš a oddýchneš si 10 minút?', '85',['75','46','100'],'Za minútu prejdeš 2,4 : 30 = 0,08 km. Na celých 6 km potrebuješ 6 : 0,08 = 75 minút chôdze. S prestávkou je to 85 minút.', '6/(2.4/30)+10')
+
+# Grade 8
+q(8,0,'Vypočítaj (−3/4 − (−1/2)) × 8.', '−2',['−10','2','−1/4'],'Odčítanie záporného čísla je sčítanie jeho opačného čísla. V zátvorke vyjde −3/4 + 2/4 = −1/4. Po vynásobení ôsmimi dostaneme −2.', '(-3/4-(-1/2))*8')
+q(8,0,'Vypočítaj −2,4 : 0,6 + 1,5.', '−2,5',['5,5','−5,5','−1,5'],'Najprv vydelíme −2,4 : 0,6 = −4. K zápornému výsledku potom pripočítame 1,5 a dostaneme −2,5.', '-2.4/0.6+1.5')
+q(8,0,'Snímač má odchýlku −4,8 °C. Kalibrácia pripočíta k odchýlke 1,3 °C. Aká je absolútna hodnota novej odchýlky v °C?', '3,5',['−3,5','6,1','1,3'],'Nová odchýlka je −4,8 + 1,3 = −3,5 °C. Absolútna hodnota je vzdialenosť čísla od nuly, teda 3,5 °C.', '-(-4.8+1.3)')
+q(8,0,'Cieľová teplota je 12,5 °C. Tri merania sú 10,5 °C, 13,5 °C a 15,5 °C. Aký je súčet ich absolútnych odchýlok od cieľa v °C?', '6',['2','3','12'],'Odchýlky od cieľa sú −2, +1 a +3 °C. Ich absolútne hodnoty sú 2, 1 a 3 °C. Sčítame ich a dostaneme 6 °C.', '(12.5-10.5)+(13.5-12.5)+(15.5-12.5)')
+
+q(8,1,'Výprava zvyčajne stojí 80 €. Cez víkend cena stúpne o 15 %. Koľko eur stojí cez víkend?', '92',['68','95','12'],'Príplatok je 0,15 × 80 = 12 €. Pripočítame ho k pôvodným 80 € a dostaneme 92 €.', '80*1.15')
+q(8,1,'Členská karta po zľave 15 % stojí 102 €. Koľko eur stála pred zľavou?', '120',['117,3','86,7','153'],'Zaplatených 102 € predstavuje 85 % pôvodnej ceny. Celý základ zistíme delením 102 : 0,85 = 120 €.', '102/0.85')
+q(8,1,'Graf priamej úmernosti prechádza bodom, v ktorom x = 4 a y = 10. Akú hodnotu má y pri x = 7?', '17,5',['13','22,5','2,5'],'Pri priamej úmernosti je podiel y : x stály. Z prvého bodu dostaneme 10 : 4 = 2,5. Pri x = 7 teda y = 2,5 × 7 = 17,5.', '10/4*7')
+q(8,1,'Na grafe nepriamej úmernosti je bod s hodnotami x = 5 a y = 12. Akú hodnotu má y pri x = 8?', '7,5',['19,2','15','4,8'],'Pri nepriamej úmernosti je stály súčin x × y. Z prvého bodu máme 5 × 12 = 60. Hodnota pri x = 8 je 60 : 8 = 7,5.', '5*12/8')
+
+q(8,2,'Vypočítaj hodnotu výrazu −3(2x − 1) + x + 5 pre x = −2.', '18',['22','−12','6'],'Po dosadení je v zátvorke 2 × (−2) − 1 = −5. Súčin (−3) × (−5) je 15. Potom 15 − 2 + 5 = 18.', '-3*(2*(-2)-1)+(-2)+5')
+q(8,2,'Akú hodnotu má výraz 2a + 3(a − 2) − 4 pre a = 6?', '20',['24','26','30'],'Roznásobením zátvorky vznikne 2a + 3a − 6 − 4 = 5a − 10. Po dosadení a = 6 vyjde 30 − 10 = 20.', '2*6+3*(6-2)-4')
+q(8,2,'Obdĺžniková tabuľa má obvod 42 cm. Jej dlhšia strana je o 3 cm dlhšia než kratšia. Aká dlhá je kratšia strana v centimetroch?', '9',['12','18','10,5'],'Súčet dĺžok dvoch rôznych strán je 42 : 2 = 21 cm. Ak je kratšia strana x, platí x + (x + 3) = 21. Potom 2x = 18 a x = 9 cm.', '(42/2-3)/2')
+q(8,2,'Obdĺžniková mapa má obvod 62 cm. Jej dĺžka je o 2 cm menšia než dvojnásobok šírky. Aký je obsah mapy v cm²?', '220',['242','264','320'],'Polovica obvodu je 31 cm. Pre šírku x platí x + (2x − 2) = 31, teda 3x = 33 a x = 11 cm. Dĺžka je 20 cm. Obsah je 11 × 20 = 220 cm².', '((62/2+2)/3)*(2*((62/2+2)/3)-2)')
+
+q(8,3,'Rovnobežník má obsah 72 cm² a zvolenú stranu dlhú 9 cm. Aká je výška na túto stranu v centimetroch?', '8',['16','9','63'],'Obsah rovnobežníka je súčin strany a výšky na túto stranu. Výšku zistíme ako 72 : 9 = 8 cm.', '72/9')
+q(8,3,'Kruhová plošina má priemer 14 m. Aký má obsah v m²? Použi π = 3,14.', '153,86',['43,96','307,72','615,44'],'Polomer je polovica priemeru, teda 7 m. Obsah kruhu je π × r² = 3,14 × 7 × 7 = 153,86 m².', '3.14*(14/2)**2')
+q(8,3,'Kolmý hranol je vysoký 10 cm. Podstavou je pravouhlý trojuholník so stranami 3 cm, 4 cm a 5 cm. Aký je povrch hranola v cm²?', '132',['120','126','60'],'Podstava má obsah 3 × 4 : 2 = 6 cm². Tri obdĺžniky plášťa majú spolu (3 + 4 + 5) × 10 = 120 cm². S dvoma podstavami je povrch 132 cm².', '2*(3*4/2)+(3+4+5)*10')
+q(8,3,'Vyrábaš kvádrovú škatuľku bez veka, dlhú 5 cm, širokú 4 cm a vysokú 3 cm. Koľko cm² kartónu potrebuješ na dno a štyri steny? Záložky zanedbaj.', '74',['54','60','94'],'Dno má 5 × 4 = 20 cm². Dlhé steny majú spolu 2 × 5 × 3 = 30 cm² a krátke 2 × 4 × 3 = 24 cm². Spolu potrebuješ 74 cm².', '5*4+2*5*3+2*4*3')
+
+q(8,4,'Prieskumník získal v piatich kolách 6, 9, 12, 7 a 11 bodov. Aký je jeho aritmetický priemer?', '9',['8','9,5','11'],'Najprv sčítame body: 6 + 9 + 12 + 7 + 11 = 45. Súčet vydelíme počtom kôl: 45 : 5 = 9 bodov.', '(6+9+12+7+11)/5')
+q(8,4,'Roztočíš koleso rozdelené na desať rovnako veľkých polí. Tri sú zelené a dve modré. Aká je pravdepodobnosť, že ručička zastane na zelenom alebo modrom poli?', '1/2',['3/10','1/5','3/50'],'Jedno pole je zelené alebo modré, preto priaznivé možnosti spočítame. Je ich 3 + 2 = 5 z desiatich, teda 5/10 = 1/2.', '(3+2)/10')
+q(8,4,'Z vrecka so štyrmi zelenými a dvoma fialovými guľôčkami náhodne vytiahneš dve po sebe bez vrátenia. Aká je pravdepodobnosť, že prvá bude zelená a druhá fialová?', '4/15',['2/9','8/15','1/3'],'Prvá guľôčka je zelená s pravdepodobnosťou 4/6. Potom zostane päť guľôčok, z nich dve fialové. Pre dané poradie preto násobíme 4/6 × 2/5 = 4/15.', '4/6*2/5')
+q(8,4,'Z vrecka s piatimi bielymi a troma čiernymi guľôčkami náhodne vytiahneš dve po sebe bez vrátenia. Aká je pravdepodobnosť, že budú mať rôzne farby?', '15/28',['15/56','15/32','13/28'],'Rôzne farby vzniknú v poradí biela, čierna alebo čierna, biela. Pravdepodobnosti oboch poradí sčítame: 5/8 × 3/7 + 3/8 × 5/7 = 30/56 = 15/28.', '5/8*3/7+3/8*5/7')
+
+q(8,5,'Dodávka ide rovnomerne 48 km/h. Koľko kilometrov prejde za 35 minút?', '28',['16,8','35','80'],'Čas 35 minút je 35/60 hodiny. Dráha je rýchlosť krát čas: 48 × 35/60 = 28 km.', '48*35/60')
+q(8,5,'Do nádrže sa zmestí 0,32 m³ vody. Koľko 40-litrových nádob možno naplniť z plnej nádrže bez preliatia?', '8',['4','0,8','80'],'Jeden meter kubický je 1 000 litrov, teda 0,32 m³ = 320 l. Spolu naplníme 320 : 40 = 8 nádob.', '0.32*1000/40')
+q(8,5,'Na výkrese v mierke 1 : 50 je lavica dlhá 3,6 cm. Koľko metrov meria v skutočnosti?', '1,8',['0,18','18','180'],'Skutočná dĺžka je 3,6 × 50 = 180 cm. Po prevode zo centimetrov na metre dostaneme 1,8 m.', '3.6*50/100')
+q(8,5,'Obdĺžniková terasa meria na výkrese 4 cm × 3 cm. Mierka je 1 : 100. Jedno balenie dlažby pokryje 2,4 m². Koľko balení treba kúpiť, ak zanedbáme odpad?', '5',['4','6','50'],'Skutočné strany merajú 4 m a 3 m. Obsah terasy je 4 × 3 = 12 m². Na pokrytie celého obsahu potrebujeme 12 : 2,4 = 5 balení.', '(4*100/100)*(3*100/100)/2.4')
+
+# Grade 9
+q(9,0,'Vypočítaj (3³ − √81) : 3.', '6',['8','18','9'],'Najprv vypočítame 3³ = 27 a √81 = 9. Zátvorka dá 18. Potom 18 : 3 = 6.', '(3**3-81**0.5)/3')
+q(9,0,'Urči hodnotu √(9/16) + (1/2)².', '1',['5/4','13/16','3/4'],'Odmocnina z 9/16 je 3/4, pretože (3/4)² = 9/16. Druhá mocnina 1/2 je 1/4. Ich súčet je 1.', '(9/16)**0.5+(1/2)**2')
+q(9,0,'Sonda zaznamenala 4,7 × 10⁻⁴ metra. Akú desatinnú hodnotu namerala v metroch?', '0,00047',['0,0047','0,000047','47000'],'Exponent −4 znamená deliť číslom 10 000. Desatinná čiarka sa posunie o štyri miesta doľava, preto 4,7 : 10 000 = 0,00047 m.', '4.7*10**(-4)')
+q(9,0,'Výprava spracuje za minútu 3,2 × 10⁴ záznamov. Za koľko minút spracuje 1,6 × 10⁶ záznamov pri stálom tempe?', '50',['5','500','20'],'Počet záznamov vydelíme množstvom za minútu. Platí 1,6 : 3,2 = 0,5 a 10⁶ : 10⁴ = 10². Výsledok je 0,5 × 100 = 50 minút.', '(1.6*10**6)/(3.2*10**4)')
+
+q(9,1,'Cena výstroja je 160 €. Najprv stúpne o 15 %, potom klesne o 25 % z novej ceny. Koľko eur stojí nakoniec?', '138',['144','136','184'],'Po zvýšení je cena 160 × 1,15 = 184 €. Po zľave zostane 75 % z 184 €, čiže 184 × 0,75 = 138 €.', '160*1.15*0.75')
+q(9,1,'Menší plán má dĺžky 3/4 dĺžok podobného väčšieho plánu. Menší má obsah 45 cm². Aký obsah v cm² má väčší?', '80',['60','75','90'],'Obsahy sa menia druhou mocninou pomeru dĺžok. Menší má 9/16 obsahu väčšieho, takže väčší má 45 : (9/16) = 80 cm².', '45/(3/4)**2')
+q(9,1,'Model kocky má hranu 6 cm. Všetky rozmery zväčšíš v pomere 3 : 2. Aký objem v cm³ bude mať väčšia kocka?', '729',['324','486','972'],'Nová hrana je 6 × 3/2 = 9 cm. Objem kocky je tretia mocnina hrany. Teda 9³ = 729 cm³.', '(6*3/2)**3')
+q(9,1,'Model nádrže má mierku 1 : 20 a objem 150 cm³. Aký objem má skutočná nádrž v litroch?', '1200',['3','60','120'],'Objem rastie s treťou mocninou mierky. Skutočný objem je 150 × 20³ = 1 200 000 cm³. Jeden liter má 1 000 cm³, preto ide o 1 200 l.', '150*20**3/1000')
+
+q(9,2,'Vyrieš rovnicu 4x − 9 = 2(x + 3) + 1.', '8',['5','7','16'],'Pravá strana sa upraví na 2x + 7. Odčítame 2x a pripočítame 9. Z rovnosti 2x = 16 dostaneme x = 8.', '(2*3+1+9)/(4-2)')
+q(9,2,'Druhý úsek je o 8 m dlhší než prvý. Tretí má dvojnásobok dĺžky prvého. Spolu merajú 68 m. Koľko metrov meria druhý úsek?', '23',['15','17','30'],'Prvý úsek označ x. Súčet x + (x + 8) + 2x = 68 dá 4x = 60. Prvý meria 15 m, druhý teda 15 + 8 = 23 m.', '(68-8)/4+8')
+q(9,2,'Aké je najmenšie celé číslo x, ktoré spĺňa nerovnicu 11 − 3x < 2?', '4',['3','2','5'],'Odčítame 11 a dostaneme −3x < −9. Pri delení číslom −3 otočíme znamienko. Platí x > 3, takže najmenšie celé riešenie je 4.', '(2-11)/(-3)+1')
+q(9,2,'Vyrieš rovnicu (x + 4)/3 − (x − 2)/6 = 5.', '20',['10','18','22'],'Vynásobíme obe strany šiestimi. Dostaneme 2(x + 4) − (x − 2) = 30, teda x + 10 = 30. Skúška po dosadení dá 8 − 3 = 5.', '6*5-2*4-2')
+
+q(9,3,'Rampu tvorí prepona pravouhlého trojuholníka s odvesnami 2,4 m a 3,2 m. Koľko metrov meria rampa?', '4',['5,6','1,52','16'],'Podľa Pytagorovej vety je druhá mocnina dĺžky rampy 2,4² + 3,2² = 5,76 + 10,24 = 16. Dĺžka je √16 = 4 m.', '(2.4**2+3.2**2)**0.5')
+q(9,3,'Pravouhlý trojuholník má preponu 17 cm a jednu odvesnu 8 cm. Aký obsah má v cm²?', '60',['68','120','72'],'Druhá odvesna meria √(17² − 8²) = √225 = 15 cm. Obsah je polovica súčinu odvesien, teda 8 × 15 : 2 = 60 cm².', '8*(17**2-8**2)**0.5/2')
+q(9,3,'Valec a kužeľ majú rovnakú podstavu aj rovnakú výšku. Objem kužeľa je 24 dm³. Aký objem v dm³ majú obe telesá spolu?', '96',['72','48','80'],'Kužeľ má tretinu objemu valca s rovnakou podstavou a výškou. Valec preto má 3 × 24 = 72 dm³ a obe telesá spolu 72 + 24 = 96 dm³.', '3*24+24')
+q(9,3,'Plný valec má objem 540 cm³. Z valca vyberieš kužeľ s rovnakou podstavou, ale polovičnou výškou. Aký objem v cm³ zostane?', '450',['360','270','90'],'Kužeľ s plnou výškou valca by mal tretinu objemu. Pri polovičnej výške má polovicu z tejto tretiny, teda 540 : 6 = 90 cm³. Zostane 540 − 90 = 450 cm³.', '540-540/3/2')
+
+q(9,4,'Časy šiestich pretekárov sú 31, 28, 35, 30, 37 a 29 sekúnd. Aký je medián v sekundách?', '30,5',['30','31','31,67'],'Časy zoradíme od najmenšieho. Dostaneme 28, 29, 30, 31, 35, 37. Pri párnom počte spriemerujeme stredné hodnoty, (30 + 31) : 2 = 30,5 sekundy.', '(30+31)/2')
+q(9,4,'Hodíš dvoma nezávislými spravodlivými šesťstennými kockami. Aká je pravdepodobnosť, že na oboch padnú rôzne hodnoty?', '5/6',['1/6','5/36','1/2'],'Z 36 usporiadaných možností je šesť rovnakých dvojíc, od (1, 1) po (6, 6). Rôzne hodnoty má 30 možností, teda 30/36 = 5/6.', '(6*6-6)/(6*6)')
+q(9,4,'Graf ceny jazdy je priamka. Pri nule kilometrov je cena 3 € a pri štyroch kilometroch 9 €. Koľko eur stojí sedem kilometrov?', '13,5',['10,5','15,75','12'],'Za štyri kilometre sa cena zmenila o 9 − 3 = 6 €. Prírastok za kilometer je 6 : 4 = 1,50 €. Celková cena je 3 + 7 × 1,50 = 13,50 €.', '3+7*(9-3)/4')
+q(9,4,'Ponuka A stojí 4 € plus 1,80 € za každý kilometer. Ponuka B stojí 9 € plus 0,80 € za kilometer. Pri akej dĺžke v kilometroch stoja rovnako?', '5',['4','9','6,25'],'Vzdialenosť označ x a porovnaj 4 + 1,80x = 9 + 0,80x. Rozdiel nástupných cien je 5 € a rozdiel sadzieb je 1 €/km. Ceny sa rovnajú pri 5 km.', '(9-4)/(1.8-0.8)')
+
+q(9,5,'Dvaja pomocníci naplnia nádobu každý samostatne za 4 alebo za 12 minút. Za koľko minút ju naplnia spolu pri stálom prietoku?', '3',['8','4','6'],'Za minútu pritečie 1/4 a 1/12 nádrže, spolu 4/12 = 1/3 nádrže. Celá nádrž sa preto naplní za 3 minúty.', '1/(1/4+1/12)')
+q(9,5,'Odvoz na výpravu stojí 18 € plus 0,60 € za kilometer. Po zľave 10 % z celej ceny zaplatíš 27 €. Koľko kilometrov sa jazdilo?', '20',['15','45','50'],'Zaplatených 27 € je 90 % pôvodnej ceny, preto pred zľavou odvoz stál 30 €. Na kilometre pripadá 30 − 18 = 12 €. Dvanásť eur pri sadzbe 0,60 €/km znamená 20 km.', '(27/0.9-18)/0.6')
+q(9,5,'Na výpravu máš 54 €. Chceš si nechať rezervu 20 % z tejto sumy. Lístok stojí 12 €. Najviac koľko celých balíčkov po 4 € môžeš ešte kúpiť?', '7',['8','9','10'],'Rezerva je 54 × 0,20 = 10,80 €. Po lístku zostáva na balíčky 54 − 10,80 − 12 = 31,20 €. Sedem stojí 28 € a osem už 32 €.', '(54*0.8-12)//4')
+q(9,5,'Rozpočet je 125 €. Z neho si odložíš rezervu 12 %. Deväť lístkov dostaneš s 20 % skupinovou zľavou z ceny 12 € za lístok. Koľko eur zostane mimo rezervy?', '23,6',['38,6','2','14,6'],'Prevádzkový rozpočet po rezerve je 125 × 0,88 = 110 €. Jeden zlacnený lístok stojí 12 × 0,80 = 9,60 €. Po zaplatení deviatich lístkov zostane 110 − 86,40 = 23,60 €.', '125*(1-0.12)-9*12*(1-0.20)')
+
 def calculate(node):
     if isinstance(node, ast.Expression): return calculate(node.body)
     if isinstance(node, ast.Constant) and isinstance(node.value, (int,float)):
@@ -226,7 +324,8 @@ def calculate(node):
                 if numerator*numerator==a.numerator and denominator*denominator==a.denominator:
                     return Fraction(numerator,denominator)
             raise ValueError('A proof root must have an exact rational result')
-        operations={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,ast.Div:operator.truediv}
+        operations={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,
+                    ast.Div:operator.truediv,ast.FloorDiv:operator.floordiv}
         if type(node.op) in operations: return operations[type(node.op)](a,b)
     raise ValueError('Unsupported mathematical proof')
 
@@ -241,16 +340,17 @@ def legacy_snapshot():
     return json.loads(Path(__file__).with_name('legacy_108_fingerprints.json').read_text(encoding='utf-8-sig'))
 
 def validate():
-    assert len(ROWS)==144 and len({r['Id'] for r in ROWS})==144
+    assert QUESTION_COUNT_BEFORE_EXPANSION == 144
+    assert len(ROWS)==216 and len({r['Id'] for r in ROWS})==216
     original=legacy_snapshot()
     current={r['Id']:r for r in ROWS}
     assert original['QuestionCount']==108 and len(original['Questions'])==108
     for question_id,digest in original['Questions'].items():
         assert question_id in current and fingerprint(current[question_id])==digest, ('legacy question changed',question_id)
     added=[r for r in ROWS if r['Id'] not in original['Questions']]
-    expected_added={f'math-g{g}-s{s}-{i:02}' for g in (7,8,9) for s in range(6) for i in (7,8)}
+    expected_added={f'math-g{g}-s{s}-{i:02}' for g in (7,8,9) for s in range(6) for i in range(7,13)}
     assert {r['Id'] for r in added}==expected_added and all(r.get('MathProof') for r in added)
-    assert len({r['Prompt'] for r in ROWS})==144, 'Repeated task wording'
+    assert len({r['Prompt'] for r in ROWS})==216, 'Repeated task wording'
     proofs=0
     for r in ROWS:
         assert len(r['Options'])==4 and len(set(r['Options']))==4, r['Id']
@@ -259,20 +359,41 @@ def validate():
             expected=calculate(ast.parse(r['MathProof'],mode='eval'))
             actual=number(r['Options'][r['CorrectOption']])
             assert expected==actual, (r['Id'],expected,actual)
-            for i,opt in enumerate(r['Options']):
-                if i != r['CorrectOption']:
-                    assert number(opt)!=expected, ('equivalent distractor',r['Id'],opt)
+            assert len(set(map(number, r['Options']))) == 4, ('equivalent choices', r['Id'])
             proofs+=1
     for grade in (7,8,9):
         entries=[r for r in ROWS if r['Grade']==grade]
-        assert len(entries)==48
-        assert all(sum(r['Subject']==s for r in entries)==8 for s in range(6))
-        assert all(sum(r['CorrectOption']==i for r in entries)==12 for i in range(4))
+        assert len(entries)==72
+        assert all(sum(r['Subject']==s for r in entries)==12 for s in range(6))
+        assert all(sum(r['CorrectOption']==i for r in entries)==18 for i in range(4))
         assert {r['Difficulty'] for r in entries}=={1,2,3,4}
     return proofs
 
 def main():
+    parser = argparse.ArgumentParser(description="Verify the authored Numerion mathematics bank.")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--write-original", action="store_true",
+                        help="Restore the default bank and original chapters. Overwrites the editable JSON files.")
+    action.add_argument("--add-questions", action="store_true",
+                        help="Append the textbook expansion to the editable bank and update the C# reference catalog.")
+    arguments = parser.parse_args()
     proofs=validate()
+    target=ROOT/'Assets/Lumen/Resources/Content/curriculum.json'
+    if arguments.add_questions:
+        data=json.loads(target.read_text(encoding='utf-8-sig'))
+        assert data['SchemaVersion'] == 2 and isinstance(data['Questions'], list)
+        existing={row['Id'] for row in data['Questions']}
+        additions=[row for row in ROWS[QUESTION_COUNT_BEFORE_EXPANSION:] if row['Id'] not in existing]
+        if additions:
+            data['Questions'].extend(additions)
+            data['QuestionCount']=len(data['Questions'])
+            target.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
+        write_reference_bank()
+        print(f'NUMERION_MATH_CONTENT_VALIDATED: {len(additions)} questions appended, {proofs} arithmetic proofs checked.')
+        return
+    if not arguments.write_original:
+        print(f'NUMERION_MATH_CONTENT_VALIDATED: {len(ROWS)} authored questions, {proofs} exact arithmetic proofs.')
+        return
     data=dict(SchemaVersion=2,Focus='Matematika pre 7.–9. ročník ZŠ',
               GradeRange=[7,8,9],QuestionCount=len(ROWS),SourceUrl=SOURCE,
               ScopeNote='Pôvodné úlohy LUMEN; tematické rozdelenie upraviť podľa školského programu. Zahrnuté je aj opakovanie.',
@@ -290,15 +411,18 @@ def main():
     assert len(lessons)==18 and len({l['Id'] for l in lessons})==18
     assert fingerprint(lessons)==legacy_snapshot()['LessonsSHA256'], 'The existing 18 lessons changed'
     data['Lessons']=lessons
-    target=ROOT/'Assets/Lumen/Resources/Content/curriculum.json'
-    target.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    target.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8',newline='\n')
     lesson_target=target.parent/'lessons.json'
     lesson_text=json.dumps(dict(SchemaVersion=1,LessonCount=18,Lessons=lessons),ensure_ascii=False,indent=2)+'\n'
     if not lesson_target.exists() or lesson_target.read_text(encoding='utf-8')!=lesson_text:
-        lesson_target.write_text(lesson_text,encoding='utf-8')
+        lesson_target.write_text(lesson_text,encoding='utf-8',newline='\n')
+    write_reference_bank()
+    print(f'NUMERION_MATH_CONTENT_VALIDATED: {len(ROWS)} questions and 18 original textbook chapters restored.')
+
+def write_reference_bank():
     quote=lambda value:json.dumps(value,ensure_ascii=False)
-    lines=['// Generated from original authored tasks in Tests/MathHarness/generate_content.py.',
-           '// Regenerate with that script; arithmetic proofs are validated before emission.',
+    lines=['// Generated from the authored tasks in Tests/MathHarness/generate_content.py.',
+           '// Regenerate with --add-questions; arithmetic proofs are validated before emission.',
            'namespace Lumen.Core','{','    internal static class QuestionBank','    {',
            '        internal static void Populate(ContentCatalog c)','        {']
     for r in ROWS:
@@ -307,7 +431,6 @@ def main():
         lines.append(f'                Prompt = {quote(r["Prompt"])}, Options = new[] {{ '+', '.join(quote(v) for v in r['Options'])+' },')
         lines.append(f'                CorrectOption = {r["CorrectOption"]}, Explanation = {quote(r["Explanation"])}, SourceUrl = {quote(SOURCE)} }});')
     lines+=['        }','    }','}']
-    (ROOT/'Assets/Lumen/Core/QuestionBank.cs').write_text('\n'.join(lines)+'\n',encoding='utf-8')
-    print(f'NUMERION_MATH_CONTENT_VALIDATED: 144 questions, 48 per grade, 8 per strand, 18 unchanged textbook chapters, {proofs} exact independent arithmetic proofs (all 36 additions), 108 legacy fingerprints unchanged, unique non-equivalent numeric distractors.')
+    (ROOT/'Assets/Lumen/Core/QuestionBank.cs').write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
 
 if __name__=='__main__': main()

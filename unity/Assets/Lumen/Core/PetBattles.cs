@@ -98,6 +98,34 @@ namespace Lumen.Core
         public int Priority;
     }
 
+    /// <summary>Transient attack adjustments supplied only by the local story round.</summary>
+    internal struct PetBattleRoundEffects
+    {
+        public int LeftStrikeBonus;
+        public bool ReflectLeftAttack;
+        public int RightAttackDelta;
+        public string LeftStrikeLine;
+        public string ReflectionLine;
+        public string RightAttackLine;
+
+        public int AdjustDamage(int side, bool strike, int damage, List<string> log)
+        {
+            if (side == 1)
+            {
+                if (RightAttackLine != null) log.Add(RightAttackLine);
+                return Math.Max(0, damage + RightAttackDelta);
+            }
+            if (ReflectLeftAttack)
+            {
+                log.Add(ReflectionLine);
+                return damage * 40 / 100;
+            }
+            if (!strike) return damage;
+            if (LeftStrikeLine != null) log.Add(LeftStrikeLine);
+            return damage + LeftStrikeBonus;
+        }
+    }
+
     /// <summary>
     /// Shared, engine-independent duel rules. Base HP, energy and damage are equalized. Optional
     /// validated loadouts have explicit small caps; collection XP never directly changes damage. Integer arithmetic is mirrored by
@@ -119,9 +147,9 @@ namespace Lumen.Core
             switch (speciesId)
             {
                 case "ember": return Subject.Technology;
-                case "bolt": case "rovnik": return Subject.Nature;
-                case "astra": case "geora": case "prizma": return Subject.History;
-                case "percenta": case "ratio": return Subject.Science;
+                case "bolt": case "rovnik": case "machor": return Subject.Nature;
+                case "astra": case "geora": case "prizma": case "krysolit": return Subject.History;
+                case "percenta": case "ratio": case "iskrovec": return Subject.Science;
                 case "datax": return Subject.Languages;
                 default: return Subject.Mathematics;
             }
@@ -220,6 +248,10 @@ namespace Lumen.Core
             => AvailabilityError(state, side, kind, targetSlot).Length == 0;
 
         public static PetBattleResult Submit(PetBattleState state, int side, int expectedRound, PetBattleCommand command)
+            => Submit(state, side, expectedRound, command, default);
+
+        internal static PetBattleResult Submit(PetBattleState state, int side, int expectedRound, PetBattleCommand command,
+            PetBattleRoundEffects effects)
         {
             if (!Valid(state) || side < 0 || side > 1 || command == null) return Rejected(state, "Neplatný ťah.");
             if (state.Complete) return Rejected(state, "Súboj sa už skončil.");
@@ -233,7 +265,7 @@ namespace Lumen.Core
                 Kind = command.Kind, TargetSlot = command.TargetSlot, Correct = command.Correct, Topic = command.Topic, ActionId = command.ActionId
             };
             bool resolved = state.PendingActions[0] != null && state.PendingActions[1] != null;
-            if (resolved) Resolve(state);
+            if (resolved) Resolve(state, effects);
             return new PetBattleResult { Accepted = true, RoundResolved = resolved, Complete = state.Complete, Round = state.Round, Winner = state.Winner };
         }
 
@@ -290,13 +322,13 @@ namespace Lumen.Core
                 : "Priestorové typy majú výhodu proti algebraickým; početné typy majú výhodu proti priestorovým.";
         }
 
-        private static void Resolve(PetBattleState state)
+        private static void Resolve(PetBattleState state, PetBattleRoundEffects effects)
         {
             var log = new List<string> { "Kolo " + state.Round };
             int firstPriority = GetMove(state.PendingActions[0].Kind).Priority;
             int secondPriority = GetMove(state.PendingActions[1].Kind).Priority;
             int first = firstPriority == secondPriority ? (int)(((uint)state.Seed + (uint)state.Round) & 1u) : firstPriority > secondPriority ? 0 : 1;
-            Apply(state, first, log); Apply(state, 1 - first, log);
+            Apply(state, first, log, effects); Apply(state, 1 - first, log, effects);
             for (int side = 0; side < 2; side++)
             {
                 var team = state.Teams[side];
@@ -325,7 +357,7 @@ namespace Lumen.Core
             state.PendingActions = new PetBattleCommand[2]; state.Log = log.ToArray();
         }
 
-        private static void Apply(PetBattleState state, int side, List<string> log)
+        private static void Apply(PetBattleState state, int side, List<string> log, PetBattleRoundEffects effects)
         {
             var command = state.PendingActions[side]; var team = state.Teams[side]; var pet = team.Fighter;
             if (pet.KnockedOut) { log.Add(pet.Nickname + " už nemôže vykonať ťah."); return; }
@@ -359,7 +391,7 @@ namespace Lumen.Core
                     bool topicBonus = command.Topic == (int)GetTopicAffinity(pet.SpeciesId);
                     if (topicBonus) damage = damage * TopicBonusPercent / 100;
                     if (pet.Focused) { damage = damage * 150 / 100; pet.Focused = false; }
-                    damage = Math.Max(0, damage - defender.Shield); defender.Shield = 0;
+                    damage = Math.Max(0, effects.AdjustDamage(side, true, damage, log) - defender.Shield); defender.Shield = 0;
                     defender.HP = Math.Max(0, defender.HP - damage);
                     log.Add(pet.Nickname + " používa " + MoveLabel(command.Kind, pet.SpeciesId) + ": " + damage + " poškodenia."
                         + (effectiveness > 100 ? " Typová výhoda!" : effectiveness < 100 ? " Menší účinok proti tomuto typu." : "")
@@ -368,7 +400,7 @@ namespace Lumen.Core
                     break;
                 case PetBattleActionKind.QuickStrike:
                     var quickTarget = state.Teams[1 - side].Fighter;
-                    int quickDamage = Math.Max(0, QuickStrikePower - quickTarget.Shield); quickTarget.Shield = 0;
+                    int quickDamage = Math.Max(0, effects.AdjustDamage(side, false, QuickStrikePower, log) - quickTarget.Shield); quickTarget.Shield = 0;
                     quickTarget.HP = Math.Max(0, quickTarget.HP - quickDamage);
                     log.Add(pet.Nickname + " používa rýchly výpad: " + quickDamage + " poškodenia bez otázky.");
                     if (quickTarget.KnockedOut) log.Add(quickTarget.Nickname + " si potrebuje oddýchnuť.");
@@ -403,6 +435,10 @@ namespace Lumen.Core
                 case "prizma": return "Priestorový lúč";
                 case "datax": return "Dátová lavína";
                 case "ratio": return "Pomerný šprint";
+                case "machor": return "Koreňový nápor";
+                case "kvapka": return "Prúd jazierka";
+                case "iskrovec": return "Iskrový výboj";
+                case "krysolit": return "Kryštálový lom";
                 default: return "Výpad";
             }
         }

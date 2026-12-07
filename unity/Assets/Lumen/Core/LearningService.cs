@@ -153,12 +153,19 @@ namespace Lumen.Core
             ProfileRules.Normalize(profile);
             var day = DayKey(utcNow);
             int answered = 0, correct = 0, bestStreakToday = 0;
-            var subjectsToday = new HashSet<Subject>();
+            int mostCorrectInTopic = 0;
+            var correctBySubject = new Dictionary<Subject, int>();
             foreach (var attempt in profile.Progress.Attempts)
             {
                 if (attempt.UtcDay != day) continue;
                 answered++;
-                if (attempt.Correct) { correct++; subjectsToday.Add(attempt.Subject); }
+                if (attempt.Correct)
+                {
+                    correct++;
+                    correctBySubject.TryGetValue(attempt.Subject, out int topicCorrect);
+                    correctBySubject[attempt.Subject] = ++topicCorrect;
+                    mostCorrectInTopic = Math.Max(mostCorrectInTopic, topicCorrect);
+                }
                 bestStreakToday = Math.Max(bestStreakToday, attempt.StreakAfter);
             }
             var views = new List<QuestView>
@@ -168,9 +175,13 @@ namespace Lumen.Core
                 Quest(profile, "daily." + day + ".streak", "Čistá séria", "Dosiahni sériu 3 správnych odpovedí.",
                     bestStreakToday, 3, 40, 35, 15),
                 Quest(profile, "daily." + day + ".horizons", "Matematické obzory", "Odpovedz správne v 3 rôznych matematických oblastiach.",
-                    subjectsToday.Count, 3, 45, 40, 20)
+                    correctBySubject.Count, 3, 45, 40, 20),
+                Quest(profile, "daily." + day + ".focus", "Tréning témy", "Vyrieš správne 2 nové otázky z jednej témy.",
+                    mostCorrectInTopic, 2, 0, 25, 0),
+                Quest(profile, "daily." + day + ".five", "Päť správnych", "Vyrieš správne 5 nových otázok z ľubovoľných tém.",
+                    correct, 5, 0, 45, 0)
             };
-            foreach (Subject subject in Enum.GetValues(typeof(Subject)))
+            foreach (var subject in CurriculumLabels.MathTopics)
             {
                 int count = 0;
                 foreach (var attempt in profile.Progress.Attempts)
@@ -203,7 +214,7 @@ namespace Lumen.Core
         {
             ProfileRules.Normalize(profile);
             int count = 0;
-            foreach (Subject subject in Enum.GetValues(typeof(Subject)))
+            foreach (var subject in CurriculumLabels.MathTopics)
             {
                 int answered = 0;
                 foreach (var attempt in profile.Progress.Attempts)
@@ -263,7 +274,7 @@ namespace Lumen.Core
             profile.Appearance.SkinTone = Clamp(profile.Appearance.SkinTone, 0, 7);
             profile.Appearance.OutfitColor = Clamp(profile.Appearance.OutfitColor, 0, 7);
             profile.Appearance.HairStyle = Clamp(profile.Appearance.HairStyle, 0, 3);
-            profile.Appearance.Accessory = Clamp(profile.Appearance.Accessory, 0, 3);
+            profile.Appearance.Accessory = WardrobeCatalog.SanitizeAppearance(profile.Appearance.Accessory);
             if (profile.Progress == null) profile.Progress = new PlayerProgress();
             var progress = profile.Progress;
             progress.XP = Math.Max(0, progress.XP);

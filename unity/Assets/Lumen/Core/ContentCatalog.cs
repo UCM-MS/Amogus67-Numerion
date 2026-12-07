@@ -13,7 +13,7 @@ namespace Lumen.Core
         public static ContentCatalog CreateDefault()
         {
             var catalog = new ContentCatalog();
-            foreach (Subject subject in Enum.GetValues(typeof(Subject)))
+            foreach (var subject in CurriculumLabels.MathTopics)
                 catalog.Sections.Add(new Section
                 {
                     Id = SectionId(subject), Subject = subject, Name = CurriculumLabels.SubjectName(subject),
@@ -38,7 +38,7 @@ namespace Lumen.Core
             if (question.Difficulty < 1 || question.Difficulty > 4)
                 throw new ArgumentException("Difficulty must be in range 1 to 4.");
             if (question.Grade < 7 || question.Grade > 9)
-                throw new ArgumentException("A mathematics question must belong to grade 7, 8 or 9.");
+                throw new ArgumentException("A school question must belong to grade 7, 8 or 9.");
             if (string.IsNullOrWhiteSpace(question.Explanation))
                 throw new ArgumentException("A question requires an explanation of its solution.");
             Questions.Add(question);

@@ -57,11 +57,22 @@ namespace Lumen.Core
     public sealed class StudyTestService
     {
         private readonly ContentCatalog catalog;
-        public StudyTestService(ContentCatalog catalog) => this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+        private readonly IReadOnlyDictionary<(int Grade, Subject Topic), string[]> configuredQuestions;
+
+        public StudyTestService(ContentCatalog catalog,
+            IReadOnlyDictionary<(int Grade, Subject Topic), string[]> configuredQuestions = null)
+        {
+            this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+            this.configuredQuestions = configuredQuestions;
+        }
 
         public StudyTest CreateTest(PlayerProfile profile, Subject topic, int seed, int count = 6)
         {
             ProfileRules.Normalize(profile);
+            if (configuredQuestions != null && configuredQuestions.TryGetValue((profile.Grade, topic), out var selected)
+                && selected.Length > 0 && selected.Length == count)
+                return StartTest(profile.Grade, topic, (string[])selected.Clone());
+
             var questions = new List<Question>();
             foreach (var q in catalog.Questions) if (q.Grade == profile.Grade && q.Subject == topic) questions.Add(q);
             if (questions.Count == 0) throw new ArgumentException("Téma nemá otázky pre zvolený ročník.", nameof(topic));
@@ -72,10 +83,17 @@ namespace Lumen.Core
                 random ^= random << 13; random ^= random >> 17; random ^= random << 5;
                 int j = (int)(random % (uint)(i + 1)); var swap = questions[i]; questions[i] = questions[j]; questions[j] = swap;
             }
-            var test = new StudyTest { Id = Guid.NewGuid().ToString("N"), Grade = profile.Grade, Subject = topic,
-                QuestionIds = new string[count], Answers = new int[count] };
-            for (int i = 0; i < count; i++) { test.QuestionIds[i] = questions[i].Id; test.Answers[i] = -1; }
-            return test;
+            var questionIds = new string[count];
+            for (int i = 0; i < count; i++) questionIds[i] = questions[i].Id;
+            return StartTest(profile.Grade, topic, questionIds);
+        }
+
+        private static StudyTest StartTest(int grade, Subject topic, string[] questionIds)
+        {
+            var answers = new int[questionIds.Length];
+            for (int i = 0; i < answers.Length; i++) answers[i] = -1;
+            return new StudyTest { Id = Guid.NewGuid().ToString("N"), Grade = grade, Subject = topic,
+                QuestionIds = questionIds, Answers = answers };
         }
 
         public Question CurrentQuestion(StudyTest test)
@@ -136,9 +154,9 @@ namespace Lumen.Core
             return new RewardResult { Claimed = true, XP = xp, Coins = coins, PetXP = petXP };
         }
 
-        private bool IsValid(StudyTest test)
+        public bool IsValid(StudyTest test)
         {
-            if (test == null || string.IsNullOrEmpty(test.Id) || test.Grade < 7 || test.Grade > 9 || test.QuestionIds == null || test.Answers == null
+            if (test == null || string.IsNullOrWhiteSpace(test.Id) || test.Grade < 7 || test.Grade > 9 || test.QuestionIds == null || test.Answers == null
                 || test.QuestionIds.Length == 0 || test.QuestionIds.Length != test.Answers.Length || test.QuestionIds.Length > 24) return false;
             var ids = new HashSet<string>(StringComparer.Ordinal);
             bool unanswered = false;

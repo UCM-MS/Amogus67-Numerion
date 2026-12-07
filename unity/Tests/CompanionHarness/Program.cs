@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Lumen.Core;
 
 internal static class Program
@@ -22,10 +24,12 @@ internal static class Program
         Check(CompanionRules.Hatch(c, out duplicate) == null, "empty hatch rejected");
         c.Eggs = 9; var owl = CompanionRules.Hatch(c, out duplicate);
         Check(!duplicate && owl.SpeciesId == "astra" && c.Owned.Count == 3, "collection guaranteed before duplicates");
-        for (int i = 0; i < CompanionRules.Species.Length - 3; i++)
+        int hatcheryCount = CompanionRules.Species.Count(species => CompanionRules.IsHatcherySpecies(species.Id));
+        for (int i = 0; i < hatcheryCount - 3; i++)
         {
             var missing = CompanionRules.Hatch(c, out duplicate);
-            Check(missing != null && !duplicate, "every new companion is guaranteed before repeats");
+            Check(missing != null && !duplicate && CompanionRules.IsHatcherySpecies(missing.SpeciesId),
+                "every hatchery companion is guaranteed before repeats");
         }
         var repeat = CompanionRules.Hatch(c, out duplicate);
         Check(duplicate && repeat.XP >= 120 && c.Owned.Count == 10, "duplicate converts to XP after full ten-pet collection");
@@ -48,10 +52,70 @@ internal static class Program
         first.ClaimedPet = true; first.EquippedPet = true; Check(first.Step == 4, "ownership and equipment precede map");
         first.OpenedMap = true; first.VisitedPavilion = true; Check(first.Step == 6, "map and world arrival precede exercise");
         first.OpenedQuiz = true; first.AnsweredCorrectly = true;
-        Check(first.Complete && first.TryClaimCompletionReward() && !first.TryClaimCompletionReward(), "eight action-driven steps finish with one reward");
+        Check(first.Step == AcademyTutorial.LibraryStep && !first.TryClaimCompletionReward(), "first answer directs the player to the library");
+        first.VisitedLibrary = true;
+        Check(first.Step == AcademyTutorial.TextbookStep && !first.TryClaimCompletionReward(), "library arrival directs the player to the first chapter");
+        first.OpenedTextbook = true;
+        Check(first.Complete && first.TryClaimCompletionReward() && !first.TryClaimCompletionReward(), "ten action-driven steps finish with one reward");
+        ValidateWildTrail(c);
+        ValidateWildRoster(c);
         CheckArtifacts();
         CheckBattleRound();
-        Console.WriteLine("Companions, tutorial, artifacts and battle: " + assertions + " assertions passed.");
+        Console.WriteLine("Companions, tutorial, wilderness, artifacts and battle: " + assertions + " assertions passed.");
+    }
+
+    private static void ValidateWildRoster(CompanionCollection legacyCollection)
+    {
+        var frontier = new[] { "machor", "kvapka", "iskrovec", "krysolit" };
+        Check(WildExpeditionRules.CaptureTarget(Array.Empty<string>(), legacyCollection) == -1,
+            "a complete legacy collection retains its expedition start");
+        var player = new CompanionCollection();
+        var receipts = new List<string>();
+        foreach (string species in frontier)
+        {
+            var encounter = WildWorldRules.Encounters.Single(candidate => candidate.SpeciesId == species);
+            Check(encounter.Species != null && !CompanionRules.IsHatcherySpecies(species),
+                species + " is a real field encounter outside the hatchery pool");
+            Check(CompanionRules.ClaimStarter(new CompanionCollection(), species) == null,
+                species + " is not a free academy starter");
+            Check(WildCaptureRules.TryCatch(player, receipts, species)?.SpeciesId == species
+                && WildCaptureRules.HasCaught(receipts, species) && CompanionRules.Equip(player, species),
+                species + " can be caught and equipped through the ordinary collection");
+        }
+        CompanionRules.Normalize(player);
+        Check(player.Owned.Count == frontier.Length && player.EquippedId == "krysolit",
+            "new field ownership and equipment survive save normalization");
+    }
+
+    private static void ValidateWildTrail(CompanionCollection collection)
+    {
+        var catalog = ContentCatalog.CreateDefault();
+        var stages = WildWorldRules.Trail;
+        var receipts = new List<string> { "existing-save-item" };
+        Check(WildWorldRules.CompletedTrailStages(receipts) == 0, "older saves begin the Wild trail with their existing items");
+        Check(WildWorldRules.IsTrailEncounterLocked(receipts, stages[2].Encounter), "the rare encounter is locked before two findings");
+        var lastQuestion = WildWorldRules.SelectQuestion(catalog, stages[2].Encounter, 9, 0, 2);
+        Check(WildWorldRules.MatchTrailAnswer(receipts, stages[2].Encounter, lastQuestion, 9, lastQuestion.CorrectOption) == null,
+            "the last encounter cannot skip prerequisite stages");
+        for (int i = 0; i < stages.Count; i++)
+        {
+            var stage = stages[i];
+            var question = WildWorldRules.SelectQuestion(catalog, stage.Encounter, 9, 0, i);
+            Check(WildWorldRules.Owns(collection, stage.Encounter), "preowned companions keep their collection spots");
+            Check(!WildWorldRules.IsTrailEncounterLocked(receipts, stage.Encounter), "each finding opens its next encounter");
+            Check(WildWorldRules.MatchTrailAnswer(receipts, stage.Encounter, question, 8, question.CorrectOption) == null,
+                "a question from another grade cannot finish the current stage");
+            Check(WildWorldRules.MatchTrailAnswer(receipts, stage.Encounter, question, 9, (question.CorrectOption + 1) % 4) == null,
+                "wrong answers do not advance the Wild trail");
+            var proof = WildWorldRules.MatchTrailAnswer(receipts, stage.Encounter, question, 9, question.CorrectOption);
+            Check(proof == stage, "a correct habitat answer advances the trail even with preowned companions");
+            receipts.Add(proof.Receipt);
+            Check(WildWorldRules.CompletedTrailStages(receipts) == i + 1, "the next stage comes from permanent reward receipts");
+            Check(WildWorldRules.MatchTrailAnswer(receipts, stage.Encounter, question, 9, question.CorrectOption) == null,
+                "a saved Wild reward cannot be issued again");
+        }
+        Check(AcademyUnlocks.GrantEmote(receipts, AcademyUnlocks.WildQuestEmote)
+            && !AcademyUnlocks.GrantEmote(receipts, AcademyUnlocks.WildQuestEmote), "the Wild completion gesture grants once");
     }
 
     private static void CheckArtifacts()

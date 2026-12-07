@@ -5,7 +5,7 @@ using Lumen.Core;
 
 internal static class Program
 {
-    private const int QuestionsPerTopic = 8;
+    private const int QuestionsPerTopic = 12;
     private static readonly DateTime Today = new DateTime(2026, 11, 3, 12, 0, 0, DateTimeKind.Utc);
     private static int assertions;
     private static int Main(string[] args)
@@ -23,6 +23,8 @@ internal static class Program
             IdentityChecks();
             SelectionChecks(catalog);
             RewardChecks(catalog);
+            AcademyUnlockChecks();
+            RaceMementoChecks();
             AdaptiveChecks(catalog);
             QuestChecks(catalog);
             PersistenceChecks(catalog);
@@ -42,27 +44,68 @@ internal static class Program
         if (!value) throw new InvalidOperationException("FAIL: " + label);
     }
 
+    private static void RaceMementoChecks()
+    {
+        var receipts = new System.Collections.Generic.List<string> { "existing-purchase" };
+        Check(RaceMementos.Find(receipts, 0) == -1, "A fresh track has no stamp");
+        Check(!RaceMementos.TryAward(receipts, -1, 0) && !RaceMementos.TryAward(receipts, 0, 3), "Invalid track or motif cannot award a stamp");
+        Check(RaceMementos.TryAward(receipts, 0, 1) && RaceMementos.Find(receipts, 0) == 1, "First valid finish records its motif");
+        Check(!RaceMementos.TryAward(receipts, 0, 2) && RaceMementos.Find(receipts, 0) == 1, "Repeat finishes cannot reroll a stamp");
+        Check(RaceMementos.TryAward(receipts, 1, 2) && RaceMementos.Find(receipts, 1) == 2, "Each track has an independent stamp");
+        var saved = JsonSerializer.Serialize(receipts);
+        var restored = JsonSerializer.Deserialize<System.Collections.Generic.List<string>>(saved);
+        Check(restored.Contains("existing-purchase") && RaceMementos.Find(restored, 0) == 1
+            && RaceMementos.Find(restored, 1) == 2, "Stamps persist through the existing purchase list without changing previous entries");
+    }
+
+    private static void AcademyUnlockChecks()
+    {
+        var progress = new PlayerProgress { Coins = 300, XP = 449 };
+        var receipts = new System.Collections.Generic.List<string>();
+        Check(AcademyUnlocks.GetEmoteState(progress, receipts, "orbit") == EmoteOfferState.LevelRequired,
+            "Coin balance alone cannot bypass the fourth level gesture.");
+        Check(!AcademyUnlocks.TryBuyEmote(progress, receipts, "orbit") && progress.Coins == 300,
+            "Rejected gestures do not debit the wallet.");
+        progress.XP++;
+        Check(AcademyUnlocks.TryBuyEmote(progress, receipts, "orbit") && progress.Coins == 135,
+            "A valid first purchase debits exactly the shown price.");
+        Check(!AcademyUnlocks.TryBuyEmote(progress, receipts, "orbit") && progress.Coins == 135 && receipts.Count == 1,
+            "Duplicate shop actions cannot debit a second time.");
+        Check(AcademyUnlocks.OwnsEmote(receipts, "orbit") && !AcademyUnlocks.OwnsEmote(receipts, "unknown"),
+            "Only catalogue IDs can resolve a gesture receipt.");
+        string wild = AcademyUnlocks.WildQuestEmote;
+        Check(AcademyUnlocks.GetEmoteState(progress, receipts, wild) == EmoteOfferState.QuestReward
+            && !AcademyUnlocks.TryBuyEmote(progress, receipts, wild), "Quest emote cannot be bought as a zero-cost item.");
+        Check(AcademyUnlocks.GrantEmote(receipts, wild) && !AcademyUnlocks.GrantEmote(receipts, wild)
+            && AcademyUnlocks.OwnsEmote(receipts, wild) && progress.Coins == 135, "Wild reward retains exactly one cosmetic receipt.");
+        Check(!AcademyUnlocks.GrantEmote(receipts, "victory") && !AcademyUnlocks.TryClaimAccessory(progress, receipts, 13),
+            "Reward claims cannot bypass catalog source or account level.");
+        Check(AcademyUnlocks.TryClaimAccessory(progress, receipts, 12) && WardrobeCatalog.IsOwned(receipts, 12)
+            && progress.Coins == 135 && !AcademyUnlocks.TryClaimAccessory(progress, receipts, 12),
+            "Level reward works in the existing wardrobe and costs zero coins even on repeat.");
+    }
+
     private static void CatalogChecks(ContentCatalog catalog)
     {
-        Check(catalog.Questions.Count == 144, "144 authored mathematics questions");
+        Check(catalog.Questions.Count == 216, "216 authored mathematics questions");
         Check(catalog.Sections.Count == 6, "Six mathematical strands");
         Check(catalog.Sections.Select(s => s.Id).Distinct().Count() == 6, "Unique section IDs");
         Check(catalog.Questions.Select(q => q.Id).Distinct().Count() == catalog.Questions.Count, "Unique question IDs");
         Check(catalog.Questions.Select(q => q.Prompt).Distinct().Count() == catalog.Questions.Count, "Unique prompts");
         Check(catalog.Questions.All(q => q.AgeBand == AgeBand.Ages13To15), "Legacy age DTO remains coherent with grades 7–9");
         foreach (int grade in new[] { 7, 8, 9 })
-        foreach (Subject subject in Enum.GetValues(typeof(Subject)))
+        foreach (Subject subject in CurriculumLabels.MathTopics)
         {
             var group = catalog.Questions.Where(q => q.Grade == grade && q.Subject == subject).ToArray();
-            Check(group.Length == QuestionsPerTopic, "Eight questions per grade/strand cell");
-            Check(group.Select(q => q.Difficulty).OrderBy(d => d).SequenceEqual(new[] { 1, 2, 2, 3, 3, 3, 4, 4 }), "Introductory, intermediate and advanced difficulty progression");
+            Check(group.Length == QuestionsPerTopic, "Twelve questions per grade and strand");
+            Check(group.Select(q => q.Difficulty).OrderBy(d => d).SequenceEqual(new[] { 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4 }), "Introductory, intermediate and advanced difficulty progression");
             Check(group.Select(q => q.CorrectOption).Distinct().Count() == 4, "Every answer position used in each grade/strand");
             Check(group.Select(q => q.Id).OrderBy(id => id).SequenceEqual(Enumerable.Range(1, QuestionsPerTopic).Select(i => "math-g" + grade + "-s" + (int)subject + "-" + i.ToString("00"))), "Stable complete topic ID range");
             Check(catalog.Sections.Single(s => s.Subject == subject).Name == CurriculumLabels.SubjectName(subject), "Display label matches the mathematical strand");
         }
         foreach (int grade in new[] { 7, 8, 9 })
             for (int option = 0; option < 4; option++)
-                Check(catalog.Questions.Count(q => q.Grade == grade && q.CorrectOption == option) == 12, "Answer positions balanced over all 48 tasks in grade " + grade);
+                Check(catalog.Questions.Count(q => q.Grade == grade && q.CorrectOption == option) == 18, "Answer positions balanced across all 72 tasks in grade " + grade);
         foreach (var q in catalog.Questions)
         {
             Check(q.Options.Length == 4 && q.Options.Distinct().Count() == 4, "Four distinct plausible options: " + q.Id);
@@ -136,11 +179,12 @@ internal static class Program
     {
         var service = new LearningService(catalog);
         foreach (int grade in new[] { 7, 8, 9 })
-        foreach (Subject subject in Enum.GetValues(typeof(Subject)))
+        foreach (Subject subject in CurriculumLabels.MathTopics)
         {
             var p = new PlayerProfile { Grade = grade };
             var seen = new System.Collections.Generic.HashSet<string>();
-            for (int i = 0; i < QuestionsPerTopic; i++)
+            int expectedQuestions = catalog.Questions.Count(q => q.Grade == grade && q.Subject == subject);
+            for (int i = 0; i < expectedQuestions; i++)
             {
                 var question = service.BeginQuestion(p, subject, Today);
                 Check(question != null && question.Grade == grade && question.Subject == subject, "Strict grade/strand filtering");
@@ -232,7 +276,7 @@ internal static class Program
     {
         var service = new LearningService(catalog);
         var p = new PlayerProfile { Grade = 9 };
-        Check(service.GetQuests(p, Today).Count == 9, "Three daily and six section quests");
+        Check(service.GetQuests(p, Today).Count == 11, "Five daily and six section quests");
         var incomplete = service.GetQuests(p, Today)[0];
         Check(!service.ClaimQuest(p, incomplete.Id, Today).Claimed, "Incomplete quest cannot be claimed");
         foreach (var subject in new[] { Subject.Mathematics, Subject.Science, Subject.Nature })
@@ -249,7 +293,7 @@ internal static class Program
             Check(claim.Claimed && p.Progress.XP == xp + q.XP && p.Progress.Coins == coins + q.Coins && p.Progress.PetXP == pet + q.PetXP, "Quest applies exact advertised reward");
             Check(!service.ClaimQuest(p, q.Id, Today).Claimed && p.Progress.XP == xp + q.XP, "Quest exact-once claim");
         }
-        var tomorrow = service.GetQuests(p, Today.AddDays(1)).Take(3).ToArray();
+        var tomorrow = service.GetQuests(p, Today.AddDays(1)).Take(5).ToArray();
         Check(tomorrow.All(q => !q.Complete && !q.Claimed), "UTC day rollover resets daily goals");
         Check(!service.ClaimQuest(p, daily[0].Id, Today.AddDays(1)).Claimed, "Expired daily ID cannot be replayed");
         for (int i = 1; i < 4; i++)
@@ -258,6 +302,9 @@ internal static class Program
             service.SubmitAnswer(p, q.Id, q.CorrectOption, Today);
         }
         var section = service.GetQuests(p, Today).Single(q => q.Id == "math.g9.s0");
+        var coinGoals = service.GetQuests(p, Today).Skip(3).Take(2).ToArray();
+        Check(coinGoals.All(q => q.Complete && q.XP == 0 && q.PetXP == 0) && coinGoals.Sum(q => q.Coins) == 70,
+            "Topic focus and five correct answers unlock 70 daily coins");
         Check(section.Complete && service.ClaimQuest(p, section.Id, Today).Claimed, "Four unique questions complete grade-specific topic quest");
         Check(service.CompletedSections(p) == 1, "Completed sections count");
         p.Grade = 7;

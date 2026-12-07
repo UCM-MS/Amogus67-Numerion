@@ -13,8 +13,8 @@ internal static class Program
     public static void Main()
     {
         var catalog = ContentCatalog.CreateDefault(); var learning = new LearningService(catalog);
-        Check(catalog.Questions.Count == 144 && catalog.Sections.Count == 6, "144 mathematics challenges and six strands");
-        Check(catalog.Questions.Select(q => q.Id).Distinct().Count() == 144, "unique stable question IDs");
+        Check(catalog.Questions.Count == 216 && catalog.Sections.Count == 6, "216 mathematics challenges and six strands");
+        Check(catalog.Questions.Select(q => q.Id).Distinct().Count() == catalog.Questions.Count, "unique stable question IDs");
         Check(catalog.Questions.All(q => q.Id.StartsWith("math-g") && q.Grade >= 7 && q.Grade <= 9), "all questions belong to the new math curriculum");
         Check(LessonCatalog.All.Length == 18, "eighteen textbook chapters");
         foreach (var lesson in LessonCatalog.All)
@@ -26,15 +26,15 @@ internal static class Program
 
         foreach (int grade in new[] { 7, 8, 9 })
         {
-            Check(catalog.Questions.Count(q => q.Grade == grade) == 48, "48 questions per grade");
-            for (int i = 0; i < 4; i++) Check(catalog.Questions.Count(q => q.Grade == grade && q.CorrectOption == i) == 12, "balanced answer positions");
-            foreach (Subject strand in Enum.GetValues(typeof(Subject)))
+            Check(catalog.Questions.Count(q => q.Grade == grade) == 72, "72 questions per grade");
+            for (int i = 0; i < 4; i++) Check(catalog.Questions.Count(q => q.Grade == grade && q.CorrectOption == i) == 18, "balanced answer positions");
+            foreach (Subject strand in CurriculumLabels.MathTopics)
             {
                 var pool = catalog.Questions.Where(q => q.Grade == grade && q.Subject == strand).ToArray();
-                Check(pool.Length == 8 && pool.Select(q => q.Difficulty).Distinct().Count() == 4, "topic has eight questions across four difficulty levels");
+                Check(pool.Length == 12 && pool.Select(q => q.Difficulty).Distinct().Count() == 4, "topic has twelve questions across four difficulty levels");
                 var p = new PlayerProfile { Grade = grade };
                 var seen = new HashSet<string>();
-                for (int n = 0; n < 8; n++)
+                for (int n = 0; n < pool.Length; n++)
                 {
                     var q = learning.BeginQuestion(p, strand, Now);
                     Check(q != null && q.Grade == grade && q.Subject == strand && seen.Add(q.Id), "adaptive selection stays in grade/topic without repeating");
@@ -54,28 +54,30 @@ internal static class Program
                 Check(!learning.ClaimQuest(p, quest.Id, Now).Claimed, "topic expedition reward exactly once");
                 int mastery = learning.GetMastery(p, strand).TotalAnswers;
                 p.Grade = grade == 9 ? 7 : grade + 1;
-                Check(learning.GetMastery(p, strand).TotalAnswers == 0 && mastery == 8, "mastery is independent between grades");
+                Check(learning.GetMastery(p, strand).TotalAnswers == 0 && mastery == pool.Length, "mastery is independent between grades");
 
                 // A real content upgrade must keep completed saves useful without
-                // reopening their old rewards or losing the six historical IDs.
+                // reopening their old rewards or losing the eight historical IDs.
                 var imported = new PlayerProfile { Grade = grade, SchemaVersion = 2 };
                 imported.Progress.XP = 410; imported.Progress.Coins = 217;
                 string questId = "math.g" + grade + ".s" + (int)strand;
                 imported.Progress.ClaimedQuestIds.Add(questId);
-                var originalIds = Enumerable.Range(1, 6).Select(i => "math-g" + grade + "-s" + (int)strand + "-" + i.ToString("00")).ToArray();
+                string questionPrefix = "math-g" + grade + "-s" + (int)strand + "-";
+                var originalIds = Enumerable.Range(1, 8).Select(i => questionPrefix + i.ToString("00")).ToArray();
+                var additions = Enumerable.Range(9, 4).Select(i => questionPrefix + i.ToString("00")).ToHashSet();
                 foreach (string id in originalIds)
                     imported.Progress.Attempts.Add(new QuestionAttempt { QuestionId = id, Grade = grade, Subject = strand, Correct = true });
                 var newIds = new HashSet<string>();
-                for (int i = 0; i < 2; i++)
+                for (int i = 0; i < additions.Count; i++)
                 {
                     var added = learning.BeginQuestion(imported, strand, Now);
-                    Check(added != null && (added.Id.EndsWith("-07") || added.Id.EndsWith("-08")) && newIds.Add(added.Id),
+                    Check(added != null && additions.Contains(added.Id) && newIds.Add(added.Id),
                         "completed legacy topic receives only distinct added tasks");
                     Check(learning.SubmitAnswer(imported, added.Id, added.CorrectOption, Now).Correct,
-                        "new task remains rewardable after importing original six answers");
+                        "new task remains rewardable after importing original answers");
                 }
-                Check(learning.BeginQuestion(imported, strand, Now) == null && imported.Progress.Attempts.Count == 8,
-                    "expanded pool completes after two added answers without replaying original work");
+                Check(learning.BeginQuestion(imported, strand, Now) == null && imported.Progress.Attempts.Count == pool.Length,
+                    "expanded pool completes after four added answers without replaying original work");
                 Check(originalIds.All(id => imported.Progress.Attempts.Count(a => a.QuestionId == id) == 1)
                     && imported.Progress.XP > 410 && imported.Progress.Coins > 217,
                     "upgrade preserves historical answers and existing balances");
@@ -107,8 +109,10 @@ internal static class Program
         Check(pendingQuestion.Id == "math-g8-s2-06", "an unanswered original active question survives the bank expansion");
         Check(learning.SubmitAnswer(pendingLegacy, pendingQuestion.Id, pendingQuestion.CorrectOption, Now).Accepted,
             "pending original question remains answerable under its stable mapping");
-        Check(learning.BeginQuestion(pendingLegacy, Subject.Nature, Now).Id.EndsWith("-07"),
-            "finishing the pending original question unlocks the new multistep content");
+        var nextQuestion = learning.BeginQuestion(pendingLegacy, Subject.Nature, Now);
+        Check(nextQuestion?.Grade == 8 && nextQuestion.Subject == Subject.Nature
+            && pendingLegacy.Progress.Attempts.All(attempt => attempt.QuestionId != nextQuestion.Id),
+            "finishing a pending original question continues with an unanswered task in the same grade and topic");
 
         var tests = new StudyTestService(catalog); var profile = new PlayerProfile { Grade = 8 };
         var test = tests.CreateTest(profile, Subject.History, 42);
@@ -148,7 +152,7 @@ internal static class Program
         var oldStudy = new StudyTest { Id = "saved-before-numerion-expansion", Grade = 7, Subject = Subject.Mathematics,
             QuestionIds = Enumerable.Range(1, 6).Select(i => "math-g7-s0-" + i.ToString("00")).ToArray(),
             Answers = Enumerable.Repeat(-1, 6).ToArray() };
-        Check(tests.CurrentQuestion(oldStudy)?.Id == "math-g7-s0-01", "saved six-question test remains valid in the expanded eight-question pool");
+        Check(tests.CurrentQuestion(oldStudy)?.Id == "math-g7-s0-01", "saved six-question test remains valid in the expanded pool");
         Complete(tests, oldStudy, true);
         Check(tests.Results(oldStudy).CorrectCount == 6 && tests.Results(oldStudy).Percent == 100,
             "saved original test grades against unchanged historical question values");
@@ -166,8 +170,8 @@ internal static class Program
                 "default topic tests remain six unique questions after bank expansion");
             foreach (string id in sample.QuestionIds) sampled.Add(id);
         }
-        Check(sampled.Count == 8 && sampled.Contains("math-g9-s3-07") && sampled.Contains("math-g9-s3-08"),
-            "seeded topic tests can draw both added questions as well as all original ones");
+        Check(sampled.SetEquals(catalog.Questions.Where(q => q.Grade == 9 && q.Subject == Subject.History).Select(q => q.Id)),
+            "seeded topic tests can draw each of the twelve questions in their grade and topic");
         var boundaryProfile = new PlayerProfile { Grade = 9 };
         var boundary = tests.CreateTest(boundaryProfile, Subject.Science, 13);
         for (int i = 0; i < 6; i++)
@@ -178,7 +182,7 @@ internal static class Program
         }
         Check(tests.Results(boundary).Percent == 66 && !tests.Results(boundary).Passed && !tests.ClaimReward(boundaryProfile, boundary).Claimed,
             "four of six remains below the unchanged seventy-percent reward threshold");
-        Console.WriteLine("NUMERION_MATH_HARNESS_PASS: " + checks + " assertions; 144 questions, 18 unchanged lessons, saved-topic/test migration, adaptive grades and anti-replay rewards.");
+        Console.WriteLine("NUMERION_MATH_HARNESS_PASS: " + checks + " assertions, 216 questions, saved-topic/test compatibility, adaptive grades and anti-replay rewards.");
     }
 
     private static void Complete(StudyTestService tests, StudyTest test, bool correct)

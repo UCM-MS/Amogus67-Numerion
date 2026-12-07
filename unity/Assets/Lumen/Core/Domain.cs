@@ -4,7 +4,12 @@ using System.Collections.Generic;
 namespace Lumen.Core
 {
     public enum AgeBand { Ages6To9, Ages10To12, Ages13To15, Ages16Plus }
-    public enum Subject { Mathematics, Science, Nature, History, Languages, Technology }
+    // Values 0–5 are the original math topics. Save files and multiplayer use their numerical IDs.
+    public enum Subject
+    {
+        Mathematics = 0, Science = 1, Nature = 2, History = 3, Languages = 4, Technology = 5,
+        Chemistry = 6, Physics = 7, Biology = 8, Geography = 9, SchoolHistory = 10
+    }
 
     /// <summary>Public fields intentionally support Unity JsonUtility and server serializers.</summary>
     [Serializable]
@@ -141,6 +146,31 @@ namespace Lumen.Core
 
     public static class CurriculumLabels
     {
+        public static IReadOnlyList<Subject> MathTopics { get; } = Array.AsReadOnly(new[]
+        {
+            Subject.Mathematics, Subject.Science, Subject.Nature, Subject.History, Subject.Languages, Subject.Technology
+        });
+        public static IReadOnlyList<Subject> SchoolTopics { get; } = Array.AsReadOnly(new[]
+        {
+            Subject.Chemistry, Subject.Physics, Subject.Biology, Subject.Geography, Subject.SchoolHistory
+        });
+
+        public static bool IsMathTopic(Subject subject) => (uint)subject < MathTopics.Count;
+        public static bool IsSchoolTopic(Subject subject) => (uint)((int)subject - MathTopics.Count) < SchoolTopics.Count;
+
+        public static bool TrySchoolTopic(string slug, out Subject topic)
+        {
+            switch (slug)
+            {
+                case "chemistry": topic = Subject.Chemistry; return true;
+                case "physics": topic = Subject.Physics; return true;
+                case "biology": topic = Subject.Biology; return true;
+                case "geography": topic = Subject.Geography; return true;
+                case "history": topic = Subject.SchoolHistory; return true;
+                default: topic = default; return false;
+            }
+        }
+
         public static int NormalizeGrade(int grade) => grade >= 7 && grade <= 9 ? grade : 7;
         public static string Grade(int grade) => NormalizeGrade(grade).ToString() + ". ročník ZŠ";
         public static string Age(AgeBand age)
@@ -163,7 +193,13 @@ namespace Lumen.Core
                 case Subject.Nature: return "Výrazy a rovnice";
                 case Subject.History: return "Geometria";
                 case Subject.Languages: return "Dáta a pravdepodobnosť";
-                default: return "Matematika v praxi";
+                case Subject.Technology: return "Matematika v praxi";
+                case Subject.Chemistry: return "Chémia";
+                case Subject.Physics: return "Fyzika";
+                case Subject.Biology: return "Biológia";
+                case Subject.Geography: return "Geografia";
+                case Subject.SchoolHistory: return "Dejepis";
+                default: return "Učivo";
             }
         }
     }

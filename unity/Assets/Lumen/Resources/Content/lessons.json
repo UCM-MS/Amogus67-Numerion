@@ -1,15 +1,15 @@
 {
   "SchemaVersion": 1,
-  "LessonCount": 18,
+  "LessonCount": 36,
   "Lessons": [
     {
       "Id": "lesson-g7-s0",
       "Grade": 7,
       "Subject": 0,
       "Title": "Zlomky bez hádania",
-      "Explanation": "Zlomok opisuje časť celku. Menovateľ určuje veľkosť dielikov a čitateľ ich počet. Pred sčítaním a odčítaním potrebujeme rovnako veľké dieliky, teda spoločný menovateľ. Pri rozširovaní aj krátení násobíme alebo delíme čitateľa aj menovateľa rovnakým nenulovým číslom.\nPri násobení zlomkov násobíme čitatele navzájom aj menovatele navzájom. Delenie nenulovým zlomkom nahradíme násobením jeho prevrátenou hodnotou. Výsledok skontrolujeme odhadom.",
-      "WorkedExample": "1/3 + 1/6\n1. Spoločný menovateľ je 6.\n2. 1/3 = 2/6.\n3. 2/6 + 1/6 = 3/6 = 1/2.\nKontrola: tretina a šestina spolu tvoria polovicu.",
-      "Takeaway": "Pri sčítaní nesčítavaj menovatele. Pri delení prevráť deliteľa, nie delenec.",
+      "Explanation": "Zlomok opisuje časť celku. Menovateľ hovorí, na koľko rovnakých dielov je celok rozdelený. Čitateľ hovorí, koľko dielov berieme. Pred sčítaním a odčítaním potrebujeme rovnako veľké dieliky, teda spoločný menovateľ. Pri rozširovaní aj krátení násobíme alebo delíme čitateľa aj menovateľa rovnakým nenulovým číslom. Pri porovnaní 2/3 a 3/4 použi dvanástiny. Keďže 8/12 < 9/12, väčší je zlomok 3/4.\n\nPri násobení zlomkov násobíme čitatele navzájom aj menovatele navzájom. Delenie nenulovým zlomkom nahradíme násobením jeho prevrátenou hodnotou. Výsledok skontrolujeme odhadom. Pred násobením môžeš zjednodušiť výpočet krátením čitateľa a menovateľa spoločným deliteľom, aj keď patria k rôznym zlomkom.",
+      "WorkedExample": "1/3 + 1/6\n1. Spoločný menovateľ je 6.\n2. 1/3 = 2/6.\n3. 2/6 + 1/6 = 3/6 = 1/2.\nKontrola: tretina a šestina spolu tvoria polovicu.\n\nNa rozliatie máš 2/3 litra vody. Koľko celých dávok po 1/6 litra pripravíš?\nPočet dávok zistíš delením: 2/3 : 1/6.\nDeliteľa prevráť: 2/3 × 6/1 = 12/3 = 4.\nSkúška: 4 × 1/6 = 4/6 = 2/3 litra.",
+      "Takeaway": "Pri sčítaní nesčítavaj menovatele. Pri delení prevráť deliteľa, nie delenec.\n\nČastá chyba\nPri porovnaní 3/5 a 2/3 nestačí porovnať čitatele 3 a 2. Preveď zlomky na pätnástiny. Keďže 9/15 < 10/15, menší je 3/5.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -17,9 +17,9 @@
       "Grade": 7,
       "Subject": 1,
       "Title": "Percentá, pomer a mierka",
-      "Explanation": "Percento je stotina základu. Ak poznáme základ, p percent vypočítame ako základ × p/100. Pri pomere rozdelíme celok na súčet pomerových dielov a až potom určíme požadovanú časť.\nMierka 1 : n hovorí, že jedna jednotka na pláne znamená n rovnakých jednotiek v skutočnosti. Pred porovnaním vždy zjednoť jednotky. Pri priamej úmernosti sa obe veličiny menia rovnakým násobkom; pri nepriamej zostáva ich súčin rovnaký.",
-      "WorkedExample": "Rozdeľ 60 mincí v pomere 2 : 3.\n1. Spolu je 2 + 3 = 5 dielov.\n2. Jeden diel je 60 : 5 = 12.\n3. Časti sú 24 a 36 mincí.\nKontrola: 24 + 36 = 60 a 24 : 36 = 2 : 3.",
-      "Takeaway": "Pri zľave odpočítaj percentuálnu časť od základu. Mierka používa rovnaké jednotky na oboch stranách.",
+      "Explanation": "Jedno percento je jedna stotina základu. Ak poznáme základ, p percent vypočítame ako základ × p/100. Pri pomere rozdelíme celok na súčet pomerových dielov a až potom určíme požadovanú časť. Zľava o 15 % nechá 85 % pôvodnej ceny. Novú cenu preto môžeš priamo vypočítať násobením číslom 0,85.\n\nMierka 1 : n hovorí, že jedna jednotka na pláne znamená n rovnakých jednotiek v skutočnosti. Pred porovnaním vždy zjednoť jednotky. Pri priamej úmernosti sa obe veličiny menia rovnakým násobkom; pri nepriamej zostáva ich súčin rovnaký. Pri rovnakom celkovom objeme dve rovnaké čerpadlá pracujú polovičný čas ako jedno, ak sa ich výkon sčíta.",
+      "WorkedExample": "Rozdeľ 60 mincí v pomere 2 : 3.\n1. Spolu je 2 + 3 = 5 dielov.\n2. Jeden diel je 60 : 5 = 12.\n3. Časti sú 24 a 36 mincí.\nKontrola: 24 + 36 = 60 a 24 : 36 = 2 : 3.\n\nNa mape s mierkou 1 : 12 000 má trasa 5 cm.\nJeden centimeter na mape znamená 12 000 cm v teréne.\nPäť centimetrov znamená 5 × 12 000 = 60 000 cm.\nKeďže 100 cm = 1 m, skutočná trasa meria 600 m.",
+      "Takeaway": "Pri zľave odpočítaj percentuálnu časť od základu. Mierka používa rovnaké jednotky na oboch stranách.\n\nČastá chyba\nPri pomere 2 : 3 tvorí prvá skupina 2/5 celku. Zlomok 2/3 porovnáva prvú skupinu s druhou.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -27,9 +27,9 @@
       "Grade": 7,
       "Subject": 2,
       "Title": "Poradie operácií a neznáme číslo",
-      "Explanation": "Najprv riešime zátvorky, potom násobenie a delenie, nakoniec sčítanie a odčítanie. Operácie s rovnakou prednosťou počítame zľava doprava. Zátvorky dokážu výsledok úplne zmeniť.\nPri hľadaní neznámeho čísla môžeme postupovať odzadu. Ku sčítaniu patrí opačné odčítanie a k násobeniu nenulovým číslom delenie. Na konci vyskúšame nájdené číslo v pôvodnom zadaní.",
-      "WorkedExample": "Myslené číslo vynásobíme 4 a pripočítame 6. Výsledok je 34.\n1. Odčítame poslednú zmenu: 34 − 6 = 28.\n2. Zrušíme násobenie: 28 : 4 = 7.\n3. Skúška: 4 × 7 + 6 = 34.",
-      "Takeaway": "Nerieš všetko automaticky zľava doprava. Neznáme číslo over dosadením.",
+      "Explanation": "Najprv riešime zátvorky, potom násobenie a delenie, nakoniec sčítanie a odčítanie. Operácie s rovnakou prednosťou počítame zľava doprava. Zátvorky dokážu výsledok úplne zmeniť. Pri 20 − 6 − 2 vypočítaj najprv 20 − 6. Zápis 20 − (6 − 2) dá iný výsledok, pretože zátvorka má prednosť.\n\nPri hľadaní neznámeho čísla môžeme postupovať odzadu. Ku sčítaniu patrí opačné odčítanie a k násobeniu nenulovým číslom delenie. Na konci vyskúšame nájdené číslo v pôvodnom zadaní. Ak niekto číslo najskôr zväčšil o 3 a výsledok potom vynásobil 5, pri hľadaní pôvodného čísla začni delením 5.",
+      "WorkedExample": "Myslené číslo vynásobíme 4 a pripočítame 6. Výsledok je 34.\n1. Odčítame poslednú zmenu: 34 − 6 = 28.\n2. Zrušíme násobenie: 28 : 4 = 7.\n3. Skúška: 4 × 7 + 6 = 34.\n\nVypočítaj 30 − 18 : 3 × 2.\nDelenie a násobenie majú rovnakú prednosť. Začni zľava: 18 : 3 = 6.\nPotom 6 × 2 = 12.\nNakoniec odčítaj: 30 − 12 = 18.",
+      "Takeaway": "Nerieš všetko automaticky zľava doprava. Neznáme číslo over dosadením.\n\nČastá chyba\nV zápise 40 − 12 − 5 zmení presunutie zátvoriek výsledok. (40 − 12) − 5 = 23, ale 40 − (12 − 5) = 33.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -37,9 +37,9 @@
       "Grade": 7,
       "Subject": 3,
       "Title": "Kocka, kváder a jednotky",
-      "Explanation": "Objem hovorí, koľko priestoru teleso zaberá; zapisujeme ho v kubických jednotkách. Pre kváder V = abc a pre kocku V = a³. Povrch je súčet obsahov všetkých stien, teda pre kváder S = 2(ab + ac + bc).\nJednotky objemu sa nemenia rovnakým násobkom ako jednotky dĺžky: 1 dm³ = 1 000 cm³. Jeden dm³ zároveň zodpovedá jednému litru. Pri skladaní telies bez prekrývania ich objemy sčítame.",
-      "WorkedExample": "Kváder má rozmery 5 dm, 2 dm a 3 dm.\nObjem: V = 5 × 2 × 3 = 30 dm³ = 30 l.\nPovrch: S = 2(10 + 15 + 6) = 62 dm².\nObjem a povrch majú rozdielne jednotky.",
-      "Takeaway": "Povrch meraj v štvorcových a objem v kubických jednotkách.",
+      "Explanation": "Objem hovorí, koľko priestoru teleso zaberá; zapisujeme ho v kubických jednotkách. Pre kváder V = abc a pre kocku V = a³. Povrch je súčet obsahov všetkých stien, teda pre kváder S = 2(ab + ac + bc). Kváder má tri dvojice rovnakých stien. Každý súčin v zátvorke patrí jednej stene. Dvojka započíta aj každú protiľahlú stenu.\n\nJednotky objemu sa nemenia rovnakým násobkom ako jednotky dĺžky: 1 dm³ = 1 000 cm³. Jeden dm³ zároveň zodpovedá jednému litru. Pri skladaní telies bez prekrývania ich objemy sčítame. Pri zmiešaných jednotkách najprv preveď všetky hrany na centimetre alebo decimetre. Až potom násob ich dĺžky.",
+      "WorkedExample": "Kváder má rozmery 5 dm, 2 dm a 3 dm.\nObjem: V = 5 × 2 × 3 = 30 dm³ = 30 l.\nPovrch: S = 2(10 + 15 + 6) = 62 dm².\nObjem a povrch majú rozdielne jednotky.\n\nNádrž má vnútorné rozmery 40 cm, 30 cm a 25 cm. Koľko vody je v nej po naplnení do dvoch tretín?\nPlný objem: 40 × 30 × 25 = 30 000 cm³.\nKeďže 1 000 cm³ = 1 l, plná nádrž má 30 l.\nDve tretiny z 30 l sú 30 : 3 × 2 = 20 l.",
+      "Takeaway": "Povrch meraj v štvorcových a objem v kubických jednotkách.\n\nČastá chyba\n1 dm = 10 cm. Kocka s hranou 1 dm má 10 × 10 × 10 cm³, teda 1 000 cm³. Pri objeme treba prepočítať všetky tri rozmery.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -47,9 +47,9 @@
       "Grade": 7,
       "Subject": 4,
       "Title": "Počítanie možností",
-      "Explanation": "Možnosti vypisujeme systematicky, napríklad do tabuľky alebo stromu. Ak za prvým výberom vždy nasleduje druhý, počty možností násobíme. Pri oddelených alternatívach, z ktorých zvolíme len jednu, ich sčítame.\nRozhoduje, či na poradí záleží a či sa prvky môžu opakovať. Dvojica Iskra–Volt je pri výbere tímu rovnaká ako Volt–Iskra, ale pri poradí na stupni víťazov sú to rôzne výsledky.",
-      "WorkedExample": "Z troch petov vyber dve rôzne mená do poradia.\nNa prvé miesto sú 3 možnosti, na druhé zostanú 2: 3 × 2 = 6.\nAk na poradí nezáleží, každú dvojicu sme započítali dvakrát: 6 : 2 = 3 dvojice.",
-      "Takeaway": "Pred počítaním sa spýtaj: záleží na poradí a môže sa prvok opakovať?",
+      "Explanation": "Možnosti vypisujeme systematicky, napríklad do tabuľky alebo stromu. Ak za prvým výberom vždy nasleduje druhý, počty možností násobíme. Pri oddelených alternatívach, z ktorých zvolíme len jednu, ich sčítame. Pri kreslení rozhodovacieho stromu vetvi každý výber zvlášť. Každá úplná cesta od začiatku po koniec predstavuje jeden výsledok.\n\nRozhoduje, či na poradí záleží a či sa prvky môžu opakovať. Dvojica Iskra–Volt je pri výbere tímu rovnaká ako Volt–Iskra, ale pri poradí na stupni víťazov sú to rôzne výsledky. Ak niektoré kombinácie nie sú povolené, vyčiarkni ich v jednotlivých vetvách a spočítaj iba tie, ktoré ostali.",
+      "WorkedExample": "Z troch petov vyber dve rôzne mená do poradia.\nNa prvé miesto sú 3 možnosti, na druhé zostanú 2: 3 × 2 = 6.\nAk na poradí nezáleží, každú dvojicu sme započítali dvakrát: 6 : 2 = 3 dvojice.\n\nVýprava si vyberie modré alebo žlté svetlo. K modrému patria tri značky a k žltému dve.\nS modrým svetlom vie vytvoriť tri rôzne dvojice.\nSo žltým svetlom vzniknú dve ďalšie dvojice.\nKeďže si vyberá iba jedno svetlo, spočíta 3 + 2 = 5 možností.",
+      "Takeaway": "Pred počítaním sa spýtaj: záleží na poradí a môže sa prvok opakovať?\n\nČastá chyba\nAk poradie výsledku rozhoduje, AB a BA sú dva prípady. Pri výbere dvojice ich započítaj ako jednu dvojicu.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -57,9 +57,9 @@
       "Grade": 7,
       "Subject": 5,
       "Title": "Matematika na výprave",
-      "Explanation": "Slovnú úlohu začni tým, čo poznáš a čo chceš zistiť. Jednotky preveď na spoločný tvar. Potom zostav výpočet a výsledok vysvetli vetou, nielen číslom. Pomôže odhad: má byť výsledok väčší alebo menší než pôvodná hodnota?\nRecepty a ceny často používajú priamu úmernosť. Pri stálom tempe je rýchlosť dráha delená časom. Ak má výbeh otvor pre bránu, od celého obvodu odčítame šírku otvoru.",
-      "WorkedExample": "Na 4 porcie treba 280 g zmesi. Koľko na 10 porcií?\n1. Jedna porcia: 280 : 4 = 70 g.\n2. Desať porcií: 70 × 10 = 700 g.\nKontrola: porcií je 2,5-krát viac, aj zmesi treba 2,5-krát viac.",
-      "Takeaway": "Výsledok doplň jednotkou a skontroluj, či odpovedá na otázku.",
+      "Explanation": "Slovnú úlohu začni tým, čo poznáš a čo chceš zistiť. Jednotky preveď na spoločný tvar. Potom zostav výpočet a výsledok vysvetli vetou, nielen číslom. Pomôže odhad: má byť výsledok väčší alebo menší než pôvodná hodnota? Pri ceste si môžeš nakresliť jednotlivé úseky. Pri nákupe pomáha tabuľka, v ktorej má každá položka vlastnú cenu a počet kusov.\n\nRecepty a ceny často používajú priamu úmernosť. Ak sa balenia predávajú celé, potrebný počet zaokrúhli nahor. Pri stálom tempe je rýchlosť dráha delená časom. Ak má výbeh otvor pre bránu, od celého obvodu odčítame šírku otvoru. Ak prejdeš 12 km za 30 minút, rovnakým tempom za hodinu prejdeš 24 km.",
+      "WorkedExample": "Na 4 porcie treba 280 g zmesi. Koľko na 10 porcií?\n1. Jedna porcia: 280 : 4 = 70 g.\n2. Desať porcií: 70 × 10 = 700 g.\nKontrola: porcií je 2,5-krát viac, aj zmesi treba 2,5-krát viac.\n\nNa výprave je 18 ľudí. Každý potrebuje 0,4 l vody. Fľaša má 2 l.\nSpolu potrebujú 18 × 0,4 = 7,2 l.\nPočet fliaš podľa výpočtu je 7,2 : 2 = 3,6. Fľaše kupujú celé, takže vezmú štyri.\nŠtyri fľaše dajú 8 l. Tri by dali iba 6 l.",
+      "Takeaway": "Výsledok doplň jednotkou a skontroluj, či odpovedá na otázku.\n\nČastá chyba\nPri baleniach dôležité rozhodnutie ukáže skúška: 3 fľaše po 2 l dodajú 6 l. Ak je cieľ aspoň 7,2 l, potrebuješ 4 celé fľaše.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -67,9 +67,9 @@
       "Grade": 8,
       "Subject": 0,
       "Title": "Záporné a racionálne čísla",
-      "Explanation": "Záporné čísla môžu opisovať teplotu pod nulou, dlh alebo zmenu smerom nadol. Pri sčítaní sleduj smer pohybu na číselnej osi. Odčítanie čísla je sčítanie jeho opačného čísla.\nSúčin alebo podiel dvoch čísel s rovnakým znamienkom je kladný; s rôznymi znamienkami záporný. Pravidlá znamienok pri násobení nenahrádzajú pravidlá sčítania. Racionálne čísla môžeme zapisovať zlomkom aj desatinným číslom.",
-      "WorkedExample": "−3/4 + 1/2\nPrevedieme polovicu na štvrtiny: 1/2 = 2/4.\nPotom −3/4 + 2/4 = −1/4.\nNa osi sa z −0,75 posunieme o 0,5 doprava na −0,25.",
-      "Takeaway": "Odlišuj znamienko čísla od znamienka operácie. Zátvorky chránia dosadené záporné čísla.",
+      "Explanation": "Záporné čísla môžu opisovať teplotu pod nulou, dlh alebo zmenu smerom nadol. Pri sčítaní sleduj smer pohybu na číselnej osi. Odčítanie čísla je sčítanie jeho opačného čísla. Napríklad −7 < −3, lebo −7 je na osi ďalej vľavo. Poradie záporných čísel preto neurčuj porovnaním ich zápisu bez znamienka.\n\nSúčin alebo podiel dvoch čísel s rovnakým znamienkom je kladný; s rôznymi znamienkami záporný. Pravidlá znamienok pri násobení nenahrádzajú pravidlá sčítania. Racionálne číslo má zlomkový zápis a jeho desatinný zápis je konečný alebo periodický. Pri delení môže byť záporný delenec aj deliteľ. Deliteľ musí byť vždy nenulový.",
+      "WorkedExample": "−3/4 + 1/2\nPrevedieme polovicu na štvrtiny: 1/2 = 2/4.\nPotom −3/4 + 2/4 = −1/4.\nNa osi sa z −0,75 posunieme o 0,5 doprava na −0,25.\n\nVypočítaj −2 − (−5) + (−3) × 2.\nNajskôr vynásob: (−3) × 2 = −6.\nOdčítanie −5 zmeň na pripočítanie 5.\nDostaneš −2 + 5 − 6 = 3 − 6 = −3.",
+      "Takeaway": "Odlišuj znamienko čísla od znamienka operácie. Zátvorky chránia dosadené záporné čísla.\n\nČastá chyba\nV príklade −6 + 2 je výsledok −4. Znamienko určujeme súčtom pohybov na osi. Pravidlo o opačných znamienkach patrí k násobeniu a deleniu.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -77,9 +77,9 @@
       "Grade": 8,
       "Subject": 1,
       "Title": "Zmeny percent a úmernosť",
-      "Explanation": "Percentuálna zmena sa vždy počíta z konkrétneho základu. Zvýšenie o 20 % znamená násobenie 1,20, zníženie o 20 % násobenie 0,80. Pri dvoch zmenách sa druhá počíta už z novej hodnoty, preto rovnaké zvýšenie a zníženie nemusia vrátiť pôvodnú cenu.\nAk poznáme cenu po zmene a hľadáme pôvodnú, delíme príslušným koeficientom. Pri priamej úmernosti y = kx je pomer y/x stály. Pri nepriamej úmernosti je stály súčin xy.",
-      "WorkedExample": "Cena 200 € stúpne o 10 % a následne klesne o 10 %.\n200 × 1,10 = 220 €.\n220 × 0,90 = 198 €.\nPokles sa počíta z 220 €, nie z 200 €.",
-      "Takeaway": "Najprv urč základ percent. Spätný výpočet znamená delenie koeficientom zmeny.",
+      "Explanation": "Percentuálna zmena sa vždy počíta z konkrétneho základu. Zvýšenie o 20 % znamená násobenie 1,20, zníženie o 20 % násobenie 0,80. Pri dvoch zmenách sa druhá počíta už z novej hodnoty, preto rovnaké zvýšenie a zníženie nemusia vrátiť pôvodnú cenu. Po zvýšení o 50 % a znížení o 50 % je spoločný koeficient 1,50 × 0,50 = 0,75. Ostane 75 % pôvodnej hodnoty.\n\nAk poznáme cenu po zmene a hľadáme pôvodnú, delíme príslušným koeficientom. Pri priamej úmernosti y = kx je pomer y/x stály. Pri nepriamej úmernosti je stály súčin xy. Pri nepriamej úmernosti kladných veličín sa y zmenší na tretinu, ak sa x zväčší na trojnásobok.",
+      "WorkedExample": "Cena 200 € stúpne o 10 % a následne klesne o 10 %.\n200 × 1,10 = 220 €.\n220 × 0,90 = 198 €.\nPokles sa počíta z 220 €, nie z 200 €.\n\nTri rovnaké čerpadlá naplnia nádrž za 10 h. Ako dlho to potrvá piatim?\nPri rovnakom výkone jedného čerpadla zostáva súčin počtu čerpadiel a času rovnaký.\nPlatí 3 × 10 = 5 × t.\nČas t = 30 : 5 = 6 h. Viac čerpadiel znamená kratší čas.",
+      "Takeaway": "Najprv urč základ percent. Spätný výpočet znamená delenie koeficientom zmeny.\n\nČastá chyba\nPo zdražení o 20 % a zlacnení o 20 % ostane 1,2 × 0,8 = 0,96 pôvodnej ceny. Rozdiely v eurách sa počítajú z dvoch rôznych základov.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -87,9 +87,9 @@
       "Grade": 8,
       "Subject": 2,
       "Title": "Výrazy s premennou",
-      "Explanation": "Premenná zastupuje číslo. Výraz opisuje výpočet, rovnica tvrdí rovnosť dvoch výrazov. Pri dosadzovaní nahraď každý výskyt premennej rovnakou hodnotou a rešpektuj poradie operácií. Zápornú hodnotu zapisuj do zátvoriek.\nSčítame len podobné členy: 3a + 2a = 5a, ale 3a + 2 sa nedá zmeniť na 5a. Pri roznásobení vynásobíme každý člen v zátvorke, napríklad 2(x + 3) = 2x + 6.",
-      "WorkedExample": "Uprav 5x − 2x + 4 a vypočítaj hodnotu pre x = −2.\nPodobné členy: 5x − 2x = 3x, výraz je 3x + 4.\nDosadíme: 3 × (−2) + 4 = −6 + 4 = −2.",
-      "Takeaway": "Konštantu nemožno pripočítať ku koeficientu premennej. Pri dosadzovaní si ponechaj zátvorky.",
+      "Explanation": "Premenná zastupuje číslo. Výraz opisuje výpočet, rovnica tvrdí rovnosť dvoch výrazov. Pri dosadzovaní nahraď každý výskyt premennej rovnakou hodnotou a rešpektuj poradie operácií. Zápornú hodnotu zapisuj do zátvoriek. Pri x = −3 dostaneš x² = (−3)² = 9. Bez zátvorky zápis −3² znamená −(3²), čiže −9.\n\nSčítame len podobné členy: 3a + 2a = 5a, ale 3a + 2 sa nedá zmeniť na 5a. Pri roznásobení vynásobíme každý člen v zátvorke, napríklad 2(x + 3) = 2x + 6. Mínus pred zátvorkou pôsobí ako násobenie číslom −1. Zmení znamienko každého člena v zátvorke.",
+      "WorkedExample": "Uprav 5x − 2x + 4 a vypočítaj hodnotu pre x = −2.\nPodobné členy: 5x − 2x = 3x, výraz je 3x + 4.\nDosadíme: 3 × (−2) + 4 = −6 + 4 = −2.\n\nUprav výraz 4(2x − 3) − (x + 5).\nRoznásob prvú zátvorku: 4(2x − 3) = 8x − 12.\nMínus pred druhou zátvorkou zmení obe znamienka: −(x + 5) = −x − 5.\nPo spojení podobných členov: 8x − x − 12 − 5 = 7x − 17.",
+      "Takeaway": "Konštantu nemožno pripočítať ku koeficientu premennej. Pri dosadzovaní si ponechaj zátvorky.\n\nČastá chyba\nMínus pred zátvorkou mení znamienko každého člena. Preto −(2x − 5) = −2x + 5.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -97,9 +97,9 @@
       "Grade": 8,
       "Subject": 3,
       "Title": "Obsahy, kruh a hranol",
-      "Explanation": "Obsah rovnobežníka je av, trojuholníka av/2 a lichobežníka (a + c)v/2. Výška je vždy kolmá na príslušnú základňu; šikmá strana ju nemusí nahradiť.\nPre kruh platí S = πr² a pre dĺžku kružnice o = 2πr. Polomer je polovica priemeru. Pri výpočtoch s približným π dodrž presnosť uvedenú v zadaní. Objem hranola je obsah podstavy krát jeho výška: V = Sₚv.",
-      "WorkedExample": "Kruh má priemer 10 cm, použi π = 3,14.\nPolomer r = 10 : 2 = 5 cm.\nObsah S = 3,14 × 25 = 78,5 cm².\nDĺžka kružnice o = 2 × 3,14 × 5 = 31,4 cm.",
-      "Takeaway": "Pozor na polomer a priemer. Výsledok obsahu má jednotku cm², nie cm.",
+      "Explanation": "Obsah rovnobežníka je av, trojuholníka av/2 a lichobežníka (a + c)v/2. Výška je vždy kolmá na príslušnú základňu; šikmá strana ju nemusí nahradiť. Trojuholník s rovnakou základňou a výškou má polovicu obsahu rovnobežníka. Preto je v jeho vzorci delenie dvomi.\n\nPre kruh platí S = πr² a pre dĺžku kružnice o = 2πr. Polomer je polovica priemeru. Pri výpočtoch s približným π dodrž presnosť uvedenú v zadaní. Objem hranola je obsah podstavy krát jeho výška: V = Sₚv. Pri obdĺžnikovej podstave vynásob jej dve strany a výsledok vynásob kolmou výškou hranola.",
+      "WorkedExample": "Kruh má priemer 10 cm, použi π = 3,14.\nPolomer r = 10 : 2 = 5 cm.\nObsah S = 3,14 × 25 = 78,5 cm².\nDĺžka kružnice o = 2 × 3,14 × 5 = 31,4 cm.\n\nTrojuholníková podstava hranola má základňu 8 cm a výšku na ňu 3 cm. Výška hranola je 9 cm.\nObsah podstavy: 8 × 3 : 2 = 12 cm².\nObjem: 12 × 9 = 108 cm³.\nPri výpočte si označ obe výšky. Prvá patrí trojuholníku a druhá celému hranolu.",
+      "Takeaway": "Pozor na polomer a priemer. Výsledok obsahu má jednotku cm², nie cm.\n\nČastá chyba\nPri výške počítanej k základni hľadaj kolmú vzdialenosť. Ak na obrázku poznáš len šikmú stranu, jej dĺžka spravidla nenahradí výšku.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -107,9 +107,9 @@
       "Grade": 8,
       "Subject": 4,
       "Title": "Pravdepodobnosť a priemer",
-      "Explanation": "Pri rovnako pravdepodobných možnostiach je pravdepodobnosť počet priaznivých možností delený počtom všetkých možností. Pravdepodobnosť je od 0 do 1: nemožný jav má 0 a istý jav 1. Rovnaké šance treba zdôvodniť; nie každý zoznam výsledkov ich automaticky má.\nAritmetický priemer vypočítame ako súčet hodnôt delený ich počtom. Percentuálna početnosť je podiel konkrétnej skupiny k celku krát 100. Priemer nemusí byť jednou z nameraných hodnôt.",
-      "WorkedExample": "Vo vrecku sú 2 červené a 6 modrých rovnakých guličiek.\nSpolu je 8 guličiek, červené sú 2.\nP(červená) = 2/8 = 1/4 = 25 %.\nHodnota 2/6 by porovnávala farby, nie priaznivé možnosti k celku.",
-      "Takeaway": "Menovateľ pravdepodobnosti počíta všetky možnosti, nie iba ostatné možnosti.",
+      "Explanation": "Pri rovnako pravdepodobných možnostiach je pravdepodobnosť počet priaznivých možností delený počtom všetkých možností. Pravdepodobnosť je od 0 do 1: nemožný jav má 0 a istý jav 1. Rovnaké šance treba zdôvodniť; nie každý zoznam výsledkov ich automaticky má. Pri losovaní bez vrátenia sa po prvom ťahu zmenší počet predmetov. Pravdepodobnosť ďalšieho ťahu počítaj zo zostávajúcich.\n\nAritmetický priemer vypočítame ako súčet hodnôt delený ich počtom. Percentuálna početnosť je podiel konkrétnej skupiny k celku krát 100. Priemer nemusí byť jednou z nameraných hodnôt. Keď poznáš priemer a počet meraní, ich súčin ti dá súčet všetkých nameraných hodnôt.",
+      "WorkedExample": "Vo vrecku sú 2 červené a 6 modrých rovnakých guličiek.\nSpolu je 8 guličiek, červené sú 2.\nP(červená) = 2/8 = 1/4 = 25 %.\nHodnota 2/6 by porovnávala farby, nie priaznivé možnosti k celku.\n\nPriemer troch meraní je 8. Po pridaní štvrtého merania je priemer 9.\nSúčet pôvodných hodnôt je 3 × 8 = 24.\nNový súčet je 4 × 9 = 36.\nŠtvrté meranie má hodnotu 36 − 24 = 12.",
+      "Takeaway": "Menovateľ pravdepodobnosti počíta všetky možnosti, nie iba ostatné možnosti.\n\nČastá chyba\nAk priemeruješ dve skupiny rôznej veľkosti, najskôr spočítaj ich súčty. Pri priemere 3 žiakov 10 bodov a 7 žiakov 20 bodov je spoločný priemer (3 × 10 + 7 × 20) : 10 = 17 bodov.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -117,9 +117,9 @@
       "Grade": 8,
       "Subject": 5,
       "Title": "Jednotky a praktické vzťahy",
-      "Explanation": "Zvoľ spoločné jednotky skôr, než dosadíš do vzorca. Pre rýchlosť v km/h musí byť čas v hodinách, preto minúty delíme 60. Pri obsahu sa jednotkový násobok umocňuje na druhú: 1 m² = 10 000 cm².\nPriama úmernosť pomáha s cenou za kus alebo gram. Najprv vypočítaj jednotkovú cenu a potom požadovaný počet. Pri hľadaní výšky zo vzorca pre obsah trojuholníka treba obsah najprv vynásobiť dvomi.",
-      "WorkedExample": "Vozidlo ide 60 km/h počas 18 minút.\nČas t = 18/60 h = 0,3 h.\nDráha s = vt = 60 × 0,3 = 18 km.\nOdhad: 18 minút je menej než polhodina, dráha musí byť menej než 30 km.",
-      "Takeaway": "Premena minút na hodiny nie je delenie stovkou. Skontroluj rozmer výsledku.",
+      "Explanation": "Zvoľ spoločné jednotky skôr, než dosadíš do vzorca. Pre rýchlosť v km/h musí byť čas v hodinách, preto minúty delíme 60. Pri obsahu sa jednotkový násobok umocňuje na druhú: 1 m² = 10 000 cm². Obsah a plochu pokrytú jedným balením vyjadri v rovnakej jednotke. Ak výpočet dá 3,2 balenia, na pokrytie potrebuješ štyri.\n\nPriama úmernosť pomáha s cenou za kus alebo gram. Najprv vypočítaj jednotkovú cenu a potom požadovaný počet. Pri hľadaní výšky zo vzorca pre obsah trojuholníka treba obsah najprv vynásobiť dvomi. Pri ceste rozdelenej na dva úseky vypočítaj čas každého úseku z jeho dráhy a rýchlosti. Celkový čas je ich súčet.",
+      "WorkedExample": "Vozidlo ide 60 km/h počas 18 minút.\nČas t = 18/60 h = 0,3 h.\nDráha s = vt = 60 × 0,3 = 18 km.\nOdhad: 18 minút je menej než polhodina, dráha musí byť menej než 30 km.\n\nPodlaha má rozmery 3 m a 4 m. Treba pridať 10 % rezervu. Balenie pokryje 2,5 m² a stojí 15 €.\nObsah s rezervou je 3 × 4 × 1,10 = 13,2 m².\n13,2 : 2,5 = 5,28. Kupuješ celé balenia, takže potrebuješ šesť.\nCena je 6 × 15 € = 90 €. Päť balení by pokrylo len 12,5 m².",
+      "Takeaway": "Premena minút na hodiny nie je delenie stovkou. Skontroluj rozmer výsledku.\n\nČastá chyba\nAk ideš 20 minút rýchlosťou 60 km/h, 20 minút je 1/3 h. Dráha je 20 km. Násobenie číslom 0,2 by počítalo s dvanástimi minútami.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -127,9 +127,9 @@
       "Grade": 9,
       "Subject": 0,
       "Title": "Mocniny a odmocniny",
-      "Explanation": "Pri násobení mocnín s rovnakým základom exponenty sčítame, pri delení nenulových mocnín ich odčítame. Druhá mocnina zlomku je druhá mocnina čitateľa delená druhou mocninou menovateľa. Záporný exponent vyjadruje prevrátenú hodnotu.\nDruhá odmocnina √a je nezáporné číslo, ktorého druhá mocnina je a. Výraz pod odmocninou vyriešime ako celok: √(a + b) sa všeobecne nerovná √a + √b.",
-      "WorkedExample": "√(9 + 16) = √25 = 5.\nSamostatne √9 + √16 = 3 + 4 = 7: ide o iný výraz.\nPri 10⁻³ je výsledok 1/1000 = 0,001, nie −1000.",
-      "Takeaway": "Odmocninu nerozdeľuj cez súčet. Pri mocninách rozhoduje, na čo sa vzťahujú zátvorky.",
+      "Explanation": "Pri násobení mocnín s rovnakým základom exponenty sčítame, pri delení nenulových mocnín ich odčítame. Druhá mocnina zlomku je druhá mocnina čitateľa delená druhou mocninou menovateľa. Záporný exponent pri nenulovom základe vyjadruje prevrátenú hodnotu. Vo vedeckom zápise kladného čísla používame tvar a × 10ⁿ, kde 1 ≤ a < 10. Zápisy (−2)⁴ a −2⁴ majú rôzne výsledky. Prvý je 16 a druhý −16, pretože v druhom výraze mínus stojí pred mocninou.\n\nDruhá odmocnina √a je nezáporné číslo, ktorého druhá mocnina je a. Výraz pod odmocninou vyriešime ako celok: √(a + b) sa všeobecne nerovná √a + √b. Odmocnina √49 je 7. Rovnica x² = 49 má dve riešenia, lebo druhá mocnina 7 aj −7 je 49.",
+      "WorkedExample": "√(9 + 16) = √25 = 5.\nSamostatne √9 + √16 = 3 + 4 = 7: ide o iný výraz.\nPri 10⁻³ je výsledok 1/1000 = 0,001, nie −1000.\n\nVypočítaj (3 × 10⁻⁴) × (4 × 10⁶).\nVynásob koeficienty: 3 × 4 = 12.\nPri mocninách desiatky sčítaj exponenty: −4 + 6 = 2.\nVýsledok 12 × 10² = 1,2 × 10³ = 1 200.",
+      "Takeaway": "Odmocninu nerozdeľuj cez súčet. Pri mocninách rozhoduje, na čo sa vzťahujú zátvorky.\n\nČastá chyba\nMocnina (−3)² je 9. V zápise −3² sa najprv umocní trojka a až potom sa použije znamienko, takže výsledok je −9.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -137,9 +137,9 @@
       "Grade": 9,
       "Subject": 1,
       "Title": "Podobnosť a viacstupňové zmeny",
-      "Explanation": "Podobné útvary majú príslušné dĺžky v stálom pomere k. Ich obsahy sa menia v pomere k²; rovnaký násobok pre dĺžku a obsah by bol nesprávny. Pri úlohách s tieňmi si vytvor dvojice zodpovedajúcich výšok a dĺžok tieňov.\nPercentuálne zmeny skladáme násobením koeficientov. Pri jednoduchom úroku sa úrok počíta len z pôvodného vkladu, nie zo skôr získaných úrokov. Podmienky zadania preto menia použitý model.",
-      "WorkedExample": "Plán zväčšíme v mierke dĺžok 3 : 2.\nKoeficient dĺžok je 1,5.\nKoeficient obsahov je 1,5² = 2,25 = 9/4.\nPlocha 20 cm² sa preto zmení na 45 cm².",
-      "Takeaway": "Pri podobnosti odlišuj dĺžku od obsahu. Percentá po sebe majú postupne nové základy.",
+      "Explanation": "Podobné útvary majú príslušné dĺžky v stálom pomere k. Ich obsahy sa menia v pomere k²; rovnaký násobok pre dĺžku a obsah by bol nesprávny. Pri úlohách s tieňmi si vytvor dvojice zodpovedajúcich výšok a dĺžok tieňov. Pri podobných telesách sa objemy menia v pomere k³. Zväčšenie každého dĺžkového rozmeru na dvojnásobok dá osemnásobný objem.\n\nPercentuálne zmeny skladáme násobením koeficientov. Pri jednoduchom úroku sa úrok počíta len z pôvodného vkladu, nie zo skôr získaných úrokov. Podmienky zadania preto menia použitý model. Keď poznáš cenu po dvoch zľavách, na pôvodnú cenu sa vrátiš vydelením súčinom oboch koeficientov.",
+      "WorkedExample": "Plán zväčšíme v mierke dĺžok 3 : 2.\nKoeficient dĺžok je 1,5.\nKoeficient obsahov je 1,5² = 2,25 = 9/4.\nPlocha 20 cm² sa preto zmení na 45 cm².\n\nPo zvýšení o 20 % a neskoršej zľave 10 % stojí výstroj 108 €. Aká bola pôvodná cena?\nZvýšenie násobí cenu 1,20 a zľava násobí novú cenu 0,90.\nSpoločný koeficient je 1,20 × 0,90 = 1,08.\nPôvodná cena je 108 € : 1,08 = 100 €.",
+      "Takeaway": "Pri podobnosti odlišuj dĺžku od obsahu. Percentá po sebe majú postupne nové základy.\n\nČastá chyba\nPri 1 : 4 na pláne sú dĺžky štvrtinové a obsahy šestnástinové. Ujasni si aj smer porovnania: návrat z plánu na predlohu znamená opačný pomer.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -147,9 +147,9 @@
       "Grade": 9,
       "Subject": 2,
       "Title": "Rovnice a nerovnice",
-      "Explanation": "Rovnicu riešime ekvivalentnými úpravami: rovnakú hodnotu pripočítame alebo odčítame na oboch stranách; obe strany násobíme alebo delíme rovnakým nenulovým číslom. Najprv odstránime zátvorky a spojíme podobné členy. Výsledok overíme v pôvodnej rovnici.\nPri nerovnici delenej alebo násobenej záporným číslom sa smer nerovnosti obráti. Otvorený znak < nezahŕňa hraničnú hodnotu; znak ≤ ju zahŕňa.",
-      "WorkedExample": "3x − 2 < 10\nPripočítame 2: 3x < 12.\nDelíme kladnou trojkou: x < 4.\nČíslo 3 vyhovuje, číslo 4 nie, lebo 10 < 10 neplatí.",
-      "Takeaway": "Rovnica má riešenie, nerovnica často celú množinu riešení. Otestuj aj hranicu.",
+      "Explanation": "Rovnicu riešime ekvivalentnými úpravami: rovnakú hodnotu pripočítame alebo odčítame na oboch stranách; obe strany násobíme alebo delíme rovnakým nenulovým číslom. Najprv odstránime zátvorky a spojíme podobné členy. Výsledok overíme v pôvodnej rovnici. V rovnici so zlomkami môžeš násobiť obe strany najmenším spoločným násobkom menovateľov. Vynásob pritom každý člen na oboch stranách.\n\nPri nerovnici delenej alebo násobenej záporným číslom sa smer nerovnosti obráti. Otvorený znak < nezahŕňa hraničnú hodnotu; znak ≤ ju zahŕňa. Na osi vyznač pri x ≥ −3 plný bod v −3 a vyfarbi časť osi napravo, lebo hranica −3 patrí k riešeniam.",
+      "WorkedExample": "3x − 2 < 10\nPripočítame 2: 3x < 12.\nDelíme kladnou trojkou: x < 4.\nČíslo 3 vyhovuje, číslo 4 nie, lebo 10 < 10 neplatí.\n\nVyrieš nerovnicu −2x + 1 ≤ 7.\nOdpočítaj 1 na oboch stranách: −2x ≤ 6.\nDelíš záporným číslom −2, preto obráť znak: x ≥ −3.\nHranica −3 vyhovuje, lebo po dosadení dostaneš 7 ≤ 7.",
+      "Takeaway": "Pri nerovnici urči všetky vyhovujúce hodnoty. Hraničnú hodnotu over dosadením.\n\nČastá chyba\nAk úpravy rovnice odstránia neznámu, posúď zvyšný zápis. Zápis 0 = 0 platí pre všetky hodnoty v definičnom obore. Zápis 0 = 1 neplatí pre žiadnu.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -157,9 +157,9 @@
       "Grade": 9,
       "Subject": 3,
       "Title": "Pytagorova veta a telesá",
-      "Explanation": "V pravouhlom trojuholníku platí c² = a² + b², kde c je prepona oproti pravému uhlu. Ak hľadáme odvesnu, od druhej mocniny prepony odčítame druhú mocninu známej odvesny a potom odmocníme. Vetu nepoužijeme na ľubovoľný trojuholník.\nObjem valca je πr²v a objem kužeľa jeho tretina pri rovnakej podstave a výške. Pre guľu V = 4πr³/3. Pri výsledkoch zachovaj kubické jednotky a presnosť π zo zadania.",
-      "WorkedExample": "Rebrík 10 m siaha do výšky 8 m.\nVzdialenosť päty od steny a spĺňa a² = 10² − 8² = 100 − 64 = 36.\nOdmocníme: a = 6 m.\nPrepona 10 m je správne najdlhšia strana.",
-      "Takeaway": "Najprv nájdi pravý uhol a preponu. Nezamieňaj druhú mocninu dĺžky s dĺžkou.",
+      "Explanation": "V pravouhlom trojuholníku platí c² = a² + b², kde c je prepona oproti pravému uhlu. Ak hľadáme odvesnu, od druhej mocniny prepony odčítame druhú mocninu známej odvesny a potom odmocníme. Vetu nepoužijeme na ľubovoľný trojuholník. Uhlopriečka obdĺžnika je preponou pravouhlého trojuholníka, ktorého odvesny tvoria dve susedné strany obdĺžnika.\n\nObjem valca je πr²v a objem kužeľa jeho tretina pri rovnakej podstave a výške. Pre guľu V = 4πr³/3. Pri výsledkoch zachovaj kubické jednotky a presnosť π zo zadania. Pri výpočte objemu vody v čiastočne naplnenom valci použi výšku hladiny meranú od dna.",
+      "WorkedExample": "Rebrík 10 m siaha do výšky 8 m.\nVzdialenosť päty od steny a spĺňa a² = 10² − 8² = 100 − 64 = 36.\nOdmocníme: a = 6 m.\nPrepona 10 m je správne najdlhšia strana.\n\nValec a kužeľ majú každý obsah podstavy 15 cm² a výšku 8 cm.\nObjem valca je 15 × 8 = 120 cm³.\nObjem kužeľa je 15 × 8 : 3 = 40 cm³.\nObjem valca je trojnásobok objemu kužeľa, pretože podstavy aj výšky sú rovnaké.",
+      "Takeaway": "Najprv nájdi pravý uhol a preponu. Nezamieňaj druhú mocninu dĺžky s dĺžkou.\n\nČastá chyba\nPri sčítaní štvorcov 9 + 16 dostaneš 25 cm². Dĺžkou prepony je až odmocnina, teda 5 cm.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -167,9 +167,9 @@
       "Grade": 9,
       "Subject": 4,
       "Title": "Štatistika a grafy",
-      "Explanation": "Priemer využíva všetky hodnoty. Medián je prostredná hodnota usporiadaného súboru; pri párnom počte hodnôt spriemerujeme dve prostredné. Pred výpočtom mediánu údaje vždy usporiadaj. Relatívna početnosť porovnáva počet výskytov so všetkými záznamami.\nBod grafu má súradnice (x; y). Pri predpise y = kx + q vypočítame y dosadením x; priama úmernosť má q = 0. Pri dvoch kockách rozlišujeme usporiadané výsledky, aby každá základná možnosť mala rovnakú šancu.",
-      "WorkedExample": "Výsledky 12, 3, 8, 14, 8 usporiadame na 3, 8, 8, 12, 14.\nMedián je tretia hodnota 8.\nPriemer je (3 + 8 + 8 + 12 + 14)/5 = 9.\nPriemer a medián sa nemusia rovnať.",
-      "Takeaway": "Graf čítaj podľa osí a jednotiek. Priemer, medián a početnosť opisujú rozdielne vlastnosti dát.",
+      "Explanation": "Priemer využíva všetky hodnoty. Pri spojení skupín vynásob každý skupinový priemer počtom záznamov a potom vypočítaj priemer zo spoločného súčtu. Medián je prostredná hodnota usporiadaného súboru; pri párnom počte hodnôt spriemerujeme dve prostredné. Pred výpočtom mediánu údaje vždy usporiadaj. Relatívna početnosť porovnáva počet výskytov so všetkými záznamami. Jedna veľmi veľká hodnota môže výrazne zvýšiť priemer, zatiaľ čo medián sa pri výmene najväčšej hodnoty za ešte väčšiu v súbore aspoň troch hodnôt nezmení.\n\nBod grafu má súradnice (x; y). Pri predpise y = kx + q vypočítame y dosadením x; priama úmernosť má q = 0. Pri dvoch kockách rozlišujeme usporiadané výsledky, aby každá základná možnosť mala rovnakú šancu. Pri dvoch kockách je (1; 6) iný výsledok než (6; 1), aj keď majú rovnaký súčet.",
+      "WorkedExample": "Výsledky 12, 3, 8, 14, 8 usporiadame na 3, 8, 8, 12, 14.\nMedián je tretia hodnota 8.\nPriemer je (3 + 8 + 8 + 12 + 14)/5 = 9.\nPriemer a medián sa nemusia rovnať.\n\nŠiesti žiaci majú priemer 10 bodov a štyria ďalší priemer 15 bodov. Aký je spoločný priemer?\nPrvá skupina získala 6 × 10 = 60 bodov. Druhá získala 4 × 15 = 60 bodov.\nSpoločný priemer je (60 + 60) : (6 + 4) = 12 bodov.\nSkupiny majú rôzne veľkosti, takže priemer 10 a 15 by dal nesprávny výsledok.",
+      "Takeaway": "Graf čítaj podľa osí a jednotiek. Priemer, medián a početnosť opisujú rozdielne vlastnosti dát.\n\nČastá chyba\nPri párnom počte údajov si vyber dve stredné hodnoty až po usporiadaní. Pre 2, 5, 9 a 12 je medián (5 + 9) : 2 = 7.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     },
     {
@@ -177,10 +177,190 @@
       "Grade": 9,
       "Subject": 5,
       "Title": "Viackrokové slovné úlohy",
-      "Explanation": "Rozlož praktický problém na menšie kroky a priraď ku každému veličiny a jednotky. Pri pevnom poplatku ho najprv odčítame, až zvyšok delíme cenou za jednotku. Pri kombinácii percentuálnej zľavy a pevného kupónu záleží na poradí.\nPri spoločnom napĺňaní nádrže nesčítame časy: sčítame časti nádrže naplnené za jednotku času. Výsledok overíme odhadom. Dva kohútiky spolu musia byť rýchlejšie než ktorýkoľvek z nich samostatne.",
-      "WorkedExample": "Kohútiky naplnia nádrž samostatne za 6 h a 3 h.\nZa hodinu spolu naplnia 1/6 + 1/3 = 1/2 nádrže.\nCelá nádrž potrebuje 1 : (1/2) = 2 hodiny.\nVýsledok je menší než 3 aj 6 hodín.",
-      "Takeaway": "Sčítaj výkony, nie časy. Odhad odhalí veľa chýb skôr než kalkulačka.",
+      "Explanation": "Rozlož praktický problém na menšie kroky a priraď ku každému veličiny a jednotky. Pri pevnom poplatku ho najprv odčítame, až zvyšok delíme cenou za jednotku. Pri kombinácii percentuálnej zľavy a pevného kupónu záleží na poradí. Keď porovnávaš dva cenníky, vypočítaj obidve ceny pre rovnaký počet jázd, kilometrov alebo hodín.\n\nPri spoločnom napĺňaní nádrže nesčítame časy: sčítame časti nádrže naplnené za jednotku času. Výsledok overíme odhadom. Dva kohútiky spolu musia byť rýchlejšie než ktorýkoľvek z nich samostatne. Výkony si zapíš v rovnakej jednotke, napríklad ako časť nádrže za hodinu. Až potom ich sčítaj.",
+      "WorkedExample": "Kohútiky naplnia nádrž samostatne za 6 h a 3 h.\nZa hodinu spolu naplnia 1/6 + 1/3 = 1/2 nádrže.\nCelá nádrž potrebuje 1 : (1/2) = 2 hodiny.\nVýsledok je menší než 3 aj 6 hodín.\n\nDoprava A stojí pevné 4 € a 1,50 € za kilometer. Doprava B stojí 2,50 € za kilometer. Kedy stoja rovnako?\nPri doprave B zaplatíš za každý kilometer o 1 € viac.\nPri vzdialenosti 4 km tento rozdiel vyrovná pevný poplatok 4 €.\nSkúška: A stojí 4 + 4 × 1,50 = 10 €. B stojí 4 × 2,50 = 10 €.",
+      "Takeaway": "Sčítaj výkony, nie časy. Odhad odhalí veľa chýb skôr než kalkulačka.\n\nČastá chyba\nAk dva časy vyjadrujú naplnenie celej nádrže, preveď ich na časť nádrže za hodinu. Jednotky potom ukážu, prečo sčítavame výkony.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g7-s0-02",
+      "Grade": 7,
+      "Subject": 0,
+      "Title": "Zlomky zo zvyšku",
+      "Explanation": "Pred každým výpočtom si označ celok, ku ktorému zlomok patrí. Tretina pôvodného množstva je väčšia než tretina toho, čo po odobratí ostalo. Ak odoberieš 1/4, ostanú 3/4. Ak potom odoberieš ešte 1/3 zo zvyšku, z toho istého zvyšku ostanú 2/3. Pôvodné množstvo môžeš násobiť oboma zvyškovými zlomkami postupne.\n\nZmiešané číslo najprv preveď na nepravý zlomok. Napríklad 2 a 3/5 je 13/5, lebo dva celky tvoria desať pätín. Pri sčítaní najprv zjednoť menovatele. Ak úloha neskôr žiada časť nového súčtu, počítaj zlomok z tohto súčtu. Medzivýsledky si nechaj ako presné zlomky.",
+      "WorkedExample": "Máš 72 kryštálov. Na mapu použiješ 1/4 všetkých a potom na svietidlo 1/3 zo zvyšných. Koľko ich ostane?\nPo mape ostáva 3/4 zo 72, teda 54 kryštálov.\nPo svietidle ostávajú 2/3 z 54, teda 36 kryštálov.\nSkúška: na mapu aj svietidlo padlo po 18 kryštálov. Ostalo 72 − 18 − 18 = 36.\n\nK 1 a 3/4 litra vody prileješ 2/3 litra. Z novej zásoby odleješ 3/5. Koľko vody ostane?\nNová zásoba má 7/4 + 2/3 = 21/12 + 8/12 = 29/12 l.\nPo odliatí ostanú 2/5 tejto zásoby.\nZostáva 29/12 × 2/5 = 29/30 l, teda o trochu menej než liter.",
+      "Takeaway": "Pri každom zlomku najprv urč, z ktorého množstva ho počítaš.\n\nČastá chyba\nZ 60 predmetov použiješ 1/3 a potom 1/4 zvyšných. Po prvom kroku ostane 40 kusov. Druhý zlomok je teda 1/4 zo 40, čiže 10 kusov.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g7-s3-02",
+      "Grade": 7,
+      "Subject": 3,
+      "Title": "Zložené plochy a dlažba",
+      "Explanation": "Nepravidelnú plochu rozlož na obdĺžniky, ktoré sa neprekrývajú, a ich obsahy sčítaj. Ak má plocha otvor alebo nevyužitú časť, môžeš vypočítať obsah celého vonkajšieho obdĺžnika a odčítať vnútornú plochu. Na počet dlaždíc delíš plochu určenú na dláždenie obsahom jednej dlaždice v rovnakých jednotkách.\n\nObvod počíta iba hranicu celého útvaru. Ak dva obdĺžniky spojíš pozdĺž jednej strany, ich spoločný úsek sa stane vnútornou hranicou. Keď sčítaš obvody oboch obdĺžnikov, spoločný úsek započítaš dvakrát. Preto od súčtu odčítaj dvojnásobok dĺžky spoja.",
+      "WorkedExample": "Dvor má 11 m × 8 m a vnútri je záhon 5 m × 3 m. Koľko dlaždíc s hranou 0,5 m pokryje zvyšok bez odpadu?\nDláždi sa 11 × 8 − 5 × 3 = 88 − 15 = 73 m².\nJedna dlaždica má obsah 0,5 × 0,5 = 0,25 m².\nPotrebuješ 73 : 0,25 = 292 dlaždíc.\n\nK miestnosti 8 m × 5 m pristavia sklad 3 m × 2 m. Obdĺžniky spája stena dlhá 2 m. Aký je nový vonkajší obvod?\nPôvodná miestnosť má obvod 2 × (8 + 5) = 26 m.\nSklad má samostatný obvod 2 × (3 + 2) = 10 m.\nVonkajší obvod je 26 + 10 − 2 × 2 = 32 m.",
+      "Takeaway": "Plochu počítaj v m² a vonkajšiu hranicu v metroch. Spoločná stena do vonkajšieho obvodu nepatrí.\n\nČastá chyba\nPri dvoch nalepených obdĺžnikoch mínus spoločná stena nestačí. Najprv si ju započítal pri každom obdĺžniku raz, preto ju odčítaj dvakrát.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g8-s2-02",
+      "Grade": 8,
+      "Subject": 2,
+      "Title": "Rovnice a rozmery",
+      "Explanation": "Pri slovnej úlohe pomenuj neznámu vrátane jednotky. Ak je kratšia strana x centimetrov, strana o 3 cm dlhšia než jej dvojnásobok je 2x + 3. Zadaj rovnicu až vtedy, keď vieš vysvetliť, prečo sa obe strany rovnajú. Pri obvode obdĺžnika počítaš každú stranu dvakrát, takže súčet dĺžky a šírky je polovica obvodu.\n\nNajskôr roznásob zátvorky a spoj podobné členy. Aby zostala rovnosť pravdivá, rovnaké číslo alebo výraz odpočítaj z oboch strán. Pri delení oboch strán použi nenulové číslo. Riešenie dosaď späť do pôvodného zadania. Pri rozmeroch potom over, či sú kladné a či vytvoria zadaný obvod.",
+      "WorkedExample": "Vyrieš rovnicu 2(3x − 1) − (x + 4) = 19.\nPo roznásobení a odstránení druhej zátvorky: 6x − 2 − x − 4 = 19.\nPlatí 5x − 6 = 19, teda 5x = 25 a x = 5.\nSkúška: 2 × (15 − 1) − 9 = 28 − 9 = 19.\n\nObdĺžnik má obvod 66 cm. Dlhšia strana je o 3 cm väčšia než dvojnásobok kratšej. Aký má obsah?\nKratšia strana je x, dlhšia 2x + 3. Ich súčet je 66 : 2 = 33 cm.\nx + 2x + 3 = 33, takže x = 10 a dlhšia strana má 23 cm.\nObsah je 10 × 23 = 230 cm². Skúška obvodu: 2 × (10 + 23) = 66 cm.",
+      "Takeaway": "Neznámu pomenuj skôr, než začneš počítať, a nájdenú hodnotu skontroluj v zadaní.\n\nČastá chyba\nV zápise 2x + 3 je prírastok 3 pridaný až po zdvojnásobení x. Výraz 2(x + 3) by prírastok zdvojnásobil.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g8-s4-02",
+      "Grade": 8,
+      "Subject": 4,
+      "Title": "Dva ťahy bez vrátenia",
+      "Explanation": "Pri výbere bez vrátenia zostane po prvom ťahu o jeden predmet menej. Pravdepodobnosť druhého ťahu preto počítaj pre stav, ktorý vznikol po prvom. Ak chceš dve zelené guľôčky, násob pravdepodobnosť prvej zelenej pravdepodobnosťou druhej zelenej po tom, čo si prvú odložil.\n\nKeď chceš jednu červenú a jednu modrú bez ohľadu na poradie, uvažuj o dvoch cestách: najprv červená, potom modrá, alebo najprv modrá, potom červená. V každej ceste sa pravdepodobnosti násobia. Cesty sa nemôžu stať naraz, preto ich výsledky sčítaj. Keby si predmet vrátil, druhý ťah by opäť vychádzal z pôvodného počtu.",
+      "WorkedExample": "Vo vrecku sú štyri zelené a dve zlaté guľôčky. Aká je šanca vytiahnuť dve zelené bez vrátenia?\nPrvý ťah má pravdepodobnosť 4/6.\nPo vytiahnutí zelenej ostanú tri zelené z piatich, teda 3/5.\nPravdepodobnosť oboch ťahov je 4/6 × 3/5 = 2/5.\n\nVo vrecku sú tri červené a štyri modré guľôčky. Aká je šanca na jednu z každej farby bez vrátenia?\nČervená, potom modrá: 3/7 × 4/6 = 2/7.\nModrá, potom červená: 4/7 × 3/6 = 2/7.\nSpolu je to 2/7 + 2/7 = 4/7.",
+      "Takeaway": "Násob pravdepodobnosti ťahov v jednej ceste. Pravdepodobnosti vylučujúcich sa ciest sčítaj.\n\nČastá chyba\nBez vrátenia klesá celkový počet predmetov pri každom ťahu. Ak hľadáš rovnakú farbu ako pri prvom ťahu, klesne aj počet priaznivých predmetov.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g9-s1-02",
+      "Grade": 9,
+      "Subject": 1,
+      "Title": "Mierka modelu a objem",
+      "Explanation": "Pri podobných telesách sa všetky zodpovedajúce dĺžky menia rovnakým koeficientom k. Plocha má dva rozmery, preto sa mení koeficientom k². Objem má tri rozmery a mení sa koeficientom k³. Model v mierke 1 : 20 má dvadsaťkrát menšiu každú dĺžku a jeho objem je 8 000-krát menší než objem predlohy.\n\nAk poznáš oba objemy, najskôr ich vyjadri v rovnakých jednotkách. Potom vydel objem druhého telesa objemom prvého. Výsledok je k³, takže dĺžkový koeficient určíš treťou odmocninou. Pri premene platí 1 m³ = 1 000 000 cm³. Faktor 100 sa používa len medzi metrami a centimetrami pri dĺžke.",
+      "WorkedExample": "Skutočná nádoba má objem 8 m³. Aký objem má podobný model v mierke 1 : 20?\nObjemový deliteľ je 20³ = 8 000.\nObjem modelu je 8 : 8 000 = 0,001 m³.\nPo premene: 0,001 m³ = 1 000 cm³ = 1 l.\n\nModel má objem 64 cm³ a povrch 72 cm². Podobné väčšie teleso má objem 8 000 cm³. Aký je jeho povrch?\nPomer objemov je 8 000 : 64 = 125.\nKeďže 5³ = 125, dĺžkový koeficient je 5.\nPovrch väčšieho telesa je 72 × 5² = 1 800 cm².",
+      "Takeaway": "Dĺžky násob k, plochy k² a objemy k³. Pri spätnom výpočte začni spoločnými jednotkami.\n\nČastá chyba\nAk sa objem zväčší osemkrát, dĺžky sa zväčšia dvakrát. Až z dĺžkového koeficientu 2 určíš, že obsah sa zväčší štyrikrát.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g9-s3-02",
+      "Grade": 9,
+      "Subject": 3,
+      "Title": "Objemy po častiach",
+      "Explanation": "Valec má v celej výške rovnaký obsah prierezu. Ak je naplnený do dvoch tretín výšky, voda zaberá dve tretiny objemu. Kužeľ sa pri vrchole zužuje, takže rovnaký úsudok pre čiastočne naplnený kužeľ všeobecne neplatí. Pri porovnaní objemov valca a kužeľa s rovnakým polomerom sa spoločný činiteľ πr² v podiele vykráti.\n\nPri zloženom telese vypočítaj objem každej časti a výsledky sčítaj, ak sa časti neprekrývajú. Pre valec použi πr²v a pre kužeľ πr²v : 3. Výšku kužeľa meraj kolmo na podstavu. Keď sa v každom výpočte objaví π, môžeš si ho ponechať symbolicky a na približné číslo prejsť až na konci.",
+      "WorkedExample": "Valec s polomerom 4 cm a výškou 9 cm je naplnený do dvoch tretín. Koľko plných kužeľov s polomerom 4 cm a výškou 3 cm naplní táto voda?\nVýška vody je 9 × 2/3 = 6 cm, preto má voda objem 16π × 6 = 96π cm³.\nJeden kužeľ má objem 16π × 3 : 3 = 16π cm³.\nPo vydelení 96π : 16π = 6. Voda naplní šesť kužeľov.\n\nZásobník tvorí valec vysoký 5 dm a kužeľová strecha vysoká 2 dm. Obe časti majú polomer 3 dm. Aký je ich spoločný objem?\nValec: 9π × 5 = 45π dm³.\nKužeľ: 9π × 2 : 3 = 6π dm³.\nSpolu je to 51π dm³. Pri π = 3,14 dostaneš 160,14 dm³.",
+      "Takeaway": "Pri valci použi výšku hladiny. Zložené teleso rozdeľ podľa tvaru a jednotlivé objemy sčítaj.\n\nČastá chyba\nPri kuželi s vrcholom dole vznikne do polovice výšky podobný menší kužeľ. Keď je výška aj polomer polovičný, objem je iba 1/8 celku.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g7-s1-02",
+      "Grade": 7,
+      "Subject": 1,
+      "Title": "Promile a pôvodná cena",
+      "Explanation": "Percento je stotina a promile je tisícina. Zápis 1 ‰ znamená 1/1 000, čiže 0,1 %. Promile použijeme napríklad pri vyjadrení množstva soli v roztoku. Základom je hmotnosť celého roztoku. Pri výpočte 8 ‰ z 2 000 g násobíme 2 000 × 8/1 000.\n\nKeď hľadáme pôvodnú cenu po zľave, známa cena je iba určitá časť pôvodnej hodnoty. Po zľave 20 % zostáva 80 % ceny. Pôvodná cena je preto cena po zľave delená koeficientom 0,8. Pri porovnaní dvoch ponúk vždy over, z ktorej ceny sa počíta každé percento.",
+      "WorkedExample": "Vzorka z lagúny váži 2,5 kg a obsahuje 12 ‰ soli. Koľko gramov soli je vo vzorke?\nHmotnosť vzorky je 2 500 g.\nJedna tisícina je 2 500 : 1 000 = 2,5 g.\nDvanásť tisícin je 12 × 2,5 = 30 g soli.\nSkúška: podiel 30/2 500 je 0,012, teda 12 ‰.\n\nPo zľave 25 % stojí výbava 54 €. Aká bola pôvodná cena?\nPo zľave zostávajú tri štvrtiny pôvodnej ceny.\nJedna štvrtina je 54 : 3 = 18 €.\nPôvodná cena je 4 × 18 = 72 €.\nSkúška: zľava je 18 € a 72 − 18 = 54 €.",
+      "Takeaway": "Urči základ a rozhodni, či pracuješ so stotinami alebo tisícinami.\n\nČastá chyba\nPripočítať 25 % k cene po zľave 25 % dá 67,50 €. Základ pre prvú zmenu bol 72 €, základ pre druhú je 54 €. Pôvodnú cenu vráti delenie číslom 0,75.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=19"
+    },
+    {
+      "Id": "lesson-g7-s2-02",
+      "Grade": 7,
+      "Subject": 2,
+      "Title": "Zátvorky a spätný postup",
+      "Explanation": "Zátvorka označuje časť výpočtu, ktorú počítame ako celok. Napíš si jeden medzivýsledok na riadok. Násobenie a delenie majú rovnakú prednosť, preto sa v jednom rade vykonávajú zľava doprava. Rovnako postupujeme pri sčítaní a odčítaní po vyriešení násobení a delení.\n\nPri spätnom postupe si najprv zaznač, čo sa s číslom dialo a v akom poradí. Potom sleduj rovnakú cestu opačným smerom. Každú operáciu zruš jej opačnou operáciou. Násobenie šiestimi zruší delenie šiestimi. Keď prejdeš celú cestu naspäť, dosadením prejdi pôvodnú cestu ešte raz.",
+      "WorkedExample": "Vypočítaj 48 : (10 − 4) × 3 − 5.\nZátvorka dá 6, takže ostane 48 : 6 × 3 − 5.\nZľava vypočítaj 48 : 6 = 8 a potom 8 × 3 = 24.\nPo odčítaní 5 vyjde 19.\n\nStrážca číslo najprv zmenšil o 4, potom ho vynásobil 3 a pripočítal 2. Dostal 29. Čím začal?\nNajprv 29 − 2 = 27, potom 27 : 3 = 9 a nakoniec 9 + 4 = 13.\nSkúška: (13 − 4) × 3 + 2 = 9 × 3 + 2 = 29.",
+      "Takeaway": "Kroky si pri spätnom postupe prečiarkuj od posledného k prvému.\n\nČastá chyba\nPri zápise 24 : 4 × 2 patrí najprv vypočítať 24 : 4. Ak chceš deliť ôsmimi, treba zápis 24 : (4 × 2).",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=17"
+    },
+    {
+      "Id": "lesson-g7-s4-02",
+      "Grade": 7,
+      "Subject": 4,
+      "Title": "Strom možností a poradie",
+      "Explanation": "Pri kreslení stromu vyber poradie rozhodnutí. Jeden stĺpec vetiev môže označovať prvé písmeno kódu a ďalší druhé písmeno. Každá celá cesta opisuje jednu možnosť. Ak sa prvok nesmie zopakovať, v nasledujúcich vetvách ho vynechaj.\n\nKeď vyberáme skupinu, zmena poradia nevytvára novú skupinu. Pomáha pevný zoznam. Prvého člena dvojice spájaj iba s menami, ktoré v zozname nasledujú za ním. Pri výbere trasy alebo poradia vystúpení môže záležať na tom, kto ide prvý.\n\nDvojmiestny kód a dvojciferné číslo majú rozdielne pravidlá. Kód 02 je prípustný, ak je povolená nula. Zápis 02 označuje číslo 2 s jednou číslicou, takže pre desiatky dvojciferného čísla vyberáme iba nenulové možnosti. Pri odlišnom počte vetiev počítaj každú vetvu samostatne a výsledky sčítaj.",
+      "WorkedExample": "Z písmen A, B, C a D tvoríš dvojpísmenový kód bez opakovania. Koľko kódov začína na A alebo B?\nK A môžeš pridať B, C alebo D. Vzniknú AB, AC a AD.\nK B môžeš pridať A, C alebo D. Vzniknú BA, BC a BD.\nSpolu je šesť kódov. AB a BA sú odlišné.\n\nZ Iskry, Volta, Ratia a Petry vyber dvojicu na hliadku. Na poradí nezáleží.\nIskra vytvorí tri dvojice, Volt s menami za ním dve a Ratio s Petrou jednu.\nPočet dvojíc je 3 + 2 + 1 = 6.\nKaždá dvojica je v zozname raz, lebo prvého člena berieme v pevnom poradí.",
+      "Takeaway": "Vypisuj možnosti podľa jedného pravidla, aby si žiadnu nevynechal ani nezopakoval.\n\nČastá chyba\nPri kóde bez opakovania zo štyroch písmen je po prvom výbere druhé miesto už len z troch písmen. Výpočet 4 × 4 by pripustil aj kód AA.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=22"
+    },
+    {
+      "Id": "lesson-g7-s5-02",
+      "Grade": 7,
+      "Subject": 5,
+      "Title": "Voda a čas na výprave",
+      "Explanation": "Začni tabuľkou zásob. Keď je spotreba na osobu rovnaká, pri väčšej skupine spotreba rastie priamo úmerne. Ak vodu kupujeme vo fľašiach, počet potrebných fliaš zaokrúhlime nahor na celý kus. Podiel nám najprv povie, medzi ktorými počtami fliaš sa potrebné množstvo nachádza.\n\nPri rovnakom tempe môžeš čas a vzdialenosť zapisovať do dvoch riadkov. Ak 600 m trvá 8 minút, dvakrát dlhšia cesta trvá 16 minút. Prestávky pripočítaj až k celkovému času chôdze. Ak tempo v kopci klesne, rozdeľ trasu na úseky a počítaj každý s jeho vlastným tempom.",
+      "WorkedExample": "Na výpravu ide 14 žiakov. Každý dostane 0,45 l vody. Jedna fľaša má 1,5 l. Koľko plných fliaš treba priniesť?\nSkupina potrebuje 14 × 0,45 = 6,3 l.\nŠtyri fľaše dajú 6 l, čo nestačí.\nPäť fliaš dá 7,5 l a ostane rezerva 1,2 l.\n\nStrážna trasa má 1,8 km. Skupina prejde každých 300 m za 4 minúty a raz odpočíva 7 minút. Koľko potrvá celá trasa?\n1,8 km je 1 800 m, čiže 6 úsekov po 300 m.\nČas chôdze je 6 × 4 = 24 minút.\nSpolu s prestávkou trvá trasa 24 + 7 = 31 minút.",
+      "Takeaway": "Vypočítaj spotrebu a dráhu v rovnakých jednotkách. Celé balenia a prestávky započítaj podľa zadania.\n\nČastá chyba\nNa 6,3 l vody nestačia štyri fľaše po 1,5 l, aj keď je podiel 4,2 bližšie k štyrom než k piatim.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=22"
+    },
+    {
+      "Id": "lesson-g8-s0-02",
+      "Grade": 8,
+      "Subject": 0,
+      "Title": "Absolútna hodnota a odchýlky",
+      "Explanation": "Absolútna hodnota je vzdialenosť čísla od nuly na číselnej osi. Napríklad |−6| = 6 a |6| = 6. Vzdialenosť dvoch čísel a a b zapíšeme |a − b|. Zmena z a na b má znamienko a počíta sa ako b − a. Veľkosť zmeny vyjadríme absolútnou hodnotou.\n\nOdchýlka môže opisovať rozdiel od plánu. Záporná odchýlka znamená menej než plán, kladná viac než plán. Ak dva výsledky porovnávame podľa blízkosti k cieľu, vyhráva výsledok s menšou absolútnou odchýlkou. Dva výsledky na opačných stranách cieľa môžu mať rovnakú vzdialenosť.",
+      "WorkedExample": "Ráno bolo −7 °C, na poludnie 4 °C a večer −2 °C. O koľko sa ochladilo od poludnia?\nZmena je −2 − 4 = −6 °C.\nZáporné znamienko označuje pokles. Večer bolo chladnejšie o 6 °C.\n\nCieľová odchýlka kalibrácie je nula. Senzor A ukáže −0,7 mm a B ukáže 0,45 mm. Ktorý je bližšie k cieľu?\nVzdialenosti od nuly sú 0,7 mm a 0,45 mm.\nKeďže 0,45 < 0,7, bližšie je B.\nSčítanie odchýlok by odpovedalo na inú otázku, koľko sa spoločne odchýlili.",
+      "Takeaway": "Keď sa pýtaš na smer, ponechaj znamienko. Keď sa pýtaš na vzdialenosť, použi absolútnu hodnotu.\n\nČastá chyba\nVzdialenosť bodov −3 a 5 je |5 − (−3)| = 8. Výpočet 5 − 3 vynechá časť od −3 po nulu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=23"
+    },
+    {
+      "Id": "lesson-g8-s1-02",
+      "Grade": 8,
+      "Subject": 1,
+      "Title": "Graf priamej a nepriamej úmernosti",
+      "Explanation": "Pri priamej úmernosti platí y = kx. Pomer y/x je rovnaký pre každé nenulové x. Dvojnásobku x zodpovedá dvojnásobok y. Body grafu priamej úmernosti ležia na priamke a pri x = 0 je aj y = 0.\n\nPri nepriamej úmernosti platí y = k/x, kde x nie je nula. Pri dvojiciach kladných hodnôt je ich súčin stály. Keď sa x zdvojnásobí, y klesne na polovicu. Na grafe takýto vzťah netvorí priamku. Pri kontrole tabuľky vypočítaj súčin každej uvedenej dvojice a porovnaj výsledky.",
+      "WorkedExample": "Prenájom náradia stojí 2,50 € na hodinu bez vstupného poplatku. Aké body uvidíš v grafe ceny?\nPre 0 h je cena 0 €, pre 2 h je 5 €, pre 4 h je 10 €.\nBody sú (0, 0), (2, 5) a (4, 10). Koeficient je 2,50 €/h.\nPri 3 h musí bod na tej istej priamke ukazovať 7,50 €.\n\nNádrž má 120 l. Zostav tri body pre prietok v litroch za minútu a čas naplnenia v minútach.\nPrietok 4 l/min dá čas 120 : 4 = 30 min.\nPrietok 8 l/min dá 15 min a prietok 12 l/min dá 10 min.\nPri každom bode je súčin prietoku a času 120 l.",
+      "Takeaway": "Z tabuľky najprv over, či sa nemení pomer alebo súčin. Potom vysvetli tvar grafu.\n\nČastá chyba\nKeď sa jedna veličina zväčšuje a druhá zmenšuje, môže ísť o viac druhov vzťahov. Pri nepriamej úmernosti sa musí rovnať súčin každej dvojice.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=25"
+    },
+    {
+      "Id": "lesson-g8-s3-02",
+      "Grade": 8,
+      "Subject": 3,
+      "Title": "Sieť a povrch hranola",
+      "Explanation": "Sieť kolmého hranola má dve rovnaké podstavy a obdĺžnikové bočné steny. Šírka každej bočnej steny je jedna hrana podstavy. Výška každej je výška hranola v. Súčet šírok všetkých bočných stien je obvod podstavy oₚ. Preto má plášť obsah oₚ × v.\n\nCelý povrch kolmého hranola je S = 2Sₚ + oₚ × v. Prvý člen započítava obidve podstavy. Objem V = Sₚ × v počíta priestor vo vnútri. Pri otvorenom hranole odrátaj plochu chýbajúcej steny z výsledku za povrch.",
+      "WorkedExample": "Podstavou kolmého hranola je pravouhlý trojuholník so stranami 3 cm, 4 cm a 5 cm. Výška hranola je 8 cm.\nObsah podstavy: 3 × 4 : 2 = 6 cm².\nObvod podstavy: 3 + 4 + 5 = 12 cm.\nPovrch: 2 × 6 + 12 × 8 = 108 cm².\nObjem: 6 × 8 = 48 cm³.\n\nKrabica bez veka má rozmery podstavy 12 cm × 8 cm a výšku 5 cm. Koľko kartónu tvorí jej steny?\nDno má obsah 12 × 8 = 96 cm².\nDve dlhé steny majú 2 × 12 × 5 = 120 cm².\nDve krátke steny majú 2 × 8 × 5 = 80 cm².\nPotrebuješ 96 + 120 + 80 = 296 cm² kartónu bez prídavkov na spoje.",
+      "Takeaway": "Pred výpočtom si načrtni sieť a označ, ktoré časti počítaš.\n\nČastá chyba\nPri trojbokom hranole má plášť tri obdĺžniky. Ich spoločnou výškou je výška hranola. Výšku podstavného trojuholníka použiješ iba na obsah podstavy.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=29"
+    },
+    {
+      "Id": "lesson-g8-s5-02",
+      "Grade": 8,
+      "Subject": 5,
+      "Title": "Mierka stavby a spotreba",
+      "Explanation": "Pri práci s pôdorysom najprv preveď nakreslené dĺžky na skutočné. Pri mierke 1 : 50 znamená 1 cm na papieri 50 cm v miestnosti. Ak dĺžku aj šírku násobíš päťdesiatimi, na obsah pôsobí päťdesiatka dvakrát.\n\nSpotreba sa často udáva na meter štvorcový. Zapíš, či údaj platí pre jednu vrstvu alebo pre hotovú prácu. Pri spotrebe 0,2 l na m² na jednu vrstvu potrebuješ na dve vrstvy 0,4 l na m². Výsledok porovnaj s objemom predávaného balenia.",
+      "WorkedExample": "Pôdorys dielne v mierke 1 : 50 má na pláne 9 cm × 6 cm. Aká je skutočná plocha?\nPrvá dĺžka je 9 × 50 = 450 cm = 4,5 m.\nDruhá dĺžka je 6 × 50 = 300 cm = 3 m.\nSkutočná plocha je 4,5 × 3 = 13,5 m².\n\nStena má 26 m² vrátane dverí s plochou 2 m². Farba má spotrebu 0,15 l/m² na vrstvu. Potrebuješ dve vrstvy. Farba je v 2,5 l plechovkách.\nPlocha na náter je 26 − 2 = 24 m².\nNa dve vrstvy minieš 24 × 0,15 × 2 = 7,2 l.\nTri plechovky dajú 7,5 l, takže stačia.",
+      "Takeaway": "Spoločné jednotky, počet vrstiev aj veľkosť balenia patria do výpočtu.\n\nČastá chyba\nObsah vypočítaný priamo na pláne nenásob dĺžkovým koeficientom iba raz. Najskôr si preveď obe nakreslené hrany.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=27"
+    },
+    {
+      "Id": "lesson-g9-s0-02",
+      "Grade": 9,
+      "Subject": 0,
+      "Title": "Vedecký zápis a odhad",
+      "Explanation": "Kladné číslo zapíš v tvare a × 10ⁿ, kde 1 ≤ a < 10 a n je celé číslo. Pri 6 300 000 = 6,3 × 10⁶ sa desatinná čiarka posunie o šesť miest doprava. Pri zápornom exponente sa posunie doľava. Napríklad 6,3 × 10⁻⁴ = 0,00063.\n\nPri násobení vo vedeckom zápise násob koeficienty a sčítaj exponenty. Ak koeficient vyjde 10 alebo väčší, uprav ho tak, aby bol opäť medzi 1 a 10, so súčasnou zmenou exponentu. Pri odhade porovnávaj najprv rád hodnôt a až potom ich podrobnejšie číslice.\n\nPri delení nenulovým číslom vo vedeckom zápise vydel koeficienty a odčítaj exponent deliteľa od exponentu delenca. Napríklad (9,6 × 10⁶) : (3,2 × 10³) = 3 × 10³. Pri úlohách s výkonom jednotky určia, či máš násobiť. Počet spracovaných záznamov delíme počtom záznamov za minútu, aby zostal čas v minútach.",
+      "WorkedExample": "Pozorovateľňa zaznamená 3 400 000 signálov. Jeden záznam má 2 000 bajtov. Koľko bajtov spolu zaberú?\nPouži 3,4 × 10⁶ a 2 × 10³.\nSúčin je (3,4 × 2) × 10⁹ = 6,8 × 10⁹ bajtov.\nKeďže signálov sú milióny a každý zaberá tisíce bajtov, výsledok v miliardách dáva zmysel.\n\nMedzera medzi značkami na čipe je 0,000082 m. Akú dĺžku má päť rovnakých medzier za sebou?\nJedna medzera je 8,2 × 10⁻⁵ m.\nPäť medzier je 41 × 10⁻⁵ m = 4,1 × 10⁻⁴ m.\nV desatinnom zápise ide o 0,00041 m.",
+      "Takeaway": "Vo vedeckom zápise posúvaj desatinnú čiarku, pričom zachovaj veľkosť pôvodného čísla.\n\nČastá chyba\n31 × 10⁴ má rovnakú hodnotu ako 3,1 × 10⁵. Ak koeficient zmenšíš desaťkrát, mocninu desiatky musíš zväčšiť desaťkrát.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=31"
+    },
+    {
+      "Id": "lesson-g9-s2-02",
+      "Grade": 9,
+      "Subject": 2,
+      "Title": "Rovnice so zlomkami a hranice",
+      "Explanation": "Pri rovnici so zlomkami môžeš každý člen oboch strán vynásobiť spoločným násobkom menovateľov. Tým získaš rovnicu bez zlomkov. Celá strana sa násobí vrátane samostatných čísel. Po vyriešení dosaď výsledok do pôvodnej rovnice.\n\nPri nerovnici zachovávajú pripočítanie, odčítanie a násobenie kladným číslom smer porovnania. Násobenie alebo delenie záporným číslom otočí znak. Pri celočíselných zadaniach nakoniec urči, ktoré celé čísla patria do riešenia. Hraničná hodnota vyhovuje len pri znaku ≤ alebo ≥.",
+      "WorkedExample": "Vyrieš x/3 + 1/2 = 5/6.\nNajmenší spoločný násobok menovateľov je 6.\nPo vynásobení každého člena šiestimi dostaneš 2x + 3 = 5.\nPo odčítaní 3 a delení 2 vyjde x = 1.\nSkúška: 1/3 + 1/2 = 2/6 + 3/6 = 5/6.\n\nCelé nezáporné x musí spĺňať 18 − 2x ≥ 7. Aké je najväčšie možné x?\nPo odčítaní 18 ostane −2x ≥ −11.\nPo vydelení číslom −2 dostaneme x ≤ 5,5.\nNajväčšie celé x je 5. Skúška: 18 − 10 = 8 ≥ 7. Pri x = 6 by výsledok bol 6.",
+      "Takeaway": "Pri rovnici kontroluj dosadením. Pri nerovnici navyše skontroluj hranicu a susedné hodnoty.\n\nČastá chyba\nPri prechode z −2x ≥ −11 na x ≤ 5,5 sa znak obracia. Bez tohto kroku by podmienka nesprávne dovolila x = 6.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=35"
+    },
+    {
+      "Id": "lesson-g9-s4-02",
+      "Grade": 9,
+      "Subject": 4,
+      "Title": "Graf závislosti a výber ponuky",
+      "Explanation": "Pri lineárnej závislosti y = kx + q určuje k prírastok y za jednu jednotku x. Číslo q je hodnota pri x = 0. Pri cenníku môže q predstavovať vstupný poplatok a k cenu za hodinu. Do grafu zakresli dve vypočítané dvojice (x, y) a spoj ich, ak medzi nimi môže x nadobúdať aj necelé hodnoty.\n\nPri porovnaní dvoch ponúk hľadáš priesečník, kde pre rovnaké x vychádzajú rovnaké y. Rovnicu zostavíš tak, že obe ceny napíšeš na dve strany rovnosti. Ak sa účtuje iba celý počet hodín, jedna z ponúk môže byť výhodnejšia pri 3 h a druhá pri 4 h, hoci priesečník leží medzi nimi.",
+      "WorkedExample": "V dielni A stojí hodina 4 € s poplatkom 6 €. Dielňa B si účtuje 6 € za hodinu bez poplatku. Kedy zaplatíš rovnako?\nCeny sú 6 + 4x a 6x.\nPo odčítaní 4x dostaneš 6 = 2x, čiže x = 3.\nPriesečník je (3 h, 18 €).\nPo 1 h je lacnejšia B (6 € oproti 10 €), po 4 h je lacnejšia A (22 € oproti 24 €).\n\nTrať B má čas jazdy 4 min a povinné čakanie 2 min pri každom kole. Trať A má 5 min na kolo a 3 min čakania iba pri štarte. Ktorá trvá kratšie pri 4 kolách?\nA: 3 + 5 × 4 = 23 min.\nB: (4 + 2) × 4 = 24 min.\nPri štyroch kolách je A rýchlejšia o 1 min.",
+      "Takeaway": "Osi označ veličinami a jednotkami. Rovnaké x musí mať v oboch ponukách rovnaký význam.\n\nČastá chyba\nStrmšia priamka znamená rýchlejší rast. Pri malej hodnote x môže byť stále nižšie, ak začína s menším poplatkom.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=39"
+    },
+    {
+      "Id": "lesson-g9-s5-02",
+      "Grade": 9,
+      "Subject": 5,
+      "Title": "Výprava s rozpočtom a rezervou",
+      "Explanation": "Rozpočet rozdeľ na pevné a premenlivé výdavky. Pevný poplatok zaplatíš raz. Premenlivé položky závisia od počtu kusov, kilometrov alebo žiakov. Keď chceš ponechať rezervu, odpočítaj ju od dostupných peňazí pred výpočtom maximálneho počtu kusov.\n\nPri kombinácii zliav, rezerv a celých balení si zapíš poradie krokov. Pri otázke koľko kusov môžeš kúpiť za danú sumu zvoľ najväčšie celé číslo, ktoré sa do rozpočtu vojde. Pri otázke koľko balení potrebuješ na pokrytie spotreby zvoľ najmenšie celé číslo, ktoré stačí.",
+      "WorkedExample": "Rozpočet je 96 €. Aspoň 15 € musí ostať na rezervu a doprava stojí 22 €. Jedna výbava stojí 8 €. Koľko výbav sa zmestí do rozpočtu?\nNa výbavu ostáva 96 − 15 − 22 = 59 €.\nZa 7 výbav zaplatíš 56 €, takže s dopravou minieš 78 € a ostane 18 €.\nZa 8 výbav by si s dopravou minul 86 € a ostalo by iba 10 €.\n\nPôvodná cena súpravy je 120 €. Dodávateľ najprv uplatní zľavu 15 %, potom pripočíta 9 € za doručenie. Druhá ponuka stojí 110 € vrátane doručenia. Ktorá je výhodnejšia?\nZľavnený tovar stojí 120 × 0,85 = 102 €.\nPrvá ponuka po pripočítaní doručenia stojí 111 €.\nDruhá je o 1 € lacnejšia.",
+      "Takeaway": "O výsledku rozhoduje konečná cena vrátane poplatkov a dohodnutá rezerva.\n\nČastá chyba\nAk rozpočet dovolí 7,4 kusa, osem kusov už prekročí rozpočet. Pri nákupe zásob na pokrytie potreby je smer zaokrúhlenia opačný.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=36"
     }
   ]
 }

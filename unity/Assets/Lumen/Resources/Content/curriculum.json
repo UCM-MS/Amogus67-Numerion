@@ -6,7 +6,7 @@
     8,
     9
   ],
-  "QuestionCount": 144,
+  "QuestionCount": 216,
   "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
   "ScopeNote": "Pôvodné úlohy LUMEN; tematické rozdelenie upraviť podľa školského programu. Zahrnuté je aj opakovanie.",
   "Sections": [
@@ -2784,6 +2784,1374 @@
       "Explanation": "Dno má 4 × 3 = 12 m² a steny spolu 2 × 4 × 2 + 2 × 3 × 2 = 28 m², celkom 40 m². Dve vrstvy spotrebujú 40 × 2 × 0,25 = 20 litrov. Náter preto stojí 20 × 10 = 200 €.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
       "MathProof": "(4*3+2*4*2+2*3*2)*2*0.25*10"
+    },
+    {
+      "Id": "math-g7-s0-09",
+      "Grade": 7,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-0",
+      "Prompt": "O koľko je zlomok 5/6 väčší než zlomok 7/12?",
+      "Options": [
+        "1/12",
+        "1/3",
+        "3/4",
+        "1/4"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Prepíš 5/6 na 10/12. Rozdiel je 10/12 − 7/12 = 3/12, teda 1/4.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "5/6-7/12"
+    },
+    {
+      "Id": "math-g7-s0-10",
+      "Grade": 7,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-0",
+      "Prompt": "Zapíš 1,45 kg ako zlomok kilogramu v základnom tvare.",
+      "Options": [
+        "29/20",
+        "9/20",
+        "14/5",
+        "29/10"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Číslo 1,45 zapíš ako 145/100. Čitateľ aj menovateľ vydel piatimi a dostaneš 29/20 kg.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "145/100"
+    },
+    {
+      "Id": "math-g7-s0-11",
+      "Grade": 7,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-0",
+      "Prompt": "Z 80 korálikov minieš na náramky 1/5. Z toho, čo zostane, použiješ 3/8 na prívesky. Koľko korálikov ešte máš?",
+      "Options": [
+        "34",
+        "40",
+        "24",
+        "64"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Po náramkoch zostane 80 − 16 = 64 korálikov. Na prívesky minieš 3/8 zo 64, teda 24. Ostane 64 − 24 = 40.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "80*(1-1/5)*(1-3/8)"
+    },
+    {
+      "Id": "math-g7-s0-12",
+      "Grade": 7,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-0",
+      "Prompt": "Obsluha predá ráno 3/8 vstupeniek a popoludní 1/5 zo zvyšku. Na konci má 48 vstupeniek. Koľko ich mala na začiatku?",
+      "Options": [
+        "60",
+        "72",
+        "96",
+        "80"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Štyridsaťosem lístkov tvorí 4/5 zo zvyšku po rannom predaji. Po rannom predaji teda bolo 48 × 5/4 = 60 lístkov. To je 5/8 celku, preto na začiatku bolo 60 × 8/5 = 96 lístkov.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "48/(1-1/5)/(1-3/8)"
+    },
+    {
+      "Id": "math-g7-s1-09",
+      "Grade": 7,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-1",
+      "Prompt": "Ema získala 42 bodov zo 60 možných. Koľko percent bodov získala?",
+      "Options": [
+        "42",
+        "70",
+        "60",
+        "72"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Získaný podiel je 42 : 60 = 0,7. Násobíme stovkou a dostaneme 70 %.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "42/60*100"
+    },
+    {
+      "Id": "math-g7-s1-10",
+      "Grade": 7,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-1",
+      "Prompt": "Skutočný chodník meria 900 m. Koľko centimetrov meria na mape s mierkou 1 : 15 000?",
+      "Options": [
+        "0,6",
+        "60",
+        "6",
+        "13,5"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Dĺžku premeň na 90 000 cm. Jeden centimeter na mape predstavuje 15 000 cm v teréne. Na mape je preto 90 000 : 15 000 = 6 cm.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "900*100/15000"
+    },
+    {
+      "Id": "math-g7-s1-11",
+      "Grade": 7,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-1",
+      "Prompt": "V zásielke 1 500 dielov tvoria vyradené kusy 6 ‰. Koľko dielov vyradili?",
+      "Options": [
+        "6",
+        "90",
+        "15",
+        "9"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Promile je tisícina. Šesť promile z 1 500 je 1 500 × 6/1 000 = 9 dielov.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "1500*6/1000"
+    },
+    {
+      "Id": "math-g7-s1-12",
+      "Grade": 7,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-1",
+      "Prompt": "Bunda stojí po zľave 15 % presne 68 €. Koľko eur stála pred zľavou?",
+      "Options": [
+        "80",
+        "78,20",
+        "57,80",
+        "83"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Cena po zľave tvorí 85 % pôvodnej ceny. Pôvodnú cenu získaš delením 68 : 0,85 = 80 €. Zľava z 80 € je 12 €, takže po jej odčítaní vyjde 68 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "68/(1-15/100)"
+    },
+    {
+      "Id": "math-g7-s2-09",
+      "Grade": 7,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-2",
+      "Prompt": "Vypočítaj 35 − 24 : 6 × 3.",
+      "Options": [
+        "33,5",
+        "13",
+        "19",
+        "23"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Delenie a násobenie počítaj zľava doprava. Najprv 24 : 6 = 4, potom 4 × 3 = 12. Teraz odčítaj 35 − 12 = 23.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "35-24/6*3"
+    },
+    {
+      "Id": "math-g7-s2-10",
+      "Grade": 7,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-2",
+      "Prompt": "Kupujúci zaplatil 51 mincí za päť rovnakých štítov a dopravu za 6 mincí. Koľko stojí jeden štít?",
+      "Options": [
+        "9",
+        "10,2",
+        "11,4",
+        "45"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Doprava sa platí raz. Za štíty spolu zaplatil 51 − 6 = 45 mincí. Cena jedného je 45 : 5 = 9 mincí.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(51-6)/5"
+    },
+    {
+      "Id": "math-g7-s2-11",
+      "Grade": 7,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-2",
+      "Prompt": "Vypočítaj 54 : (12 − 3) + 4 × 2.",
+      "Options": [
+        "20",
+        "14",
+        "12",
+        "18"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Začni zátvorkou, 12 − 3 = 9. Potom 54 : 9 = 6 a 4 × 2 = 8. Výsledok je 6 + 8 = 14.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "54/(12-3)+4*2"
+    },
+    {
+      "Id": "math-g7-s2-12",
+      "Grade": 7,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-2",
+      "Prompt": "Od čísla odčítam 3, výsledok vynásobím 4 a potom vydelím 7. Vyjde 12. Aké bolo pôvodné číslo?",
+      "Options": [
+        "21",
+        "15",
+        "24",
+        "84"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Postupuj odzadu. Vynásob 12 × 7 = 84, potom vydeľ 84 : 4 = 21 a pripočítaj 3. Po dosadení vyjde (24 − 3) × 4 : 7 = 12.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "12*7/4+3"
+    },
+    {
+      "Id": "math-g7-s3-09",
+      "Grade": 7,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-3",
+      "Prompt": "Kocka má povrch 150 cm². Koľko centimetrov meria jej hrana?",
+      "Options": [
+        "6",
+        "5",
+        "15",
+        "25"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Šesť rovnakých stien má po 150 : 6 = 25 cm². Štvorec s obsahom 25 cm² má stranu 5 cm, lebo 5 × 5 = 25.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(150/6)**0.5"
+    },
+    {
+      "Id": "math-g7-s3-10",
+      "Grade": 7,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-3",
+      "Prompt": "Nádoba v tvare kvádra má vnútorné rozmery 25 cm, 16 cm a 10 cm. Koľko mililitrov sa do nej zmestí?",
+      "Options": [
+        "400",
+        "40",
+        "4000",
+        "40000"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Objem kvádra je 25 × 16 × 10 = 4 000 cm³. Jeden cm³ je jeden mililiter, preto sa zmestí 4 000 ml.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "25*16*10"
+    },
+    {
+      "Id": "math-g7-s3-11",
+      "Grade": 7,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-3",
+      "Prompt": "Dvor meria 11 m × 8 m. Celý rybník s rozmermi 4 m × 3 m leží vnútri dvora. Koľko m² dvora zostáva mimo rybníka?",
+      "Options": [
+        "88",
+        "12",
+        "52",
+        "76"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Obsah dvora je 11 × 8 = 88 m². Rybník zaberá 4 × 3 = 12 m². Zostáva 88 − 12 = 76 m².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "11*8-4*3"
+    },
+    {
+      "Id": "math-g7-s3-12",
+      "Grade": 7,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-3",
+      "Prompt": "Z plochy 8 m × 6 m sa nedláždi záhon 4 m × 2 m. Dlaždica má rozmery 0,5 m × 0,4 m. Koľko kusov kúpiš s presne 5 % rezervou, ak bez rezervy pokryješ plochu bez odpadu?",
+      "Options": [
+        "210",
+        "200",
+        "105",
+        "252"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Plocha mimo záhona je 48 − 8 = 40 m². Jedna dlaždica pokryje 0,2 m², takže ich treba 200. Päť percent z 200 je 10 kusov. Spolu kúpiš 210 dlaždíc.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(8*6-4*2)/(0.5*0.4)*(1+5/100)"
+    },
+    {
+      "Id": "math-g7-s4-09",
+      "Grade": 7,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-4",
+      "Prompt": "Zástavu navrhneš zo štyroch farieb podkladu, troch znakov a dvoch okrajov. Z každej skupiny vyberieš jednu možnosť. Koľko zástav môže vzniknúť?",
+      "Options": [
+        "9",
+        "12",
+        "16",
+        "24"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Každý zo štyroch podkladov môžeš skombinovať s tromi znakmi a dvoma okrajmi. Spolu je 4 × 3 × 2 = 24 zástav.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "4*3*2"
+    },
+    {
+      "Id": "math-g7-s4-10",
+      "Grade": 7,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-4",
+      "Prompt": "Na výpravu vyberieš dve z piatich rôznych máp. Poradie výberu sa nerozlišuje. Koľko rôznych dvojíc môžeš vybrať?",
+      "Options": [
+        "10",
+        "20",
+        "25",
+        "5"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Pri rozlíšení poradia máš 5 × 4 = 20 možností. Každá dvojica sa tak počíta dvakrát. Vydelením dvoma dostaneš 10 dvojíc.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "5*4/2"
+    },
+    {
+      "Id": "math-g7-s4-11",
+      "Grade": 7,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-4",
+      "Prompt": "Dvojciferné číslo skladáš z číslic 0, 2, 4 a 6 bez opakovania. Koľko takých čísel existuje?",
+      "Options": [
+        "12",
+        "9",
+        "6",
+        "16"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Cifra desiatok má tri možnosti, lebo nesmie byť nula. Cifra jednotiek má po vybratí desiatok tiež tri možnosti. Spolu 3 × 3 = 9.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(4-1)*(4-1)"
+    },
+    {
+      "Id": "math-g7-s4-12",
+      "Grade": 7,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-4",
+      "Prompt": "V lese sú dve severné a tri južné trasy. Na konci každej severnej trasy si môžeš vybrať z dvoch rozhľadní a na konci každej južnej z troch. Koľko dvojíc trasa a cieľ môžeš naplánovať?",
+      "Options": [
+        "25",
+        "10",
+        "13",
+        "30"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Strom možností rozdelíme podľa smeru. Sever má 2 × 2 = 4 možnosti a juh 3 × 3 = 9. Rozdielne vetvy sčítame a dostaneme 13.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "2*2+3*3"
+    },
+    {
+      "Id": "math-g7-s5-09",
+      "Grade": 7,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-5",
+      "Prompt": "Na opravu mosta treba tri dosky dlhé 85 cm a dve dlhé 1,2 m. Koľko metrov dreva treba bez odpadu?",
+      "Options": [
+        "2,55",
+        "4,95",
+        "5,19",
+        "495"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Premeň 85 cm na 0,85 m. Kratšie dosky spolu merajú 3 × 0,85 = 2,55 m, dlhšie 2 × 1,2 = 2,4 m. Spolu je to 4,95 m.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "3*0.85+2*1.2"
+    },
+    {
+      "Id": "math-g7-s5-10",
+      "Grade": 7,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-5",
+      "Prompt": "Máš 20 €. Kúpiš päť energetických tyčiniek po 1,35 € a dva obväzy po 2,10 €. Koľko eur ti zostane?",
+      "Options": [
+        "10,95",
+        "11,15",
+        "9,05",
+        "6,95"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Za tyčinky zaplatíš 6,75 € a za obväzy 4,20 €. Spočítaj výdavky na 10,95 €. Z dvadsiatich eur zostane 9,05 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "20-(5*1.35+2*2.1)"
+    },
+    {
+      "Id": "math-g7-s5-11",
+      "Grade": 7,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-5",
+      "Prompt": "Každý z ôsmich členov výpravy potrebuje 750 ml vody. Koľko 1,5-litrových fliaš naplníš, aby si mal presne dosť vody?",
+      "Options": [
+        "6",
+        "8",
+        "12",
+        "4"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Premeň 750 ml na 0,75 l. Osem ľudí potrebuje 8 × 0,75 = 6 litrov. Vydelením 6 : 1,5 dostaneš 4 fľaše.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "8*0.75/1.5"
+    },
+    {
+      "Id": "math-g7-s5-12",
+      "Grade": 7,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-5",
+      "Prompt": "Na trase prejdeš 2,4 km za prvých 30 minút. Celá trasa meria 6 km. Koľko minút od štartu uplynie do cieľa, ak tempo zachováš a oddýchneš si 10 minút?",
+      "Options": [
+        "85",
+        "75",
+        "46",
+        "100"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Za minútu prejdeš 2,4 : 30 = 0,08 km. Na celých 6 km potrebuješ 6 : 0,08 = 75 minút chôdze. S prestávkou je to 85 minút.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "6/(2.4/30)+10"
+    },
+    {
+      "Id": "math-g8-s0-09",
+      "Grade": 8,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-0",
+      "Prompt": "Vypočítaj (−3/4 − (−1/2)) × 8.",
+      "Options": [
+        "−2",
+        "−10",
+        "2",
+        "−1/4"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Odčítanie záporného čísla je sčítanie jeho opačného čísla. V zátvorke vyjde −3/4 + 2/4 = −1/4. Po vynásobení ôsmimi dostaneme −2.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(-3/4-(-1/2))*8"
+    },
+    {
+      "Id": "math-g8-s0-10",
+      "Grade": 8,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-0",
+      "Prompt": "Vypočítaj −2,4 : 0,6 + 1,5.",
+      "Options": [
+        "5,5",
+        "−2,5",
+        "−5,5",
+        "−1,5"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Najprv vydelíme −2,4 : 0,6 = −4. K zápornému výsledku potom pripočítame 1,5 a dostaneme −2,5.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "-2.4/0.6+1.5"
+    },
+    {
+      "Id": "math-g8-s0-11",
+      "Grade": 8,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-0",
+      "Prompt": "Snímač má odchýlku −4,8 °C. Kalibrácia pripočíta k odchýlke 1,3 °C. Aká je absolútna hodnota novej odchýlky v °C?",
+      "Options": [
+        "−3,5",
+        "6,1",
+        "3,5",
+        "1,3"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Nová odchýlka je −4,8 + 1,3 = −3,5 °C. Absolútna hodnota je vzdialenosť čísla od nuly, teda 3,5 °C.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "-(-4.8+1.3)"
+    },
+    {
+      "Id": "math-g8-s0-12",
+      "Grade": 8,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-0",
+      "Prompt": "Cieľová teplota je 12,5 °C. Tri merania sú 10,5 °C, 13,5 °C a 15,5 °C. Aký je súčet ich absolútnych odchýlok od cieľa v °C?",
+      "Options": [
+        "2",
+        "3",
+        "12",
+        "6"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Odchýlky od cieľa sú −2, +1 a +3 °C. Ich absolútne hodnoty sú 2, 1 a 3 °C. Sčítame ich a dostaneme 6 °C.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(12.5-10.5)+(13.5-12.5)+(15.5-12.5)"
+    },
+    {
+      "Id": "math-g8-s1-09",
+      "Grade": 8,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-1",
+      "Prompt": "Výprava zvyčajne stojí 80 €. Cez víkend cena stúpne o 15 %. Koľko eur stojí cez víkend?",
+      "Options": [
+        "68",
+        "95",
+        "92",
+        "12"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Príplatok je 0,15 × 80 = 12 €. Pripočítame ho k pôvodným 80 € a dostaneme 92 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "80*1.15"
+    },
+    {
+      "Id": "math-g8-s1-10",
+      "Grade": 8,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-1",
+      "Prompt": "Členská karta po zľave 15 % stojí 102 €. Koľko eur stála pred zľavou?",
+      "Options": [
+        "117,3",
+        "86,7",
+        "153",
+        "120"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Zaplatených 102 € predstavuje 85 % pôvodnej ceny. Celý základ zistíme delením 102 : 0,85 = 120 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "102/0.85"
+    },
+    {
+      "Id": "math-g8-s1-11",
+      "Grade": 8,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-1",
+      "Prompt": "Graf priamej úmernosti prechádza bodom, v ktorom x = 4 a y = 10. Akú hodnotu má y pri x = 7?",
+      "Options": [
+        "17,5",
+        "13",
+        "22,5",
+        "2,5"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Pri priamej úmernosti je podiel y : x stály. Z prvého bodu dostaneme 10 : 4 = 2,5. Pri x = 7 teda y = 2,5 × 7 = 17,5.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "10/4*7"
+    },
+    {
+      "Id": "math-g8-s1-12",
+      "Grade": 8,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-1",
+      "Prompt": "Na grafe nepriamej úmernosti je bod s hodnotami x = 5 a y = 12. Akú hodnotu má y pri x = 8?",
+      "Options": [
+        "19,2",
+        "7,5",
+        "15",
+        "4,8"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Pri nepriamej úmernosti je stály súčin x × y. Z prvého bodu máme 5 × 12 = 60. Hodnota pri x = 8 je 60 : 8 = 7,5.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "5*12/8"
+    },
+    {
+      "Id": "math-g8-s2-09",
+      "Grade": 8,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-2",
+      "Prompt": "Vypočítaj hodnotu výrazu −3(2x − 1) + x + 5 pre x = −2.",
+      "Options": [
+        "18",
+        "22",
+        "−12",
+        "6"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Po dosadení je v zátvorke 2 × (−2) − 1 = −5. Súčin (−3) × (−5) je 15. Potom 15 − 2 + 5 = 18.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "-3*(2*(-2)-1)+(-2)+5"
+    },
+    {
+      "Id": "math-g8-s2-10",
+      "Grade": 8,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-2",
+      "Prompt": "Akú hodnotu má výraz 2a + 3(a − 2) − 4 pre a = 6?",
+      "Options": [
+        "24",
+        "20",
+        "26",
+        "30"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Roznásobením zátvorky vznikne 2a + 3a − 6 − 4 = 5a − 10. Po dosadení a = 6 vyjde 30 − 10 = 20.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "2*6+3*(6-2)-4"
+    },
+    {
+      "Id": "math-g8-s2-11",
+      "Grade": 8,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-2",
+      "Prompt": "Obdĺžniková tabuľa má obvod 42 cm. Jej dlhšia strana je o 3 cm dlhšia než kratšia. Aká dlhá je kratšia strana v centimetroch?",
+      "Options": [
+        "12",
+        "18",
+        "9",
+        "10,5"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Súčet dĺžok dvoch rôznych strán je 42 : 2 = 21 cm. Ak je kratšia strana x, platí x + (x + 3) = 21. Potom 2x = 18 a x = 9 cm.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(42/2-3)/2"
+    },
+    {
+      "Id": "math-g8-s2-12",
+      "Grade": 8,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-2",
+      "Prompt": "Obdĺžniková mapa má obvod 62 cm. Jej dĺžka je o 2 cm menšia než dvojnásobok šírky. Aký je obsah mapy v cm²?",
+      "Options": [
+        "242",
+        "264",
+        "320",
+        "220"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Polovica obvodu je 31 cm. Pre šírku x platí x + (2x − 2) = 31, teda 3x = 33 a x = 11 cm. Dĺžka je 20 cm. Obsah je 11 × 20 = 220 cm².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "((62/2+2)/3)*(2*((62/2+2)/3)-2)"
+    },
+    {
+      "Id": "math-g8-s3-09",
+      "Grade": 8,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-3",
+      "Prompt": "Rovnobežník má obsah 72 cm² a zvolenú stranu dlhú 9 cm. Aká je výška na túto stranu v centimetroch?",
+      "Options": [
+        "16",
+        "9",
+        "8",
+        "63"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Obsah rovnobežníka je súčin strany a výšky na túto stranu. Výšku zistíme ako 72 : 9 = 8 cm.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "72/9"
+    },
+    {
+      "Id": "math-g8-s3-10",
+      "Grade": 8,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-3",
+      "Prompt": "Kruhová plošina má priemer 14 m. Aký má obsah v m²? Použi π = 3,14.",
+      "Options": [
+        "43,96",
+        "307,72",
+        "615,44",
+        "153,86"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Polomer je polovica priemeru, teda 7 m. Obsah kruhu je π × r² = 3,14 × 7 × 7 = 153,86 m².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "3.14*(14/2)**2"
+    },
+    {
+      "Id": "math-g8-s3-11",
+      "Grade": 8,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-3",
+      "Prompt": "Kolmý hranol je vysoký 10 cm. Podstavou je pravouhlý trojuholník so stranami 3 cm, 4 cm a 5 cm. Aký je povrch hranola v cm²?",
+      "Options": [
+        "132",
+        "120",
+        "126",
+        "60"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Podstava má obsah 3 × 4 : 2 = 6 cm². Tri obdĺžniky plášťa majú spolu (3 + 4 + 5) × 10 = 120 cm². S dvoma podstavami je povrch 132 cm².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "2*(3*4/2)+(3+4+5)*10"
+    },
+    {
+      "Id": "math-g8-s3-12",
+      "Grade": 8,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-3",
+      "Prompt": "Vyrábaš kvádrovú škatuľku bez veka, dlhú 5 cm, širokú 4 cm a vysokú 3 cm. Koľko cm² kartónu potrebuješ na dno a štyri steny? Záložky zanedbaj.",
+      "Options": [
+        "54",
+        "74",
+        "60",
+        "94"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Dno má 5 × 4 = 20 cm². Dlhé steny majú spolu 2 × 5 × 3 = 30 cm² a krátke 2 × 4 × 3 = 24 cm². Spolu potrebuješ 74 cm².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "5*4+2*5*3+2*4*3"
+    },
+    {
+      "Id": "math-g8-s4-09",
+      "Grade": 8,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-4",
+      "Prompt": "Prieskumník získal v piatich kolách 6, 9, 12, 7 a 11 bodov. Aký je jeho aritmetický priemer?",
+      "Options": [
+        "9",
+        "8",
+        "9,5",
+        "11"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Najprv sčítame body: 6 + 9 + 12 + 7 + 11 = 45. Súčet vydelíme počtom kôl: 45 : 5 = 9 bodov.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(6+9+12+7+11)/5"
+    },
+    {
+      "Id": "math-g8-s4-10",
+      "Grade": 8,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-4",
+      "Prompt": "Roztočíš koleso rozdelené na desať rovnako veľkých polí. Tri sú zelené a dve modré. Aká je pravdepodobnosť, že ručička zastane na zelenom alebo modrom poli?",
+      "Options": [
+        "3/10",
+        "1/2",
+        "1/5",
+        "3/50"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Jedno pole je zelené alebo modré, preto priaznivé možnosti spočítame. Je ich 3 + 2 = 5 z desiatich, teda 5/10 = 1/2.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(3+2)/10"
+    },
+    {
+      "Id": "math-g8-s4-11",
+      "Grade": 8,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-4",
+      "Prompt": "Z vrecka so štyrmi zelenými a dvoma fialovými guľôčkami náhodne vytiahneš dve po sebe bez vrátenia. Aká je pravdepodobnosť, že prvá bude zelená a druhá fialová?",
+      "Options": [
+        "2/9",
+        "8/15",
+        "4/15",
+        "1/3"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Prvá guľôčka je zelená s pravdepodobnosťou 4/6. Potom zostane päť guľôčok, z nich dve fialové. Pre dané poradie preto násobíme 4/6 × 2/5 = 4/15.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "4/6*2/5"
+    },
+    {
+      "Id": "math-g8-s4-12",
+      "Grade": 8,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-4",
+      "Prompt": "Z vrecka s piatimi bielymi a troma čiernymi guľôčkami náhodne vytiahneš dve po sebe bez vrátenia. Aká je pravdepodobnosť, že budú mať rôzne farby?",
+      "Options": [
+        "15/56",
+        "15/32",
+        "13/28",
+        "15/28"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Rôzne farby vzniknú v poradí biela, čierna alebo čierna, biela. Pravdepodobnosti oboch poradí sčítame: 5/8 × 3/7 + 3/8 × 5/7 = 30/56 = 15/28.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "5/8*3/7+3/8*5/7"
+    },
+    {
+      "Id": "math-g8-s5-09",
+      "Grade": 8,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-5",
+      "Prompt": "Dodávka ide rovnomerne 48 km/h. Koľko kilometrov prejde za 35 minút?",
+      "Options": [
+        "16,8",
+        "35",
+        "28",
+        "80"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Čas 35 minút je 35/60 hodiny. Dráha je rýchlosť krát čas: 48 × 35/60 = 28 km.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "48*35/60"
+    },
+    {
+      "Id": "math-g8-s5-10",
+      "Grade": 8,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-5",
+      "Prompt": "Do nádrže sa zmestí 0,32 m³ vody. Koľko 40-litrových nádob možno naplniť z plnej nádrže bez preliatia?",
+      "Options": [
+        "4",
+        "0,8",
+        "80",
+        "8"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Jeden meter kubický je 1 000 litrov, teda 0,32 m³ = 320 l. Spolu naplníme 320 : 40 = 8 nádob.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "0.32*1000/40"
+    },
+    {
+      "Id": "math-g8-s5-11",
+      "Grade": 8,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-5",
+      "Prompt": "Na výkrese v mierke 1 : 50 je lavica dlhá 3,6 cm. Koľko metrov meria v skutočnosti?",
+      "Options": [
+        "1,8",
+        "0,18",
+        "18",
+        "180"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Skutočná dĺžka je 3,6 × 50 = 180 cm. Po prevode zo centimetrov na metre dostaneme 1,8 m.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "3.6*50/100"
+    },
+    {
+      "Id": "math-g8-s5-12",
+      "Grade": 8,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-5",
+      "Prompt": "Obdĺžniková terasa meria na výkrese 4 cm × 3 cm. Mierka je 1 : 100. Jedno balenie dlažby pokryje 2,4 m². Koľko balení treba kúpiť, ak zanedbáme odpad?",
+      "Options": [
+        "4",
+        "5",
+        "6",
+        "50"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Skutočné strany merajú 4 m a 3 m. Obsah terasy je 4 × 3 = 12 m². Na pokrytie celého obsahu potrebujeme 12 : 2,4 = 5 balení.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(4*100/100)*(3*100/100)/2.4"
+    },
+    {
+      "Id": "math-g9-s0-09",
+      "Grade": 9,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-0",
+      "Prompt": "Vypočítaj (3³ − √81) : 3.",
+      "Options": [
+        "8",
+        "6",
+        "18",
+        "9"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Najprv vypočítame 3³ = 27 a √81 = 9. Zátvorka dá 18. Potom 18 : 3 = 6.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(3**3-81**0.5)/3"
+    },
+    {
+      "Id": "math-g9-s0-10",
+      "Grade": 9,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-0",
+      "Prompt": "Urči hodnotu √(9/16) + (1/2)².",
+      "Options": [
+        "5/4",
+        "13/16",
+        "1",
+        "3/4"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Odmocnina z 9/16 je 3/4, pretože (3/4)² = 9/16. Druhá mocnina 1/2 je 1/4. Ich súčet je 1.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(9/16)**0.5+(1/2)**2"
+    },
+    {
+      "Id": "math-g9-s0-11",
+      "Grade": 9,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-0",
+      "Prompt": "Sonda zaznamenala 4,7 × 10⁻⁴ metra. Akú desatinnú hodnotu namerala v metroch?",
+      "Options": [
+        "0,0047",
+        "0,000047",
+        "47000",
+        "0,00047"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Exponent −4 znamená deliť číslom 10 000. Desatinná čiarka sa posunie o štyri miesta doľava, preto 4,7 : 10 000 = 0,00047 m.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "4.7*10**(-4)"
+    },
+    {
+      "Id": "math-g9-s0-12",
+      "Grade": 9,
+      "Subject": 0,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-0",
+      "Prompt": "Výprava spracuje za minútu 3,2 × 10⁴ záznamov. Za koľko minút spracuje 1,6 × 10⁶ záznamov pri stálom tempe?",
+      "Options": [
+        "50",
+        "5",
+        "500",
+        "20"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Počet záznamov vydelíme množstvom za minútu. Platí 1,6 : 3,2 = 0,5 a 10⁶ : 10⁴ = 10². Výsledok je 0,5 × 100 = 50 minút.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(1.6*10**6)/(3.2*10**4)"
+    },
+    {
+      "Id": "math-g9-s1-09",
+      "Grade": 9,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-1",
+      "Prompt": "Cena výstroja je 160 €. Najprv stúpne o 15 %, potom klesne o 25 % z novej ceny. Koľko eur stojí nakoniec?",
+      "Options": [
+        "144",
+        "136",
+        "184",
+        "138"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Po zvýšení je cena 160 × 1,15 = 184 €. Po zľave zostane 75 % z 184 €, čiže 184 × 0,75 = 138 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "160*1.15*0.75"
+    },
+    {
+      "Id": "math-g9-s1-10",
+      "Grade": 9,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-1",
+      "Prompt": "Menší plán má dĺžky 3/4 dĺžok podobného väčšieho plánu. Menší má obsah 45 cm². Aký obsah v cm² má väčší?",
+      "Options": [
+        "80",
+        "60",
+        "75",
+        "90"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Obsahy sa menia druhou mocninou pomeru dĺžok. Menší má 9/16 obsahu väčšieho, takže väčší má 45 : (9/16) = 80 cm².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "45/(3/4)**2"
+    },
+    {
+      "Id": "math-g9-s1-11",
+      "Grade": 9,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-1",
+      "Prompt": "Model kocky má hranu 6 cm. Všetky rozmery zväčšíš v pomere 3 : 2. Aký objem v cm³ bude mať väčšia kocka?",
+      "Options": [
+        "324",
+        "729",
+        "486",
+        "972"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Nová hrana je 6 × 3/2 = 9 cm. Objem kocky je tretia mocnina hrany. Teda 9³ = 729 cm³.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(6*3/2)**3"
+    },
+    {
+      "Id": "math-g9-s1-12",
+      "Grade": 9,
+      "Subject": 1,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-1",
+      "Prompt": "Model nádrže má mierku 1 : 20 a objem 150 cm³. Aký objem má skutočná nádrž v litroch?",
+      "Options": [
+        "3",
+        "60",
+        "1200",
+        "120"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Objem rastie s treťou mocninou mierky. Skutočný objem je 150 × 20³ = 1 200 000 cm³. Jeden liter má 1 000 cm³, preto ide o 1 200 l.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "150*20**3/1000"
+    },
+    {
+      "Id": "math-g9-s2-09",
+      "Grade": 9,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-2",
+      "Prompt": "Vyrieš rovnicu 4x − 9 = 2(x + 3) + 1.",
+      "Options": [
+        "5",
+        "8",
+        "7",
+        "16"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Pravá strana sa upraví na 2x + 7. Odčítame 2x a pripočítame 9. Z rovnosti 2x = 16 dostaneme x = 8.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(2*3+1+9)/(4-2)"
+    },
+    {
+      "Id": "math-g9-s2-10",
+      "Grade": 9,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-2",
+      "Prompt": "Druhý úsek je o 8 m dlhší než prvý. Tretí má dvojnásobok dĺžky prvého. Spolu merajú 68 m. Koľko metrov meria druhý úsek?",
+      "Options": [
+        "15",
+        "17",
+        "23",
+        "30"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Prvý úsek označ x. Súčet x + (x + 8) + 2x = 68 dá 4x = 60. Prvý meria 15 m, druhý teda 15 + 8 = 23 m.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(68-8)/4+8"
+    },
+    {
+      "Id": "math-g9-s2-11",
+      "Grade": 9,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-2",
+      "Prompt": "Aké je najmenšie celé číslo x, ktoré spĺňa nerovnicu 11 − 3x < 2?",
+      "Options": [
+        "3",
+        "2",
+        "5",
+        "4"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Odčítame 11 a dostaneme −3x < −9. Pri delení číslom −3 otočíme znamienko. Platí x > 3, takže najmenšie celé riešenie je 4.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(2-11)/(-3)+1"
+    },
+    {
+      "Id": "math-g9-s2-12",
+      "Grade": 9,
+      "Subject": 2,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-2",
+      "Prompt": "Vyrieš rovnicu (x + 4)/3 − (x − 2)/6 = 5.",
+      "Options": [
+        "20",
+        "10",
+        "18",
+        "22"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Vynásobíme obe strany šiestimi. Dostaneme 2(x + 4) − (x − 2) = 30, teda x + 10 = 30. Skúška po dosadení dá 8 − 3 = 5.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "6*5-2*4-2"
+    },
+    {
+      "Id": "math-g9-s3-09",
+      "Grade": 9,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-3",
+      "Prompt": "Rampu tvorí prepona pravouhlého trojuholníka s odvesnami 2,4 m a 3,2 m. Koľko metrov meria rampa?",
+      "Options": [
+        "5,6",
+        "1,52",
+        "16",
+        "4"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Podľa Pytagorovej vety je druhá mocnina dĺžky rampy 2,4² + 3,2² = 5,76 + 10,24 = 16. Dĺžka je √16 = 4 m.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(2.4**2+3.2**2)**0.5"
+    },
+    {
+      "Id": "math-g9-s3-10",
+      "Grade": 9,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-3",
+      "Prompt": "Pravouhlý trojuholník má preponu 17 cm a jednu odvesnu 8 cm. Aký obsah má v cm²?",
+      "Options": [
+        "60",
+        "68",
+        "120",
+        "72"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Druhá odvesna meria √(17² − 8²) = √225 = 15 cm. Obsah je polovica súčinu odvesien, teda 8 × 15 : 2 = 60 cm².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "8*(17**2-8**2)**0.5/2"
+    },
+    {
+      "Id": "math-g9-s3-11",
+      "Grade": 9,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-3",
+      "Prompt": "Valec a kužeľ majú rovnakú podstavu aj rovnakú výšku. Objem kužeľa je 24 dm³. Aký objem v dm³ majú obe telesá spolu?",
+      "Options": [
+        "72",
+        "96",
+        "48",
+        "80"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Kužeľ má tretinu objemu valca s rovnakou podstavou a výškou. Valec preto má 3 × 24 = 72 dm³ a obe telesá spolu 72 + 24 = 96 dm³.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "3*24+24"
+    },
+    {
+      "Id": "math-g9-s3-12",
+      "Grade": 9,
+      "Subject": 3,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-3",
+      "Prompt": "Plný valec má objem 540 cm³. Z valca vyberieš kužeľ s rovnakou podstavou, ale polovičnou výškou. Aký objem v cm³ zostane?",
+      "Options": [
+        "360",
+        "270",
+        "450",
+        "90"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Kužeľ s plnou výškou valca by mal tretinu objemu. Pri polovičnej výške má polovicu z tejto tretiny, teda 540 : 6 = 90 cm³. Zostane 540 − 90 = 450 cm³.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "540-540/3/2"
+    },
+    {
+      "Id": "math-g9-s4-09",
+      "Grade": 9,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-4",
+      "Prompt": "Časy šiestich pretekárov sú 31, 28, 35, 30, 37 a 29 sekúnd. Aký je medián v sekundách?",
+      "Options": [
+        "30",
+        "30,5",
+        "31",
+        "31,67"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Časy zoradíme od najmenšieho. Dostaneme 28, 29, 30, 31, 35, 37. Pri párnom počte spriemerujeme stredné hodnoty, (30 + 31) : 2 = 30,5 sekundy.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(30+31)/2"
+    },
+    {
+      "Id": "math-g9-s4-10",
+      "Grade": 9,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-4",
+      "Prompt": "Hodíš dvoma nezávislými spravodlivými šesťstennými kockami. Aká je pravdepodobnosť, že na oboch padnú rôzne hodnoty?",
+      "Options": [
+        "1/6",
+        "5/36",
+        "5/6",
+        "1/2"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Z 36 usporiadaných možností je šesť rovnakých dvojíc, od (1, 1) po (6, 6). Rôzne hodnoty má 30 možností, teda 30/36 = 5/6.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(6*6-6)/(6*6)"
+    },
+    {
+      "Id": "math-g9-s4-11",
+      "Grade": 9,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-4",
+      "Prompt": "Graf ceny jazdy je priamka. Pri nule kilometrov je cena 3 € a pri štyroch kilometroch 9 €. Koľko eur stojí sedem kilometrov?",
+      "Options": [
+        "10,5",
+        "15,75",
+        "12",
+        "13,5"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Za štyri kilometre sa cena zmenila o 9 − 3 = 6 €. Prírastok za kilometer je 6 : 4 = 1,50 €. Celková cena je 3 + 7 × 1,50 = 13,50 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "3+7*(9-3)/4"
+    },
+    {
+      "Id": "math-g9-s4-12",
+      "Grade": 9,
+      "Subject": 4,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-4",
+      "Prompt": "Ponuka A stojí 4 € plus 1,80 € za každý kilometer. Ponuka B stojí 9 € plus 0,80 € za kilometer. Pri akej dĺžke v kilometroch stoja rovnako?",
+      "Options": [
+        "5",
+        "4",
+        "9",
+        "6,25"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Vzdialenosť označ x a porovnaj 4 + 1,80x = 9 + 0,80x. Rozdiel nástupných cien je 5 € a rozdiel sadzieb je 1 €/km. Ceny sa rovnajú pri 5 km.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(9-4)/(1.8-0.8)"
+    },
+    {
+      "Id": "math-g9-s5-09",
+      "Grade": 9,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-5",
+      "Prompt": "Dvaja pomocníci naplnia nádobu každý samostatne za 4 alebo za 12 minút. Za koľko minút ju naplnia spolu pri stálom prietoku?",
+      "Options": [
+        "8",
+        "4",
+        "6",
+        "3"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Za minútu pritečie 1/4 a 1/12 nádrže, spolu 4/12 = 1/3 nádrže. Celá nádrž sa preto naplní za 3 minúty.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "1/(1/4+1/12)"
+    },
+    {
+      "Id": "math-g9-s5-10",
+      "Grade": 9,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "section-5",
+      "Prompt": "Odvoz na výpravu stojí 18 € plus 0,60 € za kilometer. Po zľave 10 % z celej ceny zaplatíš 27 €. Koľko kilometrov sa jazdilo?",
+      "Options": [
+        "20",
+        "15",
+        "45",
+        "50"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Zaplatených 27 € je 90 % pôvodnej ceny, preto pred zľavou odvoz stál 30 €. Na kilometre pripadá 30 − 18 = 12 €. Dvanásť eur pri sadzbe 0,60 €/km znamená 20 km.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(27/0.9-18)/0.6"
+    },
+    {
+      "Id": "math-g9-s5-11",
+      "Grade": 9,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "section-5",
+      "Prompt": "Na výpravu máš 54 €. Chceš si nechať rezervu 20 % z tejto sumy. Lístok stojí 12 €. Najviac koľko celých balíčkov po 4 € môžeš ešte kúpiť?",
+      "Options": [
+        "8",
+        "7",
+        "9",
+        "10"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Rezerva je 54 × 0,20 = 10,80 €. Po lístku zostáva na balíčky 54 − 10,80 − 12 = 31,20 €. Sedem stojí 28 € a osem už 32 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "(54*0.8-12)//4"
+    },
+    {
+      "Id": "math-g9-s5-12",
+      "Grade": 9,
+      "Subject": 5,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "section-5",
+      "Prompt": "Rozpočet je 125 €. Z neho si odložíš rezervu 12 %. Deväť lístkov dostaneš s 20 % skupinovou zľavou z ceny 12 € za lístok. Koľko eur zostane mimo rezervy?",
+      "Options": [
+        "38,6",
+        "2",
+        "23,6",
+        "14,6"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Prevádzkový rozpočet po rezerve je 125 × 0,88 = 110 €. Jeden zlacnený lístok stojí 12 × 0,80 = 9,60 €. Po zaplatení deviatich lístkov zostane 110 − 86,40 = 23,60 €.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
+      "MathProof": "125*(1-0.12)-9*12*(1-0.20)"
     }
   ],
   "Lessons": [

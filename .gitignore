@@ -6,3 +6,12 @@ unity/[Tt]emp/
 unity/[Ll]ogs/
 unity/[Uu]ser[Ss]ettings/
 /lumen-unity-web/
+/web/.openai/
+/web/public/unity/Build/
+/web/public/numerion-release.json
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+__pycache__/
+*.pyc

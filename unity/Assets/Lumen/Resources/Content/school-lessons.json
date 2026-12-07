@@ -1,0 +1,346 @@
+{
+  "SchemaVersion": 1,
+  "LessonCount": 34,
+  "Lessons": [
+    {
+      "Id": "lesson-chemistry-g7-01",
+      "Grade": 7,
+      "Subject": 6,
+      "Title": "Čo sa dá oddeliť zo zmesi?",
+      "Explanation": "V piesočnatej vode vieme rozlíšiť zrnká a vodu. Ide o rôznorodú zmes. Soľný roztok je rovnorodá zmes, lebo rozpustenú soľ od vody nevidíme oddelenú. Voda je v ňom rozpúšťadlo a soľ rozpustená látka. Keď sa pri danej teplote ďalšia soľ už nerozpúšťa, roztok je nasýtený.\n\nMetódu oddeľovania vyberáme podľa vlastností zložiek. Zrnká piesku môže zachytiť filter. Rozpustená soľ prejde filtrom spolu s vodou. Po odparení časti vody môže soľ začať kryštalizovať. Pri destilácii sa kvapalina odparí a para sa následne ochladí, aby sme získali kvapalný destilát.",
+      "WorkedExample": "Na stole je zmes vody, piesku a rozpustenej soli.\n1. Filter zachytí piesok. Cez filter pretečie slaná voda.\n2. Keď z roztoku ubudne časť vody odparovaním, môže sa začať tvoriť tuhá soľ.\nKontrola výsledku: na filtri je piesok, kryštáliky soli vznikajú z prefiltrovaného roztoku.",
+      "Takeaway": "Filter zachytáva nerozpustené častice. Pri rozpustenej látke uvažuj o odparovaní a kryštalizácii.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g7-02",
+      "Grade": 7,
+      "Subject": 6,
+      "Title": "Koľko soli je v roztoku?",
+      "Explanation": "Pri príprave roztoku sčítame hmotnosť rozpustenej látky a rozpúšťadla. Hmotnostný zlomok w hovorí, aký diel hmotnosti celého roztoku pripadá na sledovanú zložku. Vypočítame ho ako hmotnosť zložky delenú hmotnosťou roztoku. Pred delením musia byť obe hmotnosti v rovnakých jednotkách.\n\nZlomok 0,08 znamená 8 % hmotnosti. Úlohu môžeme riešiť aj odzadu. Keď poznáme zlomok a hmotnosť celého roztoku, hmotnosť rozpustenej látky získame násobením. Po pridaní čistej vody zostáva v nádobe rovnaké množstvo soli, no jej hmotnostný zlomok klesne.",
+      "WorkedExample": "Máme pripraviť 250 g roztoku s 8 % soli.\n1. Preveď percentá na zlomok: 8 % = 0,08.\n2. Soľ má hmotnosť 0,08 × 250 g = 20 g.\n3. Na vodu zostáva 250 g − 20 g = 230 g.\nKontrola: 20 g + 230 g = 250 g.",
+      "Takeaway": "V menovateli je hmotnosť celého roztoku vrátane rozpustenej látky.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g7-03",
+      "Grade": 7,
+      "Subject": 6,
+      "Title": "Čo sa deje pri chemickej reakcii?",
+      "Explanation": "Pri chemickej reakcii sa z východiskových látok, reaktantov, tvoria nové látky, produkty. Zmena skupenstva je fyzikálny dej. Pri topení ľadu aj pri jeho tuhnutí máme stále vodu. Keď železo koroduje, vznikajú nové látky a ide o chemický dej.\n\nV uzavretej nádobe, z ktorej nič neuniká a do ktorej nič nepridávame, sa celková hmotnosť počas reakcie nemení. Ak pri reakcii v otvorenej nádobe unikne plyn, váha ukáže pokles hmotnosti obsahu. Pri mnohých reakciách zvýšenie teploty zrýchli reakciu. Pri tuhých látkach môže pomôcť aj väčšia plocha, kde sa reaktanty dotýkajú.",
+      "WorkedExample": "Uzavretá nádoba s náplňou má pred reakciou 360 g. Pri reakcii vznikne plyn, ktorý ostane vo vnútri.\n1. Plyn je súčasťou obsahu nádoby a tiež má hmotnosť.\n2. Celá uzavretá nádoba s náplňou má po reakcii stále 360 g.",
+      "Takeaway": "Pri zmene hmotnosti sa najprv spýtaj, či si odvážil všetky reaktanty a produkty vrátane plynov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g8-01",
+      "Grade": 8,
+      "Subject": 6,
+      "Title": "Atómy, molekuly a ióny",
+      "Explanation": "Jadro atómu obsahuje kladne nabité protóny a neutróny bez elektrického náboja. Okolo jadra sa nachádzajú záporne nabité elektróny. Počet protónov určuje, ku ktorému chemickému prvku atóm patrí. V neutrálnom atóme je elektrónov rovnako veľa ako protónov.\n\nKeď atóm prijme alebo odovzdá elektrón, vznikne ión. Prijatý elektrón dá častici viac záporného náboja. Po odovzdaní elektrónu bude prevažovať kladný náboj protónov. Molekula vzniká spojením atómov. Molekula kyslíka O₂ obsahuje dva atómy toho istého prvku. Molekula vody H₂O obsahuje atómy dvoch prvkov.",
+      "WorkedExample": "Častica má 17 protónov a 18 elektrónov.\n1. Počet protónov 17 označuje chlór, Cl.\n2. Elektrónov je o jeden viac ako protónov.\n3. Výsledný náboj je −1. Značka iónu je Cl⁻.",
+      "Takeaway": "Prvok rozpoznáš podľa počtu protónov. Náboj určí rozdiel medzi počtom protónov a elektrónov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g8-02",
+      "Grade": 8,
+      "Subject": 6,
+      "Title": "Čo prezradí tabuľka a vzorec",
+      "Explanation": "V periodickej tabuľke rastie protónové číslo zľava doprava a pokračuje v ďalšom riadku. V rovnakom stĺpci, skupine, sú prvky, ktorých chemické vlastnosti sa často podobajú. Sodík Na a draslík K patria medzi alkalické kovy. Fluór F a chlór Cl sú halogény.\n\nDolný index vo vzorci molekuly určuje počet atómov prvku, za ktorým stojí. Ak index chýba, platí 1. V CO₂ je jeden atóm uhlíka a dva atómy kyslíka. Pri iónových látkach, napríklad NaCl, vzorec zapisuje najjednoduchší pomer iónov v kryštáli. Chemickú značku a jej veľké alebo malé písmená čítaj pozorne: Co je kobalt, CO je oxid uhoľnatý.",
+      "WorkedExample": "Porovnaj CO a CO₂.\n1. Obidva vzorce majú C a O, preto obsahujú uhlík aj kyslík.\n2. V CO pripadá na atóm uhlíka jeden atóm kyslíka. V CO₂ sú kyslíky dva.\n3. Odlišné zloženie znamená dve rôzne zlúčeniny.",
+      "Takeaway": "Dolný index mení zloženie jednej častice. Veľké a malé písmená menia, ako čítame chemické značky.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g8-03",
+      "Grade": 8,
+      "Subject": 6,
+      "Title": "Kyseliny, zásady a neutralizácia",
+      "Explanation": "Na školskej stupnici pH sú vodné roztoky s hodnotami pod 7 kyslé a s hodnotami nad 7 zásadité. Pri bežných podmienkach je pH približne 7 neutrálne. Nižšie pH znamená kyslejší roztok. Približné pH roztoku určíme pomocou univerzálneho indikátora a farebnej stupnice.\n\nPri reakcii kyseliny s hydroxidom môže vznikať soľ a voda. Tento typ reakcie nazývame neutralizácia. Koľko kyseliny a hydroxidu zreaguje, ukazuje reakčná rovnica. Keď jednej látky pridáme priveľa, prebytok ovplyvní pH výsledného roztoku.",
+      "WorkedExample": "V tabuľke sú pH troch neznámych vzoriek: A má pH 3, B pH 7 a C pH 11.\n1. Vzorka A je kyslá, lebo 3 < 7.\n2. Vzorka B je pri bežných podmienkach neutrálna.\n3. Vzorka C je zásaditá, lebo 11 > 7.",
+      "Takeaway": "Pri neutralizácii sleduj aj množstvá látok. Samotné zmiešanie kyseliny so zásadou nezaručí pH 7.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g9-01",
+      "Grade": 9,
+      "Subject": 6,
+      "Title": "Reťazce uhlíka a uhľovodíky",
+      "Explanation": "Uhlík v bežných organických zlúčeninách vytvára štyri väzby. Atómy uhlíka môžu byť spojené do reťazcov alebo kruhov. Medzi dvoma atómami uhlíka môže byť jednoduchá, dvojitá alebo trojitá väzba. Dvojitú väzbu pri počítaní väzieb jedného uhlíka započítame ako dve, trojitú ako tri.\n\nUhľovodíky majú iba uhlík a vodík. Alkány, napríklad metán a etán, majú medzi uhlíkmi len jednoduché väzby. Etén je alkén a obsahuje dvojitú väzbu. Etín patrí medzi alkíny s trojitou väzbou. Ropa a zemný plyn sú prírodné zmesi, z ktorých získavame rôzne uhľovodíky.",
+      "WorkedExample": "Doplň vodíky k dvom uhlíkom spojeným dvojitou väzbou C=C.\n1. Dvojitá väzba zaberie na každom uhlíku dve zo štyroch väzieb.\n2. Na každý uhlík zostanú dve väzby pre vodíky: CH₂=CH₂.\n3. Vzorec látky je C₂H₄ a názov etén.",
+      "Takeaway": "Pri rozlišovaní etánu, eténu a etínu sa pozri na väzbu medzi dvojicou uhlíkov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g9-02",
+      "Grade": 9,
+      "Subject": 6,
+      "Title": "Deriváty uhľovodíkov a plasty",
+      "Explanation": "Keď je v uhľovodíkovom reťazci atóm vodíka nahradený iným atómom alebo skupinou, vznikne derivát uhľovodíka. V etanole je skupina –OH. Pri zmene skupiny sa menia fyzikálne aj chemické vlastnosti látky. Etanol C₂H₅OH a etán C₂H₆ majú rovnaký počet atómov uhlíka, no etanol sa s vodou dobre mieša a etán je za bežných podmienok plyn s nízkou rozpustnosťou vo vode.\n\nPolymér je látka, ktorej veľké molekuly majú opakujúce sa stavebné jednotky. Polyetylén môže vznikať spájaním mnohých molekúl eténu. Pri reakcii sa z dvojitých väzieb stanú jednoduché a pôvodné molekuly sa spoja do dlhého reťazca. Z polyetylénu sa vyrábajú fólie, obaly aj nádoby.",
+      "WorkedExample": "Skús určiť, ako súvisia etén CH₂=CH₂ a polyetylén (–CH₂–CH₂–)ₙ.\n1. Pri eténe vidíš dvojitú väzbu medzi uhlíkmi.\n2. Vo výslednom reťazci vidíš jednotku –CH₂–CH₂– s jednoduchými väzbami do strán.\n3. Malé n znamená počet opakovaní tejto jednotky v reťazci.",
+      "Takeaway": "Pri derivátoch sleduj, akú skupinu pridáme do molekuly. Pri polyméroch hľadaj opakujúcu sa jednotku.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g9-03",
+      "Grade": 9,
+      "Subject": 6,
+      "Title": "Fotosyntéza a prírodné látky",
+      "Explanation": "Pri fotosyntéze rastliny, riasy a niektoré baktérie využívajú energiu svetla. Rastlina z vody a oxidu uhličitého vytvára sacharidy a uvoľňuje kyslík. V školskom súhrne je sacharidom v rovnici glukóza. Časť cukrov rastlina spotrebuje a časť môže uložiť ako škrob.\n\nSacharidy slúžia okrem iného ako zdroj energie alebo stavebný materiál. Tuky sú zásobou energie a súčasťou bunkových membrán. Bielkoviny majú veľa úloh. Napríklad niektoré bielkoviny, enzýmy, urýchľujú chemické reakcie v tele.",
+      "WorkedExample": "Priraď štítky k opisu fotosyntézy v liste.\n1. Z pôdy rastlina prijíma vodu a z okolitého vzduchu oxid uhličitý.\n2. Slnečné svetlo dodáva energiu na tvorbu cukrov.\n3. Zo vzniknutých látok ostávajú cukry v rastline a kyslík môže prejsť do okolia.",
+      "Takeaway": "Voda a oxid uhličitý vstupujú do fotosyntézy. Sacharidy a kyslík vznikajú.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-physics-g7-01",
+      "Grade": 7,
+      "Subject": 7,
+      "Title": "Teplota a zmeny skupenstva",
+      "Explanation": "Teplota vyjadruje, ako je teleso teplé alebo studené. Na bežnej stupnici ju zapisujeme v stupňoch Celzia (°C). Pri ohrievaní môžu látky meniť skupenstvo. Ľad sa pri topení mení na kvapalnú vodu, a pri opačnom deji voda tuhne.\n\nKvapalina sa vyparuje z povrchu pri rôznych teplotách. Pri vare sa para tvorí aj vo vnútri kvapaliny. Pri ochladení môže vodná para kondenzovať a vytvárať kvapky. Na rýchlosť vyparovania vplýva teplota, veľkosť odkrytého povrchu aj prúdenie vzduchu.",
+      "WorkedExample": "V simulácii ohrievaš čistý ľad od −5 °C. Teplota najskôr stúpa. Pri 0 °C zostáva istý čas približne rovnaká, aj keď kúrenie pokračuje a množstvo ľadu klesá. Po roztopení posledného kúska stúpa teplota kvapaliny. V grafe predstavuje vodorovný úsek topenie.",
+      "Takeaway": "Pri topení čistého ľadu pri bežnom tlaku zostáva teplota približne 0 °C, kým je prítomný ľad aj kvapalná voda.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=6"
+    },
+    {
+      "Id": "lesson-physics-g7-02",
+      "Grade": 7,
+      "Subject": 7,
+      "Title": "Teplo putuje medzi telesami",
+      "Explanation": "Keď sa dotýkajú telesá s rôznymi teplotami, teplo sa prenáša z teplejšieho na chladnejšie. V kove sa prenáša najmä vedením. Vo vode a vo vzduchu ho môže prenášať prúdenie. Slnko zohrieva povrch Zeme žiarením.\n\nNa zmenu teploty o ΔT potrebuje teleso teplo Q = m × c × ΔT. Hmotnosť označujeme m a mernú tepelnú kapacitu c. Pri vode je c približne 4,2 kJ/(kg·°C). Väčšia hmotnosť vody potrebuje na rovnaké ohriatie viac tepla. Pri miešaní bez strát teplo odovzdané teplejšou vodou prijme chladnejšia.",
+      "WorkedExample": "Jeden liter vody má hmotnosť asi 1 kg. Pri ohriatí z 18 °C na 25 °C stúpne teplota o 7 °C. Ak teplo unikajúce do okolia zanedbáme, samotná voda prijme približne 1 × 4,2 × 7 = 29,4 kJ.",
+      "Takeaway": "Teplota a prijaté teplo opisujú rôzne veličiny. Rovnaký nárast teploty veľkej nádoby vody si vyžiada viac energie ako nárast teploty šálky.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=7"
+    },
+    {
+      "Id": "lesson-physics-g8-01",
+      "Grade": 8,
+      "Subject": 7,
+      "Title": "Svetlo, tieň, odraz a lom",
+      "Explanation": "V rovnomernom priehľadnom prostredí sa svetlo šíri priamo. Nepriehľadná prekážka vytvorí tieň. Na hladkom zrkadle sa lúč odrazí tak, že uhol dopadu sa rovná uhlu odrazu. Oba uhly meriame od kolmice k povrchu v mieste dopadu.\n\nPri šikmom prechode medzi dvoma priehľadnými prostrediami sa svetlo môže lámať, teda meniť smer. Medzi rôznymi prostrediami sa mení jeho rýchlosť. Lom vysvetľuje zdanlivý posun predmetov pod hladinou a využívajú ho aj šošovky.",
+      "WorkedExample": "V simulácii dopadá lúč na zrkadlo pod uhlom 25° voči jeho ploche. Kolmica je otočená o 90° od plochy, preto uhol dopadu dosahuje 65°. Odrazený lúč s kolmicou zviera rovnako 65° na opačnej strane.",
+      "Takeaway": "Uhol dopadu a odrazu kresli od kolmice. Pri lome sleduj zmenu smeru na rozhraní dvoch prostredí.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=8"
+    },
+    {
+      "Id": "lesson-physics-g8-02",
+      "Grade": 8,
+      "Subject": 7,
+      "Title": "Sila, práca a výkon",
+      "Explanation": "Sila môže meniť pohyb alebo tvar telesa. Má veľkosť, smer a pôsobisko. Ak na debnu pôsobia dve sily po jednej priamke opačnými smermi, ich veľkosti odčítame. Výsledná sila má smer väčšej sily. Ak sú veľkosti rovnaké, výsledok je nulový.\n\nStála sila F v smere pohybu vykoná na dráhe s prácu W = F × s. Prácu meriame v jouloch (J). Priemerný výkon P = W ÷ t udáva, koľko práce sa vykonalo za jednotku času. Jeden watt (W) je jeden joule za sekundu.",
+      "WorkedExample": "Vozík pritiahneš stálou ťažnou silou 40 N v smere pohybu o 3 m za 5 s. Tvoja sila vykoná 40 × 3 = 120 J práce. Priemerný výkon bol 120 ÷ 5 = 24 W.",
+      "Takeaway": "Pri práci sleduj silu v smere pohybu a dráhu. Priemerný výkon rastie, ak vykonáš rovnakú prácu za kratší čas.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=9"
+    },
+    {
+      "Id": "lesson-physics-g9-01",
+      "Grade": 9,
+      "Subject": 7,
+      "Title": "Magnety, kompas a elektrický náboj",
+      "Explanation": "Magnet má severný a južný pól. Opačné póly sa priťahujú, rovnaké sa odpudzujú. Kompasová strelka je magnet a otáča sa podľa okolitého magnetického poľa. Blízky tyčový magnet môže jej smer zmeniť.\n\nPri trení dvoch vhodných materiálov sa môžu elektróny presunúť z jedného telesa na druhé. Teleso, ktoré získa elektróny, má záporný výsledný náboj. Nabitý predmet môže pritiahnuť aj neutrálny predmet, pretože v ňom ovplyvní rozloženie náboja.",
+      "WorkedExample": "V simulácii priblížiš nabitý balón k neutrálnemu papieriku. Náboj v papieri sa trochu preskupí. Na strane bližšie k balónu je priťahovanie silnejšie ako odpudzovanie na vzdialenejšej strane. Papierik sa pohne smerom k balónu, hoci má pred dotykom stále celkový náboj nula.",
+      "Takeaway": "Magnetický pól a znamienko elektrického náboja patria k rôznym javom. Na skúmanie magnetického poľa použi pozorovanie kompasu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=10"
+    },
+    {
+      "Id": "lesson-physics-g9-02",
+      "Grade": 9,
+      "Subject": 7,
+      "Title": "Elektrický obvod, meranie a Ohmov zákon",
+      "Explanation": "Elektrický obvod tvorí zdroj napätia a vodivá cesta. Prúd tečie pri uzatvorenej ceste cez spotrebič. Prúd I meriame ampérmetrom v sérii, napätie U voltmetrom paralelne k meranej súčiastke. Pri rezistore, ktorého odpor R je stály, platí I = U ÷ R.\n\nV sérii tečie prvkami rovnaký prúd, pretože tvoria jednu cestu. Paralelné vetvy sú pripojené medzi dve rovnaké miesta, preto majú rovnaké napätie a ich prúdy sa pri zdroji sčítajú. Prerušením jednej paralelnej vetvy zostávajú ostatné vetvy pripojené.",
+      "WorkedExample": "V simulácii napája zdroj 6 V dva rezistory 30 Ω zapojené paralelne. Každým tečie 6 ÷ 30 = 0,2 A a celkový prúd zdroja je 0,4 A. Po rozpojení jednej vetvy tečie zostávajúcou 0,2 A a celkový prúd klesne na 0,2 A.",
+      "Takeaway": "Ampérmeter patrí do prúdovej cesty. Voltmeter pripoj medzi body, medzi ktorými meriaš napätie.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=11"
+    },
+    {
+      "Id": "lesson-biology-g7-01",
+      "Grade": 7,
+      "Subject": 8,
+      "Title": "Kyslík na ceste k svalom",
+      "Explanation": "Pri nádychu sa hrudník zväčšuje a vzduch prúdi dýchacími cestami do pľúc. Na koncoch ich vetiev sú drobné pľúcne mechúriky. Zo vzduchu v mechúrikoch prechádza kyslík do vlásočníc a oxid uhličitý prechádza z krvi opačným smerom.\n\nČervené krvinky pomocou hemoglobínu prenášajú kyslík. Srdce poháňa krv cez malý obeh medzi srdcom a pľúcami a cez veľký obeh medzi srdcom a telom. Bunky svalov využijú kyslík pri získavaní energie zo živín. Pri veľkej námahe sa zvyčajne zrýchľuje dýchanie aj tep.",
+      "WorkedExample": "Počas pozorovania v triede mal žiak pred krátkym behom 15 úderov srdca za 15 sekúnd. Po behu narátal 30. Počet za minútu odhadne vynásobením číslom 4, teda 60 a 120 úderov. Zaznamenal dvojnásobnú frekvenciu tepu. Bez ďalšieho merania nevie, aký objem krvi sa presunul pri jednom údere.",
+      "Takeaway": "Kyslík prejde do krvi v pľúcach a ku konkrétnemu svalu sa dostane obehom krvi.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g7-02",
+      "Grade": 7,
+      "Subject": 8,
+      "Title": "Čo sa stane so sústom",
+      "Explanation": "Zuby v ústach rozdrvia sústo. Sliny ho zvlhčia a enzým v slinách začne štiepiť škrob. Pažerák posúva sústo do žalúdka, kde sa mieša so žalúdočnou šťavou a začína sa trávenie bielkovín.\n\nV tenkom čreve sa dokončuje rozklad a jednoduchšie látky prechádzajú cez stenu čreva. Klky zväčšujú plochu na vstrebávanie. Živiny odtiaľ putujú krvou alebo miazgou. V hrubom čreve sa vstrebáva zostávajúca voda a formujú sa nestrávené zvyšky.",
+      "WorkedExample": "Zoraď tri zmeny kúsku chleba. Zuby ho najprv rozsekajú na menšie časti. Enzýmy drobia molekuly škrobu na menšie cukry. Glukóza sa potom vstrebáva cez stenu tenkého čreva do krvi. Sústo najprv zmenilo veľkosť, potom zloženie a napokon sa jeho živina presunula na iné miesto.",
+      "Takeaway": "Mechanické spracovanie mení veľkosť kúskov. Trávenie štiepi látky a vstrebávanie ich presúva cez stenu čreva.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g8-01",
+      "Grade": 8,
+      "Subject": 8,
+      "Title": "List cez deň a v noci",
+      "Explanation": "V zelených častiach rastliny zachytáva chlorofyl v chloroplastoch energiu svetla. Rastlina využije vodu a oxid uhličitý na tvorbu cukrov. Pri fotosyntéze sa uvoľňuje kyslík. Cukor môže rastlina využiť pri raste alebo premeniť na zásobné látky.\n\nBunky rastlín aj živočíchov získavajú využiteľnú energiu bunkovým dýchaním. Pri dýchaní s kyslíkom sa štiepi napríklad glukóza a vzniká oxid uhličitý a voda. Fotosyntéza závisí od svetla, kým bunkové dýchanie pokračuje cez deň aj v noci.",
+      "WorkedExample": "V dvoch rovnakých nádobách je rovnaká vodná rastlina. V silnejšom svetle pozoruješ 18 bubliniek za minútu a v slabom 6. Ak zostala rovnaká teplota a ďalšie podmienky, výsledok podporuje súvis medzi osvetlením a množstvom uvoľneného plynu. Počet bubliniek ber iba ako odhad, pretože môžu mať rôznu veľkosť.",
+      "Takeaway": "Pri porovnávaní svetla zmeň len osvetlenie. Rastlina bunkovo dýcha aj v tme.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g8-02",
+      "Grade": 8,
+      "Subject": 8,
+      "Title": "Prečo hrach dedí farbu kvetov",
+      "Explanation": "Gén je úsek DNA spojený s určitou funkciou alebo vlastnosťou. Rôzne verzie toho istého génu označujeme slovom alely. V jednoduchom modeli môže dominantná alela A určovať fialový kvet v kombináciách AA aj Aa, kým kombinácia aa má biely kvet.\n\nKeď vzniká pohlavná bunka, dostane z dvojice len jednu alelu. Pri oplodnení sa alely od dvoch rodičov stretnú. Tento model je vhodný na jednoduché príklady dedenia. V prírode môže jednu vlastnosť ovplyvniť viac génov aj prostredie.",
+      "WorkedExample": "Skríž dva fiktívne jedince hrachu Aa. Od každého rodiča môže potomok dostať A alebo a. Štyri rovnako pravdepodobné spojenia sú AA, Aa, aA a aa. Tri povedú k fialovým kvetom a jedno k bielym. Pravdepodobnosť bielych kvetov pre jedného potomka je 25 %.",
+      "Takeaway": "Schéma kríženia určuje pravdepodobnosť pre každého potomka. Presné počty pri malej skupine sa môžu líšiť.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g9-01",
+      "Grade": 9,
+      "Subject": 8,
+      "Title": "Čítanie hornín",
+      "Explanation": "Minerály majú typické vlastnosti, napríklad tvrdosť, farbu alebo lesk. Hornina je prirodzená zmes zložiek, často viacerých minerálov. V žule možno vidieť napríklad kremeň, živce a sľudy. Pri určovaní vzorky porovnávaj viac vlastností súčasne, pretože podobnú farbu môže mať viac minerálov.\n\nHorniny triedime aj podľa vzniku. Vyvreté vznikajú tuhnutím magmy alebo lávy. Usadené môžu vzniknúť spevnením usadenín. Premenené sa menia pôsobením teploty a tlaku, keď hornina ostáva v pevnom stave. Cez geologický čas sa materiál z jednej skupiny môže stať súčasťou inej.",
+      "WorkedExample": "Pri triedení vzoriek nájdeš v jednej viditeľné zrná viacerých minerálov. Najprv ju zapíšeš ako horninu. Ak majú zrná známu farbu, lesk a tvrdosť kremeňa, ich prítomnosť je indícia. Názov celej horniny overíš podľa ostatných zŕn a podľa ich usporiadania.",
+      "Takeaway": "Pri skúške tvrdosti rozhoduje, ktorá vzorka dokáže do druhej urobiť ryhu. Vzorku pomenuj podľa viacerých znakov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g9-02",
+      "Grade": 9,
+      "Subject": 8,
+      "Title": "Z pukliny v skale až na dno potoka",
+      "Explanation": "Voda môže preniknúť do puklín v skale. Keď zamrzne, zväčší objem a zatlačí na steny pukliny. Opakované mrznutie môže skalu rozrušiť. Ide o mechanické zvetrávanie. Chemické zvetrávanie mení zloženie minerálov alebo ich rozpúšťa, napríklad keď slabo kyslá voda reaguje s vápencom.\n\nPrúd vody môže úlomky odniesť. Keď prúd spomalí, časť materiálu sa usadí na dne. Pri podobných podmienkach sa väčšie častice často uložia skôr než jemnejšie. Pozorovaním veľkosti a tvarov úlomkov skúmame, ako sa v krajine rozrušujú, prenášajú a ukladajú.",
+      "WorkedExample": "Po daždi pozoruješ pri výstupe potoka na rovinu nános štrku. Nižšie na pokojnom okraji vody je vrstva jemného bahna. Potok pri strate rýchlosti uložil časť hrubého materiálu skôr a jemné častice niesol dlhšie. Na overenie by si porovnal vzorky na viacerých miestach.",
+      "Takeaway": "Zvetrávanie rozrušuje horninu na mieste. Erózia materiál odoberá, prúd ho prenáša a pri usadzovaní sa ukladá.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-geography-g7-01",
+      "Subject": 9,
+      "Grade": 7,
+      "Title": "Atlantik, podnebie a povodia Európy",
+      "Explanation": "Podnebie opisuje typický priebeh počasia za dlhé obdobie. Oceán pomaly mení teplotu a vzduch od Atlantiku prináša na západ Európy vlhkosť. Pri pobreží bývajú zimy miernejšie a letá chladnejšie ako vo vnútrozemí na rovnakej zemepisnej šírke. Ďalej od mora sa zväčša zväčšuje rozdiel medzi zimnou a letnou teplotou. Výsledok mení aj nadmorská výška či poloha voči pohoriu.\n\nPovodie je územie, z ktorého voda odteká do určitej rieky. Rozvodie je hranica medzi povodiami. V horskej oblasti často vedie po hrebeni. Voda zo strany orientovanej k Rýnu môže odtiecť do Severného mora, zatiaľ čo prítoky Dunaja ju odvedú do Čierneho mora.",
+      "WorkedExample": "Dve fiktívne meteorologické stanice ležia na rovnakej šírke a v rovnakej výške. Stanica A má v januári 6 °C a v júli 17 °C. Rozdiel je 17 − 6 = 11 °C. Stanica B má v januári −5 °C a v júli 23 °C. Rozdiel je 23 − (−5) = 28 °C. Menší výkyv a miernejšia zima pri A ukazujú na silnejší vplyv oceánu.",
+      "Takeaway": "Porovnaj priemery zimných a letných mesiacov. Na mape povodí sleduj rieku cez jej prítoky až k miestu, kde ústi.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g7-02",
+      "Subject": 9,
+      "Grade": 7,
+      "Title": "Čo z mapy Európy prezradí reliéf",
+      "Explanation": "Fyzická mapa ukazuje tvar zemského povrchu, vodstvo a výšku krajiny. Výškové farby vysvetľuje legenda každej mapy. Nízky pás od pobrežia do vnútrozemia môže napovedať, kde sa ľahšie postaví dopravný koridor. V Alpách sa cesty často držia dolín a cez horský hrebeň prechádzajú priesmykom alebo tunelom.\n\nTematická mapa ukazuje konkrétny jav, napríklad hustotu osídlenia alebo využitie krajiny. Polož fyzickú a tematickú mapu vedľa seba. Všímaj si, kde veľké sídla ležia pri rieke, v nížine alebo pri pobreží. Z mapového vzoru si vytvor domnienku a over ju aj ďalšou informáciou, napríklad polohou historických obchodných ciest.",
+      "WorkedExample": "Na mape s mierkou 1 : 2 500 000 je vzdialenosť dvoch prístavov vzdušnou čiarou 3 cm. Jeden centimeter predstavuje 2 500 000 cm, teda 25 km. Tri centimetre predstavujú 75 km. Loď, ktorá obchádza mys, môže prejsť dlhšiu trasu.",
+      "Takeaway": "Najprv pozri legendu a mierku. Pri výbere cesty porovnaj dĺžku s terénom, ktorý musíš prekonať.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g8-01",
+      "Subject": 9,
+      "Grade": 8,
+      "Title": "Slovensko od nížin po karpatské rozvodie",
+      "Explanation": "Veľkú časť Slovenska tvoria Karpaty. V nich nájdeš vysoké pohoria, doliny aj kotliny. Podunajská nížina leží na juhozápade a Východoslovenská nížina na juhovýchode. V kotlinách a nížinách sú rozsiahlejšie rovné plochy, na ktorých sa ľahšie budujú sídla a dopravné trasy. V horách sa trasy často držia dolín.\n\nVäčšina vody zo Slovenska odteká cez Dunaj do Čierneho mora. Váh aj Hron patria do tohto úmoria. Rieka Poprad tečie opačným smerom cez Dunajec a Vislu do Baltského mora. Keď chceš určiť úmorie potoka alebo rieky, sleduj celý reťazec prítokov po jeho ústie do mora.",
+      "WorkedExample": "Pri plánovaní dvoch expedícií sleduj riekami kvapky vody. Prvú spusti v Hornom Považí do Váhu. Váh sa vlieva do Dunaja a ten do Čierneho mora. Druhú spusti do rieky Poprad. Poprad sa spojí s Dunajcom, Dunajec s Vislou a Visla ústi do Baltského mora.",
+      "Takeaway": "Na mape hľadaj skutočné spojenie riek. Dve geograficky blízke rieky môžu odvádzať vodu do rôznych morí.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g8-02",
+      "Subject": 9,
+      "Grade": 8,
+      "Title": "Ako porovnávať slovenské sídla a regióny",
+      "Explanation": "Počet obyvateľov a hustota zaľudnenia odpovedajú na rôzne otázky. Počet udáva, koľko ľudí v území žije. Hustota vyjadruje priemerný počet ľudí na kilometer štvorcový. Rovnaký počet obyvateľov môže znamenať husto osídlenú kotlinu alebo oveľa rozsiahlejší región s dedinami ďaleko od seba.\n\nPre porovnanie slovenských regiónov si vyber vhodné vrstvy. Mapa cestnej a železničnej siete pomáha vysvetliť dostupnosť sídla. Mapa chránených území ukazuje, kde treba trasu prispôsobiť ochrane prírody. Bratislava a Košice sú veľké mestské centrá s významnými dopravnými a vzdelávacími funkciami. Menšie sídlo však môže plniť dôležitú úlohu pre svoje okolie, napríklad ako miesto, kde sa stretávajú regionálne autobusové linky.",
+      "WorkedExample": "Fiktívny okres A má 60 000 obyvateľov a 500 km², okres B má 42 000 obyvateľov a 300 km². Výpočet dá 120 obyvateľov/km² v A a 140 obyvateľov/km² v B. B má menej obyvateľov, ale vyššiu priemernú hustotu.",
+      "Takeaway": "Pri porovnávaní regiónov uvádzaj, či sa pozeráš na počet, hustotu alebo dostupnosť. Tieto údaje môžeš dať vedľa seba na tematickej mape.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g9-01",
+      "Subject": 9,
+      "Grade": 9,
+      "Title": "Austrália a vznik ostrovov Oceánie",
+      "Explanation": "Veľká časť Austrálie leží v subtropickom pásme, kde zostupujúci vzduch sťažuje vznik zrážok. Vzdialenosť od zdrojov vlhkosti a reliéf ovplyvňujú, koľko vody sa dostane do vnútrozemia. Veľké predelové vrchy ovplyvňujú rozloženie zrážok na východe. Mnoho austrálskych miest sa rozrástlo pri pobreží, kde boli priaznivejšie podmienky pre osídlenie a obchod po mori.\n\nOstrovy Oceánie majú rôzny pôvod. Pevninské ostrovy tvoria časti kontinentálnej kôry. Sopečný ostrov môže vzniknúť, keď opakované výlevy lávy vybudujú vrch až nad hladinu oceána. Pri koralových ostrovoch sa hromadí materiál vytváraný útesovými organizmami. Atol často tvorí nízky prstenec útesov alebo ostrovčekov okolo lagúny.",
+      "WorkedExample": "Na mape ostrov A siaha nad hladinu vysoko a jeho svahy tvoria stuhnuté lávové prúdy. To ukazuje na sopečný pôvod. Ostrov B má tvar nízkeho prstenca okolo lagúny a tvoria ho útesy a koralový piesok. Tieto znaky zodpovedajú atolu.",
+      "Takeaway": "Pri ostrovoch spoj tvar, výšku a horniny. Pri podnebí Austrálie si všímaj zemepisnú šírku, vzdialenosť od mora aj horské prekážky.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g9-02",
+      "Subject": 9,
+      "Grade": 9,
+      "Title": "Amerika medzi Andami a Atlantikom",
+      "Explanation": "Na západe Južnej Ameriky sa oceánska platňa Nazca podsúva pod Juhoamerickú platňu. Podsúvanie súvisí so zdvihom Ánd, zemetraseniami a sopečnou činnosťou. Na mape sleduj, ako sa pásmo Ánd vinie pozdĺž tichomorského pobrežia.\n\nNa východ od Ánd zaberá veľkú plochu povodie Amazonky. Tropický dažďový les podporujú vysoké teploty a množstvo zrážok. Rieka Amazonka odvádza vodu z veľkého územia do Atlantického oceána. Plochu povodia čítaj ako celý odvodňovaný priestor a všimni si aj malé prítoky ďaleko od hlavného koryta.",
+      "WorkedExample": "Expedícia odletí z roviny pri Amazonke na západ. Vrstevnice sa k sebe začnú približovať, čo ukazuje strmší svah. Posádka stúpa do Ánd. Keď porovná mapu reliéfu s mapou pohybu platní, na západnom okraji kontinentu uvidí súvislosť horského pásma s rozhraním platní.",
+      "Takeaway": "Pri skúmaní zemetrasení sa pozri na hranice platní. Pri skúmaní rieky sleduj prítoky a miesto, kde odovzdá vodu oceánu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g9-03",
+      "Subject": 9,
+      "Grade": 9,
+      "Title": "Polárny deň a krajina okolo pólov",
+      "Explanation": "Antarktída je kontinent sústredený okolo južného pólu. Väčšinu jeho povrchu pokrýva pevninský ľad. V strede Arktídy je Severný ľadový oceán, kde sa rozloha morského ľadu mení s ročným obdobím. Oceán na okraji obklopujú časti pevniny a ostrovy vrátane Grónska.\n\nZemská os je naklonená. Keď je v lete severná pologuľa priklonená k Slnku, pri severnom póle Slnko denne nezapadá. V tom istom období je pri južnom póle polárna noc. O pol roka sa situácia obráti. Pri polárnom kruhu je obdobie nepretržitého svetla či tmy kratšie ako priamo na póle.",
+      "WorkedExample": "Výskumná stanica blízko severného pólu má v júni nepretržité denné svetlo. Ak chceš rovnaké podmienky na stanici pri južnom póle, plánuj expedíciu na obdobie okolo decembra. Vtedy je k Slnku viac priklonená južná pologuľa.",
+      "Takeaway": "Polárny deň a noc vysvetľuje sklon zemskej osi pri obehu okolo Slnka. Morský a pevninský ľad rozlíšiš podľa toho, na čom ležia.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-history-g7-01",
+      "Grade": 7,
+      "Subject": 10,
+      "Title": "Veľká Morava a jazyk misie",
+      "Explanation": "Veľká Morava bola ranostredovekým politickým útvarom. Knieža Rastislav požiadal Byzanciu o misiu a roku 863 prišli Konštantín, známy aj ako Cyril, a Metod. Kresťanstvo sa v oblasti šírilo už pred ich príchodom.\n\nKonštantín pripravil hlaholiku, súbor písmen pre slovanský jazyk. Misia prekladala texty do staroslovienčiny, aby im miestni ľudia lepšie rozumeli. Tak vznikali aj nové písomné texty.",
+      "WorkedExample": "Dostaneš kartičku s nápisom „hlaholika“ a druhú so slovom „staroslovienčina“. K prvej pridáš znak pierka, lebo ide o sústavu písmen. K druhej pridáš znak reči, lebo ide o jazyk písaného aj čítaného textu.",
+      "Takeaway": "Písmo a jazyk sú odlišné veci. Hlaholika označuje písmo, staroslovienčina jazyk.",
+      "SourceUrl": "https://www.snm.sk/muzea-snm/historicke-muzeum/historicke-muzeum/navstivte/aktualne-vystavy?clanok=sv-cyril-a-metod-patroni-europy-najstarsie-doklady-krestanstva-na-slovensku"
+    },
+    {
+      "Id": "lesson-history-g7-02",
+      "Grade": 7,
+      "Subject": 10,
+      "Title": "Kníhtlač: jedna sadzba, veľa kníh",
+      "Explanation": "Pri ručnom prepisovaní musel pisár zapísať text každého nového výtlačku znova. V Európe v 15. storočí Johannes Gutenberg zdokonalil tlač s pohyblivými kovovými literami. Tlačiar rozložil kovové písmená do riadkov, z pripraveného textu vyrobil odtlačky a písmená potom využil na ďalšiu stranu.\n\nViaceré rovnaké výtlačky uľahčovali šírenie kníh, správ a nápadov. To, že sa rovnaký text dostal k viacerým čitateľom, ešte nehovorí, či mu rozumeli alebo či bol spoľahlivý.",
+      "WorkedExample": "Dve školy chcú 40 kópií strany s kalendárom. Pisár by ju ručne zapísal 40-krát. Tlačiar potrebuje písmená usporiadať raz a potom stranu 40-krát odtlačiť. Keď školám pošle výtlačky, deti môžu pracovať s rovnakým znením.",
+      "Takeaway": "Tlač pomáha rozmnožiť text. Jeho pravdivosť sa overuje porovnaním prameňov.",
+      "SourceUrl": "https://www.loc.gov/loc/lcib/0503/heavenly.html"
+    },
+    {
+      "Id": "lesson-history-g8-01",
+      "Grade": 8,
+      "Subject": 10,
+      "Title": "Od remeselnej dielne k továrni",
+      "Explanation": "V remeselnej dielni môže výrobok vzniknúť takmer celý pod rukami jedného skúseného remeselníka. Manufaktúra rozdelí prácu medzi skupinu pracovníkov a každý sa sústredí na určitý krok, prevažne ručne.\n\nV továrni má veľkú časť práce na starosti stroj. V 18. storočí používali niektoré priarne stroje poháňané vodným kolesom. Stroj zmenil rýchlosť výroby aj rytmus práce. Kto obsluhoval stroj, musel sa prispôsobiť chodu prevádzky.",
+      "WorkedExample": "Tri pradiarske dielne pracujú odlišne. V A každý človek samostatne pripraví vlákno aj priadzu. V B jeden pracovník ručne pripravuje vlákna a druhý ich spriada. V C priebeh spriadania určuje stroj poháňaný kolesom. A je remeselná dielňa, B pripomína manufaktúru a C strojovú výrobu v továrni.",
+      "Takeaway": "Pri porovnávaní výroby sleduj, kto robí jednotlivé kroky a čo ich poháňa.",
+      "SourceUrl": "https://blog.scienceandindustrymuseum.org.uk/preserving-history-thanks/"
+    },
+    {
+      "Id": "lesson-history-g8-02",
+      "Grade": 8,
+      "Subject": 10,
+      "Title": "Spisovná slovenčina a národné hnutie",
+      "Explanation": "V 19. storočí slovenské národné hnutie podporovalo tvorbu v slovenčine a usilovalo sa o uznanie práv Slovákov v Uhorsku. V roku 1843 sa v Hlbokom Ľudovít Štúr, Jozef Miloslav Hurban a Michal Miloslav Hodža dohodli na podobe spisovnej slovenčiny. Spoločné pravidlá umožňovali autorom z odlišných krajov publikovať pre to isté publikum.\n\nPolitické a kultúrne požiadavky formulovalo aj Memorandum národa slovenského z roku 1861. Štúrovská kodifikácia a memorandum predstavujú dve odlišné činnosti národného hnutia.",
+      "WorkedExample": "V archíve nájdeš jazykovú príručku a memorandum. Príručku použiješ pri otázke „Ako mali redaktori písať?“ Memorandum použiješ pri otázke „Čo slovenskí predstavitelia verejne žiadali?“ Pri oboch si overíš autora a rok.",
+      "Takeaway": "Kodifikácia znamená dohodu o pravidlách spisovného jazyka. Memorandum formuluje verejné požiadavky.",
+      "SourceUrl": "https://matica.sk/memorandum-naroda-slovenskeho-6-a-7-jun-1861/"
+    },
+    {
+      "Id": "lesson-history-g9-01",
+      "Grade": 9,
+      "Subject": 10,
+      "Title": "Ako v roku 1918 vzniklo Československo",
+      "Explanation": "Koncom prvej svetovej vojny sa monarchia Rakúsko-Uhorsko rozpadávala. Na vznik nového štátu vplývala vojna, zmeny v monarchii a činnosť domáceho aj zahraničného československého odboja.\n\nV Prahe oznámili vznik československého štátu 28. októbra 1918. Slovenskí predstavitelia sa v Martine 30. októbra prihlásili k spoločnému štátu prijatím deklarácie. Dve rôzne miesta a dátumy patria k jednému procesu.",
+      "WorkedExample": "Na časovú os zakreslíš 28. október (Praha) a 30. október (Martin). Pod Prahu napíšeš „vyhlásenie štátu“ a pod Martin „stanovisko slovenských predstaviteľov“. Tak vysvetlíš súvislosť bez toho, aby si z oboch udalostí urobil jedno stretnutie.",
+      "Takeaway": "Rozlišuj dlhšiu politickú zmenu a jednotlivé udalosti, ktoré ju pomohli uskutočniť.",
+      "SourceUrl": "https://www.vhu.sk/zrod-ceskoslovenskej-republiky-v-roku-1918-103-vyrocie/"
+    },
+    {
+      "Id": "lesson-history-g9-02",
+      "Grade": 9,
+      "Subject": 10,
+      "Title": "November 1989 a návrat slobodných volieb",
+      "Explanation": "Študenti v Bratislave demonštrovali 16. novembra 1989. O deň neskôr polícia násilne zasiahla proti demonštrácii v Prahe. Nasledovali verejné protesty a vyjednávanie. Koncom novembra parlament vypustil z ústavy vedúcu úlohu komunistickej strany.\n\nV júni 1990 prebehli slobodné voľby, v ktorých súťažili viaceré politické subjekty. Protesty a voľby ukazujú dve odlišné veci: ako ľudia žiadali zmenu a ako potom rozhodovali o svojich zástupcoch.",
+      "WorkedExample": "V archíve máš fotografiu pochodu a tabuľku volebných výsledkov. Prvá ukáže miesto demonštrácie a pri doplnení o ďalší zdroj jej priebeh. Tabuľka ukáže, kto vo voľbách kandidoval a koľko hlasov získal. Každý prameň odpovedá na inú otázku.",
+      "Takeaway": "Pri zmene režimu sleduj občiansky protest aj následné zmeny pravidiel a inštitúcií.",
+      "SourceUrl": "https://www.upn.gov.sk/sk/16-17-november-1989---demonstracia-studentov-v-bratislave/"
+    }
+  ]
+}

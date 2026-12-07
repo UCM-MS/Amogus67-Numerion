@@ -44,6 +44,7 @@ namespace Lumen.Core
     {
         public const int EggCost = 200;
         public const int TrainingCost = 75;
+        private const int LastHatcheryVisual = 10;
         public static readonly CompanionSpecies[] Species = {
             new CompanionSpecies("ember", "Iskra", "Zvedavá líška s huňatým chvostom. Každý nový chodník je pre ňu dobrodružstvo.", "Slovné úlohy a matematika v praxi", 1, 0),
             new CompanionSpecies("bolt", "Volt", "Malý výskumný robot so svietiacou anténou. Miluje techniku a logické výzvy.", "Výrazy a rovnice", 2, 1),
@@ -54,9 +55,16 @@ namespace Lumen.Core
             new CompanionSpecies("geora", "Geora", "Krištáľová korytnačka s trojuholníkovým pancierom. Pozná najkratšie chodníky akadémie.", "Uhly a Pytagorova veta", 7, 2),
             new CompanionSpecies("prizma", "Prizma", "Lietajúci kryštálový mantik s hranatými krídlami. V každom telese objaví nový priestor.", "Telesá, objem a povrch", 8, 2),
             new CompanionSpecies("datax", "Datax", "Zvedavý mechanický chrobák. Zbiera čísla, kreslí grafy a hľadá medzi nimi súvislosti.", "Štatistika a pravdepodobnosť", 9, 0),
-            new CompanionSpecies("ratio", "Ratio", "Rýchly zajačí kartograf s kompasom. Každú trasu zmenší do dokonalej mierky.", "Pomer, mierka a úmernosť", 10, 0)
+            new CompanionSpecies("ratio", "Ratio", "Rýchly zajačí kartograf s kompasom. Každú trasu zmenší do dokonalej mierky.", "Pomer, mierka a úmernosť", 10, 0),
+            new CompanionSpecies("machor", "Machor", "Na chrbte nosí mäkký mach. Keď zbystrí pozornosť, roztiahne rozkonárené parohy.", "Výrazy a rovnice", 11, 1),
+            new CompanionSpecies("kvapka", "Kvapka", "Modrý axolotl s koralovými žiabrami. Širokým chvostom kreslí kruhy na hladine.", "Zlomky a racionálne čísla", 12, 0),
+            new CompanionSpecies("iskrovec", "Iskrovec", "Jantárová jašterica, ktorej sa medzi chrbtovými platničkami zbiera elektrický náboj.", "Percentá a pomer", 13, 1),
+            new CompanionSpecies("krysolit", "Krysolit", "Tichý gekón s krištáľovými platničkami. Na slnku nimi rozkladá svetlo na úzke pruhy.", "Geometria a priestor", 14, 2)
         };
+        private static readonly CompanionSpecies[] Hatchery = Species.Where(pet => pet.Visual <= LastHatcheryVisual).ToArray();
+
         public static CompanionSpecies Find(string id) => Species.FirstOrDefault(p => p.Id == id);
+        public static bool IsHatcherySpecies(string id) => Hatchery.Any(pet => pet.Id == id);
         public static void Normalize(CompanionCollection collection)
         {
             collection.Owned ??= new List<CompanionProgress>();
@@ -76,7 +84,7 @@ namespace Lumen.Core
         public static CompanionProgress ClaimStarter(CompanionCollection collection, string speciesId)
         {
             Normalize(collection);
-            if (collection.StarterClaimed || Find(speciesId) == null) return null;
+            if (collection.StarterClaimed || !IsHatcherySpecies(speciesId)) return null;
             var pet = NewPet(speciesId); collection.Owned.Add(pet); collection.StarterClaimed = true; return pet;
         }
         public static bool Equip(CompanionCollection collection, string speciesId)
@@ -88,8 +96,8 @@ namespace Lumen.Core
         {
             Normalize(collection); duplicate = false;
             if (collection.Eggs <= 0 || !collection.StarterClaimed) return null;
-            var species = Species.FirstOrDefault(s => !collection.Owned.Any(p => p.SpeciesId == s.Id))
-                ?? Species[collection.HatchSequence % Species.Length];
+            var species = Hatchery.FirstOrDefault(s => !collection.Owned.Any(p => p.SpeciesId == s.Id))
+                ?? Hatchery[collection.HatchSequence % Hatchery.Length];
             collection.Eggs--; collection.HatchSequence++;
             var pet = collection.Owned.FirstOrDefault(p => p.SpeciesId == species.Id);
             duplicate = pet != null;
@@ -110,8 +118,13 @@ namespace Lumen.Core
     [Serializable]
     public sealed class AcademyTutorial
     {
-        public const int CurrentGuideVersion = 2;
-        public const int TotalSteps = 8;
+        public const int CurrentGuideVersion = 3;
+        public const int PavilionStep = 5;
+        public const int QuizStep = 6;
+        public const int AnswerStep = 7;
+        public const int LibraryStep = 8;
+        public const int TextbookStep = 9;
+        public const int TotalSteps = 10;
         // A missing version is deliberately zero so an old JSON save can be migrated.
         public int GuideVersion;
         public bool Active;
@@ -125,13 +138,17 @@ namespace Lumen.Core
         public bool TalkedToMira;
         public bool OpenedMap;
         public bool VisitedPavilion;
+        public bool VisitedLibrary;
+        public bool OpenedTextbook;
         public bool RewardClaimed;
         public float Distance;
         public int Step => !Walked ? 0 : !TalkedToMira ? 1 : !ClaimedPet ? 2 : !EquippedPet ? 3
-            : !OpenedMap ? 4 : !VisitedPavilion ? 5 : !OpenedQuiz ? 6 : !AnsweredCorrectly ? 7 : TotalSteps;
+            : !OpenedMap ? 4 : !VisitedPavilion ? PavilionStep : !OpenedQuiz ? QuizStep : !AnsweredCorrectly ? AnswerStep
+            : !VisitedLibrary ? LibraryStep : !OpenedTextbook ? TextbookStep : TotalSteps;
         public bool Complete => Step == TotalSteps;
         public static readonly string[] Titles = { "Urob prvé kroky", "Zoznám sa s Mirou", "Vyber si pomocníka", "Vezmi ho so sebou",
-            "Zorientuj sa na mape", "Prejdi k prvému pavilónu", "Otvor matematickú výzvu", "Vyrieš prvý príklad", "Akadémia je tvoja" };
+            "Zorientuj sa na mape", "Prejdi k prvému pavilónu", "Otvor matematickú výzvu", "Vyrieš prvý príklad",
+            "Nájdi knižnicu", "Otvor prvú kapitolu", "Akadémia je tvoja" };
         public static readonly string[] Instructions = {
             "Prejdi 8 metrov po námestí. Pohyb: WASD alebo šípky. Kameru otáčaš pravým tlačidlom myši. Medzerník je skok; Shift je beh.",
             "Mira ťa čaká na námestí. Sleduj navigačnú šípku, priblíž sa a použi E. Rozhovor ti vysvetlí akadémiu; pri vzdialenej postave sa rozhovor nespustí.",
@@ -139,8 +156,10 @@ namespace Lumen.Core
             "Pri svojom spoločníkovi stlač Vziať na výpravu. Objaví sa pri tebe. Pri otázkach si od neho môžeš vypýtať pomôcku k postupu.",
             "Otvor skutočnú mapu klávesom M alebo tlačidlom Mapa. Tvoja šípka ukazuje polohu a smer. Kliknutím označíš vlastný cieľ; M mapu znovu zatvorí.",
             "Prejdi cez most k pavilónu Čísla a zlomky. Navigácia ukazuje ďalší bod cesty. Drž sa chodníka a obíď zábradlia či vybavenie.",
-            "Pri kiosku použi E alebo zvoľ Otvoriť výzvu. Dostaneš matematickú úlohu pre svoj ročník. Učebnice nájdeš cez K alebo v Ponuke.",
-            "Premysli si postup a odpovedz. Po chybe uvidíš vysvetlenie a môžeš skúsiť nový príklad. Na dokončenie úvodu stačí jedna správna odpoveď z ľubovoľnej témy.",
+            "Pri kiosku Čísla a zlomky použi interakciu. Dostaneš matematickú úlohu pre svoj ročník.",
+            "Premysli si postup a odpovedz. Po chybe uvidíš vysvetlenie a môžeš skúsiť ďalší príklad.",
+            "Vráť sa po moste na námestie. Sleduj značku k Matematickej knižnici a pri vstupe použi interakciu.",
+            "V knižnici otvor kapitolu Čísla a zlomky pre svoj ročník. Listuj príkladmi a potom môžeš skúsiť tematický test.",
             "Vieš sa pohybovať, orientovať na mape, používať pomocníka a riešiť úlohy. Ďalej si vyber učebnicu, tematický test, výpravu alebo tréningový duel." };
 
         public static readonly string[] BriefInstructions = {
@@ -150,18 +169,19 @@ namespace Lumen.Core
             "V zbierke stlač Vziať na výpravu. Bude tvoj pomocník.",
             "M otvorí mapu. Kliknutím na ňu si vyberieš cieľ.",
             "Choď cez most k Číslam a zlomkom. Sleduj šípku.",
-            "Pri kiosku stlač E alebo otvor výzvu tlačidlom.",
+            "Pri kiosku Čísla a zlomky použi interakciu.",
             "Odpovedz správne raz. Chyba má vysvetlenie; skús znova.",
+            "Sleduj značku ku knižnici a otvor ju interakciou.",
+            "Otvor kapitolu pre svoj ročník a skús listovať.",
             "Vyber si učebnicu, test, výpravu alebo duel." };
 
         /// <summary>Preserves completed legacy guides and reconstructs collection steps from real ownership.</summary>
         public void Normalize(CompanionCollection companions = null)
         {
-            if (GuideVersion < CurrentGuideVersion)
+            if (GuideVersion < 2)
             {
                 bool finishedLegacy = Walked && Jumped && OpenedQuiz && AnsweredCorrectly && ClaimedPet && EquippedPet;
                 if (finishedLegacy) TalkedToMira = OpenedMap = VisitedPavilion = true;
-                GuideVersion = CurrentGuideVersion;
             }
             if (float.IsNaN(Distance) || float.IsInfinity(Distance)) Distance = 0;
             Distance = Math.Clamp(Distance, 0, 8);
@@ -171,6 +191,13 @@ namespace Lumen.Core
             {
                 ClaimedPet |= companions.StarterClaimed || (companions.Owned != null && companions.Owned.Count > 0);
                 EquippedPet |= companions.Equipped != null;
+            }
+            if (GuideVersion < CurrentGuideVersion)
+            {
+                bool completedBeforeLibrary = Walked && TalkedToMira && ClaimedPet && EquippedPet && OpenedMap
+                    && VisitedPavilion && OpenedQuiz && AnsweredCorrectly;
+                if (completedBeforeLibrary) VisitedLibrary = OpenedTextbook = true;
+                GuideVersion = CurrentGuideVersion;
             }
         }
 
@@ -196,7 +223,8 @@ namespace Lumen.Core
                 case 0: return "Pohyb: ľavý joystick. Kameru otáčaš potiahnutím vpravo.";
                 case 1: return "Nájdi Miru na námestí. Pri nej klepni na interakciu.";
                 case 4: return "Ponuka → Mapa. Klepnutím na mapu si vyberieš cieľ.";
-                case 6: return "Pri kiosku klepni na interakciu alebo otvor výzvu tlačidlom.";
+                case QuizStep: return "Pri kiosku Čísla a zlomky klepni na interakciu.";
+                case LibraryStep: return "Pri knižnici klepni na interakciu.";
                 default: return BriefInstructions[step];
             }
         }
