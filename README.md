@@ -4,7 +4,7 @@ Strážca zablokoval Prasknutú bránu. Kým ju Mira otvára, vyberieš Iskre pr
 
 **Numerion je dobrodružná hra pre 7. až 9. ročník ZŠ na Windows a do prehliadača.** Z akadémie na plávajúcich ostrovoch vyrážaš so spoločníkom na výpravy. Zlomky využiješ pri odčítaní hladiny aj proti Prílivníkovi, ktorý pred úderom napĺňa nádrž po štvrtinách. Ak si potrebuješ postup najprv precvičiť, v knižnici ťa čaká výklad, riešený príklad a úlohy pre tvoj ročník.
 
-[Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Spustenie zo zdrojov](#spustenie-zo-zdrojov)
+[Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Spustenie zo zdrojov](#spustenie-zo-zdrojov) · [História verzií](CHANGELOG.md)
 
 ## Prvé kroky
 
@@ -173,4 +173,4 @@ V Unity spusti aj **Numerion > Validate Academy**. Chybu môžeš nahlásiť cez
 
 Numerion je školský projekt tímu **Amogus, tím 3**. Ivan Beneda pracuje na učive a herných pravidlách, Peter Baláž na integrácii, multiplayeri a zostaveniach, Aleksandra Talyzina na prostredí a spoločníkoch a Alexander Brezina na rozhraní a ovládaní.
 
-Prvý prehliadačový prototyp **LUMEN · Akadémia objavov** si môžeš spustiť aj bez Unity. V priečinku `prototypy/og` spusti `node serve.mjs` a otvor `http://127.0.0.1:4173/`. Začínaš na ostrove so 150 mincami, lúčne vajce stojí 40 mincí a o prvého spoločníka sa postaráš v liahni. [Príručka pôvodnej akadémie](prototypy/og/README.md) · [História vývoja](https://github.com/UCM-MS/Amogus67-Numerion/commits/main/)
+Prvý prehliadačový prototyp **LUMEN · Akadémia objavov** si môžeš spustiť aj bez Unity. V priečinku `prototypy/og` spusti `node serve.mjs` a otvor `http://127.0.0.1:4173/`. Začínaš na ostrove so 150 mincami, lúčne vajce stojí 40 mincí a o prvého spoločníka sa postaráš v liahni. [Príručka pôvodnej akadémie](prototypy/og/README.md) · [Vývoj hry a príspevky členov tímu](CHANGELOG.md)
