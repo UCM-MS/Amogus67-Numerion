@@ -220,6 +220,30 @@ Od prvého ostrova v prehliadači cez ťahové súboje až po príbeh Prasknutej
 | [![Fontána, smerovník a portály na námestí akadémie](docs/media/history/0.15.1.webp)](docs/media/history/0.15.1.webp) | [![Iskra a fialový súper pri zásahu v súbojovej aréne](docs/media/history/0.19.0.webp)](docs/media/history/0.19.0.webp) |
 | Zo smerovníka pri fontáne sa dalo zorientovať medzi portálmi. | Záber zo súbojovej kamery zachytáva okamih zásahu. V tejto verzii pribudli traja offline tréneri. |
 
+| 0.21.0 · Šatník | 0.22.0 · Knižnica |
+| --- | --- |
+| [![Letecká a turistická súprava na postave spredu a zozadu](docs/media/history/0.21.0.webp)](docs/media/history/0.21.0.webp) | [![Hráč so spoločníkom pri matematickej knižnici na námestí](docs/media/history/0.22.0.webp)](docs/media/history/0.22.0.webp) |
+| Pri leteckej súprave je zozadu vidieť plášť. Pri turistickej batoh pod kapucňou. | Hráč mohol pri fontáne otvoriť knižnicu klávesom E. V [ponuke učiva](docs/media/history/0.22.0-grades.webp) vybral ročník a tému alebo pokračoval v rozpracovanom teste. |
+
+| 0.29.0 · Prvý Oblačný okruh | Jazda na čas |
+| --- | --- |
+| [![Motokára za štartovou čiarou, pred jazdcom je prvá zákruta a brána](docs/media/history/0.29.0.webp)](docs/media/history/0.29.0.webp) | Krátko po štarte ukazuje časomiera 2,33 sekundy a prvé z dvoch kôl. Jazdec mieri k ďalšej bráne. Modrý pás na trati mu pridá turbo. |
+
+| 0.34.0 · Fotorežim pred úpravou | 0.35.0 · Fotorežim po úprave |
+| --- | --- |
+| [![Pohľad od vstupu na námestie s fontánou pri nastavení 256 vzoriek](docs/media/history/0.35.0-before.webp)](docs/media/history/0.35.0-before.webp) | [![Rovnaký pohľad na námestie v novom fotorežime s pokynom na návrat cez Esc](docs/media/history/0.35.0.webp)](docs/media/history/0.35.0.webp) |
+| Windows, path tracing s 256 vzorkami. Rovnaké miesto sme použili aj pre nasledujúci záber. | Počet vzoriek klesol na 64. Pohyb sa pri fotení pozastavil a na obrazovke bolo vidieť, ako sa cez Esc vrátiť k hraniu. |
+
+| 0.40.0 · Mapa Divočiny | Sedem biotopov |
+| --- | --- |
+| [![Mapa troch prepojených ostrovov Divočiny so siedmimi očíslovanými miestami a polohou hráča](docs/media/history/0.40.0.webp)](docs/media/history/0.40.0.webp) | Biela bodka ukazuje hráča. Podľa čísel na mape nájde Jazierko, Jantárovú lagúnu aj Hranolovú jaskyňu. Vyznačená je aj brána späť do akadémie. |
+
+| 0.44.0 · Profil | 0.45.0 · Prvé kroky |
+| --- | --- |
+| [![Panel Priprav sa na výpravu s prezývkou a výberom ročníka](docs/media/history/0.44.0.webp)](docs/media/history/0.44.0.webp) | [![Prvý krok tutoriálu pri fontáne so štyrmi z ôsmich prejdených metrov](docs/media/history/0.45.0.webp)](docs/media/history/0.45.0.webp) |
+| Ešte pred vstupom do akadémie si hráč zvolil meno a ročník pre svoje úlohy. | Tutoriál ukazoval prejdené metre. V ponuke *Kam vyrazíš?* sa vyberala ďalšia zóna. [Denník Prílivu zlomkov na mobile](docs/media/history/0.45.0-mobile.webp) ponúkol cestu k portálu aj priamy vstup na ostrov. |
+
+
 | 0.46.1 | 0.50.1 |
 | --- | --- |
 | [![Listovanie v kapitole Atómy, molekuly a ióny](docs/media/history/0.46.1.webp)](docs/media/history/0.46.1.webp) | [![Stretnutie s divokým Voltom v lese](docs/media/history/0.50.1.webp)](docs/media/history/0.50.1.webp) |

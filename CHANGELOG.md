@@ -68,10 +68,44 @@ Tobi sa kryl a liečil, Klára si pripravovala silný útok a Ema vedela vymeni�
 
 [Spoločná verzia 0.19.0 a postup spustenia](https://github.com/UCM-MS/Amogus67-Numerion/blob/8a459e84abd757865879074e158da9fe650dc39a/README.md)
 
-### Tri interné zostavy pred 0.54.0
+## Interné zostavy medzi 0.19.0 a 0.54.0
 
-| Verzia | Čo sme v hre vyskúšali |
+Tieto medziverzie zachytávajú vývoj medzi spoločnými školskými míľnikmi. Zachované zostavy, herné obrazovky a záznamy zo skúšok ukazujú, ako sa jednotlivé mechaniky menili pri hraní.
+
+### Od šatníka ku knižnici
+
+| Verzia | Čo sa dalo v hre robiť |
 | --- | --- |
+| 0.20.0 | V šatníku si hráč za zarobené mince kúpil nové oblečenie. |
+| 0.21.0 | Oblečenie a doplnky sa dali kombinovať v šiestich slotoch. Za splnené denné úlohy získal hráč ďalšie mince. [Letecká a turistická súprava spredu aj zozadu](docs/media/history/0.21.0.webp) |
+| 0.22.0 | Ku knižnici sa dalo prísť pešo popri fontáne a otvoriť ju klávesom E. Klávesom K si hráč otvoril ponuku, vybral si ročník a jednu zo šiestich tém. V ponuke našiel aj návrat k rozpracovanému testu z iného ročníka. [Knižnica na námestí](docs/media/history/0.22.0.webp) · [Výber ročníka](docs/media/history/0.22.0-grades.webp) |
+| 0.24.0 | Úlohy prepojili matematiku s tým, čo hráč našiel na ostrove. Pri bazéne počítal, koľko vody zo 64-litrovej nádrže odčerpať, aby hladina klesla z troch štvrtín na päť osmín. |
+| 0.26.0 | V denníku (J) si hráč vybral jednu úlohu na sledovanie a na mape sa označilo miesto, kde ju mohol začať. |
+| 0.28.0 | Mapa rozlíšila cestu cez mosty od presunu portálom. Po výbere cieľa ukázala vlastnú polohu bielou šípkou, cieľ zlatým terčom a prechod portálom prerušovanou modrou čiarou. |
+
+### Od jazdy na čas k pretekom proti akadémii
+
+| Verzia | Čo sa dalo v hre robiť |
+| --- | --- |
+| 0.29.0 | Oblačný okruh sa jazdil na čas. Hráč prechádzal očíslovanými bránami, na modrých pásoch zrýchlil a po dvoch kolách videl svoj čas. Pri zásobovaní akadémie zároveň pribudla úloha s pomerom zásob a zľavou. [Oblačný okruh po štarte](docs/media/history/0.29.0.webp) |
+| 0.30.0 | Za dve kolá sa dali získať medaily. Bronzová hranica bola 40 sekúnd, strieborná 28 a zlatá 20. |
+| 0.31.0 | Hráč si pred štartom vybral motokáru. V ponuke porovnal jazdné vlastnosti aj zvuk motora a videl najlepší čas s vybraným vozidlom. |
+| 0.32.0 | Do výberu tratí pribudol Krištáľový hrebeň. Kamaráti sa pripojili cez kód miestnosti a spoločné preteky mohli odštartovať, keď v nej boli aspoň dvaja jazdci. |
+| 0.33.0 | V režime *Preteky proti akadémii* nastúpili na štart súperi z akadémie. Po zbere predmetu sa na dotykovej obrazovke zobrazilo tlačidlo na jeho použitie. |
+| 0.34.0 / 0.35.0 | Na rovnakej ceste pri fontáne sme na Windows porovnali fotorežim s path tracingom. Zostava 0.34.0 používala 256 vzoriek, 0.35.0 ich používala 64. V novšej sa pohyb počas fotenia pozastavil a na obrazovke pribudol pokyn na návrat cez Esc. [Záber 0.34.0](docs/media/history/0.35.0-before.webp) · [Záber 0.35.0](docs/media/history/0.35.0.webp) |
+| 0.36.0 | Na trati bolo vidieť výsledok použitia predmetu. Štít zachytil zásah, pasca za motokárou spomalila súpera a po páde vrátil jazdca k bráne záchranný dron. |
+
+### Divočina, spoločná hra a učebnice
+
+| Verzia | Čo sa dalo v hre robiť |
+| --- | --- |
+| 0.37.0 | V Pulznej aréne sa dalo trénovať proti trom súperom. Prvá Divočina mala tri stanovištia, na ktorých mohol hráč získať spoločníka vyriešením úlohy. |
+| 0.38.0 | Do arény aj Divočiny sa dalo vstúpiť s kamarátmi z miestnosti. V Divočine sa hráči videli navzájom a každý zbieral spoločníkov do vlastnej zbierky. |
+| 0.40.0 | Divočina sa rozrástla na sedem biotopov. Spoločná výprava žiadala naladiť tri signály. Aspoň jeden musel vyriešiť ďalší člen skupiny. [Mapa siedmich biotopov](docs/media/history/0.40.0.webp) |
+| 0.41.0 | Pri prejazde pretekovou bránou si jazdec vyzdvihol len jeden z troch boxov. Medzi predmetmi pribudli pružina a dvojitý štít. |
+| 0.43.0 | V učebnici sa dalo listovať od výkladu k riešenému príkladu a potom k vlastnému cvičeniu. Posledná strana *Zapamätaj si* zhrnula učivo. |
+| 0.44.0 | Pred vstupom do akadémie sa na jednom paneli nastavovalo meno postavy aj ročník. [Profil pred začiatkom hry](docs/media/history/0.44.0.webp) |
+| 0.45.0 | Tutoriál pri fontáne ukazoval, koľko z prvých ôsmich metrov hráč už prešiel. Ponuka *Kam vyrazíš?* spojila výpravy, Divočinu, preteky, arénu a duely. Na mobile sa dal pri výprave *Príliv zlomkov* zobraziť portál alebo rovno vstúpiť na ostrov. [Prvé kroky](docs/media/history/0.45.0.webp) · [Mobilný denník](docs/media/history/0.45.0-mobile.webp) |
 | 0.46.1 | Po výbere chémie a ročníka sme prelistovali učebnicu, vyriešili šesť otázok s vysvetleniami a získali výsledok pre učiteľa. |
 | 0.50.1 | Podľa denníka sme prešli Hmlistým lesom a Kryštálovou kotlinou a v Divočine chytili Volta aj Astru. |
 | 0.53.1 | Po prológu sme od Miry prešli k príbehovej kapitole **Svetlo vo fontáne** a správnym riešením úlohy zosilnili ťah v súboji. |
