@@ -1,12 +1,18 @@
 # Numerion
 
-Strážca zablokoval Prasknutú bránu. Kým ju Mira otvára, vyberieš Iskre prvý ťah. Kompas má tri štvrtiny energie a jeden záblesk spotrebuje štvrtinu celej kapacity. Koľko ti ostane? S tou istou bránou sa stretneš aj neskôr, tentoraz s vlastným spoločníkom a stratégiou, ktorú si vyskúšaš v akadémii.
-
 **Numerion je dobrodružná hra pre 7. až 9. ročník ZŠ na Windows a do prehliadača.** Z akadémie na plávajúcich ostrovoch vyrážaš so spoločníkom na výpravy. Zlomky využiješ pri odčítaní hladiny aj proti Prílivníkovi, ktorý pred úderom napĺňa nádrž po štvrtinách. Ak si potrebuješ postup najprv precvičiť, v knižnici ťa čaká výklad, riešený príklad a úlohy pre tvoj ročník.
 
-[Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Spustenie zo zdrojov](#spustenie-zo-zdrojov) · [História verzií](CHANGELOG.md)
+[Spustenie zo zdrojov](#spustenie-zo-zdrojov) · [Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Verzie v obrazoch](#verzie-v-obrazoch)
+
+## Trailer
+
+https://github.com/user-attachments/assets/53950e6f-55f2-4dee-8e75-ee33f529ba68
+
+[Stiahnuť trailer (MP4, 32 s)](https://github.com/UCM-MS/Amogus67-Numerion/raw/refs/heads/main/docs/media/trailer.mp4) · [Titulný záber](docs/media/trailer.jpg)
 
 ## Prvé kroky
+
+Strážca zablokoval Prasknutú bránu. Kým ju Mira otvára, vyberieš Iskre prvý ťah. Kompas má tri štvrtiny energie a jeden záblesk spotrebuje štvrtinu celej kapacity. Koľko ti ostane? S tou istou bránou sa stretneš aj neskôr, tentoraz s vlastným spoločníkom.
 
 Ak máš zostavu pre Windows, rozbaľ celý priečinok a spusti `LumenAcademy.exe`. Vo webovej zostave stačí otvoriť hru v prehliadači s podporou WebGL 2. Ak si hru sťahuješ ako zdrojový kód z GitHubu, začni [návodom pre Unity](#spustenie-zo-zdrojov).
 
@@ -111,44 +117,70 @@ Pri oprave preklepu zachovaj ID otázky. Ak meníš správnu odpoveď alebo pora
 
 ## Spustenie zo zdrojov
 
-1. Naklonuj repozitár a prejdi do jeho koreňa.
-
-   ```sh
-   git clone https://github.com/UCM-MS/Amogus67-Numerion.git
-   cd Amogus67-Numerion
-   ```
-
-2. V Unity Hube vyber **Projects > Add > Add project from disk** a otvor priečinok `unity`. Použi editor uvedený v [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt). Pre úplnú verziu 0.54.0 je to **6000.6.8f1**.
-3. Po prvom importe otvor scénu [Academy.unity](unity/Assets/Lumen/Generated/Academy.unity) a stlač **Play**. Scénu a jej nastavenia pripraví aj **Numerion > Prepare Academy**.
-
-<details>
-<summary>Verzia zdrojov a overená zostava</summary>
-
-Táto príručka opisuje **Numerion 0.54.0**. V revízii [5fb3cb2](https://github.com/UCM-MS/Amogus67-Numerion/tree/5fb3cb2723b96b289f6e6862f3d69c630d07b1a6) je nové jadro a učivo spolu so scénou a rozhraním 0.19.0. Pri offline tréneroch v tejto kombinácii vyber jednu zo šiestich matematických tém. V zostave [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/8a459e84abd757865879074e158da9fe650dc39a) sú spoločne overené aplikácia pre Windows aj WebGL. Jej zdroje otvoríš samostatne príkazom `git worktree add --detach ../Numerion-0.19.0 8a459e8` a pridaním `Numerion-0.19.0/unity` do Hubu s editorom 6000.6.6f1.
-
-</details>
-
-### Windows a prehliadač
-
-Príkazy spúšťaj v PowerShelli z koreňa repozitára. Pred zostavením zatvor editor s otvoreným projektom.
-
-**Windows** vyžaduje modul zostavenia pre Windows. Pri prenose hry skopíruj celý výstupný priečinok vrátane dát vedľa súboru EXE.
+Ak máš hotový Windows build, rozbaľ celý priečinok a spusti `LumenAcademy.exe`. Na hranie tejto zostavy stačí Windows. Ak chceš otvoriť projekt v editore alebo si zostaviť vlastnú kópiu, začni klonovaním.
 
 ```powershell
+git clone https://github.com/UCM-MS/Amogus67-Numerion.git
+cd Amogus67-Numerion
+Get-Content .\unity\ProjectSettings\ProjectVersion.txt
+```
+
+**Ktorý editor použiť?** V Unity Hube nainštaluj presnú verziu z riadka `m_EditorVersion` vo svojom klone. [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt) patrí ku konkrétnemu projektu. Príručka hry opisuje tímovú verziu 0.54.0 (6000.6.8f1). V [revízii školského projektu](https://github.com/UCM-MS/Amogus67-Numerion/tree/5fb3cb2723b96b289f6e6862f3d69c630d07b1a6) sa nové pravidlá a učivo spájajú so scénou a rozhraním 0.19.0 (6000.6.6f1). Pri offline tréneroch v tejto kombinácii vyber jednu zo šiestich matematických tém.
+
+| Čo chceš urobiť | Čo potrebuješ |
+| --- | --- |
+| Hrať v editore alebo zostaviť Windows aplikáciu | Windows, Git, Unity Hub s aktívnou licenciou a zodpovedajúci Unity Editor pre Windows. Projekt vytvára 64-bitový Windows Player s backendom Mono. |
+| Zostaviť a spustiť web | V Hube pri tej istej verzii editora otvor **Installs > Manage > Add modules** a pridaj **Web Build Support**. V PowerShelli musia fungovať `python --version` (Python 3.10+) a `node --version` (Node.js 24+). Na hranie stačí prehliadač s WebGL 2. |
+| Overiť pravidlá hry samostatne | .NET 10 SDK pre testy v C#, Node.js 24+ pre testy webu. |
+
+### Hra v Unity Editore
+
+1. V Hube vyber **Projects > Add > Add project from disk** a označ priečinok `unity` z klonu. Obsahuje `Assets`, `Packages` aj `ProjectSettings`.
+2. Otvor projekt. Pri prvom importe nechaj Unity stiahnuť balíky a dokončiť kompiláciu. V okne **Project** otvor [Assets/Lumen/Generated/Academy.unity](unity/Assets/Lumen/Generated/Academy.unity). Ak potrebuješ scénu a jej nastavenia znova pripraviť, použi **Numerion > Prepare Academy**.
+3. Stlač **Play** a klikni do okna **Game**. Ďalším stlačením **Play** sa vrátiš do editora. Pred spustením zostavovacích skriptov tento projekt v editore zatvor.
+
+### Zostavenie pre Windows
+
+Pre hrateľnú aplikáciu na Windows použi [spoločnú verziu 0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/8a459e84abd757865879074e158da9fe650dc39a) a Unity **6000.6.6f1**. V PowerShelli v koreňovom priečinku klonu vytvor vedľa neho priečinok s touto verziou. Zostavovací skript pripraví akadémiu, overí jej pravidlá a vytvorí aplikáciu.
+
+```powershell
+git worktree add --detach ../Numerion-0.19.0 8a459e8
+cd ../Numerion-0.19.0
 .\unity\Tools\Build-Unity.ps1 -Action Build
 .\unity\Builds\Windows\LumenAcademy.exe
 ```
 
-**WebGL** vyžaduje **Web Build Support** pre zvolený editor, Python 3 a Node.js 24. Prvý príkaz pripraví webovú zostavu, druhý spustí lokálny server na `http://127.0.0.1:4174/`.
+Pri ďalšom zostavení otvor PowerShell v už vytvorenom priečinku `Numerion-0.19.0` a spusti posledné dva príkazy. V priebežnej školskej verzii s novým učivom zastaví Windows build kontrola `OfflineTrainerValidation` pri príprave tréningového súboja. Vyššie uvedená revízia obsahuje vzájomne zladené pravidlá aj scénu.
+
+Na ďalší počítač prenes **celý priečinok `unity/Builds/Windows`**. Súbor `LumenAcademy.exe` potrebuje vedľa seba `LumenAcademy_Data`, `UnityPlayer.dll` aj ostatné súbory z tej istej zostavy. Priebeh a prípadnú chybu nájdeš v `unity/Artifacts/build.log`. [Zostavovací skript pre Windows](unity/Tools/Build-Unity.ps1)
+
+### Zostavenie pre prehliadač
+
+Otvor PowerShell v koreňovom priečinku tej verzie, ktorú chceš hrať. Na spoločnú hru s Windows zostavou 0.19.0 použi aj pre web priečinok `Numerion-0.19.0`. Nové učivo z hlavnej vetvy zostavíš v pôvodnom klone `Amogus67-Numerion`.
 
 ```powershell
 .\unity\Tools\Build-Web.ps1
 .\unity\Tools\Start-Lumen.ps1 -Mode Web
 ```
 
-Pre Windows a web na jednom serveri použi po zostavení oboch klientov `.\unity\Tools\Start-Lumen.ps1 -Mode Both -LAN`. Na ďalšom zariadení otvor sieťovú adresu, ktorú vypíše skript. Voliteľný WebSocket prenáša polohy v akadémii aj v herných zónach. [Nastavenie miestností a servera](web/UNITY-ONLINE-LOCAL.md)
+Prvý príkaz pripraví webový projekt v `lumen-unity-web`, zostaví ho a prenesie súbory do `web/public/unity`. Druhý spustí server a otvorí `http://127.0.0.1:4174/`. Ak si upravil C# alebo učivo, zopakuj zostavenie a obnov stránku. Samotné dvojkliknutie na `index.html` neposkytne Unity dátové súbory cez HTTP. [Zostavovací skript pre web](unity/Tools/Build-Web.ps1) · [Technické poznámky k WebGL](unity/docs/WEB.md)
 
-Na Windows závisí ponuka grafiky od GPU a konkrétnej zostavy. Podporované konfigurácie ponúkajú DLSS Super Resolution, FSR 2 alebo Intel XeSS. Ray tracing pri hraní a path tracing vo fotorežime vyžadujú kompatibilnú kartu a DirectX 12. Prehliadač používa WebGL 2. [Technické poznámky k webovej verzii](unity/docs/WEB.md)
+**Spoločná hra na školskej Wi-Fi.** Na hostiteľskom PC priprav oba buildy a pre LAN spusti server na voľnom porte. Napríklad nasledujúci príkaz otvorí Windows aj webový klient na porte 4180. Na ďalšom zariadení otvor adresu s IP hostiteľa, ktorú vypíše skript. Vzdialený Windows klient používa rovnakú adresu v ponuke **Hrať spolu**. Každý hráč si vyberie vlastný profil a pripojí sa kódom miestnosti.
+
+```powershell
+.\unity\Tools\Start-Lumen.ps1 -Mode Both -LAN -Port 4180
+```
+
+### Keď sa spustenie zastaví
+
+| Čo vidíš | Čo skontrolovať |
+| --- | --- |
+| Skript nenašiel Unity Editor | Porovnaj verziu v Hube s `ProjectVersion.txt`. Pri vlastnom umiestnení pridaj k zostavovaciemu príkazu napríklad `-UnityPath 'D:\Unity\Editor\Unity.exe'` s cestou k svojej inštalácii. |
+| Unity píše, že projekt už používa iný proces | Zatvor okno editora s týmto projektom a zopakuj príkaz. Podrobnosti pre Windows sú v `unity/Artifacts/build.log` a pre web v `lumen-unity-web/Artifacts/build-6.6.log`. |
+| Server beží, ale hra sa nenačíta | Skontroluj úspešné dokončenie `Build-Web.ps1` a prítomnosť výstupu v `web/public/unity/Build`. Chyby lokálneho servera sa zapisujú do `unity/Artifacts/local-server-errors.log`. |
+| Hra ide na hostiteľovi, spolužiak ju neotvorí | Použi `-LAN` na voľnom porte. Obe zariadenia musia byť v rovnakej sieti. Na druhom zariadení použi IP hostiteľa a povoľ aplikácii Node.js prichádzajúce spojenia na súkromnej sieti hostiteľa. |
+
+Nastavenia PC grafiky závisia od konkrétnej zostavy a GPU. Podporované konfigurácie ponúkajú DLSS Super Resolution, FSR 2 alebo Intel XeSS. Ray tracing pri hraní a path tracing vo fotorežime vyžadujú kompatibilnú kartu a DirectX 12. Web používa WebGL 2. [Nastavenie miestností a servera](web/UNITY-ONLINE-LOCAL.md)
 
 ### Štruktúra projektu a kontroly
 
@@ -168,6 +200,35 @@ node --test web/tests/unity-chat.test.mjs web/tests/unity-hosting.test.mjs web/t
 ```
 
 V Unity spusti aj **Numerion > Validate Academy**. Chybu môžeš nahlásiť cez [GitHub Issues](https://github.com/UCM-MS/Amogus67-Numerion/issues). Uveď použitú verziu, platformu a kroky, ktorými sa dá zopakovať. Pri úlohe prilož aj ročník a presné znenie zadania.
+
+## Verzie v obrazoch
+
+Od prvého ostrova v prehliadači cez ťahové súboje až po príbeh Prasknutej brány. Kliknutím si môžeš každý záber zväčšiť. [Čo sa menilo a kto na tom pracoval](CHANGELOG.md)
+
+| LUMEN | 0.7.0 |
+| --- | --- |
+| [![Štart pôvodnej akadémie v prehliadači](docs/media/history/lumen.webp)](docs/media/history/lumen.webp) | [![Vysvetlenie správnej odpovede pri násobení mocnín](docs/media/history/0.7.0.webp)](docs/media/history/0.7.0.webp) |
+| Prvý ostrov a úloha, ktorá viedla hráča k vlastnému spoločníkovi. | Po odpovedi hra ukázala, prečo sa pri násobení mocnín s rovnakým základom exponenty sčítajú. |
+
+| 0.11.0 | 0.13.0 |
+| --- | --- |
+| [![Editor postavy s 3D náhľadom a výberom farieb](docs/media/history/0.11.0.webp)](docs/media/history/0.11.0.webp) | [![Denník výpravy Príliv zlomkov](docs/media/history/0.13.0.webp)](docs/media/history/0.13.0.webp) |
+| Zmeny farieb bolo vidieť priamo na postave. | Denník spojil návštevu ostrova, otvorenie učebnice a test do jednej výpravy. |
+
+| 0.15.1 | 0.19.0 |
+| --- | --- |
+| [![Fontána, smerovník a portály na námestí akadémie](docs/media/history/0.15.1.webp)](docs/media/history/0.15.1.webp) | [![Iskra a fialový súper pri zásahu v súbojovej aréne](docs/media/history/0.19.0.webp)](docs/media/history/0.19.0.webp) |
+| Zo smerovníka pri fontáne sa dalo zorientovať medzi portálmi. | Záber zo súbojovej kamery zachytáva okamih zásahu. V tejto verzii pribudli traja offline tréneri. |
+
+| 0.46.1 | 0.50.1 |
+| --- | --- |
+| [![Listovanie v kapitole Atómy, molekuly a ióny](docs/media/history/0.46.1.webp)](docs/media/history/0.46.1.webp) | [![Stretnutie s divokým Voltom v lese](docs/media/history/0.50.1.webp)](docs/media/history/0.50.1.webp) |
+| Interná zostava. Druhá strana učebnice chémie pre 8. ročník. | Interná zostava. Hráč v lese našiel Volta a mohol s ním nadviazať kontakt. |
+
+| 0.53.1 | 0.54.0 |
+| --- | --- |
+| [![Tobi a hráč pri výbere ťahu v prvom príbehovom súboji](docs/media/history/0.53.1.webp)](docs/media/history/0.53.1.webp) | [![Príchod na Námestie objavov s fontánou a navigáciou](docs/media/history/0.54.0.webp)](docs/media/history/0.54.0.webp) |
+| Interná zostava. Prvý súboj s Tobim v kapitole Svetlo vo fontáne. | Po prológu sa hráč vrátil do akadémie, kde ho šípky viedli k ďalšiemu cieľu. |
 
 ## Tím a pôvodná akadémia
 
