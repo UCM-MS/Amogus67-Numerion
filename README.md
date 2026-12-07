@@ -34,7 +34,7 @@ Matematika vo W06 obsahuje **216 otázok a 36 kapitol** pre 7., 8. a 9. ročník
 
 Matematické jadro obsahuje nový obsah učebníc, vyhodnocovanie testov, pravidlá prológu a šiestich príbehových kapitol. Ďalšie moduly určujú podmienky chytania a evidencie druhov v atlase, odomykanie gest a výstroja aj pretekárske pečate. Pravidlá sa dajú čítať a testovať mimo scény. Obrazovky a herné objekty, ktoré ich používajú, pribudnú pri spojení s ostatnými časťami. [Herné pravidlá](unity/Assets/Lumen/Core/API.md) · [Učivo a otázky](unity/Assets/Lumen/Resources/Content)
 
-Pri spojení Ivanovho jadra s W05 prešli samostatné testy matematiky, postupu aj spoločníkov. Skripty sa skompilovali v Unity 6000.6.6f1. Kontrola **Validate Offline Trainers** z W05 však skúša aj päť nových školských predmetov v aréne určenej pre šesť matematických tém. Aktualizovaná kontrola patrí k Petrovej W06. Po jej pridaní spusti **Numerion > Validate Academy** a potom [hernú skúšku celej verzie](#herná-skúška-po-spojení-w06).
+Pri spojení Ivanovho jadra s W05 prešli samostatné testy matematiky, postupu aj spoločníkov. Skripty sa skompilovali v Unity 6000.6.6f1. **Kým sa spoja zvyšné časti, vyber si pri offline trénerovi jednu zo šiestich matematických tém.** Menu z W05 ponúkne aj päť ďalších školských predmetov, pre ktoré tento tréner nevie založiť súboj. Alexandrova W06 zúži ponuku a Petrova W06 upraví kontrolu **Validate Offline Trainers** podľa rovnakého pravidla. Po ich pridaní spusti **Numerion > Validate Academy** a potom [hernú skúšku celej verzie](#herná-skúška-po-spojení-w06).
 
 ## Spustenie v Unity
 
