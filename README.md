@@ -152,7 +152,7 @@ cd ../Numerion-0.19.0
 
 Pri ďalšom zostavení otvor PowerShell v už vytvorenom priečinku `Numerion-0.19.0` a spusti posledné dva príkazy. V priebežnej školskej verzii s novým učivom zastaví Windows build kontrola `OfflineTrainerValidation` pri príprave tréningového súboja. Vyššie uvedená revízia obsahuje vzájomne zladené pravidlá aj scénu.
 
-Na ďalší počítač prenes **celý priečinok `unity/Builds/Windows`**. Súbor `LumenAcademy.exe` potrebuje vedľa seba `LumenAcademy_Data`, `UnityPlayer.dll` aj ostatné súbory z tej istej zostavy. Priebeh a prípadnú chybu nájdeš v `unity/Artifacts/build.log`. [Zostavovací skript pre Windows](unity/Tools/Build-Unity.ps1)
+Na ďalší počítač zabaľ obsah `unity/Builds/Windows` so zachovanou štruktúrou. Vedľa `LumenAcademy.exe` ponechaj `LumenAcademy_Data`, `MonoBleedingEdge`, `D3D12` aj sprievodné DLL. Priečinok s príponou `_BackUpThisFolder_ButDontShipItWithYourGame` je záloha pre vývojára a z hráčskeho ZIP-u ho vynechaj. Úspech skript zaznamená ako `LUMEN_BUILD_SUCCEEDED` v `unity/Artifacts/build.log`. [Zostavovací skript pre Windows](unity/Tools/Build-Unity.ps1)
 
 ### Zostavenie pre prehliadač
 
