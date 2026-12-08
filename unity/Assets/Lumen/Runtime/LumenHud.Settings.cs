@@ -9,36 +9,73 @@ namespace Lumen.Runtime
         public void ApplyInterfaceScale(float value)
         { ConfigureInterfaceScale(value); }
 
-        public void ShowSettings()
+        public void ShowSettings() => ShowSettingsSection(0);
+
+        private void ShowSettingsSection(int section)
         {
-            Open("Nastavenia hry", "NUMERION / TVOJ SPÔSOB HRANIA"); FeaturePanel = "SETTINGS";
+            Open("Nastavenia", ""); FeaturePanel = "SETTINGS";
+            SetModalScrollContext("settings/" + section);
             var options = game.Save.Options;
-            Label(body, "ZVUK A HUDBA", 26, Purple);
+            var tabs = CSSRow(body, MinimumTargetSize, true);
+            string[] sections = { "Zvuk", "Ovládanie", "Hra" };
+            for (int i = 0; i < sections.Length; i++)
+            {
+                int selected = i;
+                var tab = CompactButton(tabs, sections[i], () => ShowSettingsSection(selected), i == section ? Selected : Lavender, 16);
+                ButtonText(tab).alignment = TextAnchor.MiddleCenter;
+            }
+            if (section == 0) BuildAudioSettings(options);
+            else if (section == 1) BuildControlSettings(options);
+            else BuildGameSettings(options);
+            ApplyViewportLayout(true);
+        }
+
+        private void BuildAudioSettings(GameOptions options)
+        {
             OptionSlider("Celková hlasitosť", options.MasterVolume, 0, 1, v => options.MasterVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
-            OptionSlider("Hudba akadémie", options.MusicVolume, 0, 1, v => options.MusicVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
-            OptionSlider("Zvuky prostredia",options.AmbienceVolume,0,1,v=>options.AmbienceVolume=v,v=>Mathf.RoundToInt(v*100)+" %");
-            OptionSlider("Efekty a spätná väzba", options.EffectsVolume, 0, 1, v => options.EffectsVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
-            ButtonNode(body, "Vyskúšať zvuk odmeny", () => game.Audio?.Answer(true), Mint, Ink, 24);
-            Label(body, "KAMERA A ČITATEĽNOSŤ", 26, Purple);
+            OptionSlider("Hudba", options.MusicVolume, 0, 1, v => options.MusicVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
+            OptionSlider("Zvuky prostredia", options.AmbienceVolume, 0, 1, v => options.AmbienceVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
+            OptionSlider("Herné efekty", options.EffectsVolume, 0, 1, v => options.EffectsVolume = v, v => Mathf.RoundToInt(v * 100) + " %");
+            var samples = CSSRow(body, MinimumTargetSize, true);
+            CompactButton(samples, "Otestovať kroky", () => game.Audio?.PreviewTravelSound(), Lavender, 16);
+            CompactButton(samples, "Otestovať odmenu", () => game.Audio?.Answer(true), Lavender, 16);
+        }
+
+        private void BuildControlSettings(GameOptions options)
+        {
             OptionSlider("Citlivosť kamery · myš a dotyk", options.MouseSensitivity, .4f, 2.5f, v => options.MouseSensitivity = v, v => v.ToString("0.0") + "×");
             OptionSlider("Zorné pole kamery", options.FieldOfView, 50, 85, v => options.FieldOfView = v, v => Mathf.RoundToInt(v) + "°");
             OptionSlider("Veľkosť rozhrania", options.InterfaceScale, .85f, 1.2f, v => options.InterfaceScale = v, v => Mathf.RoundToInt(v * 100) + " %");
             var invert = SettingsToggle("Obrátiť zvislý pohyb kamery", options.InvertCamera); invert.onValueChanged.AddListener(v => { options.InvertCamera = v; game.ApplyUserOptions(); });
             var motion = SettingsToggle("Obmedziť pohyblivé dekorácie", options.ReduceMotion); motion.onValueChanged.AddListener(v => { options.ReduceMotion = v; game.ApplyUserOptions(); });
+            var handed = SettingsToggle("Ovládanie pre ľavákov", options.TouchLeftHanded); handed.onValueChanged.AddListener(v => { options.TouchLeftHanded = v; game.ApplyUserOptions(); });
+            var sprintToggle = SettingsToggle("Beh prepínať ťuknutím", options.TouchSprintToggle); sprintToggle.onValueChanged.AddListener(v => { options.TouchSprintToggle = v; game.ApplyUserOptions(); });
+            CompactButton(body, "Ako hrať", ShowTutorial, Lavender, 16);
+        }
+
+        private void BuildGameSettings(GameOptions options)
+        {
             var names = SettingsToggle("Zobrazovať mená spoluhráčov", options.ShowNames); names.onValueChanged.AddListener(v => { options.ShowNames = v; game.ApplyUserOptions(); });
             var helper = SettingsToggle("Zobrazovať pomoc peta pri úlohách", options.PetHelp); helper.onValueChanged.AddListener(v => { options.PetHelp = v; game.ApplyUserOptions(); });
-            Label(body,"DOTYKOVÉ OVLÁDANIE",26,Purple);
-            var handed = SettingsToggle("Ovládanie pre ľavákov",options.TouchLeftHanded); handed.onValueChanged.AddListener(v=>{options.TouchLeftHanded=v;game.ApplyUserOptions();});
-            var sprintToggle = SettingsToggle("Beh prepínať ťuknutím",options.TouchSprintToggle); sprintToggle.onValueChanged.AddListener(v=>{options.TouchSprintToggle=v;game.ApplyUserOptions();});
-            Label(body, "GRAFIKA, OVLÁDANIE A PROFIL", 26, Purple);
-            ButtonNode(body, "Grafika a výkon · kvalita, 4K, FPS", ShowGraphics, Lavender);
-            ButtonNode(body, "Prepnúť celú obrazovku / okno", () => Screen.fullScreen = !Screen.fullScreen, Cream);
-            ButtonNode(body, "Ovládanie a sprievodca", ShowTutorial, Cream);
-            ButtonNode(body, "Postava a ročník", () => ShowProfile(false), Cream);
-            ButtonNode(body, "Ukladanie a prenos postupu", ShowCloud, Cream);
-            Label(body, TouchInterface?"Páčka ovláda pohyb. Kameru potiahni na druhej strane; dvojitým ťuknutím ju zarovnáš za postavu. Objav sa ukáže pri blízkom cieli; Beh môžeš držať alebo prepínať ťuknutím.":"WASD / šípky: pohyb · Shift: beh · medzerník: skok · pravé tlačidlo myši: kamera · E: interakcia · M: mapa · K: učivo · J: denník · Esc: menu. Vo VR určuje zorné pole headset.", 23, Muted);
-            ButtonNode(body, "Obnoviť tieto nastavenia…", () => { Open("Obnoviť nastavenia?", "NASTAVENIA"); Label(body, "Zvuk, kamera a rozhranie sa vrátia na predvolené hodnoty. Tvoj herný postup zostáva uložený.", 26, Ink); ButtonNode(body, "Obnoviť nastavenia", () => { game.Save.Options = new GameOptions(); game.ApplyUserOptions(); ProfileStore.Save(game.Save); ShowSettings(); }, Lavender); ButtonNode(body, "Späť", ShowSettings, Lime); }, Cream, Muted, 23);
-            ButtonNode(body, "Uložiť a pokračovať", () => { ProfileStore.Save(game.Save); CloseModal(); }, Lime);
+            CompactButton(body, "Grafika a výkon", ShowGraphics, Lavender, 16);
+            CompactButton(body, "Celá obrazovka / okno", () => Screen.fullScreen = !Screen.fullScreen, Cream, 16);
+            CompactButton(body, "Postava a ročník", () => ShowProfile(false), Cream, 16);
+            CompactButton(body, "Uložený postup", ShowCloud, Cream, 16);
+            CompactButton(body, "Obnoviť nastavenia…", ShowSettingsReset, Cream, 16);
+        }
+
+        private void ShowSettingsReset()
+        {
+            Open("Obnoviť nastavenia?", ""); FeaturePanel = "SETTINGS";
+            CompactLabel(body, "Zvuk, kamera a rozhranie sa vrátia na predvolené hodnoty.", 17, Ink);
+            CompactButton(body, "Obnoviť nastavenia", () =>
+            {
+                game.Save.Options = new GameOptions();
+                game.ApplyUserOptions();
+                ProfileStore.Save(game.Save);
+                ShowSettingsSection(2);
+            }, Lavender, 16);
+            CompactButton(body, "Späť do nastavení", () => ShowSettingsSection(2), Lime, 16);
             ApplyViewportLayout(true);
         }
         private Toggle SettingsToggle(string label,bool value)

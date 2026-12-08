@@ -12,7 +12,7 @@ namespace Lumen.Runtime
         public bool Requested => requested;
         public bool Visible => controls && controls.activeSelf;
         public Vector2 Move => CanRead ? movement.Value : Vector2.zero;
-        public bool Sprint => CanRead && sprint.Active;
+        public bool Sprint => CanRead && !arenaActions && sprint.Active;
         public bool LeftHanded => leftHanded;
         public bool ToggleSprint => sprintToggle;
         public float KeyboardInsetCss { get; private set; }
@@ -28,7 +28,7 @@ namespace Lumen.Runtime
         private LumenTouchButton jump, interact, sprint;
         private Text cameraHint;
         private RectTransform cameraHintPlate;
-        private bool leftHanded, sprintToggle;
+        private bool leftHanded, sprintToggle, arenaActions;
         private bool requested, explicitChoice, inputAllowed, paused, hasFocus = true;
         private Vector2 cssViewport, previousScreen;
         private Rect previousSafe;
@@ -73,7 +73,7 @@ namespace Lumen.Runtime
         {
             if (leftHanded == useLeftHand && sprintToggle == useSprintToggle) return;
             leftHanded = useLeftHand; sprintToggle = useSprintToggle; ReleaseInput();
-            if (sprint) sprint.ToggleMode = sprintToggle;
+            if (sprint) sprint.ToggleMode = !arenaActions && sprintToggle;
             UpdateLayout(); RefreshPresentation();
         }
         public void SetViewport(Vector2 value, float keyboardInset = 0, bool keyboardVisible = false)
@@ -92,6 +92,7 @@ namespace Lumen.Runtime
         }
         public bool ConsumeJump() => Consume(jump);
         public bool ConsumeInteract() => Consume(interact);
+        public bool ConsumePulseArenaReload() => arenaActions && Consume(sprint);
         public bool ConsumeCameraRecenter()
         {
             if (!CanRead) { ReleaseInput(); return false; }
@@ -138,15 +139,27 @@ namespace Lumen.Runtime
         private void RefreshPresentation()
         {
             if (!controls || !interact || !cameraHint) return;
+            bool racing = game != null && game.RaceActive;
+            bool arena = game != null && game.PulseArenaActive;
+            if (arenaActions != arena)
+            {
+                arenaActions = arena;
+                sprint.Clear();
+                sprint.HoldOnly = !arena;
+                sprint.ToggleMode = !arena && sprintToggle;
+            }
             // Discovery is contextual; jump and sprint remain in fixed thumb positions.
-            bool available = game == null || game.Target != null;
+            bool available = arena || (racing ? game.HasRaceItem : game == null || game.Target != null);
             if (interact.gameObject.activeSelf != available) { if(!available)interact.Clear(); interact.gameObject.SetActive(available); }
+            if (sprint.gameObject.activeSelf == racing) { sprint.Clear(); sprint.gameObject.SetActive(!racing); }
+            jump.SetCaption(racing ? "Drift" : "Skok");
+            interact.SetCaption(arena ? "Pulz" : racing ? (game.RaceHasCompanion ? "Pet\n" : "Použiť\n") + game.RaceItemName : "Objav");
             bool guide = game != null && game.Save != null && game.Save.Tutorial.Active && !game.Save.Tutorial.Complete;
-            cameraHint.gameObject.SetActive(!look.GestureUsed && !guide && !available);
+            cameraHint.gameObject.SetActive(!racing && !look.GestureUsed && !guide && !available);
             if (game == null) cameraHint.gameObject.SetActive(!look.GestureUsed);
             if(cameraHintPlate)cameraHintPlate.gameObject.SetActive(cameraHint.gameObject.activeSelf);
             cameraHint.text = leftHanded ? "KAMERA\npotiahni vľavo" : "KAMERA\npotiahni vpravo";
-            sprint.SetCaption(sprintToggle ? (sprint.Active ? "Beh\nzapnutý" : "Beh\nťukni") : "Beh\npodrž");
+            sprint.SetCaption(arena ? "Dobiť" : sprintToggle ? (sprint.Active ? "Beh\nzapnutý" : "Beh\nťukni") : "Beh\npodrž");
         }
         private void UpdateLayout()
         {

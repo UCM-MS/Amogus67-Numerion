@@ -12,11 +12,14 @@ using UnityEngine.Rendering.HighDefinition;
 namespace Lumen.Runtime
 {
     /// <summary>Retained off-world rendering of the two actual fighters; battle rules remain completely external.</summary>
-    public sealed class LumenBattlePresentation : MonoBehaviour
+    public sealed partial class LumenBattlePresentation : MonoBehaviour
     {
         public const int PreviewLayer = 30;
-        public const int MaximumTargetWidth = 768, MaximumTargetHeight = 384;
+        public const int MaximumTargetWidth = BattleArenaLayout.DesktopTargetWidth, MaximumTargetHeight = BattleArenaLayout.DesktopTargetHeight;
         public const float RestGroundY = .025f;
+        private const float ArenaVerticalFrame = 1.10f, ArenaHorizontalFrame = 3.24f;
+        private const float ArenaRoomWidth = 34f;
+        private static readonly Vector3 CameraHome = new Vector3(0, 2.4f, 7.5f);
         private sealed class Actor
         {
             public Transform Root;
@@ -33,7 +36,7 @@ namespace Lumen.Runtime
         }
         private readonly Actor[] actors = { new Actor(), new Actor() };
         private readonly Dictionary<Light, int> sceneLights = new Dictionary<Light, int>();
-        private readonly List<Mesh> ownedMeshes = new List<Mesh>(3);
+        private readonly List<Mesh> ownedMeshes = new List<Mesh>(7);
         private readonly BattlePresentationTracker tracker = new BattlePresentationTracker();
         private GameObject stage;
         private Camera arenaCamera;
@@ -43,8 +46,10 @@ namespace Lumen.Runtime
         private int viewerSide, seenSerial = -1;
         private bool reducedMotion, playbackPending;
         private float effectClock = 10;
+        private float frameSize = ArenaVerticalFrame;
         private readonly Image[] healthBars = new Image[2];
         private readonly BattleVisualCue[] pendingSound = new BattleVisualCue[2], sentSound = new BattleVisualCue[2];
+        private readonly string[] impactText = new string[2];
         private LumenBattleEffects effects;
 #if !UNITY_WEBGL
         private VolumeProfile exposureProfile;
@@ -86,13 +91,24 @@ namespace Lumen.Runtime
         {
             string previous = tracker.BattleId;
             tracker.Observe(state);
-            if (tracker.BattleId != previous) { effectClock = 10; playbackPending = false; seenSerial = tracker.EventSerial; ReleaseStage(); }
+            if (tracker.BattleId != previous)
+            {
+                effectClock = 10; playbackPending = false; seenSerial = tracker.EventSerial;
+                Array.Clear(impactText, 0, impactText.Length);
+                ReleaseStage();
+            }
             if (tracker.EventSerial != seenSerial)
             {
                 seenSerial = tracker.EventSerial; effectClock = 0;
                 playbackPending = tracker.Cue(0) != BattleVisualCue.None || tracker.Cue(1) != BattleVisualCue.None;
                 for (int side = 0; side < 2; side++)
-                { pendingSound[side] = tracker.Cue(side); sentSound[side] = BattleVisualCue.None; }
+                {
+                    pendingSound[side] = tracker.Cue(side); sentSound[side] = BattleVisualCue.None;
+                    int delta = tracker.HPDelta(side);
+                    if ((pendingSound[side] & BattleVisualCue.Switch) != 0) impactText[side] = null;
+                    else if ((pendingSound[side] & BattleVisualCue.ShieldBlock) != 0) impactText[side] = "BLOK";
+                    else impactText[side] = delta != 0 ? (delta > 0 ? "+" : "") + delta + " HP" : null;
+                }
             }
         }
         /// <summary>Also configures non-3D/mobile battle views, whose confirmed audio still follows the same retained clock.</summary>
@@ -100,13 +116,18 @@ namespace Lumen.Runtime
         {
             viewerSide = Mathf.Clamp(side, 0, 1); reducedMotion = reduceMotion; Observe(state);
         }
-        public void Bind(RawImage view, Text left, Text right, PetBattleState state, int side, bool reduceMotion)
+        public void Bind(RawImage view, Text left, Text right, PetBattleState state, int side, bool reduceMotion,
+            WildBattleBiome biome = WildBattleBiome.None, int storyChapter = -1)
         {
+            if (stage && (fieldBiome != biome || chronicleChapter != storyChapter)) ReleaseStage();
+            fieldBiome = biome;
+            chronicleChapter = storyChapter;
             Observe(state, side, reduceMotion);
             if (surface && surface != view) surface.texture = null;
             surface = view; leftNumber = left; rightNumber = right;
             if (!surface || !PetBattleRules.IsValidState(state)) { HidePreview(); return; }
             surface.raycastTarget = false; EnsureStage();
+            SetChronicleBossSnapshot(state);
             for (int slot = 0; slot < 2; slot++)
             {
                 EnsureActor(slot, tracker.Species(slot)); actors[slot].Defeated = tracker.CurrentHP(slot) <= 0;
@@ -125,84 +146,161 @@ namespace Lumen.Runtime
             if (stage) return;
             stage = new GameObject("Numerion temporary battle presentation") { layer = PreviewLayer, hideFlags = HideFlags.DontSave };
             stage.transform.position = new Vector3(0, -14000, 0);
-            foreach (Light light in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            foreach (Light light in FindObjectsByType<Light>())
                 if (light && light.gameObject.scene.IsValid()) { sceneLights[light] = light.cullingMask; light.cullingMask &= ~(1 << PreviewLayer); }
             var cameraObject = new GameObject("Battle presentation camera") { layer = PreviewLayer };
-            cameraObject.transform.SetParent(stage.transform, false); cameraObject.transform.localPosition = new Vector3(0, 2.5f, 7);
-            cameraObject.transform.LookAt(stage.transform.position + new Vector3(0, .60f, 0));
-            arenaCamera = cameraObject.AddComponent<Camera>(); arenaCamera.enabled=false; arenaCamera.orthographic = true; arenaCamera.orthographicSize = 1.45f;
+            cameraObject.transform.SetParent(stage.transform, false); cameraObject.transform.localPosition = CameraHome;
+            cameraObject.transform.LookAt(stage.transform.position + new Vector3(0, .74f, 0));
+            arenaCamera = cameraObject.AddComponent<Camera>(); arenaCamera.enabled=false; arenaCamera.orthographic = true; arenaCamera.orthographicSize = ArenaVerticalFrame;
             arenaCamera.cullingMask = 1 << PreviewLayer; arenaCamera.nearClipPlane = .1f; arenaCamera.farClipPlane = 18;
-            arenaCamera.clearFlags = CameraClearFlags.SolidColor; arenaCamera.backgroundColor = new Color(.035f, .055f, .07f);
+            bool prologue = AcademyPrologue.IsBattle(tracker.BattleId);
+            bool wilderness = fieldBiome != WildBattleBiome.None;
+            arenaCamera.clearFlags = CameraClearFlags.SolidColor;
+            arenaCamera.backgroundColor = HasChronicleBossScenery ? ChronicleBossSky()
+                : chronicleChapter >= 0 ? ChronicleSky()
+                : wilderness ? FieldSky(fieldBiome)
+                : prologue ? new Color(.17f, .085f, .24f) : new Color(.30f, .57f, .63f);
             arenaCamera.allowHDR = true; arenaCamera.allowMSAA = false; arenaCamera.depth = -11;
 #if !UNITY_WEBGL
             var data = cameraObject.AddComponent<HDAdditionalCameraData>(); data.clearColorMode = HDAdditionalCameraData.ClearColorMode.Color;
             data.backgroundColorHDR = arenaCamera.backgroundColor; data.volumeLayerMask = 1 << PreviewLayer;
-            data.antialiasing = HDAdditionalCameraData.AntialiasingMode.None; data.customRenderingSettings = true;
+            data.antialiasing = HDAdditionalCameraData.AntialiasingMode.FastApproximateAntialiasing; data.customRenderingSettings = true;
             data.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)FrameSettingsField.RayTracing] = true;
             data.renderingPathCustomFrameSettings.SetEnabled(FrameSettingsField.RayTracing, false);
             exposureProfile = ScriptableObject.CreateInstance<VolumeProfile>(); exposureProfile.name = "Temporary battle exposure";
             var volume = stage.AddComponent<Volume>(); volume.isGlobal = true; volume.priority = 1001; volume.sharedProfile = exposureProfile;
             var exposure = exposureProfile.Add<Exposure>(true); exposure.mode.Override(ExposureMode.Fixed); exposure.fixedExposure.Override(7.3f);
 #endif
-            AddLight("Arena key", new Vector3(-3, 4, 4), new Color(1, .90f, .73f), true);
-            AddLight("Arena fill", new Vector3(3, 3, 2), new Color(.61f, .78f, .91f), false);
-            var stone = new CampusMeshDraft(); var inlay = new CampusMeshDraft(); var contact = new CampusMeshDraft();
-            stone.Box(new Vector3(0, -.16f, 0), new Vector3(11, .25f, 6));
-            // Quiet architectural framing and measured seams, kept behind the actors' readable silhouettes.
-            stone.Box(new Vector3(0, .10f, -2.3f), new Vector3(10, .24f, .30f));
-            stone.Box(new Vector3(0, .26f, -2.6f), new Vector3(10, .22f, .32f));
-            inlay.Box(new Vector3(0, .225f, -2.3f), new Vector3(9.6f, .025f, .055f));
-            // A measured academy courtyard, framed behind the fighters so wings/antlers remain readable.
-            // All architectural detail is batched into the same three stage-owned meshes.
+            AddLight("Arena key", new Vector3(-2.8f, 4.2f, 4), prologue ? new Color(.98f, .76f, .91f) : new Color(1, .92f, .78f), true);
+            Color rim = HasChronicleBossScenery ? Color.Lerp(ChronicleBossAccent(), Color.white, .45f)
+                : prologue ? new Color(.63f, .69f, 1) : new Color(.50f, .88f, 1);
+            AddLight("Arena rim", new Vector3(2.8f, 2.6f, -2.8f), rim, false);
+            if (HasChronicleBossScenery) BuildChronicleBossCourt();
+            else if (chronicleChapter >= 0) BuildChronicleCourt();
+            else if (wilderness) BuildWildClearing();
+            else BuildCourtyard(prologue);
+            if (prologue) BuildPrologueGate();
+            effects = new LumenBattleEffects(stage.transform, PreviewLayer);
+        }
+
+        private void BuildCourtyard(bool prologue)
+        {
+            var stone = new CampusMeshDraft();
+            var brass = new CampusMeshDraft();
+            var slate = new CampusMeshDraft();
+            var ridge = new CampusMeshDraft();
+            var glass = new CampusMeshDraft();
+            stone.Box(new Vector3(0, -.16f, 2.3f), new Vector3(ArenaRoomWidth, .25f, 9.7f));
+            stone.Box(new Vector3(0, .01f, -2.42f), new Vector3(ArenaRoomWidth, .12f, .28f));
+            brass.Box(new Vector3(0, .077f, -2.41f), new Vector3(ArenaRoomWidth, .014f, .048f));
+            // Two nested altitude silhouettes leave the center of the overlook open.
+            Horizon(ridge, -6.2f, .59f, .05f);
+            Horizon(slate, -4.8f, .28f, .85f);
             for (int side = -1; side <= 1; side += 2)
             {
-                for (int column = 0; column < 2; column++)
+                for (int column = 0; column < 4; column++)
                 {
-                    float x = side * (3.45f + column * .9f);
-                    stone.Box(new Vector3(x, .42f, -2.38f), new Vector3(.34f, .80f, .36f));
-                    stone.Box(new Vector3(x, .06f, -2.38f), new Vector3(.52f, .14f, .52f));
-                    stone.Box(new Vector3(x, .86f, -2.38f), new Vector3(.53f, .15f, .48f));
-                    inlay.Box(new Vector3(x, .88f, -2.12f), new Vector3(.31f, .035f, .025f));
+                    float x = side * (3.36f + column * 2.75f);
+                    stone.Box(new Vector3(x, .52f, -1.96f), new Vector3(.19f, 1.10f, .27f));
+                    stone.Box(new Vector3(x, .06f, -1.96f), new Vector3(.38f, .19f, .48f));
+                    stone.Box(new Vector3(x, 1.12f, -1.96f), new Vector3(.34f, .15f, .39f));
+                    slate.Box(new Vector3(x, .55f, -1.816f), new Vector3(.115f, .73f, .023f));
+                    glass.Rock(new Vector3(x, 1.22f, -1.96f), new Vector3(.105f, .17f, .105f), .20f);
+                    brass.Box(new Vector3(x, .25f, -1.802f), new Vector3(.072f, .34f, .018f));
+                    brass.Box(new Vector3(x, .86f, -1.802f), new Vector3(.072f, .085f, .018f));
                 }
-                stone.Box(new Vector3(side * 3.90f, 1.03f, -2.38f), new Vector3(1.48f, .18f, .42f));
-                for (int stoneIndex = 0; stoneIndex < 3; stoneIndex++)
-                    stone.Box(new Vector3(side * (3.64f + stoneIndex * .25f), 1.16f, -2.38f), new Vector3(.20f, .08f, .37f));
-                // Layered retaining walls give the space depth without a busy image backdrop.
-                stone.Box(new Vector3(side * 3.65f, -.01f, -1.82f), new Vector3(1.72f, .12f, .24f));
-                inlay.Box(new Vector3(side * 3.65f, .06f, -1.82f), new Vector3(1.54f, .012f, .055f));
+                float xHome = side * 1.8f;
+                slate.Fan(new Vector3(xHome, -.014f, 0), 1.26f, .83f, 0);
+                slate.Fan(new Vector3(xHome, .012f, .025f), .64f, .59f, 1);
+                PlanarBand(brass, new Vector3(xHome, .003f, 0), 1.10f, 1.16f, .83f, 24);
+                PlanarBand(glass, new Vector3(xHome, .006f, 0), .94f, .97f, .83f, 24, true);
+                for (int mark = 0; mark < 8; mark++)
+                {
+                    float angle = mark * Mathf.PI / 4;
+                    brass.Rock(new Vector3(xHome + Mathf.Sin(angle) * 1.25f, .005f, Mathf.Cos(angle) * 1.01f),
+                        new Vector3(.035f, .014f, .061f), angle);
+                }
+                // Low lamps behind the outer shoulders give the stage a recognizable edge at phone aspect ratios.
+                stone.Box(new Vector3(side * 2.82f, .135f, -.97f), new Vector3(.27f, .34f, .27f));
+                glass.Rock(new Vector3(side * 2.82f, .33f, -.97f), new Vector3(.083f, .14f, .082f), .35f);
             }
-            for (int seam = -4; seam <= 4; seam++)
-                inlay.Box(new Vector3(seam * 1.05f, -.026f, -1.6f), new Vector3(.012f, .012f, 2.5f));
-            // A compass rose connects the arena to Numerion's exploration theme.
+            PlanarBand(brass, new Vector3(0, .006f, 0), .58f, .63f, .82f, 24);
             for (int mark = 0; mark < 8; mark++)
             {
                 float angle = mark * Mathf.PI / 4;
-                Vector3 tip = new Vector3(Mathf.Sin(angle) * .48f, -.022f, Mathf.Cos(angle) * .48f);
-                Vector3 across = new Vector3(Mathf.Cos(angle), 0, -Mathf.Sin(angle)) * .045f;
-                inlay.Triangle(new Vector3(0, -.022f, 0) - across, tip, new Vector3(0, -.022f, 0) + across, true);
+                Vector3 center = new Vector3(0, .007f, 0);
+                Vector3 tip = center + new Vector3(Mathf.Sin(angle), 0, Mathf.Cos(angle)) * (mark % 2 == 0 ? .50f : .33f);
+                Vector3 edge = new Vector3(Mathf.Cos(angle), 0, -Mathf.Sin(angle)) * .068f;
+                brass.Triangle(center - edge, tip, center + edge, true);
             }
-            for (int i = 0; i < 2; i++)
+            if (!prologue)
             {
-                float x = i == 0 ? -1.8f : 1.8f;
-                stone.Fan(new Vector3(x, -.015f, 0), 1.2f, 1, i * 3);
-                contact.Fan(new Vector3(x, .012f, .02f), .56f, .65f, 0);
-                for (int tick = 0; tick < 16; tick++)
-                {
-                    float a = tick * Mathf.PI / 8;
-                    inlay.Rock(new Vector3(x + Mathf.Sin(a) * 1.1f, .005f, Mathf.Cos(a) * 1.1f), new Vector3(.035f, .012f, .07f), a);
-                }
+                Vector3 center = new Vector3(0, .54f, -1.96f);
+                UprightBand(brass, center, .51f, .55f);
+                UprightBand(glass, center + Vector3.forward * .012f, .44f, .455f, true);
+                glass.Rock(center + Vector3.forward * .05f, new Vector3(.10f, .19f, .041f), .48f);
             }
-            MeshObject("Arena limestone and plinths", stone, LumenMaterials.Get("battle-stage-stone", new Color(.32f, .38f, .37f), .05f, .36f));
-            MeshObject("Arena bronze measuring inlay", inlay, LumenMaterials.Get("battle-stage-inlay", new Color(.71f, .57f, .34f), .45f, .5f));
-            MeshObject("Arena contact grounding", contact, LumenMaterials.Get("battle-stage-contact", new Color(.105f, .14f, .145f), 0, .15f));
-            effects = new LumenBattleEffects(stage.transform, PreviewLayer);
+            MeshObject("Arena limestone and plinths", stone, prologue
+                ? LumenMaterials.Get("prologue-stage-stone", new Color(.33f, .26f, .42f), .08f, .32f)
+                : LumenMaterials.Get("battle-stage-stone", new Color(.36f, .52f, .54f), .06f, .44f));
+            MeshObject("Arena bronze measuring inlay", brass, prologue
+                ? LumenMaterials.Get("prologue-stage-inlay", new Color(.92f, .51f, .34f), .26f, .45f, .14f)
+                : LumenMaterials.Get("battle-stage-inlay", new Color(.93f, .72f, .40f), .28f, .5f, .18f));
+            MeshObject("Arena slate and contact grounding", slate, prologue
+                ? LumenMaterials.Get("prologue-stage-contact", new Color(.19f, .11f, .29f), 0, .27f)
+                : LumenMaterials.Get("battle-stage-contact", new Color(.12f, .29f, .34f), 0, .26f));
+            MeshObject("Arena distant island silhouette", ridge, prologue
+                ? LumenMaterials.Get("prologue-stage-ridge", new Color(.34f, .20f, .46f), 0, .1f, .38f)
+                : LumenMaterials.Get("battle-stage-ridge", new Color(.34f, .62f, .67f), 0, .1f, .47f));
+            MeshObject("Arena compass crystal", glass, prologue
+                ? LumenMaterials.Get("prologue-stage-crystal", new Color(.9f, .39f, .59f), .14f, .5f, .5f)
+                : LumenMaterials.Get("battle-stage-crystal", new Color(.37f, .89f, .86f), .14f, .5f, .63f));
         }
-        private void MeshObject(string title, CampusMeshDraft geometry, Material material)
+
+        private static void Horizon(CampusMeshDraft draft, float z, float height, float seed)
+        {
+            for (int i = 0; i < 26; i++)
+            {
+                float x = -16 + i * 1.25f;
+                float a = height * (.56f + .25f * Mathf.Sin(i * .83f + seed) + .15f * Mathf.Cos(i * 1.73f + seed));
+                float b = height * (.56f + .25f * Mathf.Sin((i + 1) * .83f + seed) + .15f * Mathf.Cos((i + 1) * 1.73f + seed));
+                draft.Quad(new Vector3(x, -1.8f, z), new Vector3(x + 1.25f, -1.8f, z),
+                    new Vector3(x + 1.25f, b, z), new Vector3(x, a, z));
+            }
+        }
+
+        private static void PlanarBand(CampusMeshDraft draft, Vector3 center, float inner, float outer, float depth, int segments, bool separated = false)
+        {
+            for (int segment = 0; segment < segments; segment++)
+            {
+                float a = segment * Mathf.PI * 2 / segments;
+                float b = (segment + (separated ? .64f : 1f)) * Mathf.PI * 2 / segments;
+                var from = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a) * depth);
+                var to = new Vector3(Mathf.Sin(b), 0, Mathf.Cos(b) * depth);
+                draft.Quad(center + from * inner, center + from * outer, center + to * outer, center + to * inner);
+            }
+        }
+
+        private static void UprightBand(CampusMeshDraft draft, Vector3 center, float inner, float outer, bool separated = false)
+        {
+            const int segments = 32;
+            for (int segment = 0; segment < segments; segment++)
+            {
+                float a = segment * Mathf.PI * 2 / segments;
+                float b = (segment + (separated ? .68f : 1f)) * Mathf.PI * 2 / segments;
+                var from = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
+                var to = new Vector3(Mathf.Cos(b), Mathf.Sin(b), 0);
+                draft.Quad(center + from * inner, center + from * outer, center + to * outer, center + to * inner);
+            }
+        }
+
+        private Transform MeshObject(string title, CampusMeshDraft geometry, Material material)
         {
             var item = new GameObject(title) { layer = PreviewLayer }; item.transform.SetParent(stage.transform, false);
             Mesh mesh = geometry.ToMesh(title); ownedMeshes.Add(mesh);
             item.AddComponent<MeshFilter>().sharedMesh = mesh; item.AddComponent<MeshRenderer>().sharedMaterial = material;
             SetLayer(item.transform);
+            return item.transform;
         }
         private void AddLight(string title, Vector3 position, Color tint, bool key)
         {
@@ -210,9 +308,9 @@ namespace Lumen.Runtime
             var light = holder.AddComponent<Light>(); light.type = LightType.Point; light.range = 15; light.cullingMask = 1 << PreviewLayer;
             light.color = tint; light.shadows = LightShadows.None;
 #if UNITY_WEBGL
-            light.intensity = key ? 2.4f : 1.25f;
+            light.intensity = key ? 2.6f : 1.55f;
 #else
-            light.lightUnit = LightUnit.Candela; light.intensity = key ? 2400 : 1100; holder.AddComponent<HDAdditionalLightData>();
+            light.lightUnit = LightUnit.Candela; light.intensity = key ? 2600 : 1450; holder.AddComponent<HDAdditionalLightData>();
 #endif
         }
         private void EnsureActor(int side, string species)
@@ -221,11 +319,15 @@ namespace Lumen.Runtime
             if (actor.Root) { actor.Root.gameObject.SetActive(false); DestroyOwned(actor.Root.gameObject); }
             var definition = CompanionRules.Find(species);
             actor.Root = CompanionModels.Build(stage.transform, definition.Visual, side == viewerSide ? new Color(.91f, .67f, .30f) : new Color(.43f, .72f, .79f));
+            float size = side != viewerSide && AcademyPrologue.IsBattle(tracker.BattleId) ? 1.44f : 1f;
+            if (side != viewerSide && chronicleChapter == 2) size = 1.23f;
+            if (side != viewerSide && HasChronicleBossScenery) size = chronicleChapter == SignalChapter ? 1.26f : 1.18f;
+            actor.Root.localScale *= size;
             actor.Species = species; actor.Motion = actor.Root.GetComponent<CompanionModelMotion>(); actor.Motion.ExternalDriver = true;
             actor.LastFlash = -1; actor.Positioned = false;
             actor.Flash ??= new MaterialPropertyBlock();
             actor.Renderers = actor.Root.GetComponentsInChildren<MeshRenderer>(); actor.Colors = new Color[actor.Renderers.Length];
-            actor.RestHeight = RestGroundY + (definition.Visual == 8 ? .16f : 0) - MinimumRestY(actor.Root, actor.Renderers);
+            actor.RestHeight = RestGroundY + (definition.Visual == 8 ? .16f : 0) - size * MinimumRestY(actor.Root, actor.Renderers);
             for (int i = 0; i < actor.Renderers.Length; i++)
             {
                 var material = actor.Renderers[i].sharedMaterial;
@@ -267,13 +369,17 @@ namespace Lumen.Runtime
             for (int side = 0; side < 2; side++)
             {
                 BattleVisualCue unsent = pendingSound[side] & ~sentSound[side];
-                const BattleVisualCue contactCues = BattleVisualCue.Hit | BattleVisualCue.ShieldBlock | BattleVisualCue.ShieldBreak;
-                BattleVisualCue ready = unsent & ~(BattleVisualCue.Strike | contactCues);
+                const BattleVisualCue contactCues = BattleVisualCue.Hit | BattleVisualCue.ShieldBlock | BattleVisualCue.ShieldBreak | BattleVisualCue.Defeat;
+                BattleVisualCue ready = unsent & ~(BattleVisualCue.Strike | contactCues | BattleVisualCue.Finish);
                 if (reducedMotion || effectClock >= BattleVisualTiming.Release) ready |= unsent & BattleVisualCue.Strike;
                 if (reducedMotion || effectClock >= BattleVisualTiming.Impact) ready |= unsent & contactCues;
+                if (reducedMotion || effectClock >= BattleVisualTiming.Recovery) ready |= unsent & BattleVisualCue.Finish;
                 if (ready == BattleVisualCue.None) continue;
                 // Mark before invoking an owner callback so re-entrant/duplicate binds cannot replay it.
-                sentSound[side] |= ready; BattleCuePresented?.Invoke(ready, side);
+                sentSound[side] |= ready;
+                // The result belongs to the whole duel even though the visual cue is on both sides.
+                if (side != viewerSide) ready &= ~BattleVisualCue.Finish;
+                if (ready != BattleVisualCue.None) BattleCuePresented?.Invoke(ready, side);
             }
         }
         public void Advance(float deltaTime)
@@ -286,12 +392,17 @@ namespace Lumen.Runtime
             if (playbackPending && !WorldAnimation.Frozen && (reducedMotion || effectClock >= BattleVisualTiming.Recovery))
             { playbackPending = false; RoundPlaybackCompleted?.Invoke(); }
             if (!stage) return;
+            AnimatePrologueGate(deltaTime, still);
+            AnimateChronicleCourt(deltaTime, still);
+            AnimateChronicleBossScene(deltaTime, still);
+            UpdateCameraPose();
             for (int side = 0; side < 2; side++)
             {
                 Actor actor = actors[side]; if (!actor.Root || WorldAnimation.Frozen && actor.Positioned) continue;
                 // The camera looks from +Z: its screen-left is world +X.
                 bool left = side == viewerSide; Vector3 position = new Vector3(left ? 1.8f : -1.8f, actor.RestHeight, 0);
                 BattleVisualCue cue = tracker.Cue(side); CompanionPose pose = CompanionPose.Idle;
+                float tilt = 0;
                 bool striking = (cue & (BattleVisualCue.Strike | BattleVisualCue.Switch)) == BattleVisualCue.Strike;
                 bool contact = effectClock >= BattleVisualTiming.Impact;
                 if (!still)
@@ -317,22 +428,26 @@ namespace Lumen.Runtime
                     else if (effectClock < .9f && (cue & BattleVisualCue.Focus) != 0) pose = CompanionPose.Curious;
                     if (striking && effectClock < BattleVisualTiming.Recovery)
                     {
-                        float displacement;
-                        if (effectClock < BattleVisualTiming.Release)
-                            displacement = -.075f * Mathf.Sin(Mathf.PI * effectClock / BattleVisualTiming.Release);
-                        else if (!contact)
-                            displacement = .42f * Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Release) / (BattleVisualTiming.Impact - BattleVisualTiming.Release));
-                        else displacement = .42f * (1 - Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Impact) / (BattleVisualTiming.Recovery - BattleVisualTiming.Impact)));
-                        position.x += (left ? -1 : 1) * displacement;
+                        var style = LumenBattleEffects.AttackStyleFor(tracker.ActingSpecies(side));
+                        float anticipation = effectClock < BattleVisualTiming.Release
+                            ? Mathf.Sin(Mathf.PI * effectClock / BattleVisualTiming.Release) : 0;
+                        float drive = style == BattleAttackStyle.Cinders ? .64f : style == BattleAttackStyle.Pulse ? .42f : .51f;
+                        float lift = style == BattleAttackStyle.Cinders ? .23f : style == BattleAttackStyle.Pulse ? .04f : .17f;
+                        position.x += (left ? -1 : 1) * (drive * swing - .11f * anticipation);
+                        position.y += lift * Mathf.Sin(swing * Mathf.PI * .68f) - .042f * anticipation;
+                        tilt = (left ? -1 : 1) * (7f * swing - 4f * anticipation);
                     }
                     if (contact && !actor.Defeated && (cue & (BattleVisualCue.Hit | BattleVisualCue.Switch)) == BattleVisualCue.Hit && effectClock < .74f)
                     {
-                        position.x += (left ? 1 : -1) * recoil * .10f;
+                        float weight = Mathf.Lerp(.12f, .29f, Mathf.Clamp01(Mathf.Abs(tracker.HPDelta(side)) / 35f));
+                        position.x += (left ? 1 : -1) * recoil * weight;
+                        tilt += (left ? -1 : 1) * recoil * 10f;
                     }
+                    if (!left && !actor.Defeated) AnimateChronicleBossActor(ref position, ref tilt, swing);
                     actor.Motion.ApplyPose(deltaTime, pose, 1);
                 }
                 else actor.Motion.ResetPose();
-                actor.Root.localPosition = position; actor.Root.localRotation = Quaternion.Euler(0, left ? -55 : 55, 0); actor.Positioned = true;
+                actor.Root.localPosition = position; actor.Root.localRotation = Quaternion.Euler(0, left ? -55 : 55, tilt); actor.Positioned = true;
                 float flash = !still && contact && effectClock < .64f && (cue & (BattleVisualCue.Hit | BattleVisualCue.Switch)) == BattleVisualCue.Hit
                     ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .22f)) * .38f : 0;
                 if (Mathf.Abs(actor.LastFlash - flash) > .001f)
@@ -350,15 +465,44 @@ namespace Lumen.Runtime
             effects?.Refresh(tracker, viewerSide, effectClock, reducedMotion, WorldAnimation.Frozen);
             if (!WorldAnimation.Frozen) { UpdateNumber(leftNumber, viewerSide, still); UpdateNumber(rightNumber, 1 - viewerSide, still); }
         }
+        private void UpdateCameraPose()
+        {
+            float push = 0;
+            float focus = 0;
+            if (!reducedMotion && effectClock > BattleVisualTiming.Release && effectClock < BattleVisualTiming.Recovery)
+            {
+                int leftDamage = Mathf.Max(0, -tracker.HPDelta(viewerSide));
+                int rightDamage = Mathf.Max(0, -tracker.HPDelta(1 - viewerSide));
+                int impact = Mathf.Max(leftDamage, rightDamage);
+                float strength = Mathf.Clamp01(impact / 30f);
+                float pulse = effectClock < BattleVisualTiming.Impact
+                    ? Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Release) / (BattleVisualTiming.Impact - BattleVisualTiming.Release))
+                    : 1 - Mathf.SmoothStep(0, 1, (effectClock - BattleVisualTiming.Impact) / (BattleVisualTiming.Recovery - BattleVisualTiming.Impact));
+                push = pulse * strength;
+                focus = Math.Sign(leftDamage - rightDamage) * push * .08f;
+            }
+            // The lens changes only across a confirmed impact and follows the existing presentation clock.
+            float size = frameSize * (1 - .058f * push);
+            Vector3 position = CameraHome + new Vector3(focus, -.03f * push, 0);
+            if (prologueArch && !reducedMotion && !WorldAnimation.Frozen)
+            {
+                float reveal = 1 - Mathf.SmoothStep(0, 1, prologueAge / .84f);
+                size *= 1 + .095f * reveal;
+                position.y += .18f * reveal;
+            }
+            if (arenaCamera.orthographicSize != size) arenaCamera.orthographicSize = size;
+            if (arenaCamera.transform.localPosition != position) arenaCamera.transform.localPosition = position;
+        }
         private void UpdateNumber(Text label, int side, bool still)
         {
             if (!label) return;
+            string message = impactText[side];
+            bool visible = message != null && (still || effectClock >= BattleVisualTiming.Impact && effectClock < BattleVisualTiming.NumberEnd);
+            label.text = visible ? message : "";
+            if (!visible) return;
             int delta = tracker.HPDelta(side);
-            bool visible = delta != 0 && (tracker.Cue(side) & BattleVisualCue.Switch) == 0
-                && (still || effectClock >= BattleVisualTiming.Impact && effectClock < BattleVisualTiming.NumberEnd);
-            label.text = visible ? (delta > 0 ? "+" : "") + delta + " HP" : "";
-            Color tint = delta < 0 ? new Color(1, .55f, .42f) : new Color(.60f, .88f, .62f);
-            tint.a = !still && visible ? Mathf.Clamp01((BattleVisualTiming.NumberEnd - effectClock) / .35f) : 1; label.color = tint;
+            Color tint = delta < 0 ? LumenBattleEffects.DamageTint : delta > 0 ? LumenBattleEffects.RestoreTint : LumenBattleEffects.GuardTint;
+            tint.a = still ? 1 : Mathf.Clamp01((BattleVisualTiming.NumberEnd - effectClock) / .35f); label.color = tint;
             if (arenaCamera && actors[side].Root)
             {
                 Vector3 point = arenaCamera.WorldToViewportPoint(actors[side].Root.position + Vector3.up * .85f);
@@ -366,21 +510,49 @@ namespace Lumen.Runtime
                 rect.anchoredPosition = Vector2.up * (still ? 0 : Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .8f) * 14);
             }
         }
-        public void RefreshTarget() => UpdateTarget();
+        public void RefreshTarget()
+        {
+            UpdateTarget();
+            if (arenaCamera) UpdateCameraPose();
+        }
         private void UpdateTarget()
         {
             if (!arenaCamera || !surface) return;
-            Rect rect = surface.rectTransform.rect; if (rect.width < 10 || rect.height < 10) return;
+            Rect rect = surface.rectTransform.rect;
+            if (!float.IsFinite(rect.width) || !float.IsFinite(rect.height) || rect.width < 10 || rect.height < 10)
+            { arenaCamera.enabled = false; return; }
             // Camera geometry also stays correct during headless layout/whole-model visibility checks.
-            arenaCamera.aspect = rect.width / rect.height; arenaCamera.orthographicSize = Mathf.Max(1.35f, 3.4f / arenaCamera.aspect);
+            arenaCamera.aspect = rect.width / rect.height;
+            float minimumFrame = HasChronicleBossScenery ? 1.25f : ArenaVerticalFrame;
+            frameSize = Mathf.Max(minimumFrame, ArenaHorizontalFrame / arenaCamera.aspect);
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) { arenaCamera.enabled = false; return; }
-            float scale = Mathf.Min(1f, Mathf.Min(MaximumTargetWidth / rect.width, MaximumTargetHeight / rect.height));
-            int width = Mathf.Clamp(Mathf.CeilToInt(rect.width * scale / 16) * 16, 64, MaximumTargetWidth);
-            int height = Mathf.Clamp(Mathf.CeilToInt(rect.height * scale / 16) * 16, 64, MaximumTargetHeight);
-            if (!target || target.width != width || target.height != height)
+            Canvas canvas = surface.canvas;
+            bool touch = Application.isMobilePlatform;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            touch = LumenWebPlatform.TouchViewport;
+#endif
+            var (width, height) = BattleArenaLayout.TargetPixels(rect.width, rect.height, canvas ? canvas.rootCanvas.scaleFactor : 1, touch);
+            if (!target || target.width != width || target.height != height || !target.IsCreated())
             {
-                ReleaseTarget(); target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { name = "Numerion retained battle target", hideFlags = HideFlags.DontSave, filterMode = FilterMode.Bilinear, antiAliasing = 1 };
-                target.Create(); arenaCamera.targetTexture = target;
+                ReleaseTarget();
+                var descriptor = new RenderTextureDescriptor(width, height, RenderTextureFormat.ARGB32, 24);
+                // HDRP smooths the resolved image with FXAA. The built-in renderer uses a hardware resolve when supported.
+                if (GraphicsSettings.currentRenderPipeline == null)
+                {
+                    descriptor.msaaSamples = 2;
+                    descriptor.msaaSamples = Mathf.Max(1, SystemInfo.GetRenderTextureSupportedMSAASampleCount(descriptor));
+                }
+                target = new RenderTexture(descriptor) { name = "Numerion retained battle target", hideFlags = HideFlags.DontSave, filterMode = FilterMode.Bilinear };
+                if (!target.Create() && descriptor.msaaSamples > 1)
+                {
+                    DestroyOwned(target);
+                    descriptor.msaaSamples = 1;
+                    target = new RenderTexture(descriptor) { name = "Numerion retained battle target", hideFlags = HideFlags.DontSave, filterMode = FilterMode.Bilinear };
+                    target.Create();
+                }
+                if (!target.IsCreated()) { arenaCamera.enabled = false; return; }
+                arenaCamera.allowMSAA = target.antiAliasing > 1;
+                arenaCamera.targetTexture = target;
             }
             surface.texture = target; arenaCamera.enabled = true;
         }
@@ -396,6 +568,9 @@ namespace Lumen.Runtime
             healthBars[0] = healthBars[1] = null;
             HidePreview(); ReleaseTarget();
             effects?.Dispose(); effects = null;
+            ResetPrologueGate();
+            chronicleOrrery = null;
+            chronicleBossScene = null;
             foreach (var pair in sceneLights) if (pair.Key) pair.Key.cullingMask = pair.Value;
             sceneLights.Clear();
             if (stage) { stage.SetActive(false); DestroyOwned(stage); stage = null; }

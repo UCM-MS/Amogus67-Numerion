@@ -132,6 +132,8 @@ namespace Lumen.Editor
                     "Leaving/replacing the battle destroys all owned pools and meshes, including those from earlier battle IDs.");
                 stage.ReleaseStage(); Check(stage.Effects == null, "Repeated release is harmless.");
                 CheckAudioWithoutPreview(stage);
+                CheckResolutionAudio(stage);
+                CheckExpandedCueAssets();
                 CheckAttackProfiles(stage, view);
                 CheckShieldContact(stage, view);
                 CheckRestingGrounding(stage, view);
@@ -172,6 +174,61 @@ namespace Lumen.Editor
             finally { WorldAnimation.Frozen = false; stage.BattleCuePresented -= Hear; stage.ReleaseStage(); }
         }
 
+        private static void CheckResolutionAudio(LumenBattlePresentation stage)
+        {
+            int finishes = 0, defeats = 0, finishSide = -1;
+            void Hear(BattleVisualCue cue, int side)
+            {
+                if (Has(cue, BattleVisualCue.Defeat)) defeats++;
+                if (Has(cue, BattleVisualCue.Finish)) { finishes++; finishSide = side; }
+            }
+            stage.BattleCuePresented += Hear;
+            try
+            {
+                var match = PetBattleRules.Create("audio-knockout", new[] { "ember" }, new[] { "bolt" }, 17);
+                match.Teams[1].Fighter.HP = 8;
+                stage.Observe(match, 1, false);
+                Round(match, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard, rightCorrect: false);
+                Check(match.Complete && match.Winner == 0, "Knockout fixture uses actual final damage.");
+                stage.Observe(match, 1, false);
+                Step(stage, 4);
+                Check(defeats == 0 && finishes == 0, "Defeat and result never sound before contact.");
+                Step(stage, 5);
+                Check(defeats == 1 && finishes == 0, "Knockout sounds once at the real contact phase.");
+                Step(stage, 10);
+                Check(finishes == 1 && finishSide == 1, "The result sounds once at recovery for the viewer.");
+                for (int i = 0; i < 5; i++) { stage.Observe(match, 0, false); Step(stage, 3); }
+                Check(finishes == 1 && defeats == 1, "Repeated finished snapshots do not replay the knockout or result.");
+
+                var forfeit = Battle("audio-forfeit-reduced");
+                stage.Observe(forfeit, 0, true);
+                Check(PetBattleRules.Forfeit(forfeit, 1, forfeit.Round), "Actual healthy forfeit resolves.");
+                stage.Observe(forfeit, 0, true); stage.Advance(0);
+                Check(finishes == 2 && finishSide == 0 && defeats == 1, "Reduced motion presents one immediate result and no fabricated knockout.");
+            }
+            finally { stage.BattleCuePresented -= Hear; stage.ReleaseStage(); }
+        }
+
+        private static void CheckExpandedCueAssets()
+        {
+            var names = new[] { "pulse", "orbit", "block", "break", "focus", "switch", "defeat", "finish" };
+            foreach (string name in names)
+            {
+                var clip = Resources.Load<AudioClip>("Audio/battle-" + name);
+                Check(clip && clip.channels == 1 && clip.frequency == 44100 && clip.length >= .28f && clip.length < 1,
+                    "New battle cue is a bounded, pannable mono clip: " + name);
+                clip.LoadAudioData();
+                var samples = new float[clip.samples];
+                Check(clip.GetData(samples, 0), "New battle cue exposes imported PCM: " + name);
+                float peak = 0;
+                double mean = 0;
+                foreach (float sample in samples) { peak = Mathf.Max(peak, Mathf.Abs(sample)); mean += sample; }
+                Check(float.IsFinite(peak) && peak > .3f && peak <= .6f && Math.Abs(mean / samples.Length) < .002
+                    && Mathf.Abs(samples[0]) < .001f && Mathf.Abs(samples[samples.Length - 1]) < .001f,
+                    "New battle cue has useful headroom and silent edges: " + name);
+            }
+        }
+
         private static void CheckAttackProfiles(LumenBattlePresentation stage, RawImage view)
         {
             float cinderHeight = 0, pulseHeight = 0, orbitHeight = 0;
@@ -204,15 +261,22 @@ namespace Lumen.Editor
         }
         private static void CheckShieldContact(LumenBattlePresentation stage, RawImage view)
         {
-            var block = Battle("actual-shield-full-block"); stage.Bind(view, null, null, block, 0, false);
-            Round(block, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard); stage.Bind(view, null, null, block, 0, false); Step(stage, 4);
+            var result = new GameObject("Actual guard result", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            result.transform.SetParent(view.transform, false);
+            var block = Battle("actual-shield-full-block"); stage.Bind(view, null, result, block, 0, false);
+            Round(block, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard); stage.Bind(view, null, result, block, 0, false); Step(stage, 4);
             var fx = stage.Effects;
             var ring = fx.Root.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Battle FX side 1 / 13");
+            Check(result.text == "", "A block label cannot reveal the result before visual contact.");
             float readyWidth = ring.transform.localScale.x; Step(stage, 6);
             Check(Has(fx.Cue(1), BattleVisualCue.ShieldBlock) && !Has(fx.Cue(1), BattleVisualCue.ShieldBreak) && !Has(fx.Cue(1), BattleVisualCue.Hit)
                 && stage.Tracker.HPDelta(1) == 0 && Enabled(fx, 1, 5, 8) == 0,
                 "A real guard fully blocking a real quick strike emits a block cue with no invented damage, impact shards or pierced shield.");
             Check(ring.enabled && ring.transform.localScale.x < readyWidth, "The actual intact shield visibly compresses at confirmed contact instead of breaking.");
+            var palette = new MaterialPropertyBlock(); ring.GetPropertyBlock(palette);
+            Color shieldColor = palette.GetColor("_BaseColor");
+            Check(result.text == "BLOK" && result.color.b > result.color.r && shieldColor.b > shieldColor.r,
+                "Full guard uses a visible block label and matching blue shield, without a fake HP number.");
             Check(Enabled(fx,1,16,6)==3,"A confirmed complete block deflects exactly three reused contact motes, without damage shards or extra pooled objects.");
             var pierced = Battle("actual-shield-pierced"); stage.Bind(view, null, null, pierced, 0, false);
             Round(pierced, PetBattleActionKind.Strike, PetBattleActionKind.Guard); stage.Bind(view, null, null, pierced, 0, false); Step(stage, 9); fx = stage.Effects;
@@ -221,6 +285,7 @@ namespace Lumen.Editor
             Step(stage, 7);
             Check(Enabled(fx, 1, 13, 3) == 0, "A truly pierced shield has retired its three opening rings instead of displaying an intact shell after impact.");
             stage.ReleaseStage();
+            Object.DestroyImmediate(result.gameObject);
         }
 
         private static int Enabled(LumenBattleEffects fx, int side, int offset, int count)

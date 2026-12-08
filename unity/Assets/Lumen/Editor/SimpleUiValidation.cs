@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using Lumen.Core;
 using Lumen.Runtime;
+using Lumen.World;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -38,28 +39,136 @@ namespace Lumen.Editor
                     var title=fixture.Body.GetComponentsInChildren<Button>();var captions=title.Select(Caption).ToArray();
                     Require(title.Length==3&&captions.Contains("Pokračovať")&&captions.Contains("Postava")&&captions.Contains("Nastavenia"),"Three clear title actions remain reachable.");
                     foreach(var b in title)Require(b.GetComponent<RectTransform>().rect.height*scale>=43.5f,"Title keeps44CSS actions.");
+                    fixture.Clear(); fixture.Hud.ShowFirstPlayer(); fixture.Layout();
+                    var firstPlayerActions = fixture.Body.GetComponentsInChildren<Button>();
+                    Require(fixture.Body.GetComponentsInChildren<InputField>().Length == 1
+                        && firstPlayerActions.Select(Caption).SequenceEqual(new[] { "7.", "8.", "9.", "Vstúpiť do akadémie" }),
+                        "First setup shows only name, the three grades and one way into the tutorial.");
+                    foreach (var button in firstPlayerActions)
+                        Require(button.GetComponent<RectTransform>().rect.height * scale >= 43.5f, "First setup keeps 44 CSS px targets.");
                     fixture.Clear();fixture.Save.Tutorial.Active=false;fixture.RefreshHud();
-                    foreach(string field in new[]{"hudBrand","hudStats","hudControls","hudQuickbar","hudChat"})
+                    foreach(string field in new[]{"hudBrand","hudControls","hudQuickbar","hudChat"})
                         Require(!((RectTransform)Get(fixture.Hud,field)).gameObject.activeInHierarchy,"Quiet solo HUD hides"+field);
                     var goal=(RectTransform)Get(fixture.Hud,"hudQuest");var menu=(RectTransform)Get(fixture.Hud,"hudMenu");
-                    Require(goal.gameObject.activeInHierarchy&&menu.gameObject.activeInHierarchy,"World keeps one goal and menu.");
-                    Require(!Overlap(goal,menu),"Goal and menu stay separate at"+view+" scale"+scale);
-                    int visible=((RectTransform)Get(fixture.Hud,"hudRoot")).GetComponentsInChildren<Text>().Count(t=>!string.IsNullOrWhiteSpace(t.text));
-                    Require(visible<=4,"Default solo HUD has at most four short text labels, got"+visible);
+                    var map=(RectTransform)Get(fixture.Hud,"hudMinimap");var progress=(RectTransform)Get(fixture.Hud,"hudStats");
+                    var wallet = (RectTransform)Get(fixture.Hud, "hudWallet");
+                    var shortcuts = (RectTransform)Get(fixture.Hud, "hudAdventureActions");
+                    var hudWidgets = new[] { goal, menu, map, progress, wallet, shortcuts };
+                    foreach (var widget in hudWidgets)
+                    {
+                        Require(widget.gameObject.activeInHierarchy, $"{widget.name} remains visible in exploration.");
+                        var rootRect = ((RectTransform)Get(fixture.Hud,"hudRoot")).rect;
+                        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds((RectTransform)Get(fixture.Hud,"hudRoot"), widget);
+                        Require(rootRect.Contains(bounds.min) && rootRect.Contains(bounds.max), $"{widget.name} stays inside the safe region.");
+                        foreach (var other in hudWidgets)
+                            if (widget != other) Require(!Overlap(widget, other), $"{widget.name} avoids {other.name} at {view} @ {scale}.");
+                    }
+                    int visibleLabels = hudWidgets.SelectMany(widget => widget.GetComponentsInChildren<Text>())
+                        .Count(label => !string.IsNullOrWhiteSpace(label.text));
+                    bool wideShortcutStrip = view.x >= 1000;
+                    Require(visibleLabels <= (wideShortcutStrip ? 12 : 10),
+                        "The default solo HUD keeps one concise label per action and progress amounts.");
                     Require(menu.rect.height*scale>=43.5f,"World menu remains a44CSS target.");
+                    Require(map.rect.height*scale>=43.5f&&map.GetComponent<Button>().interactable,"The actual minimap meets the physical touch target.");
+                    CheckAdventureActions(fixture, wallet, shortcuts, scale, wideShortcutStrip);
+                    Set(fixture.Hud, "mapDestination", (Vector3?)new Vector3(30, 11, 40));
+                    fixture.RefreshHud();
+                    var distance = (Text)Get(fixture.Hud, "status");
+                    Require(distance.gameObject.activeInHierarchy && distance.text == "50 m"
+                        && !hudWidgets.Where(widget => widget != goal).Any(widget => Overlap(goal, widget)),
+                        "A real pinned destination displays metres and fits with the other HUD elements.");
+                    Set(fixture.Hud, "mapDestination", null);
+                    fixture.RefreshHud();
+                    Require(!distance.gameObject.activeInHierarchy, "Removing the map pin hides its distance.");
+                    fixture.Save.Profile.Progress.XP = 183; fixture.RefreshHud();
+                    Require(((Text)Get(fixture.Hud,"xp")).text=="33/150 XP"&&Mathf.Abs(((Image)Get(fixture.Hud,"xpFill")).fillAmount-.22f)<.001f
+                        &&((Text)Get(fixture.Hud,"level")).text=="ÚR. 2","XP and the rank use live profile progression.");
+                    fixture.Save.Profile.Progress.XP = 0;
+                    fixture.InvokeNavigation(map.GetComponent<Button>());fixture.Layout();
+                    Require(fixture.Hud.FeaturePanel=="MAP","The minimap opens the real atlas.");
+                    fixture.Clear();fixture.RefreshHud();
+                    fixture.InvokeNavigation(goal.GetComponent<Button>());fixture.Layout();
+                    Require(fixture.Hud.FeaturePanel=="QUEST-JOURNAL","Selecting the objective opens the real journal.");
+                    fixture.Clear();fixture.RefreshHud();
+                    var station = new GameObject("UI fixture nearby station").AddComponent<InteractiveStation>();
+                    station.transform.SetParent(fixture.Root.transform, false); station.Prompt = "Matematický kvíz";
+                    Property(fixture.Game,"Target",station); fixture.RefreshHud();
+                    var nearby=(GameObject)Get(fixture.Hud,"targetCard");
+                    Require(goal.gameObject.activeInHierarchy && nearby.activeInHierarchy && !Overlap(goal,(RectTransform)nearby.transform),
+                        "A nearby interaction and the active goal remain visible in separate rows.");
+                    Property(fixture.Game,"Target",null); Object.DestroyImmediate(station.gameObject);
                     fixture.Save.Tutorial.Active=true;fixture.RefreshHud();
                     var guide=(RectTransform)Get(fixture.Hud,"hudGuide");
                     Require(guide.gameObject.activeInHierarchy&&!goal.gameObject.activeInHierarchy,"Tutorial replaces the current goal rather than stacking another goal.");
-                    Require(!Overlap(guide,menu),"Current tutorial instruction never covers the menu button.");
-                    Require(!((Text)Get(fixture.Hud,"tutorialKicker")).gameObject.activeInHierarchy,"Tutorial hides its redundant kicker.");
+                    Require(!hudWidgets.Where(widget => widget != goal && widget.gameObject.activeInHierarchy)
+                        .Any(widget => Overlap(guide, widget)), "The current tutorial instruction stays clear of the atlas, wallet and quick controls.");
+                    Require(guide.GetComponentsInChildren<Button>().Length == 0,
+                        "First movement lesson is taught in-world, without a competing action button.");
+                    Call(fixture.Hud,"ShowMenuGroup",0); fixture.Layout();
+                    var worldActions = fixture.Body.GetComponentsInChildren<Button>().Select(Caption).ToArray();
+                    Require(Array.IndexOf(worldActions,"Idem sa prejsť") < Array.IndexOf(worldActions,"Mapa")
+                        && worldActions.Contains("Idem sa prejsť") && worldActions.Any(action => action.StartsWith("Denník úloh", StringComparison.Ordinal))
+                        && worldActions.Contains("Preteky") && !worldActions.Contains("Späť do sveta"),
+                        "The current guide action leads the world menu, with race and journal available and no duplicate close button.");
                     fixture.Save.Tutorial.Active=false;
                     CheckStudy(fixture,scale,view);
                     Require(fixture.Save.Profile.Progress.Coins==0&&fixture.Save.Profile.Progress.XP==0,"UI inspection never awards learning progression.");
                 }
                 Require(errors.Count==0,"No actual Unity errors:"+string.Join(" | ",errors));
-                Debug.Log("NUMERION_SIMPLE_UI_PASSED: "+checks+" production title/quietHUD/tutorial/study checks at4viewports and3scales; real topic-navigation callbacks, horizontal grades, 44CSS actions and reachable study content. Headless layout evidence; no GPU/browser/device claim.");
+                Debug.Log("NUMERION_SIMPLE_UI_PASSED: "+checks+" production title/adventure HUD/tutorial/study checks at four viewports and three scales; live coins and XP, map and objectives, real shortcuts, 44CSS actions and reachable study content. Headless layout evidence; no GPU/browser/device claim.");
             }
             finally{Application.logMessageReceived-=capture;}
+        }
+
+        private static void CheckAdventureActions(Fixture fixture, RectTransform wallet, RectTransform shortcuts,
+            float scale, bool wideShortcutStrip)
+        {
+            var balance = (Text)Get(fixture.Hud, "adventureCoins");
+            Require(balance && balance.transform.IsChildOf(wallet) && balance.gameObject.activeInHierarchy,
+                "The exploration wallet visibly contains the profile coin balance.");
+            Require(wallet.GetComponentsInChildren<Text>().Any(label => label.text == "Mince"),
+                "The wallet identifies the amount as coins.");
+            foreach (int coins in new[] { 0, 1234, 1171, 0 })
+            {
+                fixture.Save.Profile.Progress.Coins = coins;
+                fixture.RefreshHud();
+                string digits = string.Concat(balance.text.Where(char.IsDigit));
+                Require(digits == coins.ToString() && balance.preferredWidth <= balance.rectTransform.rect.width + .5f,
+                    "The wallet shows the full current balance after a credit or debit: " + balance.text);
+            }
+
+            var buttons = shortcuts.GetComponentsInChildren<Button>();
+            var routes = new[]
+            {
+                (Name: "Príbeh", Heading: "Príbeh Akadémie"),
+                (Name: "Obchod", Heading: "Obchod akadémie"),
+                (Name: "Spoločníci", Heading: "Spoločníci"),
+                (Name: "Postava", Heading: "Tvoja postava"),
+                (Name: "Učivo", Heading: "Predmety"),
+                (Name: "Výbava", Heading: "Artefakty vedomostí")
+            };
+            int available = wideShortcutStrip ? routes.Length : 4;
+            Require(buttons.Length == available,
+                "Exploration exposes six actions on wide desktop and four on compact or touch layouts.");
+            foreach (var route in routes.Take(available))
+            {
+                var button = buttons.Single(action => action.name.EndsWith(route.Name, StringComparison.Ordinal));
+                var rect = button.GetComponent<RectTransform>();
+                Require(button.interactable && rect.rect.width * scale >= 43.5f && rect.rect.height * scale >= 43.5f,
+                    "Each shortcut has a real touch-sized action: " + route.Name);
+                var caption = button.GetComponentInChildren<Text>();
+                Require(caption && caption.preferredWidth <= caption.rectTransform.rect.width + .5f
+                    && caption.preferredHeight <= caption.rectTransform.rect.height + .5f,
+                    $"Each destination caption is fully readable: {route.Name}, scale {scale}, "
+                    + $"preferred {caption?.preferredWidth}×{caption?.preferredHeight}, slot {caption?.rectTransform.rect.size}.");
+                fixture.InvokeNavigation(button);
+                fixture.Layout();
+                string heading = ((Text)Get(fixture.Hud, "modalHeading")).text;
+                Require(heading.StartsWith(route.Heading, StringComparison.OrdinalIgnoreCase),
+                    "Selecting " + route.Name + " opens its actual screen: " + heading);
+                fixture.Clear();
+                fixture.RefreshHud();
+            }
         }
 
         [MenuItem("Numerion/Capture Simple UI Proof")]
@@ -92,13 +201,17 @@ namespace Lumen.Editor
             f.Clear();f.Hud.ShowStudy();f.Layout();
             Require(f.Hud.FeaturePanel=="study"&&((Text)Get(f.Hud,"modalHeading")).text=="Učivo","Study starts with one clear topic index.");
             var buttons=f.Body.GetComponentsInChildren<Button>();
-            var grades=Enumerable.Range(7,3).Select(g=>buttons.Single(b=>Caption(b)==g+". ročník")).ToArray();
+            var grades=Enumerable.Range(7,3).Select(g=>buttons.Single(b=>b.name=="Study grade "+g&&Caption(b)==g+".")).ToArray();
+            Require(f.Body.GetComponentsInChildren<Text>().Single(t=>t.name=="Selected study grade").text.Contains(CurriculumLabels.Grade(f.Save.Profile.Grade)),
+                "The compact selector shows the actual selected grade above the row.");
             var row=grades[0].transform.parent.GetComponent<RectTransform>();
             Require(grades.All(b=>b.transform.parent==row),"Grade selectors share one row.");
             foreach(var a in grades)
             {
                 var rect=a.GetComponent<RectTransform>();
                 Require(Mathf.Abs(rect.anchoredPosition.y-grades[0].GetComponent<RectTransform>().anchoredPosition.y)<1,"Grade selectors stay horizontal at"+view+" scale"+scale);
+                var caption=a.GetComponentInChildren<Text>();
+                Require(caption.preferredWidth<=caption.rectTransform.rect.width+.5f,"Each grade number fits inside its touch target.");
                 foreach(var b in grades)if(a!=b)Require(!Overlap(rect,b.GetComponent<RectTransform>()),"Grade selectors do not overlap.");
             }
             var topics=buttons.Where(b=>f.Catalog.Sections.Any(s=>s.Name==Caption(b))).ToArray();
@@ -113,13 +226,77 @@ namespace Lumen.Editor
                 f.InvokeNavigation(link);f.Layout();
                 Require(f.Hud.FeaturePanel=="study-topic"&&((Text)Get(f.Hud,"modalHeading")).text==section.Name,"Actual topic callback opens the selected subject:"+section.Name);
                 var actions=f.Body.GetComponentsInChildren<Button>().Select(Caption).ToArray();
-                Require(actions.Contains("Test")&&actions.Contains("Precvičovať")&&actions.Contains("Späť k témam"),"Selected subject keeps test,practice and return actions.");
-                bool hasLesson=LessonCatalog.GetLessons(f.Save.Profile.Grade,section.Subject).Any();
-                Require(actions.Contains("Učebnica")==hasLesson,"Textbook action matches the actual lesson catalog.");
+                Require(actions.Contains("Test")&&actions.Contains("Precvičovať"),"Selected subject keeps test and practice actions.");
+                var lessons=f.Game.LessonsFor(f.Save.Profile.Grade,section.Subject);
+                Require(lessons.All(lesson=>actions.Contains(lesson.Title)),"Textbook links name the actual chapters.");
                 Require(!f.Body.GetComponentsInChildren<Text>().Any(t=>f.Catalog.Sections.Any(s=>s.Subject!=section.Subject&&t.text==s.Name)),"Selected topic does not stack unrelated subject panels.");
                 CheckReachable(f,scale,"study topic "+section.Name+" "+view);
                 Require(f.Save.Profile.Progress.Coins==0&&f.Save.Profile.Progress.XP==0&&f.Save.ActiveStudyTest==null,"Topic navigation does not answer a question,start a test or award progression.");
             }
+            CheckTextbook(f,scale,view);
+        }
+
+        private static void CheckTextbook(Fixture f,float scale,Vector2 viewport)
+        {
+            var subject = f.Catalog.Sections[0].Subject;
+            var lesson = f.Game.LessonsFor(f.Save.Profile.Grade, subject).First();
+            var pages = LessonBook.Create(lesson, f.Catalog.Questions);
+            f.Clear();
+            Call(f.Hud, "ShowStudyTopic", subject);
+            f.Layout();
+            var chapter = f.Body.GetComponentsInChildren<Button>().Single(button => Caption(button) == lesson.Title);
+            f.InvokeNavigation(chapter);
+            f.Layout();
+
+            var panel = (RectTransform)Get(f.Hud, "modalPanel");
+            var controls = panel.Find("Textbook page controls");
+            var number = controls.GetComponentsInChildren<Text>().Single(text => text.name == "Textbook page number");
+            var previous = controls.Find("Textbook previous page").GetComponent<Button>();
+            var contents = controls.Find("Textbook contents toggle").GetComponent<Button>();
+            var next = controls.Find("Textbook next page").GetComponent<Button>();
+            Require(f.Hud.FeaturePanel == "lesson" && number.text == "1 / " + pages.Length,
+                "Chapter link opens the first page of a real book.");
+            Require(f.Body.GetComponentInParent<LumenScrollRect>().viewport.rect.height * scale >= 44,
+                "Book can scroll on " + viewport + " at " + scale);
+            foreach (var button in new[] { previous, contents, next })
+                Require(((RectTransform)button.transform).rect.height * scale >= 43.5f,
+                    "Every pinned book control still has a 44CSS touch target.");
+            Require(!previous.interactable && next.interactable, "The first page exposes only available paging directions.");
+            next.onClick.Invoke();
+            f.Layout();
+            Require(number.text == "2 / " + pages.Length, "Next page reads the next real page.");
+
+            contents.onClick.Invoke();
+            f.Layout();
+            var chapterIndex = f.Body.Find("Textbook contents");
+            Require(chapterIndex.gameObject.activeInHierarchy && !previous.interactable && !next.interactable,
+                "Chapter contents keeps its own controls while hiding paging directions.");
+            CheckReachable(f,scale,"book index "+viewport);
+            contents.onClick.Invoke();
+            Require(number.text == "2 / " + pages.Length, "Closing contents preserves the current page.");
+
+            contents.onClick.Invoke();
+            int exercise = Array.FindIndex(pages, page => page.Options.Length > 0);
+            Require(exercise >= 0, "A curriculum chapter has an active exercise.");
+            chapterIndex.Find("Textbook section " + exercise).GetComponent<Button>().onClick.Invoke();
+            f.Layout();
+            Require(!chapterIndex.gameObject.activeInHierarchy && number.text == (exercise + 1) + " / " + pages.Length,
+                "Index jumps straight to the chapter's practice.");
+            var options = f.Body.GetComponentsInChildren<Button>();
+            Require(options.Length == pages[exercise].Options.Length, "Practice shows the exercise options before feedback.");
+            options[pages[exercise].CorrectOption].onClick.Invoke();
+            f.Layout();
+            Require(!options.Any(button => button.interactable)
+                && f.Body.GetComponentsInChildren<Text>().Any(text => text.text.StartsWith("Správne.", StringComparison.Ordinal)),
+                "An in-book answer reveals its worked feedback and is locked.");
+            CheckReachable(f,scale,"book practice "+viewport);
+
+            while (next.interactable) next.onClick.Invoke();
+            f.Layout();
+            Require(number.text == pages.Length + " / " + pages.Length && f.Body.Find("Chapter study actions").gameObject.activeInHierarchy,
+                "The final page links to practice and the graded test.");
+            f.InvokeNavigation((Button)Get(f.Hud, "modalClose"));
+            Require(f.Hud.FeaturePanel == "study-topic", "Reader back returns to the subject.");
         }
 
         private static void CheckReachable(Fixture f,float scale,string context)
@@ -173,7 +350,7 @@ namespace Lumen.Editor
                 CanvasRoot.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;Hud=CanvasRoot.AddComponent<LumenHud>();Set(Hud,"canvas",CanvasRoot.GetComponent<Canvas>());
                 var owner=new GameObject("Inactive proof owner");owner.SetActive(false);owner.transform.SetParent(Root.transform,false);Game=owner.AddComponent<LumenGame>();
                 Save=new GameSave{HasCreatedProfile=true};ProfileRules.Normalize(Save.Profile);Save.Tutorial.Active=false;
-                Catalog=ContentCatalog.CreateDefault();Property(Game,"Save",Save);Property(Game,"Catalog",Catalog);Property(Game,"Learning",new LearningService(Catalog));Property(Game,"Hud",Hud);Property(Game,"Touch",touch);Property(Game,"Toast","");
+                Catalog=Lumen.Content.UnityCurriculum.Current.Catalog;Property(Game,"Save",Save);Property(Game,"Catalog",Catalog);Property(Game,"Learning",new LearningService(Catalog));Property(Game,"Hud",Hud);Property(Game,"Touch",touch);Property(Game,"Toast","");
                 var actor=new GameObject("Proof actor position");actor.transform.SetParent(owner.transform,false);Set(Game,"offline",actor);Set(Hud,"game",Game);touch.Initialize(Game);
                 Font font=Resources.Load<Font>("Fonts/BarlowSemiCondensed-Regular")??Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 Set(Hud,"font",font);Set(Hud,"strongFont",Resources.Load<Font>("Fonts/BarlowSemiCondensed-SemiBold")??font);Set(Hud,"headingFont",Get(Hud,"strongFont"));
@@ -209,7 +386,8 @@ namespace Lumen.Editor
                 Call(Hud,"ApplyViewportLayout",true);
                 for(int i=0;i<4;i++)
                 {
-                    Canvas.ForceUpdateCanvases();foreach(var b in Hud.GetComponentsInChildren<MonoBehaviour>(true))if(b&&b.GetType().Name=="LumenMenuTabLayout")Call(b,"LateUpdate");
+                    Canvas.ForceUpdateCanvases();foreach(var b in Hud.GetComponentsInChildren<MonoBehaviour>(true))
+                        if(b&&(b.GetType().Name=="LumenMenuTabLayout"||b.GetType().Name=="LumenBookGestures"))Call(b,"LateUpdate");
                     var panel=(RectTransform)Get(Hud,"modalPanel");if(panel)LayoutRebuilder.ForceRebuildLayoutImmediate(panel);if(Body)LayoutRebuilder.ForceRebuildLayoutImmediate(Body);
                 }
             }

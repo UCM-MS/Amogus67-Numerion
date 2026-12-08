@@ -1,3 +1,4 @@
+using Lumen.Core;
 using Lumen.World;
 
 namespace Lumen.Runtime
@@ -6,32 +7,87 @@ namespace Lumen.Runtime
     {
         private bool ShowCampusResident(string id)
         {
-            var resident=CampusResidents.Find(id);if(resident==null)return false;
-            Open(resident.Name,"AKADÉMIA / "+resident.Role);FeaturePanel="NPC";
-            BuildNpcDialogueHeader(id,resident.Name,resident.Role);
-            CompactLabel(body,resident.Welcome,21,Ink);
-            if(id=="npc-nela")
+            var resident = CampusResidents.Find(id);
+            if (resident == null) return false;
+            if (resident.FieldMission >= 0)
             {
-                CompactLabel(body,"Peti majú vlastné nálady a pokojové činnosti. Pohraj sa s nimi, skús pohladenie alebo ich nechaj chvíľu čakať. Keď sa vzdiališ, bezpečne sa vrátia za tebou.",18,Muted);
-                CompactButton(body,"Stráviť čas so spoločníkom",ShowPetCare,Lime);
-                CompactButton(body,"Zbierka, zostava a výbava",ShowPets,Lavender);
-                CompactLabel(body,"Za tieto pokojné chvíle sa neudeľujú mince ani XP. Postup a výbavu získate spoločným učením.",16,Muted);
+                ShowResidentFieldQuest(resident);
+                return true;
             }
-            else if(id=="npc-klara")
-            {
-                CompactLabel(body,"Vyber si konkrétne učivo svojho ročníka. Vysvetlenie, vzorový príklad a tematický test patria k sebe. Po chybe si prečítaj postup a ďalší príklad vyrieš samostatne.",18,Muted);
-                CompactButton(body,"Vybrať učebnicu a test",ShowStudy,Lime);
-                CompactButton(body,"Vyzvať Kláru · offline súboj",()=>ShowOfflineTrainer("klara"),Lavender);
-                CompactButton(body,"Ako čítať slovnú úlohu",()=>ShowGuideBranch("npc-tobi","reading"),Lavender);
-                CompactButton(body,"Ako sa učiť z chýb",()=>ShowGuideBranch("npc-tobi","mistakes"),Cream);
-            }
+
+            Open(resident.Name, ""); FeaturePanel = "NPC";
+            BuildNpcDialogueHeader(id, resident.Role, resident.Welcome);
+            if (id == "npc-nela")
+                CompactButton(body, "Spoločný čas s petom", ShowPetCare, Lime);
+            else if (id == "npc-klara")
+                CompactButton(body, "Otvoriť učebnice", ShowStudy, Lime);
+            else
+                CompactButton(body, "Vybrať výpravu", ShowExpeditions, Lime);
+            CompactButton(body, "Ďalšie možnosti", () => ShowResidentOptions(resident), Lavender);
+            ApplyViewportLayout(true);
+            return true;
+        }
+
+        private void ShowResidentFieldQuest(CampusResidents.Resident resident)
+        {
+            var mission = OfflineFieldExpeditionRules.Find(resident.FieldMission);
+            int island = mission.Island, grade = game.Profile.Grade;
+            var journal = game.Save.Purchases;
+            int steps = OfflineFieldExpeditionRules.Steps(journal, grade, island);
+            bool claimed = OfflineFieldExpeditionRules.Claimed(journal, grade, island);
+            string line = claimed ? "Výborne, výsledok už mám. Ďakujem za pomoc!"
+                : steps == 3 ? "Vyriešené! Odovzdaj mi výsledok a odmena je tvoja."
+                : steps == 2 ? "Máš obe pozorovania. Pri bode B už môžeš vyriešiť otázku."
+                : steps == 1 ? OfflineFieldExpeditionRules.RouteClue(island, 1)
+                : resident.Welcome;
+
+            Open(resident.Name, ""); FeaturePanel = "NPC";
+            BuildNpcDialogueHeader(resident.Id, resident.Role, line);
+            var quest = CompactCard(body, Cream);
+            CompactLabel(quest, mission.Title, 20, Ink);
+            CompactLabel(quest, claimed ? "Splnené" : steps + " / 3 krokov", 15, Muted);
+            if (claimed)
+                CompactButton(body, "Pokračovať vo svete", CloseModal, Lime);
+            else if (steps == 3)
+                CompactButton(body, "Odovzdať úlohu", () => game.TurnInResidentFieldQuest(resident.Id), Lime);
             else
             {
-                CompactLabel(body,"Každá výprava má tri jasné kroky: porozumieť lekcii, vyriešiť skúšku a prevziať zaslúženú odmenu. Portály prepájajú akadémiu s ostrovmi výprav; návrat nájdeš aj na druhej strane.",18,Muted);
-                CompactButton(body,"Denník a výpravy",ShowExpeditions,Lime);
-                CompactButton(body,"Mapa akadémie",ShowMap,Lavender);
+                int next = steps == 0 ? 0 : 1;
+                string label = steps == 0 ? "Prijať a nájsť bod A" : "Naviesť k bodu B";
+                CompactButton(body, label, () => GuideFieldObjective(island, next), Lime);
             }
-            CompactButton(body,"Späť do sveta",CloseModal,Cream);return true;
+            ApplyViewportLayout(true);
+        }
+
+        private void ShowResidentOptions(CampusResidents.Resident resident)
+        {
+            Open(resident.Name + " · možnosti", ""); FeaturePanel = "NPC";
+            if (resident.Id == "npc-nela")
+                CompactButton(body, "Zbierka, zostava a výbava", ShowPets, Lime);
+            else if (resident.Id == "npc-klara")
+            {
+                CompactButton(body, "Vyzvať Kláru na súboj", () => ShowOfflineTrainer("klara"), Lime);
+                CompactButton(body, "Ako čítať slovnú úlohu", () => ShowGuideBranch("npc-tobi", "reading"), Lavender);
+                CompactButton(body, "Ako sa učiť z chýb", () => ShowGuideBranch("npc-tobi", "mistakes"), Lavender);
+            }
+            else
+                CompactButton(body, "Mapa akadémie", ShowMap, Lime);
+            CompactButton(body, "Späť k rozhovoru", () => ShowNpc(resident.Id), Cream);
+            ApplyViewportLayout(true);
+        }
+
+        private void GuideBackToResident(CampusResidents.Resident resident)
+        {
+            foreach (var station in game.World.Stations)
+            {
+                if (!station || station.Id != resident.Id) continue;
+                mapDestination = AcademyNavigation.ClampToFloor(station.transform.position);
+                mapDestinationName = resident.Name;
+                CloseModal();
+                RefreshNavigation();
+                game.Notify("Sleduj šípku k sprievodcovi.");
+                return;
+            }
         }
     }
 }

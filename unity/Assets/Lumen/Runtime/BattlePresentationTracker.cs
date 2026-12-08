@@ -36,6 +36,7 @@ namespace Lumen.Runtime
         public int EventSerial { get; private set; }
         public int ObservedSnapshots { get; private set; }
         public string BattleId => id;
+        internal int ResolvedRounds => resolved;
         public BattleVisualCue Cue(int side) => side >= 0 && side < 2 ? cues[side] : BattleVisualCue.None;
         public int HPDelta(int side) => side >= 0 && side < 2 ? hpDelta[side] : 0;
         public string Species(int side) => id != null && side >= 0 && side < 2 ? previous[side, active[side]].Species : "";
@@ -52,7 +53,10 @@ namespace Lumen.Runtime
             if (!string.Equals(id, state.Id, StringComparison.Ordinal))
             {
                 id = state.Id; Array.Clear(cues, 0, cues.Length); Array.Clear(hpDelta, 0, hpDelta.Length);
-                Summary = state.Complete ? "Súboj je ukončený." : "Obaja tréneri vyberajú ťah súčasne.";
+                Summary = state.Complete ? "Súboj je ukončený."
+                    : state.Id.StartsWith("wild-field-", StringComparison.Ordinal) && state.Log?.Length > 0
+                        ? state.Log[0]
+                        : "Obaja tréneri vyberajú ťah súčasne.";
                 Capture(state); for (int side = 0; side < 2; side++) { hpBeforeRound[side] = CurrentHP(side); actingSpecies[side] = Species(side); } return false;
             }
             // A delayed HTTP poll must not rewind a more recent resolved presentation.
@@ -146,14 +150,33 @@ namespace Lumen.Runtime
 
     public static class BattleArenaLayout
     {
-        /// <summary>The teaching surface takes priority over decorative 3D, especially on phones and short windows.</summary>
+        public const int DesktopTargetWidth = 1600, DesktopTargetHeight = 768;
+        public const int TouchTargetWidth = 960, TouchTargetHeight = 480;
+
+        /// <summary>Use physical canvas pixels, then cap the target without distorting the view's aspect.</summary>
+        public static (int width, int height) TargetPixels(float width, float height, float canvasScale, bool touch)
+        {
+            if (!float.IsFinite(width) || !float.IsFinite(height) || width <= 0 || height <= 0) return (0, 0);
+            int maxWidth = touch ? TouchTargetWidth : DesktopTargetWidth;
+            int maxHeight = touch ? TouchTargetHeight : DesktopTargetHeight;
+            float density = float.IsFinite(canvasScale) && canvasScale > 0 ? canvasScale : 1;
+            float scale = Math.Min(density, Math.Min(maxWidth / width, maxHeight / height));
+            // Reallocate in small steps so fractional changes from live layout do not churn GPU textures.
+            int PixelSize(float logical, int maximum)
+            {
+                int pixels = (int)Math.Round(logical * scale);
+                return Math.Clamp((pixels + 15) / 16 * 16, 16, maximum);
+            }
+            return (PixelSize(width, maxWidth), PixelSize(height, maxHeight));
+        }
+
+        /// <summary>Let the arena lead between questions, and give answers room on short displays.</summary>
         public static float PreviewCssHeight(float width, float height, bool question)
         {
-            if (!float.IsFinite(width) || !float.IsFinite(height) || width < 360 || height < 560) return 0;
+            if (!float.IsFinite(width) || !float.IsFinite(height) || width < 360 || height < 320) return 0;
             if (question) return width >= 620 && height >= 960 ? 100 : 0;
-            // Tall phones can keep a small live face-off while choosing a move; questions retain the full teaching surface.
-            if (width < 620) return height >= 740 ? 90 : 0;
-            return height >= 840 ? 164 : 112;
+            if (width < 620) return height >= 620 ? Math.Clamp(height * .29f, 175, 240) : 0;
+            return Math.Clamp(height * .47f, 140, 470);
         }
     }
 }

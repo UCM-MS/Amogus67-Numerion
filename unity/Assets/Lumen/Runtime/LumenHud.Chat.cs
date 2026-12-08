@@ -15,15 +15,16 @@ namespace Lumen.Runtime
         private LumenChatImeGuard chatIme;
         private ScrollRect chatTranscript;
         private RectTransform chatTranscriptContent, chatReactionGrid;
-        private RectTransform chatToolbar;
-        private Text chatState, chatCounter;
-        private Button chatSend, chatMute, chatLatest;
+        private RectTransform chatExtras;
+        private Text chatState;
+        private Button chatSend, chatMute, chatLatest, chatExtrasButton;
         private readonly List<Button> chatReactions = new List<Button>();
         private readonly List<LumenEmoteGraphic> chatIcons = new List<LumenEmoteGraphic>();
+        private readonly List<(long Id, RectTransform Row)> chatRows = new List<(long, RectTransform)>(50);
         private string chatDraft = "", chatOwnId = "", chatPendingText, chatRoomCode;
-        private long chatPendingAfter;
-        private int chatFingerprint = int.MinValue, chatLastSubmitFrame = -1, chatUnseen;
-        private bool chatHadRoom, chatWasSending;
+        private long chatPendingAfter, chatNewestMessageId;
+        private int chatFingerprint = int.MinValue, chatLastSubmitFrame = -1, chatUnseen, roomChatUnread;
+        private bool chatHadRoom, chatWasSending, chatExtrasOpen;
         private static readonly string[] ChatEmoteIds = { "wave", "cheer", "heart", "laugh", "think", "gg" };
         private static readonly string[] ChatEmoteLabels = { "Ahoj", "Super", "Srdce", "Smiech", "Myslím", "GG" };
 
@@ -36,7 +37,8 @@ namespace Lumen.Runtime
         public void ShowChat()
         {
             if (!game.Save.HasCreatedProfile) { ShowProfile(true); return; }
-            Open("Chat miestnosti", "NUMERION / HRAŤ SPOLU"); FeaturePanel = "CHAT";
+            ClearRoomChatUnread();
+            Open("Chat", ""); FeaturePanel = "CHAT";
             var online = game.Online;
             chatHadRoom = online != null && online.InRoom;
             chatRoomCode = online?.RoomCode;
@@ -59,20 +61,13 @@ namespace Lumen.Runtime
         /// <summary>Production layout builder also used by the real uGUI regression checks.</summary>
         private void BuildChatContent(Action send, Action<string> emote, Action mute)
         {
-            chatFingerprint = int.MinValue; chatUnseen = 0;
+            chatFingerprint = int.MinValue; chatUnseen = 0; chatNewestMessageId = 0; chatExtrasOpen = false;
+            chatRows.Clear();
             chatReactions.Clear(); chatIcons.Clear();
             var outer = body.GetComponentInParent<ScrollRect>();
             DisablePanelScrolling(outer);
             var fitter = body.GetComponent<ContentSizeFitter>(); fitter.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
             Stretch(body, Vector2.zero, Vector2.one); body.pivot = new Vector2(.5f, 1);
-
-            var toolbar = CSSRow(body, MinimumTargetSize, true);
-            chatToolbar=toolbar;
-            CompactLabel(toolbar, "MIESTNOSŤ", 12, Muted);
-            chatLatest = CompactButton(toolbar, "Najnovšie ↓", FollowChat, Lavender, 14);
-            SetWidth(chatLatest.GetComponent<RectTransform>(), 112);
-            chatMute = CompactButton(toolbar, "Stíšiť", mute, Lavender, 14);
-            SetWidth(chatMute.GetComponent<RectTransform>(), 90);
 
             var surface = ImageNode("Room transcript", body, new Color(.045f, .065f, .085f));
             var sizing = surface.gameObject.AddComponent<LayoutElement>(); sizing.minHeight = 100; sizing.flexibleHeight = 1;
@@ -90,11 +85,17 @@ namespace Lumen.Runtime
             chatTranscriptContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             chatTranscript.viewport = viewport; chatTranscript.content = chatTranscriptContent;
             AddScrollIndicator(chatTranscript, surface.transform, viewport);
+            chatLatest = CompactButton(surface.transform, "Najnovšie ↓", FollowChat, Lavender, 14);
+            Anchor(chatLatest.GetComponent<RectTransform>(), new Vector2(1, 0), new Vector2(1, 0),
+                new Vector2(-MinimumTargetSize - 8, 8), new Vector2(136, MinimumTargetSize));
+            chatLatest.gameObject.SetActive(false);
             chatTranscript.onValueChanged.AddListener(_ => UpdateChatLatest());
 
+            chatExtras = CompactCard(body, Mint);
+            chatMute = CompactButton(chatExtras, "Stíšiť chat", mute, Cream, 15);
             var composer = CSSRow(body, MinimumTargetSize, true); composer.name = "Chat composer";
             var inputSurface = ImageNode("Chat message input", composer, new Color(.055f, .075f, .095f));
-            var inputSize = inputSurface.gameObject.AddComponent<LayoutElement>(); inputSize.flexibleWidth = 1; inputSize.minWidth = 80; inputSize.minHeight = MinimumTargetSize;
+            var inputSize = inputSurface.gameObject.AddComponent<LayoutElement>(); inputSize.flexibleWidth = 1; inputSize.minWidth = 48; inputSize.minHeight = MinimumTargetSize;
             chatInput = inputSurface.gameObject.AddComponent<InputField>(); chatInput.targetGraphic = inputSurface;
             var inputText = CompactLabel(inputSurface.transform, "", 17, Ink);
             Stretch(inputText.rectTransform, Vector2.zero, Vector2.one); inputText.rectTransform.offsetMin = new Vector2(10, 6); inputText.rectTransform.offsetMax = new Vector2(-10, -6);
@@ -110,11 +111,13 @@ namespace Lumen.Runtime
             // onSubmit fires for Enter / mobile Done, while losing focus never sends a message.
             chatInput.onSubmit.AddListener(_ => { send(); if (!TouchInterface) chatIme.FocusNextFrame(chatInput); });
             chatIme = inputSurface.gameObject.AddComponent<LumenChatImeGuard>();
-            chatSend = CompactButton(composer, "Odoslať", send, Lime, 16); SetWidth(chatSend.GetComponent<RectTransform>(), 86);
-            chatCounter = CompactLabel(body, "0/240 · Enter odošle správu.", 12, Muted);
+            chatExtrasButton = CompactButton(composer, "Reakcie", ToggleChatExtras, Cream, 15);
+            SetWidth(chatExtrasButton.GetComponent<RectTransform>(), 70);
+            chatSend = CompactButton(composer, "Odoslať", send, Lime, 16); SetWidth(chatSend.GetComponent<RectTransform>(), 74);
 
             chatReactionGrid = new GameObject("Six room reactions", typeof(RectTransform), typeof(GridLayoutGroup), typeof(LayoutElement)).GetComponent<RectTransform>();
-            chatReactionGrid.SetParent(body, false);
+            chatReactionGrid.SetParent(chatExtras, false);
+            chatReactionGrid.SetAsFirstSibling();
             var grid = chatReactionGrid.GetComponent<GridLayoutGroup>(); grid.spacing = new Vector2(6, 6); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             for (int i = 0; i < ChatEmoteIds.Length; i++)
             {
@@ -128,8 +131,18 @@ namespace Lumen.Runtime
                 Anchor(icon.rectTransform, new Vector2(0, .5f), new Vector2(.5f, .5f), new Vector2(17, 0), new Vector2(24, 24));
                 chatReactions.Add(reaction); chatIcons.Add(icon);
             }
-            chatState = CompactLabel(body, "Správy vidia iba hráči tejto miestnosti.", 13, Muted);
+            chatState = CompactLabel(body, "", 14, new Color(.99f, .75f, .60f));
+            chatState.gameObject.SetActive(false);
             UpdateChatComposer(); RefreshChatLayout();
+        }
+
+        private void ToggleChatExtras()
+        {
+            bool following = chatTranscript.verticalNormalizedPosition <= .04f;
+            chatExtrasOpen = !chatExtrasOpen;
+            RefreshChatLayout();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
+            if (following) FollowChat();
         }
 
         public void RefreshChat()
@@ -154,8 +167,9 @@ namespace Lumen.Runtime
                 else if (chatWasSending) chatPendingText = null; // Failure leaves the draft available for retry.
             }
             chatWasSending = sending;
-            Put(chatState, string.IsNullOrWhiteSpace(online.ChatStatus) ? "Správy vidia iba hráči tejto miestnosti." : online.ChatStatus);
-            Put(ButtonText(chatMute), game.ChatMuted ? "Zapnúť" : "Stíšiť");
+            Put(chatState, online.ChatProblem ? online.ChatStatus : "");
+            chatState.gameObject.SetActive(online.ChatProblem);
+            Put(ButtonText(chatMute), game.ChatMuted ? "Zapnúť chat" : "Stíšiť chat");
             foreach (var button in chatReactions) button.interactable = !sending;
             foreach (var icon in chatIcons) { icon.ReduceMotion = game.Save.Options.ReduceMotion || game.ChatMuted; icon.Animate = !game.ChatMuted; }
             UpdateChatComposer(); RefreshChatLayout();
@@ -164,7 +178,6 @@ namespace Lumen.Runtime
         private void UpdateChatComposer()
         {
             if (!chatInput) return;
-            Put(chatCounter, chatInput.text.Length + "/240 · Enter odošle správu.");
             if (chatSend) chatSend.interactable = !string.IsNullOrWhiteSpace(chatInput.text) && (game == null || game.Online != null && game.Online.InRoom && !game.Online.ChatSending);
         }
 
@@ -188,12 +201,12 @@ namespace Lumen.Runtime
 
         private void RefreshChatLayout()
         {
-            if (!modalPanel || !chatReactionGrid) return;
+            if (!modalPanel || !chatExtras || !chatExtras.transform.IsChildOf(modalPanel)) return;
             bool typing=MobileKeyboardEditing;
-            chatReactionGrid.gameObject.SetActive(!typing);
-            if(chatToolbar)chatToolbar.gameObject.SetActive(!typing);
-            if(chatCounter)chatCounter.gameObject.SetActive(!typing);
-            if(chatState)chatState.gameObject.SetActive(!typing);
+            chatExtras.gameObject.SetActive(chatExtrasOpen && !typing);
+            chatExtrasButton.gameObject.SetActive(!typing);
+            Put(ButtonText(chatExtrasButton), chatExtrasOpen ? "Skryť" : "Reakcie");
+            UpdateChatLatest();
             if(chatTranscript)
             {
                 var transcriptSize=chatTranscript.GetComponent<LayoutElement>();
@@ -204,7 +217,7 @@ namespace Lumen.Runtime
             if ((modalPanel.sizeDelta - desired).sqrMagnitude > .5f)
             { Anchor(modalPanel, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, desired); LayoutRebuilder.MarkLayoutForRebuild(modalPanel); }
             var grid = chatReactionGrid.GetComponent<GridLayoutGroup>();
-            float width = Mathf.Max(220, body.rect.width - 4); int columns = width < 620 ? 3 : 6;
+            float width = Mathf.Max(1, body.rect.width - 20); int columns = width < 620 ? 3 : 6;
             grid.constraintCount = columns; grid.cellSize = new Vector2((width - grid.spacing.x * (columns - 1)) / columns, MinimumTargetSize);
             float height = MinimumTargetSize * (6 / columns) + grid.spacing.y * (6 / columns - 1);
             SetHeight(chatReactionGrid, height);
@@ -217,8 +230,24 @@ namespace Lumen.Runtime
             int start = Mathf.Max(0, messages.Length - 50), fingerprint = 17;
             unchecked { for (int i = start; i < messages.Length; i++) if (messages[i] != null) fingerprint = fingerprint * 31 + messages[i].id.GetHashCode(); }
             if (fingerprint == chatFingerprint && !jumpToLatest) return;
-            bool following = jumpToLatest || chatTranscript.verticalNormalizedPosition <= .04f && !chatTranscript.GetComponent<LumenChatScrollState>().Dragging;
+            // Let the current touch drag finish before moving its content coordinate frame.
+            if (!jumpToLatest && chatTranscript.GetComponent<LumenChatScrollState>().Dragging) return;
+            bool following = jumpToLatest || chatTranscript.verticalNormalizedPosition <= .04f;
             float offset = chatTranscriptContent.anchoredPosition.y;
+            long anchorId = 0;
+            float anchorOffset = 0;
+            if (!following)
+            {
+                foreach (var entry in chatRows)
+                {
+                    float top = ChatRowTop(entry.Row);
+                    if (top + entry.Row.rect.height < offset) continue;
+                    anchorId = entry.Id;
+                    anchorOffset = offset - top;
+                    break;
+                }
+            }
+
             for (int i = chatTranscriptContent.childCount - 1; i >= 0; i--)
             {
                 var child = chatTranscriptContent.GetChild(i).gameObject; child.SetActive(false);
@@ -228,12 +257,18 @@ namespace Lumen.Runtime
                 Destroy(child);
             }
             chatFingerprint = fingerprint;
-            if (messages.Length == 0) CompactLabel(chatTranscriptContent, "Zatiaľ tu nie sú správy.\nPozdrav spoluhráčov správou alebo reakciou.", 16, Muted);
+            chatRows.Clear();
+            int newlyAdded = 0;
+            long newest = chatNewestMessageId;
+            if (messages.Length == 0) CompactLabel(chatTranscriptContent, "Zatiaľ tu nie sú správy.", 16, Muted);
             for (int i = start; i < messages.Length; i++)
             {
                 var message = messages[i]; if (message == null) continue;
                 bool self = message.authorId == chatOwnId;
                 var entry = CompactCard(chatTranscriptContent, self ? Lavender : Cream); entry.name = "Room message " + message.id;
+                chatRows.Add((message.id, entry));
+                if (message.id > chatNewestMessageId) newlyAdded++;
+                newest = Math.Max(newest, message.id);
                 CompactLabel(entry, (message.authorName ?? "Objaviteľ") + (self ? " · ty" : ""), 13, self ? Lime : Muted);
                 if (!string.IsNullOrEmpty(message.emoteId))
                 {
@@ -242,13 +277,46 @@ namespace Lumen.Runtime
                 }
                 if (!string.IsNullOrEmpty(message.text)) CompactLabel(entry, message.text, 16, Ink);
             }
+            chatNewestMessageId = newest;
             LayoutRebuilder.ForceRebuildLayoutImmediate(chatTranscriptContent);
             if (following) FollowChat();
             else
             {
+                // The transcript retains 50 messages. Anchor to the same message even when older rows expire.
+                if (anchorId > 0)
+                    foreach (var entry in chatRows)
+                    {
+                        if (entry.Id < anchorId) continue;
+                        offset = ChatRowTop(entry.Row) + (entry.Id == anchorId ? anchorOffset : 0);
+                        break;
+                    }
                 chatTranscriptContent.anchoredPosition = new Vector2(0, Mathf.Clamp(offset, 0, Mathf.Max(0, chatTranscriptContent.rect.height - chatTranscript.viewport.rect.height)));
-                chatUnseen++; UpdateChatLatest();
+                chatUnseen = Mathf.Min(100, chatUnseen + newlyAdded);
+                UpdateChatLatest();
             }
+        }
+
+        private static float ChatRowTop(RectTransform row) => -(row.localPosition.y + row.rect.yMax);
+
+        internal void MarkRoomChatUnread(int count)
+        {
+            if (ModalOpen && FeaturePanel == "CHAT") return;
+            roomChatUnread = Mathf.Min(100, roomChatUnread + count);
+            UpdateRoomChatBadge();
+        }
+
+        internal void ClearRoomChatUnread()
+        {
+            if (roomChatUnread == 0) return;
+            roomChatUnread = 0;
+            UpdateRoomChatBadge();
+        }
+
+        private void UpdateRoomChatBadge()
+        {
+            if (!hudChat) return;
+            string caption = roomChatUnread == 0 ? "Chat ↵" : "Chat " + (roomChatUnread > 99 ? "99+" : roomChatUnread.ToString());
+            Put(hudChat.GetComponentInChildren<Text>(true), caption);
         }
 
         private void FollowChat()
@@ -261,9 +329,11 @@ namespace Lumen.Runtime
         private void UpdateChatLatest()
         {
             if (!chatLatest || !chatTranscript) return;
-            if (chatTranscript.verticalNormalizedPosition <= .04f) chatUnseen = 0;
-            chatLatest.interactable = chatTranscript.verticalNormalizedPosition > .04f;
-            Put(ButtonText(chatLatest), chatUnseen > 0 ? "Nové správy ↓" : "Najnovšie ↓");
+            bool awayFromLatest = chatTranscriptContent.rect.height > chatTranscript.viewport.rect.height + 1
+                && chatTranscript.verticalNormalizedPosition > .04f;
+            if (!awayFromLatest) chatUnseen = 0;
+            chatLatest.gameObject.SetActive(awayFromLatest && !MobileKeyboardEditing);
+            Put(ButtonText(chatLatest), chatUnseen > 0 ? "Nové (" + (chatUnseen > 99 ? "99+" : chatUnseen.ToString()) + ") ↓" : "Najnovšie ↓");
         }
     }
 

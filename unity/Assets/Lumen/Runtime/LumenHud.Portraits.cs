@@ -204,6 +204,22 @@ namespace Lumen.Runtime
                     glyph = "1:2";
                     break;
                 }
+                case "machor":
+                    DrawMachorPortrait(art, atlas, locked);
+                    glyph = "=";
+                    break;
+                case "kvapka":
+                    DrawKvapkaPortrait(art, atlas, locked);
+                    glyph = "1/2";
+                    break;
+                case "iskrovec":
+                    DrawIskrovecPortrait(art, atlas, locked);
+                    glyph = "%";
+                    break;
+                case "krysolit":
+                    DrawKrysolitPortrait(art, atlas, locked);
+                    glyph = "a²";
+                    break;
                 default:
                     PortraitShape(art, "Unknown companion crystal", rounded, 0, 7, 62, 62, Purple, locked, 45);
                     PortraitEyes(art, atlas, 14, 8, 7, 11, pale, locked);

@@ -37,6 +37,7 @@ namespace Lumen.Editor
             CheckIsland(layout, Vector3.zero, AcademyMapGeometry.CommonsRadius, "Meadow");
             foreach (var center in AcademyWorld.SectionPositions) CheckIsland(layout, center, AcademyMapGeometry.SectionRadius, "Meadow");
             foreach (var center in AcademyWorld.ExpeditionCenters) CheckIsland(layout, center, AcademyMapGeometry.ExpeditionRadius, "Expedition walkable limestone island");
+            CheckIsland(layout, AcademyWorld.CompanionIsleCenter, AcademyWorld.CompanionIsleRadius, "Companion isle meadow");
             CheckBridgeFootprints(layout);
 
             var points = new List<Vector3> {layout.SpawnPosition};
@@ -44,6 +45,8 @@ namespace Lumen.Editor
             points.AddRange(layout.Collectibles.Select(c => c.transform.position));
             points.AddRange(layout.ParkourPlatforms);
             points.AddRange(AcademyWorld.ExpeditionAnchors);
+            points.Add(AcademyWorld.CompanionIsleArrival);
+            points.Add(AcademyWorld.CompanionIsleHubArrival);
             // Tablet/Chromebook-shaped panels and a translated Rect catch both aspect stretching and click-origin errors.
             Rect[] plots = {
                 new Rect(-464, -190, 928, 380), new Rect(-336, -340, 672, 680),
@@ -61,12 +64,13 @@ namespace Lumen.Editor
                 CheckIslandRim(plot, Vector3.zero, AcademyMapGeometry.CommonsRadius);
                 foreach (var center in AcademyWorld.SectionPositions) CheckIslandRim(plot, center, AcademyMapGeometry.SectionRadius);
                 foreach (var center in AcademyWorld.ExpeditionCenters) CheckIslandRim(plot, center, AcademyMapGeometry.ExpeditionRadius);
+                CheckIslandRim(plot, AcademyWorld.CompanionIsleCenter, AcademyWorld.CompanionIsleRadius);
             }
             Require(!AcademyMapGeometry.TryUnproject(Vector2.zero, new Rect(0, 0, 0, 100), out _), "Collapsed maps must reject clicks.");
             Require(!AcademyMapGeometry.TryUnproject(new Vector2(float.NaN, 0), plots[0], out _), "Non-finite click coordinates must be rejected.");
             Require(!AcademyMapGeometry.TryUnproject(new Vector2(0, float.PositiveInfinity), plots[0], out _), "Infinite click coordinates must be rejected.");
             CheckActualGraphicInput(layout);
-            Debug.Log("NUMERION_MAP_GEOMETRY_PASSED: " + checks + " checks; actual ten islands, six bridge footprints, " + points.Count
+            Debug.Log("NUMERION_MAP_GEOMETRY_PASSED: " + checks + " checks; actual eleven islands, six bridge footprints, " + points.Count
                 + " spawn/station/collectible/course/arrival coordinates across four plot shapes; north +Z, uniform aspect, offset click round-trips and letterbox rejection.");
         }
 

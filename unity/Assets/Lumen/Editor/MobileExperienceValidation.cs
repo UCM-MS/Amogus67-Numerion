@@ -43,6 +43,7 @@ namespace Lumen.Editor
                 touch.Initialize(game);
                 var catalog=ContentCatalog.CreateDefault();Property(game,"Catalog",catalog);Property(game,"Learning",new LearningService(catalog));
                 var actor=new GameObject("Synthetic mobile explorer");actor.transform.SetParent(owner.transform,false);Set(game,"offline",actor);
+                Set(game,"offlineController",actor.AddComponent<CharacterController>());
                 var font=Resources.Load<Font>("Fonts/BarlowSemiCondensed-Regular")??Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");Set(hud,"font",font);Set(hud,"strongFont",font);Set(hud,"headingFont",font);Call(hud,"BuildHud");
                 CompanionRules.ClaimStarter(save.Companions,CompanionRules.Species[0].Id);CompanionRules.Equip(save.Companions,CompanionRules.Species[0].Id);
                 var question=catalog.Questions.OrderByDescending(q=>q.Prompt.Length+q.Options.Max(x=>x.Length)).First();
@@ -52,23 +53,45 @@ namespace Lumen.Editor
                     foreach(float scale in new[]{.85f,1f,1.2f})
                     {
                         Viewport(hud,root,touch,view,scale);Clear(hud);hud.ShowTitle();Refresh(hud);CheckPage(hud,scale,"title "+view);CheckTitleTabs(hud,scale,view);
-                        Clear(hud);Call(hud,"ShowMenu");Refresh(hud);Require(hud.FeaturePanel=="MOBILE-MENU","Touch opens the six-route real mobile menu.");CheckPage(hud,scale,"menu "+view);
-                        string[] menu=Body(hud).GetComponentsInChildren<Button>().Select(b=>b.GetComponentInChildren<Text>().text).ToArray();Require(menu.Length==9&&menu.Contains("Všetky funkcie")&&menu.Contains("Späť do sveta")&&menu.Contains("Aréna")&&menu.Contains("Gestá"),"Direct arena/emotes and all real features remain reachable in seven compact rows.");
-                        Clear(hud);hud.ShowSettings();Refresh(hud);CheckPage(hud,scale,"settings "+view);
-                        CheckSettingsSliderGeometry(hud,scale,"settings "+view);
-                        Require(Body(hud).GetComponentsInChildren<Slider>().Length==7,"Volume,ambience,camera,FOV and interface use the actual seven sliders.");
+                        Clear(hud);Call(hud,"ShowMenu");Refresh(hud);Require(hud.FeaturePanel=="MOBILE-MENU","Touch opens the real mobile menu.");CheckPage(hud,scale,"menu "+view);
+                        var menuButtons = Body(hud).GetComponentsInChildren<Button>();
+                        string[] menu = menuButtons.Select(button => button.GetComponentInChildren<Text>().text).ToArray();
+                        Require(menu.SequenceEqual(new[] { "Pokračovať v úvode", "Príbeh akadémie", "Mapa", "Denník úloh",
+                            "Učebnice a testy", "Herné zóny", "Preteky", "Hrať spolu", "Gestá", "Obchod", "Všetky funkcie" }),
+                            "Mobile menu leads with the current journey, followed by Story and the main destinations.");
+                        var openStory = menuButtons[1].onClick;
+                        Clear(hud); openStory.Invoke(); Refresh(hud);
+                        Require(hud.FeaturePanel == "STORY", "The mobile Story shortcut opens the real chronicle.");
+                        CheckPage(hud, scale, "story " + view);
+                        Clear(hud);hud.ShowActivityZones();Refresh(hud);CheckPage(hud,scale,"activity zones "+view);
+                        var zoneButtons = Body(hud).GetComponentsInChildren<Button>();
+                        Require(zoneButtons.Length == 6, "The zone picker shows five destinations and one primary action.");
+                        var selectRace = zoneButtons[2].onClick;
+                        Clear(hud); selectRace.Invoke(); Refresh(hud);
+                        Require(Body(hud).GetComponentsInChildren<Button>().Last().GetComponentInChildren<Text>().text == "Vybrať trať",
+                            "Selecting racing shows its own action rather than stacking destination details.");
+                        CheckPulseArenaPages(hud,view,scale);
+                        Clear(hud);hud.ShowTargetRange();Refresh(hud);CheckPage(hud,scale,"target range "+view);
+                        Clear(hud);hud.ShowSettings();Refresh(hud);CheckPage(hud,scale,"audio settings "+view);
+                        CheckSettingsSliderGeometry(hud,scale,"audio settings "+view);
+                        Require(Body(hud).GetComponentsInChildren<Slider>().Length==4,"The first settings page exposes the four audio controls.");
+                        Clear(hud);Call(hud,"ShowSettingsSection",1);Refresh(hud);CheckPage(hud,scale,"control settings "+view);
+                        CheckSettingsSliderGeometry(hud,scale,"control settings "+view);
+                        Require(Body(hud).GetComponentsInChildren<Slider>().Length==3,"The control settings keep camera and interface sliders separate.");
+                        Clear(hud);Call(hud,"ShowSettingsSection",2);Refresh(hud);CheckPage(hud,scale,"game settings "+view);
                         Clear(hud);hud.ShowPetCare();Refresh(hud);CheckPage(hud,scale,"care "+view);
-                        Clear(hud);Call(hud,"Open","Tematická výzva","MATEMATIKA");Call(hud,"BuildStudyQuestionContent",Body(hud),question,"9. ročník · otázka6/6",.8f,(Action<int>)(_=>{}),(Action)(()=>{}),(Action)(()=>{}));Refresh(hud);CheckPage(hud,scale,"question "+view);
+                        Clear(hud);Call(hud,"Open","Tematická výzva","MATEMATIKA");Call(hud,"BuildStudyQuestionContent",Body(hud),question,UiLayoutValidation.StudyScreenFixture(question,5),(Action<int>)(_=>{}),(Action)(()=>{}),(Action)(()=>{}));Refresh(hud);CheckPage(hud,scale,"question "+view);
                         Clear(hud);Call(hud,"Open","Kolo1 · tréning","ARÉNA");Call(hud,"BuildBattleFrame",Body(hud),battle,0,"VYRIEŠ ÚLOHU");Call(hud,"BuildBattleQuestionContent",Body(hud),question,"Matematický útok",(Action<int>)(_=>{}));Refresh(hud);CheckPage(hud,scale,"battle question "+view);
                     }
                 var failures=new List<Exception>();
                 try{CheckSettingsTap(hud,root,touch,events,save);}catch(Exception error){failures.Add(error);}
                 try{CheckKeyboard(hud,root,touch,events);}catch(Exception error){failures.Add(error);}
                 try{CheckChatKeyboard(hud,root,touch,events);}catch(Exception error){failures.Add(error);}
+                try{CheckPulseArenaTouch(hud,root,touch,events,game);}catch(Exception error){failures.Add(error);}
                 if(failures.Count>0)throw new AggregateException("Independent mobile input/keyboard cases failed.",failures);
                 Require(save.Profile.Progress.Coins==0&&save.Profile.Progress.XP==0,"Layout and settings checks never grant progression.");
                 Require(errors.Count==0,"No actual mobile experience errors: "+string.Join(" | ",errors));
-                Debug.Log("NUMERION_MOBILE_EXPERIENCE_PASSED: "+checks+" checks / "+pages+" actual title/menu/settings/care/question pages / "+keyboardLayouts+" keyboard layouts; JsonUtility preferences,mirrored thumbs,toggle sprint,deadzone feedback,44CSS slider/label controls,scroll reachability,keyboard inset once and retained profile draft/model across orientation. Keyboard focus/occlusion are simulated; no physical OS keyboard,GPU or mobile-device claim.");
+                Debug.Log("NUMERION_MOBILE_EXPERIENCE_PASSED: "+checks+" checks / "+pages+" actual title/menu/settings/care/question/arena pages / "+keyboardLayouts+" keyboard layouts; JsonUtility preferences,mirrored thumbs,toggle sprint,deadzone feedback,44CSS slider/label controls,scroll reachability,arena touch and pause routing,keyboard inset once and retained profile draft/model across orientation. Keyboard focus/occlusion are simulated; no physical OS keyboard,GPU or mobile-device claim.");
             }
             finally
             {
@@ -100,9 +123,81 @@ namespace Lumen.Editor
             var hintPlate=touch.SafeArea.Find("Camera hint backplate").GetComponent<Image>();Require(!hintPlate.raycastTarget&&hintPlate.color.a>.9f&&!hintPlate.gameObject.activeSelf,"Camera hint has a dark non-raycast backplate and retires it with the text.");
             touch.ConfigurePreferences(false,false);touch.ReleaseInput();
         }
+        private static void CheckPulseArenaPages(LumenHud hud,Vector2 view,float scale)
+        {
+            var selectArena = ArenaButton(hud,"Pulzná aréna").onClick;
+            Clear(hud); selectArena.Invoke(); Refresh(hud);
+            var enter = ArenaButton(hud,"Vybrať zápas");
+            Require(enter.interactable,"Activity zones expose the 3D arena entry.");
+            var openArena = enter.onClick;
+            Clear(hud); openArena.Invoke();Refresh(hud);CheckPage(hud,scale,"arena briefing "+view);
+            Require(hud.FeaturePanel=="PULSE-ARENA"&&ArenaButton(hud,"Vstúpiť do arény").interactable
+                &&ArenaButton(hud,"Tréning na terče").interactable,"The solo briefing offers the real start and optional target practice.");
+
+            Clear(hud);Call(hud,"ShowPulseArenaPause");Refresh(hud);CheckPage(hud,scale,"arena pause "+view);
+            Require(hud.FeaturePanel=="PULSE-PAUSE"&&ArenaButton(hud,"Pokračovať v zápase").interactable
+                &&ArenaButton(hud,"Odísť z arény").interactable,"Arena pause exposes both resume and leave.");
+
+            Clear(hud);hud.ShowPulseArenaResults(10,8,"Viktor z akadémie",29,21);Refresh(hud);CheckPage(hud,scale,"arena results "+view);
+            Require(hud.FeaturePanel=="PULSE-RESULTS"&&ArenaButton(hud,"Hrať znova").interactable
+                &&ArenaButton(hud,"Späť do akadémie").interactable,"Arena results expose replay and return.");
+        }
+
+        private static Button ArenaButton(LumenHud hud,string caption)
+            => Body(hud).GetComponentsInChildren<Button>().Single(b=>b.GetComponentInChildren<Text>().text==caption);
+
+        private static void CheckPulseArenaTouch(LumenHud hud,GameObject root,LumenTouchControls touch,EventSystem events,LumenGame game)
+        {
+            var view=new Vector2(320,520);
+            Viewport(hud,root,touch,view,1.2f);Clear(hud);
+            touch.ConfigureLayout(view,view,new Rect(8,14,304,492));
+            var fire=touch.SafeArea.Find("Interact").GetComponent<LumenTouchButton>();
+            var reload=touch.SafeArea.Find("Sprint · hold").GetComponent<LumenTouchButton>();
+            var reticle=(RectTransform)Get(hud,"pulseArenaReticle");
+            try
+            {
+                // Set only presentation state. The fixture never calls StartPulseArena or CloseModal.
+                Property(game,"PulseArenaActive",true);
+                touch.SetInputAllowed(true);
+                Call(hud,"RefreshPulseArenaReticle");
+                Canvas.ForceUpdateCanvases();
+                var fireRect=(RectTransform)fire.transform;
+                Require(fire.gameObject.activeInHierarchy&&fire.Caption.text=="Pulz"&&fireRect.rect.width>=44
+                    &&fireRect.rect.height>=44&&RectFits(touch.SafeArea,fireRect),"The mobile fire action stays visible and inside the inset safe area.");
+                Require(reticle.gameObject.activeSelf&&reticle.anchorMin==Vector2.one*.5f&&reticle.anchorMax==Vector2.one*.5f
+                    &&reticle.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),"The live reticle sits at the camera center and passes pointer input through.");
+                var tap=Pointer(events,57,Point(fireRect,Vector2.zero));
+                ExecuteEvents.Execute(fire.gameObject,tap,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(fire.gameObject,tap,ExecuteEvents.pointerUpHandler);
+                Require(touch.ConsumeInteract()&&!touch.ConsumeInteract(),"The arena action uses the real single-consumption touch path.");
+                var reloadRect=(RectTransform)reload.transform;
+                Require(reload.gameObject.activeInHierarchy&&reload.Caption.text=="Dobiť"&&!reload.HoldOnly&&!reload.ToggleMode
+                    &&reloadRect.rect.width>=44&&reloadRect.rect.height>=44&&RectFits(touch.SafeArea,reloadRect)
+                    &&!RectsOverlap(fireRect,reloadRect),"Reload keeps its own safe and reachable thumb target.");
+                tap=Pointer(events,58,Point(reloadRect,Vector2.zero));
+                ExecuteEvents.Execute(reload.gameObject,tap,ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.Execute(reload.gameObject,tap,ExecuteEvents.pointerUpHandler);
+                Require(touch.ConsumePulseArenaReload()&&!touch.ConsumePulseArenaReload()&&!touch.Sprint,
+                    "The reload tap is consumed once without engaging world sprint.");
+
+                hud.ToggleMenu();Refresh(hud);Call(hud,"RefreshPulseArenaReticle");
+                Require(hud.FeaturePanel=="PULSE-PAUSE"&&!touch.Visible&&!reticle.gameObject.activeSelf,
+                    "The normal menu action pauses an active arena and hides play controls.");
+            }
+            finally
+            {
+                Property(game,"PulseArenaActive",false);
+                Clear(hud);Call(hud,"RefreshPulseArenaReticle");touch.SetInputAllowed(true);
+            }
+            Require(!fire.gameObject.activeSelf&&fire.Caption.text=="Objav"&&!reticle.gameObject.activeSelf,
+                "Leaving the simulated arena restores contextual discovery and clears the reticle.");
+            Require(reload.HoldOnly&&reload.Caption.text.StartsWith("Beh",StringComparison.Ordinal),
+                "Leaving the arena restores the original sprint control.");
+        }
+
         private static void CheckSettingsTap(LumenHud hud,GameObject root,LumenTouchControls touch,EventSystem events,GameSave save)
         {
-            Viewport(hud,root,touch,new Vector2(320,520),1);Clear(hud);hud.ShowSettings();Refresh(hud);
+            Viewport(hud,root,touch,new Vector2(320,520),1);Clear(hud);Call(hud,"ShowSettingsSection",1);Refresh(hud);
             var label=Body(hud).GetComponentsInChildren<Text>().Single(t=>t.text=="Ovládanie pre ľavákov");var data=Pointer(events,42,Vector2.zero);data.eligibleForClick=true;
             ExecuteEvents.Execute(label.gameObject,data,ExecuteEvents.pointerClickHandler);Require(save.Options.TouchLeftHanded&&touch.LeftHanded,"Tapping the actual settings caption changes and applies the persisted preference.");
             save.Options.TouchLeftHanded=false;gameOptions(hud).TouchSprintToggle=false;touch.ConfigurePreferences(false,false);
@@ -177,13 +272,16 @@ namespace Lumen.Editor
             Viewport(hud,root,touch,new Vector2(320,520),1);Clear(hud);Call(hud,"Open","Chat miestnosti","SPOLU");typeof(LumenHud).GetProperty("FeaturePanel").SetValue(hud,"CHAT");
             Call(hud,"BuildChatContent",(Action)(()=>{}),(Action<string>)(_=>{}),(Action)(()=>{}));Refresh(hud);
             var input=(InputField)Get(hud,"chatInput");var send=(Button)Get(hud,"chatSend");
+            var reactions=(RectTransform)Get(hud,"chatReactionGrid");
+            Require(!reactions.gameObject.activeInHierarchy,"Chat starts with the reactions closed on a narrow viewport.");
+            ((Button)Get(hud,"chatExtrasButton")).onClick.Invoke();Refresh(hud);
             Require(Inside(Body(hud),input.GetComponent<RectTransform>())&&Inside(Body(hud),send.GetComponent<RectTransform>()),"Normal narrow chat keeps its actual composer and send action inside the fixed page. body="+Body(hud).rect+" input="+RectTransformUtility.CalculateRelativeRectTransformBounds(Body(hud),input.transform)+" send="+RectTransformUtility.CalculateRelativeRectTransformBounds(Body(hud),send.transform));
             input.SetTextWithoutNotify("Správa ostane rozpísaná");input.shouldActivateOnSelect=false;events.SetSelectedGameObject(input.gameObject);typeof(InputField).GetField("m_AllowInput",Private).SetValue(input,true);
             touch.SetViewport(new Vector2(320,520),240,true);hud.RefreshMobileExperience();Refresh(hud);keyboardLayouts++;
             Require(Inside(Body(hud),input.GetComponent<RectTransform>())&&Inside(Body(hud),send.GetComponent<RectTransform>()),"Keyboard-aware chat keeps the actual composer and send action above the keyboard.");
-            Require(!((RectTransform)Get(hud,"chatReactionGrid")).gameObject.activeSelf&&input.text=="Správa ostane rozpísaná","Typing temporarily yields reaction space and preserves the unsent draft.");
+            Require(!reactions.gameObject.activeInHierarchy&&input.text=="Správa ostane rozpísaná","Typing temporarily yields reaction space and preserves the unsent draft.");
             typeof(InputField).GetField("m_AllowInput",Private).SetValue(input,false);events.SetSelectedGameObject(null);touch.SetViewport(new Vector2(320,520),0,false);hud.RefreshMobileExperience();Refresh(hud);
-            Require(((RectTransform)Get(hud,"chatReactionGrid")).gameObject.activeSelf&&input.text=="Správa ostane rozpísaná","Closing the keyboard restores the same reactions and draft without sending.");
+            Require(reactions.gameObject.activeInHierarchy&&input.text=="Správa ostane rozpísaná","Closing the keyboard restores the open reactions and draft without sending.");
         }
         private static void CheckPage(LumenHud hud,float scale,string context)
         {
@@ -205,7 +303,7 @@ namespace Lumen.Editor
             Require(!(RectTransform)Get(hud,"titleNavigation")&&!(GameObject)Get(hud,"titlePlayerCard"),"The title has no separate navigation rail or competing profile card.");
             var buttons=Body(hud).GetComponentsInChildren<Button>();
             var labels=buttons.Select(b=>b.GetComponentInChildren<Text>().text).ToArray();
-            Require(buttons.Length==3&&labels.Contains("Postava")&&labels.Contains("Nastavenia")&&(labels.Contains("Pokračovať")||labels.Contains("Hrať")),"The title offers one play action, character and settings.");
+            Require(buttons.Length==3&&labels.Contains("Postava")&&labels.Contains("Nastavenia")&&(labels.Contains("Pokračovať")||labels.Contains("Nová výprava")),"The title offers one play action, character and settings.");
             var scroll=Body(hud).GetComponentInParent<LumenScrollRect>();
             foreach(var button in buttons)
             {

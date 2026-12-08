@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Lumen.Core;
 using Lumen.World;
 using UnityEngine;
@@ -10,18 +11,64 @@ namespace Lumen.Runtime
     public sealed partial class LumenHud
     {
         private RectTransform profileEditorRoot, profilePreviewPanel, profileControlsPanel, profileFooter, profileImageRect;
-        private ScrollRect profileControlsScroll;
+        private LumenScrollRect profileControlsScroll;
         private LumenCharacterPreview profilePreview;
         private Text profilePreviewName, profilePreviewHint;
-        private RectTransform profileRotationRow;
+        private RectTransform profileRotationRow, profileTabs;
         private Vector2 profileLastSize;
         private bool profileWide;
         private bool profileKeyboardLayout;
         private CanvasGroup profilePreviewVisibility;
+        private readonly RectTransform[] profileCategoryGroups = new RectTransform[3];
+        private readonly Button[] profileCategoryTabs = new Button[3];
+        private readonly float[] profileCategoryScrollOffsets = new float[3];
+        private int profileCategory;
+
+        public void ShowFirstPlayer()
+        {
+            Open("Priprav sa na výpravu", "");
+            FeaturePanel = "FIRST-PLAYER";
+            profileRequired = true;
+            var identity = Card(body, Mint);
+            CompactLabel(identity, "Ako ťa máme volať?", 19, Chalk);
+            var name = ProfileNameInput(identity, game.Profile.DisplayName);
+            CompactLabel(identity, "Vyber ročník pre svoje úlohy.", 16, Muted);
+            int grade = CurriculumLabels.NormalizeGrade(game.Profile.Grade);
+            AddGradePicker(identity, grade, selected => grade = selected);
+            NavigationLink(body, "Vstúpiť do akadémie", () =>
+            {
+                var appearance = game.Profile.Appearance;
+                int accessory = game.CanWearAccessory(appearance.Accessory) ? appearance.Accessory : 0;
+                game.ApplyProfile(name.text, AgeBand.Ages13To15, appearance.SkinTone, appearance.OutfitColor,
+                    appearance.HairStyle, accessory, grade);
+                profileRequired = false;
+                game.EnterAcademy(true);
+            }, true);
+            ApplyViewportLayout(true);
+        }
+
+        private void AddGradePicker(Transform parent, int selectedGrade, Action<int> select)
+        {
+            var row = CSSRow(parent, MinimumTargetSize, true);
+            var buttons = new Button[3];
+            for (int index = 0; index < buttons.Length; index++)
+            {
+                int grade = index + 7;
+                var button = CompactButton(row, grade + ".", () =>
+                {
+                    for (int i = 0; i < buttons.Length; i++)
+                        Tint(buttons[i], i + 7 == grade ? Selected : Lavender);
+                    select(grade);
+                }, grade == selectedGrade ? Selected : Lavender, 16);
+                button.name = "Grade option " + grade;
+                ButtonText(button).alignment = TextAnchor.MiddleCenter;
+                buttons[index] = button;
+            }
+        }
 
         public void ShowProfileEditor(bool initial)
         {
-            Open(initial ? "Nová postava" : "Tvoja postava", "OBJAVITEĽ / ŽIVÝ 3D NÁHĽAD");
+            Open(initial ? "Nová postava" : "Tvoja postava", "");
             FeaturePanel = "PROFILE";
             profileRequired = initial && !game.Save.HasCreatedProfile;
             BuildProfileContent(game.Profile.DisplayName, game.Profile.Grade, game.Profile.Appearance,
@@ -41,7 +88,8 @@ namespace Lumen.Runtime
         {
             var appearance = sourceAppearance ?? new PlayerAppearance();
             int skin = appearance.SkinTone, outfit = appearance.OutfitColor;
-            int hair = appearance.HairStyle, accessory = appearance.Accessory;
+            int hair = Mathf.Clamp(appearance.HairStyle, 0, 3);
+            int accessory = WardrobeCatalog.SanitizeAppearance(appearance.Accessory);
             int grade = CurriculumLabels.NormalizeGrade(selectedGrade);
             var visual = (sourceVisual ?? new AvatarAppearance()).Copy(); visual.Pet = 0;
 
@@ -88,56 +136,183 @@ namespace Lumen.Runtime
             profileControlsScroll.viewport = viewport; profileControlsScroll.content = content;
             AddScrollIndicator(profileControlsScroll, profileControlsPanel, viewport);
 
-            CompactLabel(content, "Zmeny hneď uvidíš na postave. Uložia sa až po potvrdení.", 15, Muted);
-            CompactLabel(content, "MENO OBJAVITEĽA", 13, Muted);
-            var name = ProfileNameInput(content, playerName);
-            name.onValueChanged.AddListener(value => { Put(profilePreviewName, string.IsNullOrWhiteSpace(value) ? "Objaviteľ" : value); profilePreview?.SetPlayerName(value); });
-            CompactLabel(content, "Meno vidia aj ostatní hráči v miestnosti.", 13, Muted);
-            CompactLabel(content, "ROČNÍK ZÁKLADNEJ ŠKOLY", 13, Muted);
-            var gradeRow = CSSRow(content, MinimumTargetSize, true);
-            var gradeButtons = new List<Button>();
-            for (int option = 7; option <= 9; option++)
+            profileTabs = CSSRow(content, MinimumTargetSize, true); profileTabs.name = "Character category tabs";
+            var categoryNames = new[] { "Profil", "Farby", "Šatník" };
+            Action previewCategory = null;
+            for (int i = 0; i < categoryNames.Length; i++)
             {
-                int chosen = option;
-                var button = CompactButton(gradeRow, chosen + ".", () =>
+                int chosen = i;
+                profileCategoryTabs[i] = CompactButton(profileTabs, categoryNames[i], () =>
                 {
-                    grade = chosen;
-                    for (int i = 0; i < gradeButtons.Count; i++) Tint(gradeButtons[i], i + 7 == grade ? Selected : Lavender);
-                }, option == grade ? Selected : Lavender, 16);
-                button.name = "Grade option " + chosen;
-                ButtonText(button).alignment = TextAnchor.MiddleCenter;
-                gradeButtons.Add(button);
+                    SelectProfileCategory(chosen);
+                    previewCategory?.Invoke();
+                }, i == 0 ? Selected : Lavender, 16);
+                profileCategoryTabs[i].name = "Character category " + i;
+                ButtonText(profileCategoryTabs[i]).alignment = TextAnchor.MiddleCenter;
+                var group = new GameObject("Character category content " + i, typeof(RectTransform)).GetComponent<RectTransform>();
+                group.SetParent(content, false); Stack(group, 0, 7);
+                group.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                profileCategoryGroups[i] = group;
             }
-            CompactLabel(content, "Ročník vyberá učivo. Tvoji spoločníci a postup zostávajú.", 14, Muted);
+            var identity = profileCategoryGroups[0]; var style = profileCategoryGroups[1]; var accessories = profileCategoryGroups[2];
+            CompactLabel(identity, "Meno a učivo", 20, Ink);
+            var name = ProfileNameInput(identity, playerName);
+            name.onValueChanged.AddListener(value => { Put(profilePreviewName, string.IsNullOrWhiteSpace(value) ? "Objaviteľ" : value); profilePreview?.SetPlayerName(value); });
+            CompactLabel(identity, "Tvoje meno vidia spoluhráči.", 13, Muted);
+            var gradeLabel = CompactLabel(identity, "Matematika · " + CurriculumLabels.Grade(grade), 16, Ink);
+            gradeLabel.name = "Selected grade";
+            AddGradePicker(identity, grade, chosen =>
+            {
+                grade = chosen;
+                Put(gradeLabel, "Matematika · " + CurriculumLabels.Grade(grade));
+            });
+            CompactLabel(identity, "Ročník určuje otázky, lekcie a testy.", 14, Muted);
 
-            Action update = () =>
+            int shownAccessory = accessory;
+            void update()
             {
                 visual.SkinIndex = skin; visual.ColorIndex = outfit; visual.Hair = hair;
-                visual.Hat = accessory == 3 ? 2 : accessory == 1 ? 1 : 0;
-                visual.Backpack = accessory == 2 ? 1 : 0;
+                int head = WardrobeCatalog.GetSlot(shownAccessory, WardrobeSlot.Head);
+                visual.Hat = head == 3 ? 2 : head == 1 ? 1 : 0;
+                visual.Backpack = WardrobeCatalog.GetSlot(shownAccessory, WardrobeSlot.Back) == 2 ? 1 : 0;
+                visual.Accessory = shownAccessory;
                 profilePreview?.SetAppearance(visual);
-            };
-            ProfilePalette(content, "POKOŽKA", LumenMaterials.SkinColors, skin, value => { skin = value; update(); });
-            ProfilePalette(content, "OBLEČENIE", LumenMaterials.OutfitColors, outfit, value => { outfit = value; update(); });
-            CompactLabel(content, "ÚČES", 13, Muted);
-            var hairButton = CompactButton(content, HairLabel(hair), null, Lavender, 17);
+            }
+            ProfilePalette(identity, "POKOŽKA", LumenMaterials.SkinColors, skin, value => { skin = value; update(); });
+            CompactLabel(style, "Farby a vlasy", 20, Ink);
+            ProfilePalette(style, "OBLEČENIE", LumenMaterials.OutfitColors, outfit, value => { outfit = value; update(); });
+            var hairButton = CompactButton(style, HairLabel(hair), null, Lavender, 17);
             hairButton.onClick.AddListener(() => { hair = (hair + 1) % 4; ButtonText(hairButton).text = HairLabel(hair); update(); });
-            CompactLabel(content, "DOPLNOK", 13, Muted);
-            var accessoryButton = CompactButton(content, AccessoryLabel(accessory), null, Lavender, 17);
-            accessoryButton.onClick.AddListener(() => { accessory = (accessory + 1) % 4; ButtonText(accessoryButton).text = AccessoryLabel(accessory); update(); });
-            CompactLabel(content, "Potiahni zoznam alebo použi koliesko. Náhľad aj potvrdenie zostávajú na mieste.", 14, Muted);
+            var framing = CompactButton(style, "Priblížiť tvár", null, Cream, 17); framing.name = "Character portrait framing";
+            framing.onClick.AddListener(() => { if (profilePreview) { profilePreview.SetPortraitFraming(!profilePreview.PortraitFraming); ButtonText(framing).text = profilePreview.PortraitFraming ? "Zobraziť celú postavu" : "Priblížiť tvár"; } });
 
-            profileFooter = new GameObject("Persistent profile confirmation", typeof(RectTransform)).GetComponent<RectTransform>();
-            profileFooter.SetParent(profileEditorRoot, false);
-            var save = CompactButton(profileFooter, initial ? "Ideme objavovať" : "Uložiť postavu", () => apply?.Invoke(name.text, grade, skin, outfit, hair, accessory), Lime, 18);
+            var wallet = CompactLabel(accessories, "", 16, Ink); wallet.name = "Character wallet balance";
+            var slots = new[] { WardrobeSlot.Head, WardrobeSlot.Face, WardrobeSlot.Neck, WardrobeSlot.Back, WardrobeSlot.Jacket, WardrobeSlot.Boots };
+            var slotNames = new[] { "Hlava", "Tvár", "Krk", "Chrbát", "Bundy", "Topánky" };
+            var slotItems = slots.Select(slot => WardrobeCatalog.Items.Where(item => item.Slot == slot)
+                .Select(item => item.Accessory).Prepend(0).ToArray()).ToArray();
+            var slotButtons = new Button[slots.Length];
+            RectTransform slotRow = null;
+            int currentSlot = 0;
+            int itemIndex = 0;
+            Action refreshAccessory = null;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (i % 3 == 0) slotRow = CSSRow(accessories, MinimumTargetSize, true);
+                int chosen = i;
+                var slotButton = CompactButton(slotRow, slotNames[i], () =>
+                {
+                    currentSlot = chosen;
+                    itemIndex = Mathf.Max(0, Array.IndexOf(slotItems[chosen], WardrobeCatalog.GetSlot(accessory, slots[chosen])));
+                    refreshAccessory?.Invoke();
+                }, i == currentSlot ? Selected : Lavender, 15);
+                slotButton.name = "Wardrobe slot " + slots[i];
+                var caption = ButtonText(slotButton);
+                caption.alignment = TextAnchor.MiddleCenter;
+                caption.rectTransform.offsetMin = new Vector2(4, 6);
+                caption.rectTransform.offsetMax = new Vector2(-4, -6);
+                slotButtons[i] = slotButton;
+            }
+            var itemName = CompactLabel(accessories, "", 20, Ink); itemName.name = "Character accessory title";
+            var navigation = CSSRow(accessories, MinimumTargetSize, true);
+            var previous = CompactButton(navigation, "Predošlý", null, Lavender, 17); previous.name = "Character accessory previous";
+            var next = CompactButton(navigation, "Ďalší", null, Lavender, 17); next.name = "Character accessory next";
+            var itemStatus = CompactLabel(accessories, "", 15, Muted); itemStatus.name = "Character accessory ownership";
+            var purchase = CompactButton(accessories, "", null, Lime, 17); purchase.name = "Character accessory purchase";
+            var equip = CompactButton(accessories, "", null, Lime, 17); equip.name = "Character accessory equip";
+            var description = CompactLabel(accessories, "", 16, Muted); description.name = "Character accessory description";
+
+            profileFooter = CSSRow(profileEditorRoot, MinimumTargetSize, true); profileFooter.name = "Persistent profile confirmation";
+            var cancel = CompactButton(profileFooter, "Zrušiť", () =>
+            {
+                if (!createPreview) { CleanupProfilePreview(); return; }
+                if (initial && !game.Save.HasCreatedProfile) { profileRequired = false; ShowTitle(); }
+                else CloseModal();
+            }, Cream, 17); cancel.name = "Cancel character draft";
+            bool ownsItem(int id) => WardrobeCatalog.IsOwned(game ? game.Save?.Purchases : null, id);
+            // Old saves can contain cosmetics without a receipt. Keep the form usable and
+            // discard only that item from the draft, without mutating the original profile.
+            foreach (var slot in slots)
+                if (!ownsItem(WardrobeCatalog.GetSlot(accessory, slot))) accessory = WardrobeCatalog.WithSlot(accessory, slot, 0);
+            shownAccessory = accessory;
+            itemIndex = Mathf.Max(0, Array.IndexOf(slotItems[0], WardrobeCatalog.GetSlot(accessory, slots[0])));
+            int balance() => game && game.Save?.Profile?.Progress != null ? Math.Max(0, game.Save.Profile.Progress.Coins) : 0;
+            var save = CompactButton(profileFooter, initial ? "Vytvoriť" : "Uložiť", () =>
+            {
+                apply?.Invoke(name.text, grade, skin, outfit, hair, accessory);
+            }, Lime, 18);
             save.name = "Confirm character draft";
-            Stretch(save.GetComponent<RectTransform>(), Vector2.zero, Vector2.one);
+            int selectedItem() => slotItems[currentSlot][itemIndex];
+            refreshAccessory = () =>
+            {
+                int id = selectedItem();
+                var item = WardrobeCatalog.Find(id);
+                bool owned = ownsItem(id);
+                var chapter = WardrobeCatalog.RequiredChapter(item);
+                bool chapterUnlocked = WardrobeCatalog.IsChapterUnlocked(game ? game.Save?.Purchases : null, item);
+                bool canBuy = !owned && chapterUnlocked && item.Cost > 0;
+                bool equipped = WardrobeCatalog.GetSlot(accessory, slots[currentSlot]) == id;
+                for (int i = 0; i < slotButtons.Length; i++) Tint(slotButtons[i], i == currentSlot ? Selected : Lavender);
+                Put(wallet, balance().ToString("N0") + " herných mincí");
+                Put(itemName, (item?.Name ?? "Bez výbavy") + " · " + (itemIndex + 1) + "/" + slotItems[currentSlot].Length);
+                Put(description, item?.Description ?? "Ostatné časti outfitu zostanú oblečené.");
+                Put(itemStatus, equipped ? "Oblečené" : owned ? "V šatníku · náhľad"
+                    : chapter != null && !chapterUnlocked ? "Dokonči „" + chapter.Title + "“" : "Zamknuté · náhľad");
+                purchase.gameObject.SetActive(canBuy);
+                Put(ButtonText(purchase), canBuy ? "Odomknúť za " + item.Cost + " mincí" : "");
+                purchase.interactable = canBuy && balance() >= item.Cost && game && game.Save != null;
+                equip.gameObject.SetActive(owned && !equipped);
+                Put(ButtonText(equip), id == 0 ? "Vyzliecť" : "Obliecť");
+                shownAccessory = profileCategory == 2 ? WardrobeCatalog.WithSlot(accessory, slots[currentSlot], id) : accessory;
+                update();
+            };
+            void browse(int step)
+            {
+                int count = slotItems[currentSlot].Length;
+                itemIndex = (itemIndex + step + count) % count;
+                refreshAccessory();
+            }
+            previous.onClick.AddListener(() => browse(-1));
+            next.onClick.AddListener(() => browse(1));
+            equip.onClick.AddListener(() =>
+            {
+                if (!ownsItem(selectedItem())) return;
+                accessory = WardrobeCatalog.WithSlot(accessory, slots[currentSlot], selectedItem());
+                refreshAccessory();
+            });
+            purchase.onClick.AddListener(() =>
+            {
+                int id = selectedItem();
+                if (!game || game.Save == null || ownsItem(id)) return;
+                game.BuyWardrobeItem(id);
+                if (ownsItem(id)) accessory = WardrobeCatalog.WithSlot(accessory, slots[currentSlot], id);
+                refreshAccessory();
+            });
+            previewCategory = refreshAccessory;
+            profileCategory = 0; SelectProfileCategory(0, false); refreshAccessory();
             var resize = profileEditorRoot.gameObject.AddComponent<LumenProfileLayoutRefresh>();
             resize.Refresh = RefreshProfileEditor;
             profileLastSize = Vector2.zero;
             Canvas.ForceUpdateCanvases(); LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
             RefreshProfileEditor();
             if (createPreview) { profilePreview.Initialize(visual); update(); }
+        }
+
+        private void SelectProfileCategory(int category, bool rememberCurrent = true)
+        {
+            if (rememberCurrent && profileControlsScroll)
+                profileCategoryScrollOffsets[profileCategory] = profileControlsScroll.CaptureVerticalOffset();
+            profileCategory = Mathf.Clamp(category, 0, profileCategoryGroups.Length - 1);
+            for (int i = 0; i < profileCategoryGroups.Length; i++)
+            {
+                if (profileCategoryGroups[i]) profileCategoryGroups[i].gameObject.SetActive(i == profileCategory);
+                if (profileCategoryTabs[i]) Tint(profileCategoryTabs[i], i == profileCategory ? Selected : Lavender);
+            }
+            if (!profileControlsScroll) return;
+            Canvas.ForceUpdateCanvases(); LayoutRebuilder.ForceRebuildLayoutImmediate(profileControlsScroll.content);
+            profileControlsScroll.StopMovement();
+            profileControlsScroll.QueueVerticalOffset(profileCategoryScrollOffsets[profileCategory]);
+            profileControlsScroll.Rebuild(CanvasUpdate.PostLayout);
         }
 
         private InputField ProfileNameInput(Transform parent, string value)
@@ -227,6 +402,7 @@ namespace Lumen.Runtime
                 ProfileRect(profilePreviewPanel,0,0,size.x,0);
                 ProfileRect(profileControlsPanel,0,0,size.x,availableHeight);
                 ProfileRect(profileFooter,0,size.y-footerHeight,size.x,footerHeight);
+                LayoutProfileTabs(true);
                 return;
             }
             // Short landscape benefits from the available width even at a larger UI scale.
@@ -241,18 +417,20 @@ namespace Lumen.Runtime
             }
             else
             {
-                // Reserve a genuinely usable options viewport, rather than overflowing the fixed editor.
-                float previewHeight = Mathf.Clamp(availableHeight * .37f, 110, 245);
+                // Give the model enough height for readable face/accessory details while preserving an options viewport.
+                float previewHeight = Mathf.Clamp(availableHeight * .43f, 110, 270);
                 previewHeight = Mathf.Min(previewHeight, availableHeight - gap - 80);
                 ProfileRect(profilePreviewPanel, 0, 0, size.x, previewHeight);
                 ProfileRect(profileControlsPanel, 0, previewHeight + gap, size.x, availableHeight - previewHeight - gap);
             }
             ProfileRect(profileFooter, 0, size.y - footerHeight, size.x, footerHeight);
+            LayoutProfileTabs(false);
             float previewW = profilePreviewPanel.rect.width, previewH = profilePreviewPanel.rect.height;
             bool shortPreview = profileWide && previewH < 210;
-            bool narrowPreview = !profileWide && previewW < 360;
+            bool narrowPreview = !profileWide && UiViewportSize.x < 620;
             bool compactPreview = !profileWide && !narrowPreview;
-            bool captions = !shortPreview && !(narrowPreview && previewH < 170);
+            // The phone already has a page title and an editable name; reserve its preview for the actual model.
+            bool captions = !shortPreview && !narrowPreview;
             profilePreviewName.gameObject.SetActive(captions);
             profilePreviewHint.gameObject.SetActive(captions);
             if (shortPreview || narrowPreview)
@@ -277,6 +455,26 @@ namespace Lumen.Runtime
             LayoutRebuilder.ForceRebuildLayoutImmediate(profileRotationRow);
         }
 
+        private void LayoutProfileTabs(bool typing)
+        {
+            float tabsHeight = MinimumTargetSize + 10;
+            var viewport = profileControlsScroll.viewport;
+            bool fixedTabs = !typing && profileControlsPanel.rect.height >= tabsHeight + 112;
+            // Short viewports need the whole panel to scroll. On taller screens the tabs
+            // stay within reach as the player explores the wardrobe options below them.
+            var tabParent = fixedTabs ? profileControlsPanel : profileControlsScroll.content;
+            if (profileTabs.parent != tabParent)
+            {
+                profileTabs.SetParent(tabParent, false);
+                profileTabs.SetAsFirstSibling();
+            }
+            profileTabs.gameObject.SetActive(!typing);
+            viewport.offsetMax = new Vector2(viewport.offsetMax.x, fixedTabs ? -tabsHeight : 0);
+            if (fixedTabs)
+                ProfileRect(profileTabs, 8, 4, viewport.rect.width - 16, MinimumTargetSize);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(profileTabs);
+        }
+
         private static void ProfileRect(RectTransform rect, float left, float top, float width, float height)
         {
             rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
@@ -285,11 +483,16 @@ namespace Lumen.Runtime
 
         public void CleanupProfilePreview()
         {
+            if (profileControlsScroll && profileControlsScroll.isActiveAndEnabled)
+                profileCategoryScrollOffsets[profileCategory] = profileControlsScroll.CaptureVerticalOffset();
             if (profilePreview) profilePreview.Release();
             profilePreview = null;
             profileEditorRoot = profilePreviewPanel = profileControlsPanel = profileFooter = profileImageRect = null;
+            profileTabs = null;
             profileControlsScroll = null;
             profilePreviewVisibility=null;profileKeyboardLayout=false;
+            Array.Clear(profileCategoryGroups, 0, profileCategoryGroups.Length);
+            Array.Clear(profileCategoryTabs, 0, profileCategoryTabs.Length); profileCategory = 0;
         }
     }
 

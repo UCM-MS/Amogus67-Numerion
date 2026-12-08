@@ -94,6 +94,8 @@ namespace Lumen.Runtime
                 var code = Input(info, "Kód na pozvanie", room.code, false, 6); code.readOnly = true;
                 ButtonNode(info, "Vybrať celý kód · potom Ctrl+C", () => SelectWhole(code), Cream, Ink, 22);
                 ButtonNode(info, "Späť do spoločného sveta", CloseModal, Lime);
+                CompactButton(info, "Preteky s priateľmi", ShowRaceOnline, Lavender, 17);
+                CompactButton(info, "Pulzná aréna s priateľmi", ShowPulseArenaOnline, Lavender, 17);
                 ShowOnlineInvitation(room.battle);
 
                 Label(body, "OBJAVITELIA V MIESTNOSTI", 28, Purple);
@@ -114,7 +116,7 @@ namespace Lumen.Runtime
             }
             if (game.Save.Companions.Owned.Count == 0) MenuCard("Vybrať prvého spoločníka", "Prvý pet je zadarmo. Potom ho môžeš vziať do súboja.", ShowPets, Lavender);
             ButtonNode(body, "Spoločný profil a prenos postupu", ShowCloud, Cream, Ink, 24);
-            ButtonNode(body, "OG · pôvodná webová verzia", () => Application.OpenURL(OnlineAcademyClient.ProductionOrigin + "/classic"), Cream, Muted, 22);
+            ButtonNode(body, "OG · pôvodná webová verzia", () => Application.OpenURL(online.BaseUrl.TrimEnd('/') + "/classic"), Cream, Muted, 22);
         }
 
         private void ShowOnlineRecovery(OnlineAcademyClient online)

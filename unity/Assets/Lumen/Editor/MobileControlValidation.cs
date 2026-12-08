@@ -237,7 +237,7 @@ namespace Lumen.Editor
                         Set(hud, "mapDestination", (Vector3?)AcademyWorld.SectionPositions[0]); Set(hud, "mapDestinationName", "Čísla a zlomky"); Invoke(hud, "RefreshNavigation");
                         Canvas.ForceUpdateCanvases();
                         string context = logical + "@UI" + scale;
-                        foreach (string field in new[] { "hudChat", "hudInteraction", "hudMenu", "hudStats", "hudGuide", "navigationHud" })
+                        foreach (string field in new[] { "hudChat", "hudInteraction", "hudMenu", "hudStats", "hudWallet", "hudAdventureActions", "hudMinimap", "hudQuest", "hudGuide", "navigationHud" })
                         {
                             var widget = (RectTransform)Get(hud, field);
                             if (!widget.gameObject.activeInHierarchy) continue;
@@ -251,9 +251,86 @@ namespace Lumen.Editor
                         foreach (var target in Targets(controls)) Require(!WorldOverlap(freeNav, target), context + "visible navigation avoids " + target.name);
                         var chat = (RectTransform)Get(hud, "hudChat"); Require(chat.rect.width * scale >= 43.5f && chat.rect.height * scale >= 43.5f, context + "actual touch Chat retains44CSS target.");
                     }
+                CheckAdventureChrome(hud, root, save, controls);
                 CheckPetCare(hud, root, game, save);
             }
             finally { if (game) typeof(LumenGame).GetProperty("Save").SetValue(game, null); if (root) Object.DestroyImmediate(root); }
+        }
+
+        private static void CheckAdventureChrome(LumenHud hud, GameObject root, GameSave save, LumenTouchControls controls)
+        {
+            var originalTutorial = save.Tutorial;
+            var originalCompanions = save.Companions;
+            save.Tutorial = new AcademyTutorial
+            {
+                Walked = true, TalkedToMira = true, ClaimedPet = true, EquippedPet = true, OpenedMap = true,
+                VisitedPavilion = true, OpenedQuiz = true, AnsweredCorrectly = true, VisitedLibrary = true, OpenedTextbook = true
+            };
+            save.Companions = new CompanionCollection();
+            CompanionRules.ClaimStarter(save.Companions, "ember");
+            CompanionRules.Equip(save.Companions, "ember");
+            var companion = (RectTransform)Get(hud, "hudCompanion");
+            var minimap = (RectTransform)Get(hud, "hudMinimap");
+            var quest = (RectTransform)Get(hud, "hudQuest");
+            var menu = (RectTransform)Get(hud, "hudMenu");
+            var stats = (RectTransform)Get(hud, "hudStats");
+            var wallet = (RectTransform)Get(hud, "hudWallet");
+            var shortcuts = (RectTransform)Get(hud, "hudAdventureActions");
+            var safe = (RectTransform)Get(hud, "hudRoot");
+            try
+            {
+                foreach (Vector2 viewport in new[] { new Vector2(320, 520), new Vector2(390, 796), new Vector2(640, 312), new Vector2(844, 342), new Vector2(768, 976), new Vector2(1024, 720) })
+                {
+                    Configure(controls, viewport, 1, new Rect(Vector2.zero, viewport));
+                    Set(hud, "layoutPreviewSize", viewport);
+                    Set(hud, "interfaceScale", 1.2f);
+                    root.GetComponent<RectTransform>().sizeDelta = viewport / 1.2f;
+                    root.transform.localScale = Vector3.one * 1.2f;
+                    Invoke(hud, "RefreshAdventureObjectiveStatus", "");
+                    Invoke(hud, "ApplyViewportLayout", true);
+                    Canvas.ForceUpdateCanvases();
+                    Invoke(hud, "RefreshAdventureVisibility");
+                    Canvas.ForceUpdateCanvases();
+
+                    string context = "Exploration HUD " + viewport + " at 120 percent";
+                    Require(companion.gameObject.activeInHierarchy && companion.rect.height * 1.2f >= 44,
+                        context + " shows the equipped companion with a touch-sized action.");
+                    Require(((Text)Get(hud, "adventureCompanionName")).text == save.Companions.Equipped.Nickname,
+                        context + " names the equipped companion.");
+                    Require(((Text)Get(hud, "adventureCompanionLevel")).text.EndsWith("1/3", StringComparison.Ordinal),
+                        context + " shows the count of companions in the battle roster.");
+                    Require(wallet.gameObject.activeInHierarchy && shortcuts.gameObject.activeInHierarchy
+                        && Inside(safe, wallet) && Inside(safe, shortcuts),
+                        context + " keeps the coin balance and shortcuts in the safe area.");
+                    var widgets = new[] { companion, minimap, quest, menu, stats, wallet, shortcuts };
+                    for (int i = 0; i < widgets.Length; i++)
+                    {
+                        foreach (var action in Targets(controls))
+                            Require(!WorldOverlap(widgets[i], action), context + " keeps " + widgets[i].name + " clear of " + action.name + ".");
+                        for (int j = i + 1; j < widgets.Length; j++)
+                            Require(!WorldOverlap(widgets[i], widgets[j]), context + " separates " + widgets[i].name + " and " + widgets[j].name + ".");
+                    }
+                    Require(minimap.GetComponent<Button>().interactable && companion.GetComponent<Button>().interactable,
+                        context + " preserves direct map and companion actions.");
+                    var buttons = shortcuts.GetComponentsInChildren<Button>();
+                    Require(buttons.Length == 4, context + " provides four distinct shortcuts.");
+                    foreach (var button in buttons)
+                    {
+                        var rect = (RectTransform)button.transform;
+                        Require(button.interactable && rect.rect.height * 1.2f >= 43.5f && rect.rect.width * 1.2f >= 43.5f,
+                            context + " leaves a full touch target for " + button.name + ".");
+                        foreach (var other in buttons)
+                            if (other != button) Require(!WorldOverlap(rect, (RectTransform)other.transform),
+                                context + " keeps separate touch targets for " + button.name + " and " + other.name + ".");
+                    }
+                }
+            }
+            finally
+            {
+                save.Tutorial = originalTutorial;
+                save.Companions = originalCompanions;
+                Invoke(hud, "RefreshAdventureVisibility");
+            }
         }
 
         private static void CheckPetCare(LumenHud hud, GameObject root, LumenGame game, GameSave save)

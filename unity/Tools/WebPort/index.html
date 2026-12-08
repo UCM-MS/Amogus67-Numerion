@@ -2,35 +2,35 @@
 <html lang="sk">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#151c26"><meta name="apple-mobile-web-app-capable" content="yes"><title>Numerion · Matematické výpravy</title>
+<meta name="theme-color" content="#16363d"><meta name="apple-mobile-web-app-capable" content="yes"><title>Numerion · Akadémia objavov</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151c26;color:#edf1f5;font-family:"Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#16363d;color:#f6efdc;font-family:"Arial Narrow",system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{position:relative;z-index:4;min-height:48px;flex:none;display:flex;align-items:center;gap:12px;padding:2px 16px;background:#111821;border-bottom:1px solid #ffffff15}
-header strong{flex:1;font-weight:850;letter-spacing:.13em;font-size:16px}
-button,a{font:inherit;font-size:12px;border:1px solid #ffffff26;border-radius:2px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;background:#202a37;color:inherit;text-decoration:none;cursor:pointer}
-button:hover,a:hover{background:#344151}button:focus-visible,a:focus-visible{outline:2px solid #edb95a;outline-offset:2px}button[aria-pressed=true]{background:#e0af57;color:#151c26}button:disabled{opacity:.45;cursor:default}
-#web-options{position:absolute;right:8px;top:calc(100% + 4px);display:flex;flex-direction:column;gap:6px;width:min(260px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:8px;background:#111821;border:1px solid #ffffff26;box-shadow:0 8px 24px #0005}
+header{position:relative;z-index:4;min-height:48px;flex:none;display:flex;align-items:center;gap:12px;padding:2px 16px;background:#16363d;border-bottom:1px solid #c69b5860}
+header strong{flex:1;font-family:Georgia,serif;font-weight:600;letter-spacing:.16em;font-size:16px}
+button,a{font:inherit;font-size:12px;border:1px solid #d5b77862;border-radius:10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;background:#24494e;color:inherit;text-decoration:none;cursor:pointer}
+button:hover,a:hover{background:#356269}button:focus-visible,a:focus-visible{outline:2px solid #edc878;outline-offset:2px}button[aria-pressed=true]{background:#dfc189;color:#16363d}button:disabled{opacity:.45;cursor:default}
+#web-options{position:absolute;right:8px;top:calc(100% + 4px);display:flex;flex-direction:column;gap:6px;width:min(260px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;padding:8px;background:#16363d;border:1px solid #d5b77890;border-radius:14px;box-shadow:0 8px 24px #0005}
 #web-options[hidden]{display:none}#web-options button,#web-options a{flex:none;width:100%;justify-content:flex-start}
 main{position:relative;flex:1;min-height:0;min-width:0}canvas{width:100%;height:100%;display:block;outline:none;touch-action:none;overscroll-behavior:none}
-#loading{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:#151c26;z-index:2}.card{width:min(100%,610px);padding:clamp(20px,4vw,40px);text-align:left}
-.crest{width:64px;height:64px;color:#e0af57;margin-bottom:24px}.eyebrow{font-size:11px;letter-spacing:.18em;color:#aab6c6;margin:12px 0}h1{font-size:clamp(38px,7vw,68px);font-weight:850;line-height:1;margin:0 0 18px;letter-spacing:.08em}.card p{font-size:14px;line-height:1.6;color:#aab6c6}
-.bar{height:4px;margin:28px 0 12px;background:#344151;overflow:hidden}.bar i{display:block;width:0;height:100%;background:#e0af57;transition:width .2s}#progress{font-size:12px;font-variant-numeric:tabular-nums;color:#edf1f5}#error{color:#f2a59b;white-space:pre-wrap}#loading.ready{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}#retry,#mobileNote{display:none}.touch #mobileNote{display:block}#touch{white-space:nowrap}
+#loading{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 25%,#34646a,#142f35 78%);z-index:2}.card{width:min(calc(100% - 28px),520px);padding:clamp(20px,4vw,40px);text-align:left;border:1px solid #c69b58a0;border-radius:22px;background:#14363cba}
+.crest{width:44px;height:44px;color:#dfc189;margin-bottom:16px}.eyebrow{font-size:11px;letter-spacing:.18em;color:#c6d8ca;margin:8px 0}h1{font-family:Georgia,serif;font-size:clamp(38px,7vw,68px);font-weight:600;line-height:1;margin:0 0 14px;letter-spacing:.04em}.card p{font-size:14px;line-height:1.6;color:#c6d8ca}
+.bar{height:4px;margin:28px 0 12px;background:#406268;overflow:hidden;border-radius:10px}.bar i{display:block;width:0;height:100%;background:#dfc189;transition:width .2s}#progress{font-size:13px;font-variant-numeric:tabular-nums;color:#f6efdc}#error{color:#f2a59b;white-space:pre-wrap}#loading.ready{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.actions[hidden]{display:none}#touch{white-space:nowrap}
 @media(max-width:700px){header{padding:2px 8px;gap:6px}header strong{font-size:14px}header button,header a{font-size:12px;padding:6px 9px}.card p{font-size:13px}}
 @media(max-height:450px){header{min-height:46px}.card{padding:14px 24px}.crest,.eyebrow{display:none}h1{font-size:32px;margin-bottom:8px}.card p{margin:8px 0}.bar{margin:14px 0 8px}.actions{margin-top:10px}}@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
 <body>
-<header><strong>NUMERION</strong><button id="options" type="button" aria-expanded="false" aria-controls="web-options">Možnosti</button><div id="web-options" hidden aria-label="Možnosti zobrazenia hry"><a id="fallback" href="/classic">Pôvodná hra</a><button id="touch" type="button" aria-pressed="false" aria-label="Zapnúť alebo vypnúť dotykové ovládanie">Dotykové ovládanie</button><button id="fullscreen" type="button">Celá obrazovka</button></div></header>
-<main id="game"><canvas id="unity-canvas" tabindex="0" aria-label="Numerion, matematické výpravy v 3D"></canvas><div id="loading"><div class="card"><svg class="crest" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M8 52V12h9l30 40h9V12M17 52V27l19 25M28 12h19" stroke="currentColor" stroke-width="5" stroke-linejoin="miter"/></svg><div class="eyebrow">MATEMATICKÉ VÝPRAVY · 7.–9. ROČNÍK</div><h1>NUMERION</h1><p>Objavuj akadémiu a rieš matematické výpravy so svojím spoločníkom.</p><div class="bar" role="progressbar" aria-label="Načítanie akadémie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div><div id="progress" role="status" aria-live="polite">Pripravujeme akadémiu…</div><p id="mobileNote">Pohybuj sa páčkou a kameru otáčaj potiahnutím.</p><p id="error" role="alert"></p><div class="actions"><button id="retry" type="button">Skúsiť znova</button><a href="/classic">Otvoriť pôvodnú OG hru</a></div></div></div></main>
+<header><strong>NUMERION</strong><button id="options" type="button" aria-expanded="false" aria-controls="web-options">Zobrazenie</button><div id="web-options" hidden aria-label="Možnosti zobrazenia hry"><button id="fullscreen" type="button">Celá obrazovka</button><button id="touch" type="button" aria-pressed="false">Dotykové ovládanie</button><a id="fallback" href="/classic">Pôvodná hra</a></div></header>
+<main id="game"><canvas id="unity-canvas" tabindex="0" aria-label="Numerion, akadémia objavov v 3D"></canvas><div id="loading"><div class="card"><svg class="crest" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 4 60 32 32 60 4 32z M32 13l4 15 15 4-15 4-4 15-4-15-15-4 15-4z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="miter"/></svg><div class="eyebrow">AKADÉMIA OBJAVOV</div><h1>Numerion</h1><div class="bar" role="progressbar" aria-label="Načítanie akadémie" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div><div id="progress">Pripravujeme akadémiu…</div><p id="error" role="alert"></p><div class="actions" hidden><button id="retry" type="button">Skúsiť znova</button><a href="/classic">Otvoriť pôvodnú hru</a></div></div></div></main>
 <script>
 const canvas=document.getElementById('unity-canvas'),loading=document.getElementById('loading'),touchButton=document.getElementById('touch'),fullscreen=document.getElementById('fullscreen');
 const optionsButton=document.getElementById('options'),optionsPanel=document.getElementById('web-options');
 let unityInstance=null,touchEnabled=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 const mobile=touchEnabled&&Math.min(screen.width,screen.height)<1000,lowMemory=mobile&&(navigator.deviceMemory||4)<=4;
 document.body.classList.toggle('touch',touchEnabled);touchButton.setAttribute('aria-pressed',String(touchEnabled));
-const buildUrl='/unity/Build',buildVersion='0.19.0';
-const config={dataUrl:buildUrl+'/WebGL.data.unityweb?v='+buildVersion,frameworkUrl:buildUrl+'/WebGL.framework.js.unityweb?v='+buildVersion,codeUrl:buildUrl+'/WebGL.wasm.unityweb?v='+buildVersion,streamingAssetsUrl:'/unity/StreamingAssets',companyName:"Lumen Academy",productName:"Numerion",productVersion:"0.19.0-web",matchWebGLToCanvasSize:true,cacheControl:url=>url.startsWith('blob:')?'no-store':'must-revalidate',devicePixelRatio:Math.min(window.devicePixelRatio||1,mobile?(lowMemory?1.25:1.5):2),errorHandler:message=>{console.error('Numerion runtime:',message);fail('Hra sa prerušila. Obnov stránku a pokračuj z posledného uloženého stavu.');return true;},showBanner:(message,type)=>{if(type==='error')fail('Hru sa nepodarilo spustiť. Skús zavrieť ostatné karty a obnoviť stránku.');}};
+const buildUrl='/unity/Build',buildVersion='0.54.0';
+const config={dataUrl:buildUrl+'/WebGL.data.unityweb?v='+buildVersion,frameworkUrl:buildUrl+'/WebGL.framework.js.unityweb?v='+buildVersion,codeUrl:buildUrl+'/WebGL.wasm.unityweb?v='+buildVersion,streamingAssetsUrl:'/unity/StreamingAssets',companyName:"Lumen Academy",productName:"Numerion",productVersion:"0.54.0-web",matchWebGLToCanvasSize:true,cacheControl:url=>url.startsWith('blob:')?'no-store':'must-revalidate',devicePixelRatio:Math.min(window.devicePixelRatio||1,mobile?(lowMemory?1.25:1.5):2),errorHandler:message=>{console.error('Numerion runtime:',message);fail('Hra sa prerušila. Obnov stránku a pokračuj z posledného uloženého stavu.');return true;},showBanner:(message,type)=>{if(type==='error')fail('Hru sa nepodarilo spustiť. Skús zavrieť ostatné karty a obnoviť stránku.');}};
 function message(object,method,value){if(unityInstance)try{value===undefined?unityInstance.SendMessage(object,method):unityInstance.SendMessage(object,method,value);}catch(error){console.warn('Numerion browser bridge:',method);}}
 function viewport(){
 const r=canvas.getBoundingClientRect(),v=window.visualViewport,active=document.activeElement;
@@ -48,15 +48,17 @@ function resumeCanvas(){if(unityInstance&&loading.classList.contains('ready')){c
 optionsButton.onclick=()=>setWebOptions(optionsPanel.hidden);
 document.addEventListener('pointerdown',event=>{if(!optionsPanel.hidden&&!optionsPanel.contains(event.target)&&!optionsButton.contains(event.target))setWebOptions(false);});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!optionsPanel.hidden){event.preventDefault();event.stopPropagation();setWebOptions(false,true);}},true);
-function fail(text){document.getElementById('error').textContent=text;document.getElementById('progress').textContent='Svoj postup po načítaní nájdeš v uloženom profile.';document.getElementById('retry').style.display='inline-flex';loading.classList.remove('ready');}
+const progressBar=document.querySelector('[role=progressbar]');
+function updateProgress(percent,phase){document.getElementById('fill').style.width=percent+'%';progressBar.setAttribute('aria-valuenow',String(percent));document.getElementById('progress').textContent=phase+' · '+percent+' %';}
+function fail(text){document.getElementById('error').textContent=text;progressBar.hidden=true;document.getElementById('progress').hidden=true;loading.querySelector('.actions').hidden=false;loading.classList.remove('ready');}
 function start(){
 const probe=document.createElement('canvas');let gl;try{gl=probe.getContext('webgl2');}catch(error){}
 if(!window.WebAssembly||!gl){fail('Tento prehliadač neposkytuje potrebné WebGL 2. Skús aktuálny Safari, Chrome, Edge alebo Firefox, prípadne pôvodnú OG hru.');return;}gl.getExtension('WEBGL_lose_context')?.loseContext();
 const loader=document.createElement('script');loader.src=buildUrl+'/WebGL.loader.js?v='+buildVersion;
 loader.onload=async()=>{let payload;try{
 const {prepareNumerionData}=await import('/unity-data.js?v='+buildVersion);
-payload=await prepareNumerionData(config.dataUrl,p=>{const percent=Math.round(p*55);document.getElementById('fill').style.width=percent+'%';document.getElementById('progress').textContent='Načítavanie dát · '+percent+' %';});config.dataUrl=payload.url;
-unityInstance=await createUnityInstance(canvas,config,p=>{const percent=Math.round(55+p*45);document.getElementById('fill').style.width=percent+'%';document.querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(percent));document.getElementById('progress').textContent='Príprava sveta · '+percent+' %';});
+payload=await prepareNumerionData(config.dataUrl,p=>updateProgress(Math.round(p*55),'Načítavanie hry'));config.dataUrl=payload.url;
+unityInstance=await createUnityInstance(canvas,config,p=>updateProgress(Math.round(55+p*45),'Príprava sveta'));
 window.lumenUnityInstance=unityInstance;window.numerionUnityInstance=unityInstance;loading.classList.add('ready');if(optionsPanel.hidden)resumeCanvas();setTimeout(()=>{message('LUMEN Web Controls','SetEnabled',touchEnabled?'1':'0');viewport();if(mobile)message('LUMEN Web Platform','SetMobileProfile',lowMemory?'low':'balanced');keyboard(document.activeElement===canvas);},350);
 }catch(error){console.error(error);fail('Numerion sa nenačítal. Skontroluj pripojenie, zavri nepotrebné karty a skús znova.');}finally{payload?.release();}};
 loader.onerror=()=>fail('Súbory hry sa nepodarilo stiahnuť. Skontroluj pripojenie a obnov stránku.');document.body.appendChild(loader);}
@@ -70,7 +72,9 @@ addEventListener('focus',()=>keyboard(document.activeElement===canvas));
 document.addEventListener('focusin',event=>keyboard(event.target===canvas));
 canvas.addEventListener('pointerdown',()=>{canvas.focus({preventScroll:true});keyboard(true);});
 canvas.addEventListener('focus',()=>keyboard(true));canvas.addEventListener('blur',()=>keyboard(false));
-document.addEventListener('keydown',event=>{if(document.activeElement===canvas&&((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='a'||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Tab'].includes(event.key)))event.preventDefault();},true);
+// Keep Space's character event for Unity text fields. The fixed, non-scrolling page
+// already prevents page movement while Unity still receives the gameplay keydown.
+document.addEventListener('keydown',event=>{if(document.activeElement===canvas&&((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='a'||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(event.key)))event.preventDefault();},true);
 document.addEventListener('visibilitychange',()=>{release();if(document.hidden){keyboard(false);message('LUMEN Web Platform','SaveNow');}else{viewport();keyboard(document.activeElement===canvas);}});
 addEventListener('pagehide',()=>{release();keyboard(false);message('LUMEN Web Platform','SaveNow');});canvas.addEventListener('contextmenu',event=>event.preventDefault());start();
 </script>

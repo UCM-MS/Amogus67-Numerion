@@ -14,22 +14,26 @@ namespace Lumen.Runtime
         private Vector2 mobileLayoutViewport;
         private bool MobileKeyboardEditing => TouchInterface && mobileKeyboardEditing;
 
-        /// <summary>Short routes into the real game; extra features stay in the full menu.</summary>
+        /// <summary>The same next step leads the menu on touch and desktop.</summary>
         private bool ShowMobileMenu()
         {
             if (!TouchInterface || !CompactViewport) return false;
-            Open("Ponuka", ""); windowKind=WindowKind.Menu; FeaturePanel="MOBILE-MENU";
-            CompactButton(body,"Späť do sveta",CloseModal,Lime,18);
-            CompactButton(body,"Mapa",ShowMap,SoftInk,18);
-            CompactButton(body,"Učivo a testy",ShowStudy,SoftInk,18);
-            var pets = CSSRow(body, MinimumTargetSize, true);
-            CompactButton(pets,"Spoločníci",ShowPets,SoftInk,17);
-            CompactButton(pets,"Aréna",ShowArena,SoftInk,17);
+            Open("Ponuka", game.WildWorldActive ? "DIVOČINA" : "AKADÉMIA"); windowKind=WindowKind.Menu; FeaturePanel="MOBILE-MENU";
+            BuildCurrentJourney(body);
+            AtlasMenuAction(body, "Príbeh akadémie", ShowAcademyStory, AtlasMark.Gates);
+            var exploration = CSSRow(body, MinimumTargetSize, true);
+            AtlasMenuAction(exploration,"Mapa",ShowMap,AtlasMark.Compass);
+            CompactButton(exploration,"Denník úloh",ShowQuestJournal,Lavender,17);
+            var learning = CSSRow(body, MinimumTargetSize, true);
+            AtlasMenuAction(learning,"Učebnice a testy",ShowSchoolStudy,AtlasMark.Book);
+            AtlasMenuAction(learning,"Herné zóny",ShowActivityZones,AtlasMark.Gates);
+            var activities = CSSRow(body, MinimumTargetSize, true);
+            AtlasMenuAction(activities,"Preteky",ShowRaceHub,AtlasMark.Race);
+            CompactButton(activities,"Hrať spolu",ShowMultiplayer,Lavender,17);
             var social = CSSRow(body, MinimumTargetSize, true);
-            CompactButton(social,"Hrať spolu",ShowMultiplayer,SoftInk,17);
-            CompactButton(social,"Gestá",ShowEmotes,SoftInk,17);
-            CompactButton(body,"Nastavenia",ShowSettings,SoftInk,18);
-            CompactButton(body,"Všetky funkcie",()=>ShowMenuGroup(0),Lavender,17);
+            AtlasMenuAction(social,"Gestá",ShowEmotes,AtlasMark.Gestures);
+            AtlasMenuAction(social,"Obchod",ShowAcademyShop,AtlasMark.Shop);
+            CompactButton(body,"Všetky funkcie",()=>ShowMenuGroup(1),Cream,17);
             ApplyViewportLayout(true); return true;
         }
 
@@ -79,7 +83,7 @@ namespace Lumen.Runtime
             bool title=windowKind==WindowKind.Title;
             if(title)
             {
-                float panelHeight=Mathf.Min(height<420?208:232,height-72);
+                float panelHeight=Mathf.Min(height<420?218:252,height-72);
                 Anchor(modalPanel,Vector2.zero,Vector2.zero,new Vector2(12,12)*unit,new Vector2(Mathf.Min(380*unit,safeWidth-24*unit),Mathf.Max(120,panelHeight)*unit));
                 if(titleNavigation)
                 {
@@ -89,14 +93,15 @@ namespace Lumen.Runtime
                     Anchor(titleNavigation,new Vector2(0,1),new Vector2(0,1),new Vector2(12,-12)*unit,new Vector2(width,(44*(4/columns)+8*(4/columns-1))*unit));
                 }
             }
-            else Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min((FeaturePanel=="EMOTES"?520:980)*unit,safeWidth-16*unit),Mathf.Min((FeaturePanel=="EMOTES"?520:740)*unit,safeHeight-16*unit)));
+            else if (windowKind != WindowKind.Battle)
+                Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min((ShortMenuSurface?620:FeaturePanel=="EMOTES"?520:980)*unit,safeWidth-16*unit),Mathf.Min(PageHeightLimit*unit,safeHeight-16*unit)));
             if(FeaturePanel!="PROFILE")
             {
-                if(modalKicker)modalKicker.gameObject.SetActive(false);
-                if(modalHeading)MobileLabelSize(modalHeading,title?(height<420?30:36):24,unit);
+                if(modalKicker)modalKicker.gameObject.SetActive((title || windowKind == WindowKind.Menu) && height >= 420);
+                if(modalHeading)MobileLabelSize(modalHeading,title?(height<420?32:43):25,unit);
                 if(modalClose)
                 {
-                    SetWidth(modalClose.GetComponent<RectTransform>(),64*unit);MobileLabelSize(ButtonText(modalClose),15,unit);
+                    SetWidth(modalClose.GetComponent<RectTransform>(),(FeaturePanel=="PROLOGUE"?92:64)*unit);MobileLabelSize(ButtonText(modalClose),15,unit);
                     var row=modalClose.GetComponentInParent<LumenAdaptiveRow>();if(row){row.KeepHorizontal=true;row.BaseHeight=44*unit;}
                 }
             }

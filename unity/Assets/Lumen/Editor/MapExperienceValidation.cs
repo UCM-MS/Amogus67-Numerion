@@ -36,11 +36,17 @@ namespace Lumen.Editor
                     "Rendered grove seating and its hitboxes leave standing room within interaction distance.");
                 Require(Vector3.Distance(restFeet, rest.transform.position) < rest.InteractionRadius,
                     "A player standing in the clear grove approach can actually interact with the station.");
+                var gallery = world.Stations.Single(s => s.Id == AcademyWorld.EmoteShopStationId);
+                Vector3 galleryFeet = AcademyWorld.EmoteShopEntrance;
+                Require(gallery.Mode == "emote-shop" && Vector3.Distance(gallery.transform.position, galleryFeet) < .001f
+                    && Physics.Raycast(galleryFeet + Vector3.up * 2, Vector3.down, 4, ~0, QueryTriggerInteraction.Ignore)
+                    && !Physics.CheckCapsule(galleryFeet + Vector3.up * .4f, galleryFeet + Vector3.up * 1.5f, .29f, ~0, QueryTriggerInteraction.Ignore),
+                    "The Academy gallery has a physical service point and unobstructed approach.");
                 var ids = new HashSet<string>();
                 foreach (int category in new[] { 0, 1, 2 })
                 {
                     var places = AcademyMapPlaces.ForCategory(world, category);
-                    Require(places.Count == (category == 0 ? 6 : category == 1 ? 4 : 9+CampusResidents.All.Length), "All authored named map destinations must remain discoverable.");
+                    Require(places.Count == (category == 0 ? 12 : category == 1 ? 6 : 12+CampusResidents.All.Length), "All authored named map destinations must remain discoverable.");
                     foreach (var place in places)
                     {
                         var station = world.Stations.Single(s => s.Id == place.Id);
@@ -51,8 +57,8 @@ namespace Lumen.Editor
                 }
                 Require(AcademyMapPlaces.ForCategory(null, 0).Count == 0, "An absent world must not produce fake station locations.");
                 var legs = new List<AcademyMapRoute.Leg>();
-                for (int source = 0; source < 10; source++)
-                    for (int target = 0; target < 10; target++)
+                for (int source = 0; source < 11; source++)
+                    for (int target = 0; target < 11; target++)
                         for (int sample = 0; sample < 4; sample++)
                         {
                             Vector3 start = Center(source) + Quaternion.Euler(0, sample * 90 + 15, 0) * Vector3.forward * 4;
@@ -74,9 +80,13 @@ namespace Lumen.Editor
                                 }
                                 else
                                 {
-                                    Require(world.Stations.Any(s => s.Mode == "expedition" && !s.Id.Contains("lesson") && !s.Id.Contains("test")
+                                    Require(world.Stations.Any(s => (s.Mode == "expedition" && !s.Id.Contains("lesson") && !s.Id.Contains("test")
+                                        || s.Id == AcademyWorld.CompanionIslePortalId || s.Id == AcademyWorld.CompanionIsleReturnId)
                                         && AcademyNavigation.Distance(s.transform.position, leg.From) < .001f), "A blue jump must begin at an actual portal.");
-                                    Require(AcademyWorld.ExpeditionAnchors.Any(a => AcademyNavigation.Distance(a, leg.To) < .001f), "A blue jump must end at an actual allowed arrival anchor.");
+                                    Require(AcademyWorld.ExpeditionAnchors.Any(a => AcademyNavigation.Distance(a, leg.To) < .001f)
+                                        || AcademyNavigation.Distance(AcademyWorld.CompanionIsleArrival, leg.To) < .001f
+                                        || AcademyNavigation.Distance(AcademyWorld.CompanionIsleHubArrival, leg.To) < .001f,
+                                        "A blue jump must end at an actual allowed arrival anchor.");
                                 }
                             }
                         }
@@ -103,7 +113,7 @@ namespace Lumen.Editor
                     graphic.SetState(Vector3.zero, 90, 0, null);
                     Require(graphic.RouteLegCount == 0 && graphic.PortalLegCount == 0, "Clearing the goal must also clear the route preview.");
                 }
-                Debug.Log("NUMERION_MAP_EXPERIENCE_PASSED: " + checks + " checks; "+ids.Count+" actual named destinations, 400 ten-island route previews, walking floor samples, explicit real portal jumps, bounded marker meshes and clear-goal behavior; obstacle avoidance remains player-controlled.");
+                Debug.Log("NUMERION_MAP_EXPERIENCE_PASSED: " + checks + " checks; "+ids.Count+" actual named destinations, 484 eleven-island route previews, walking floor samples, explicit real portal jumps, bounded marker meshes and clear-goal behavior; obstacle avoidance remains player-controlled.");
             }
             finally
             {
@@ -112,7 +122,8 @@ namespace Lumen.Editor
                 if (world?.Root) Object.DestroyImmediate(world.Root);
             }
         }
-        private static Vector3 Center(int area) => area == 0 ? Vector3.zero : area <= 6 ? AcademyWorld.SectionPositions[area - 1] : AcademyWorld.ExpeditionCenters[area - 7];
+        private static Vector3 Center(int area) => area == 0 ? Vector3.zero : area <= 6 ? AcademyWorld.SectionPositions[area - 1]
+            : area == 10 ? AcademyWorld.CompanionIsleCenter : AcademyWorld.ExpeditionCenters[area - 7];
         private static void Require(bool condition, string message)
         { checks++; if (!condition) throw new InvalidOperationException("Map experience validation: " + message); }
     }
