@@ -1,15 +1,5 @@
-# Numerion
+# Numerion 0.7.0
 
-Robíme matematickú hru pre 7. až 9. ročník ZŠ. Tím Amogus.
+Prvý školský míľnik Numerionu. Priečinok `unity` obsahuje akadémiu a matematické jadro, `web` webový projekt. Tento archív spája súbory zo štyroch tímových odovzdaní podľa zachovaného súpisu prvej verzie. Unity v tejto zostave uvádza číslo hráča 6.0.0.
 
-## Týždeň 1
-
-Za prvý týždeň odovzdávam matematické jadro. Vyberá otázky podľa ročníka a vyhodnocuje odpovede. V každom ročníku je zatiaľ 36 úloh.
-
-Scénu a rozhranie pripojíme pri spoločnom zostavení. Zatiaľ sa dá spustiť test jadra cez .NET 10 SDK.
-
-```powershell
-dotnet run --project unity/Tests/MathHarness/MathHarness.csproj
-```
-
-[Poznámky k prvému týždňu](docs/odovzdavky/w01/ivan-beneda.md)
+[Stiahnutie hry](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.7.0)
