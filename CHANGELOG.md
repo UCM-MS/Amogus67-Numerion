@@ -68,9 +68,9 @@ Tobi sa kryl a liečil, Klára si pripravovala silný útok a Ema vedela vymeni�
 
 [Spoločná verzia 0.19.0 a postup spustenia](https://github.com/UCM-MS/Amogus67-Numerion/blob/8a459e84abd757865879074e158da9fe650dc39a/README.md)
 
-## Interné zostavy medzi 0.19.0 a 0.54.0
+## Medziverzie medzi 0.19.0 a 0.54.0
 
-Tieto medziverzie zachytávajú vývoj medzi spoločnými školskými míľnikmi. Zachované zostavy, herné obrazovky a záznamy zo skúšok ukazujú, ako sa jednotlivé mechaniky menili pri hraní.
+Medzi spoločnými školskými verziami pribudli preteky, Divočina aj listovanie v učebniciach. V tabuľkách nižšie vidno, kedy sa tieto mechaniky objavili. Konkrétnu zostavu si môžeš stiahnuť podľa čísla verzie a platformy. [Katalóg hrateľných vydaní](docs/vydania.md)
 
 ### Od šatníka ku knižnici
 

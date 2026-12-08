@@ -1,10 +1,10 @@
 # Numerion
 
-**Numerion je dobrodružná hra pre 7. až 9. ročník ZŠ na Windows a do prehliadača.** Z akadémie na plávajúcich ostrovoch vyrážaš so spoločníkom na výpravy. Zlomky využiješ pri odčítaní hladiny aj proti Prílivníkovi, ktorý pred úderom napĺňa nádrž po štvrtinách. Ak si potrebuješ postup najprv precvičiť, v knižnici ťa čaká výklad, riešený príklad a úlohy pre tvoj ročník.
+**Numerion je dobrodružná hra pre 7. až 9. ročník ZŠ.** Z akadémie na plávajúcich ostrovoch vyrážaš so spoločníkom na výpravy. Zlomky využiješ pri odčítaní hladiny aj proti Prílivníkovi, ktorý pred úderom napĺňa nádrž po štvrtinách. Ak si potrebuješ postup najprv precvičiť, v knižnici ťa čaká výklad, riešený príklad a úlohy pre tvoj ročník.
 
-**[Stiahnuť Numerion 0.19.0 pre Windows x64 (ZIP)](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.19.0/Numerion-0.19.0-Windows-x64.zip)**
+**Stiahnuť Numerion 0.54.0** · [Windows x64](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.54.0/Numerion-0.54.0-Windows-x64.zip) · [Linux x86_64](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.54.0/Numerion-0.54.0-Linux-x64.tar.gz) · [Prehliadač](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.54.0/Numerion-0.54.0-Web.zip) · [Staršie verzie a macOS](docs/vydania.md)
 
-Po stiahnutí zvoľ **Extrahovať všetko** a v rozbalenom priečinku spusti **LumenAcademy.exe**. Unity Editor na hranie nepotrebuješ. [Čo obsahuje vydanie 0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) · [Príručka k stiahnutej verzii](https://github.com/UCM-MS/Amogus67-Numerion/blob/8a459e84abd757865879074e158da9fe650dc39a/README.md)
+Na Windows zvoľ **Extrahovať všetko** a spusti **LumenAcademy.exe**. Webový ZIP obsahuje hru a lokálny spúšťač pre Windows, Linux aj macOS. Naň potrebuješ Python 3.8+ a prehliadač s WebGL 2. [Spustenie podľa platformy](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0)
 
 [Spustenie zo zdrojov](#spustenie-zo-zdrojov) · [Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Verzie v obrazoch](#verzie-v-obrazoch)
 
@@ -258,12 +258,12 @@ Od prvého ostrova v prehliadači cez ťahové súboje až po príbeh Prasknutej
 | 0.46.1 | 0.50.1 |
 | --- | --- |
 | [![Listovanie v kapitole Atómy, molekuly a ióny](docs/media/history/0.46.1.webp)](docs/media/history/0.46.1.webp) | [![Stretnutie s divokým Voltom v lese](docs/media/history/0.50.1.webp)](docs/media/history/0.50.1.webp) |
-| Interná zostava. Druhá strana učebnice chémie pre 8. ročník. | Interná zostava. Hráč v lese našiel Volta a mohol s ním nadviazať kontakt. |
+| Druhá strana učebnice chémie pre 8. ročník. | Hráč v lese našiel Volta a mohol s ním nadviazať kontakt. |
 
 | 0.53.1 | 0.54.0 |
 | --- | --- |
 | [![Tobi a hráč pri výbere ťahu v prvom príbehovom súboji](docs/media/history/0.53.1.webp)](docs/media/history/0.53.1.webp) | [![Príchod na Námestie objavov s fontánou a navigáciou](docs/media/history/0.54.0.webp)](docs/media/history/0.54.0.webp) |
-| Interná zostava. Prvý súboj s Tobim v kapitole Svetlo vo fontáne. | Po prológu sa hráč vrátil do akadémie, kde ho šípky viedli k ďalšiemu cieľu. |
+| Prvý súboj s Tobim v kapitole Svetlo vo fontáne. | Po prológu sa hráč vrátil do akadémie, kde ho šípky viedli k ďalšiemu cieľu. |
 
 ## Tím a pôvodná akadémia
 
