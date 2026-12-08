@@ -2,6 +2,10 @@
 
 **Numerion je dobrodružná hra pre 7. až 9. ročník ZŠ na Windows a do prehliadača.** Z akadémie na plávajúcich ostrovoch vyrážaš so spoločníkom na výpravy. Zlomky využiješ pri odčítaní hladiny aj proti Prílivníkovi, ktorý pred úderom napĺňa nádrž po štvrtinách. Ak si potrebuješ postup najprv precvičiť, v knižnici ťa čaká výklad, riešený príklad a úlohy pre tvoj ročník.
 
+**[Stiahnuť Numerion 0.19.0 pre Windows x64 (ZIP)](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.19.0/Numerion-0.19.0-Windows-x64.zip)**
+
+Po stiahnutí zvoľ **Extrahovať všetko** a v rozbalenom priečinku spusti **LumenAcademy.exe**. Unity Editor na hranie nepotrebuješ. [Čo obsahuje vydanie 0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) · [Príručka k stiahnutej verzii](https://github.com/UCM-MS/Amogus67-Numerion/blob/8a459e84abd757865879074e158da9fe650dc39a/README.md)
+
 [Spustenie zo zdrojov](#spustenie-zo-zdrojov) · [Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Verzie v obrazoch](#verzie-v-obrazoch)
 
 ## Trailer
