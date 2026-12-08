@@ -12,7 +12,14 @@ Po stiahnutí zvoľ **Extrahovať všetko** a v rozbalenom priečinku spusti **L
 
 https://github.com/user-attachments/assets/53950e6f-55f2-4dee-8e75-ee33f529ba68
 
-[Stiahnuť trailer (MP4, 32 s)](https://github.com/UCM-MS/Amogus67-Numerion/raw/refs/heads/main/docs/media/trailer.mp4) · [Titulný záber](docs/media/trailer.jpg)
+[Pôvodný trailer s hudbou bez komentára (0:32)](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-povodny.mp4)
+
+| Prasknutá brána · 0:45 | Na hodine · 1:12 | Ako sa hrá · 1:18 |
+| --- | --- | --- |
+| [![Iskra pred Strážcom brány](docs/media/prasknuta-brana.webp)](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-prasknuta-brana.mp4) | [![Žiak zadáva kód hodiny a prezývku](docs/media/na-hodine.webp)](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-na-hodine.mp4) | [![Hráč vychádza na pretekový okruh](docs/media/ako-sa-hra.webp)](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-ako-sa-hra.mp4) |
+| Prvé stretnutie so Strážcom a matematika pri bráne. | Ako učiteľ pripraví hodinu a čo po pripojení vidí žiak. | Od učebnice cez súboj s Iskrou až na pretekový okruh. |
+
+[Všetky trailery na stiahnutie vrátane pôvodného dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/trailery)
 
 ## Prvé kroky
 
