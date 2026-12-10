@@ -22,6 +22,8 @@ if(existsSync('worker/multiplayer.mjs')&&existsSync('drizzle/meta/_journal.json'
   }
 }
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.wasm':'application/wasm','.data':'application/octet-stream','.unityweb':'application/octet-stream'};
+const environment={DB,NUMERION_LOCAL:'1',NUMERION_REALTIME_URL:process.env.NUMERION_REALTIME_URL,
+  NUMERION_REALTIME_SECRET:process.env.NUMERION_REALTIME_SECRET};
 const server=http.createServer(async(req,res)=>{try{
   const url=new URL(req.url,`http://${req.headers.host||'127.0.0.1:4173'}`);
   if(url.pathname.startsWith('/api/multiplayer')||url.pathname.startsWith('/api/unity')){
@@ -29,7 +31,7 @@ const server=http.createServer(async(req,res)=>{try{
     if(!handler){res.writeHead(503,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Server arény sa pripravuje.'}));return;}
     let body=Buffer.alloc(0);for await(const chunk of req){body=Buffer.concat([body,chunk]);if(body.length>196608){res.writeHead(413);res.end();return;}}
     const request=new Request(url,{method:req.method,headers:req.headers,...(body.length?{body}: {})});
-    const response=await handler(request,{DB})||new Response('Not found',{status:404});
+    const response=await handler(request,environment)||new Response('Not found',{status:404});
     const headers=Object.fromEntries(response.headers);const cookies=response.headers.getSetCookie();if(cookies.length)headers['set-cookie']=cookies;
     res.writeHead(response.status,headers);res.end(Buffer.from(await response.arrayBuffer()));return;
   }

@@ -21,6 +21,7 @@ namespace Lumen.Runtime
         public int skin, outfit, hair, accessory, petGear, grade, courseCheckpoint = -1;
         public float x, y, z, yaw;
         public long seenAt;
+        public OnlineWildPose wild;
     }
     [Serializable] public sealed class OnlineArtifactReward { public string id; public int topic, grade; }
     [Serializable] public sealed class OnlineQuestion
@@ -46,18 +47,23 @@ namespace Lumen.Runtime
         public long serverTime;
         public OnlinePeer[] players = Array.Empty<OnlinePeer>();
         public OnlineBattle battle;
+        public OnlineRace race;
+        public OnlineArenaMatch arena;
+        public OnlineWildSurvey wildSurvey;
+        [NonSerialized] internal Vector3? SentAcademyPosition, SentWildPosition, SentArenaPosition;
+        [NonSerialized] internal string SentArenaId;
     }
 
     /// <summary>
-    /// Same HTTPS protocol on Windows and WebGL. Snapshots arrive at 5 Hz; presentation
-    /// interpolates remote players independently of rendering. No browser UDP or hidden host.
+    /// Windows and WebGL use the same authoritative HTTPS protocol. A separate relay can
+    /// deliver nearby poses earlier for presentation. Gameplay commands remain ordered.
     /// Cloud writes use a revision so opening another device cannot silently overwrite progress.
     /// </summary>
     public sealed partial class OnlineAcademyClient : MonoBehaviour
     {
-        public const string ProductionOrigin = "https://numerion.example.invalid";
         public const string LocalOrigin = "http://127.0.0.1:4174";
-        public string BaseUrl = ProductionOrigin;
+        public const string PublicOrigin = "https://lumen-kroniky-poznania.vezen.chatgpt.site";
+        public string BaseUrl = LocalOrigin;
         public string IdentityId { get; private set; } = "";
         public string PairingCode => identityToken;
         public bool HasLocalBackup => PlayerPrefs.HasKey(StorageKey + "-before-cloud");
@@ -76,20 +82,28 @@ namespace Lumen.Runtime
         public event Action<OnlineBattle> BattleChanged;
         public event Action<GameSave> ProfileLoaded;
 
-        private const string TokenKey = "lumen-online-identity-v1";
         private string StorageKey => "lumen-online-v2-" + OriginKey(BaseUrl) + (ProfileStore.ProfileSuffix.Length > 0 ? "-" + ProfileStore.ProfileSuffix : "");
         private string identityToken = "", battleSignature = "", lastCloudJson = "";
         private Func<OnlinePresence> presence;
         private Func<GameSave> save;
+        private const float MinimumPulseInterval = .080f;
         private float nextPulse, nextCloudCheck;
+        private float lastPresenceSend = float.NegativeInfinity;
         private bool pulseInFlight, profileInFlight, creatingIdentity, relocating;
         private int sequence, failures, commandsInFlight, generation;
 
         [Serializable] private sealed class RequestBody
         {
-            public string code, targetId, battleId, identityToken, saveJson, questionId, actionId, destination;
-            public int profileRevision, sequence, round, kind, targetSlot, optionIndex, checkpoint, beaconIndex;
+            public string code, targetId, battleId, identityToken, saveJson, questionId, actionId, destination, raceId;
+            public int profileRevision, sequence, round, kind, targetSlot, optionIndex, checkpoint, beaconIndex, track, kart, layoutVersion;
+            public int itemRulesVersion;
+            public int map, mode, weapon, surveyStation, arsenalVersion;
             public OnlinePresence presence;
+            public OnlineRacePose racePose;
+            public OnlineArenaPose arenaPose;
+            public OnlineWildPose wildPose;
+            public string arenaId;
+            public bool ready;
         }
         [Serializable] private sealed class ResponseBody
         {
@@ -98,14 +112,19 @@ namespace Lumen.Runtime
             public int profileRevision;
             public OnlineRoom room;
             public OnlineBattle battle;
+            public OnlineQuestion wildQuestion;
+            public OnlineWildSurveyAnswer wildAnswer;
+            [NonSerialized] public double clientRoundTripMs;
         }
 
         private void Awake()
         {
-#if !UNITY_WEBGL || UNITY_EDITOR
-            string rememberedOrigin = PlayerPrefs.GetString("lumen-server-origin-v1-" + ProfileStore.ProfileSuffix, ProductionOrigin);
-            if (rememberedOrigin == "https://legacy-numerion.example.invalid") rememberedOrigin = ProductionOrigin;
+#if UNITY_EDITOR
+            string rememberedOrigin = PlayerPrefs.GetString("lumen-server-origin-v1-" + ProfileStore.ProfileSuffix, LocalOrigin);
             if (ValidOrigin(rememberedOrigin)) BaseUrl = rememberedOrigin;
+#elif !UNITY_WEBGL
+            string rememberedOrigin = PlayerPrefs.GetString("lumen-server-origin-v1-" + ProfileStore.ProfileSuffix, PublicOrigin);
+            BaseUrl = ValidOrigin(rememberedOrigin) ? rememberedOrigin : PublicOrigin;
 #endif
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (Uri.TryCreate(Application.absoluteURL, UriKind.Absolute, out var page) &&
@@ -122,9 +141,15 @@ namespace Lumen.Runtime
         {
             if (Room != null && !pulseInFlight && !relocating && Time.unscaledTime >= nextPulse)
             {
-                nextPulse = Time.unscaledTime + (failures > 0 ? Mathf.Min(4, failures) : .2f);
-                StartCoroutine(Pulse());
+                float current = Time.unscaledTime;
+                float cadence = RoomPulseInterval;
+                // Preserve the cadence across render frames, but never emit a catch-up burst.
+                nextPulse = failures > 0 ? current + Mathf.Min(4, failures) :
+                    Mathf.Max(current + MinimumPulseInterval, nextPulse + cadence);
+                lastPresenceSend = current;
+                StartCoroutine(Pulse(current));
             }
+            UpdateRealtime();
             if (identityToken.Length > 0 && !profileInFlight && !CloudConflict && !IdentityNeedsRecovery && Time.unscaledTime >= nextCloudCheck)
             {
                 nextCloudCheck = Time.unscaledTime + 30;
@@ -140,6 +165,9 @@ namespace Lumen.Runtime
         {
             if (Room == null) return;
             string code = Room.code; Room = null; generation++; pulseInFlight = false;
+            ResetRealtime();
+            ClearRacePose();
+            ClearArenaPose();
             SyncChatRoom();
             RoomChanged?.Invoke(null); BattleChanged?.Invoke(null); battleSignature = "";
             StartCoroutine(Command("rooms/leave", new RequestBody { code = code }, false));
@@ -156,7 +184,7 @@ namespace Lumen.Runtime
             relocating = true;
             while (pulseInFlight && Room != null) yield return null;
             if (Room != null) yield return Command("rooms/respawn", new RequestBody { code = Room.code, destination = destination, checkpoint = checkpoint });
-            relocating = false; nextPulse = Time.unscaledTime + .2f;
+            relocating = false;
         }
         public void CollectBeacon(int index) => RoomCommand("rooms/beacon", new RequestBody { beaconIndex = index });
         public void SubmitBattle(int expectedRound, PetBattleActionKind kind, int targetSlot, int optionIndex, string questionId)
@@ -189,6 +217,8 @@ namespace Lumen.Runtime
             if (InRoom || Busy || profileInFlight || creatingIdentity) { SetStatus("Pred zmenou servera odíď z miestnosti a počkaj na dokončenie ukladania."); return false; }
             var selected = (origin ?? "").Trim().TrimEnd('/');
             if (!ValidOrigin(selected)) { SetStatus("Použi HTTPS alebo adresu lokálneho servera vrátane portu."); return false; }
+            ResetRealtime();
+            realtimeUnavailableUntil = 0;
             BaseUrl = selected; generation++; sequence = 0; lastCloudJson = ""; CloudConflict = false; IdentityNeedsRecovery = false; LoadIdentityForOrigin();
             SyncChatRoom();
 #if !UNITY_WEBGL || UNITY_EDITOR
@@ -253,19 +283,46 @@ namespace Lumen.Runtime
             }, null, "");
             creatingIdentity = false; StatusChanged?.Invoke(Status);
         }
-        private IEnumerator Pulse()
+        private void PrioritizeRoomPulse()
+        {
+            if (failures == 0) nextPulse = Mathf.Min(nextPulse, lastPresenceSend + MinimumPulseInterval);
+        }
+
+        private IEnumerator Pulse(float startedAt)
         {
             if (Room == null) yield break;
             pulseInFlight = true; int requestGeneration = generation; string code = Room.code;
-            yield return Send("rooms/pulse", new RequestBody { code = code, sequence = ++sequence, presence = Presence() }, response => {
+            var body = new RequestBody { code = code, sequence = ++sequence, presence = Presence(),
+                racePose = racePose, arenaPose = arenaPose, wildPose = CaptureWildPulsePose() };
+            // Arena input is reused while the request is in flight. Keep the positions actually sent.
+            var academy = new Vector3(body.presence.x, body.presence.y, body.presence.z);
+            Vector3? wild = body.wildPose != null && !body.wildPose.reset ? body.wildPose.Position : null;
+            Vector3? arena = body.arenaPose == null ? null : new Vector3(body.arenaPose.x, body.arenaPose.y, body.arenaPose.z);
+            string arenaId = body.arenaPose?.arenaId;
+            yield return Send("rooms/pulse", body, response => {
                 if (requestGeneration != generation || Room == null || Room.code != code) return;
-                bool recovered = failures > 0; failures = 0; AcceptRoom(response.room);
-                if (recovered) SetStatus("Spojenie so spoločným svetom obnovené.");
+                bool recovered = failures > 0;
+                failures = 0;
+                if (response.room != null)
+                {
+                    response.room.SentAcademyPosition = academy;
+                    response.room.SentWildPosition = wild;
+                    response.room.SentArenaPosition = arena;
+                    response.room.SentArenaId = arenaId;
+                }
+                AcceptRoom(response.room, response.clientRoundTripMs);
+                if (recovered)
+                {
+                    nextPulse = startedAt + RoomPulseInterval;
+                    SetStatus("Spojenie so spoločným svetom obnovené.");
+                }
             }, (status, error) => {
                 if (requestGeneration != generation) return;
                 failures++;
+                if (failures > 1) nextPulse = Mathf.Max(nextPulse, Time.unscaledTime + Mathf.Min(4, failures - 1));
                 if (status == 401 || status == 403 || status == 404 || status == 410) {
-                    Room = null; SyncChatRoom(); RoomChanged?.Invoke(null); BattleChanged?.Invoke(null); battleSignature = "";
+                    ResetRealtime();
+                    Room = null; ClearRacePose(); ClearArenaPose(); SyncChatRoom(); RoomChanged?.Invoke(null); BattleChanged?.Invoke(null); battleSignature = "";
                 }
                 if (failures == 1 || Room == null) SetStatus(error);
             });
@@ -274,19 +331,41 @@ namespace Lumen.Runtime
         private IEnumerator Command(string path, RequestBody body, bool acceptRoom = true)
         {
             commandsInFlight++; int requestGeneration = generation;
+            float startedAt = Time.unscaledTime;
             yield return Send(path, body, response => {
                 if (requestGeneration != generation) return;
-                if (acceptRoom && response.room != null) { AcceptRoom(response.room); nextPulse = Time.unscaledTime + .2f; }
+                if (acceptRoom && response.room != null)
+                {
+                    AcceptRoom(response.room, response.clientRoundTripMs);
+                    if (Room?.code == response.room.code)
+                    {
+                        if (path == "rooms/create" || path == "rooms/join")
+                        {
+                            failures = 0;
+                            lastPresenceSend = startedAt;
+                            nextPulse = startedAt + RoomPulseInterval;
+                        }
+                        else if (path == "rooms/respawn" || path == "wild/enter" || path == "wild/leave")
+                        {
+                            if (path == "rooms/respawn") ResetRealtime();
+                            lastPresenceSend = Mathf.Max(lastPresenceSend, startedAt);
+                            nextPulse = Mathf.Max(nextPulse, lastPresenceSend + RoomPulseInterval);
+                        }
+                    }
+                }
                 if (!string.IsNullOrEmpty(response.message)) SetStatus(response.message);
             });
             commandsInFlight--;
             StatusChanged?.Invoke(Status);
         }
-        private void AcceptRoom(OnlineRoom room)
+        private void AcceptRoom(OnlineRoom room, double roundTripMs = 0)
         {
             room = SaveNormalization.NormalizeOnlineRoom(room);
             if (room == null) return;
             if (Room != null && Room.code == room.code && room.serverTime < Room.serverTime) return;
+            ObserveRaceClock(room, roundTripMs);
+            if (racePose != null && room.race?.id != racePose.raceId) ClearRacePose();
+            if (arenaPose != null && (room.arena?.id != arenaPose.arenaId || room.arena.status != "running")) ClearArenaPose();
             Room = room; SyncChatRoom(); RoomChanged?.Invoke(room);
             string signature = room.battle == null ? "" : room.battle.id + ":" + room.battle.revision + ":" + room.battle.status;
             if (signature != battleSignature) { battleSignature = signature; BattleChanged?.Invoke(room.battle); }
@@ -330,6 +409,7 @@ namespace Lumen.Runtime
                 request.SetRequestHeader("Content-Type", "application/json");
                 string token = tokenOverride ?? identityToken;
                 if (!string.IsNullOrEmpty(token)) request.SetRequestHeader("Authorization", "Bearer " + token);
+                double sentAt = Time.realtimeSinceStartupAsDouble;
                 yield return request.SendWebRequest();
                 ResponseBody response = null;
                 try { if (request.downloadHandler != null) response = JsonUtility.FromJson<ResponseBody>(request.downloadHandler.text); } catch (ArgumentException) { }
@@ -339,6 +419,7 @@ namespace Lumen.Runtime
                     if (failure != null) failure(request.responseCode, LastError); else SetStatus(LastError);
                     yield break;
                 }
+                response.clientRoundTripMs = (Time.realtimeSinceStartupAsDouble - sentAt) * 1000;
                 LastError = ""; success?.Invoke(response);
             }
         }
@@ -351,9 +432,6 @@ namespace Lumen.Runtime
         private void LoadIdentityForOrigin()
         {
             identityToken = PlayerPrefs.GetString(StorageKey, ""); ProfileRevision = PlayerPrefs.GetInt(StorageKey + "-revision", 0);
-            if (identityToken.Length == 0 && BaseUrl.TrimEnd('/') == ProductionOrigin && ProfileStore.ProfileSuffix.Length == 0) {
-                identityToken = PlayerPrefs.GetString(TokenKey, ""); ProfileRevision = PlayerPrefs.GetInt(TokenKey + "-revision", 0);
-            }
             IdentityId = IdentityFromToken(identityToken);
         }
         private static string OriginKey(string origin)
@@ -371,6 +449,7 @@ namespace Lumen.Runtime
             var bytes = address.GetAddressBytes();
             return bytes.Length == 4 && (bytes[0] == 10 || bytes[0] == 192 && bytes[1] == 168 || bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31);
         }
-        private void OnDestroy() { generation++; }
+        private void OnDisable() => ResetRealtime();
+        private void OnDestroy() { generation++; ResetRealtime(); }
     }
 }

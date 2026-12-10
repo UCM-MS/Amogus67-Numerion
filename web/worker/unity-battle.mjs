@@ -1,7 +1,10 @@
 // Integer, deterministic twin of Lumen.Core.PetBattleRules. Keep its conformance test in sync.
-export const SPECIES = Object.freeze({ember:'Iskra',bolt:'Volt',astra:'Astra',zlomko:'Zlomko',percenta:'Percenta',rovnik:'Rovnik',geora:'Geora',prizma:'Prizma',datax:'Datax',ratio:'Ratio'});
-const AFFINITY={ember:0,zlomko:0,datax:0,ratio:0,bolt:1,percenta:1,rovnik:1,astra:2,geora:2,prizma:2};
-const TOPIC={ember:5,bolt:2,astra:3,zlomko:0,percenta:1,rovnik:2,geora:3,prizma:3,datax:4,ratio:1};
+export const SPECIES = Object.freeze({ember:'Iskra',bolt:'Volt',astra:'Astra',zlomko:'Zlomko',percenta:'Percenta',rovnik:'Rovnik',geora:'Geora',prizma:'Prizma',datax:'Datax',ratio:'Ratio',
+  machor:'Machor',kvapka:'Kvapka',iskrovec:'Iskrovec',krysolit:'Krysolit'});
+const AFFINITY={ember:0,zlomko:0,datax:0,ratio:0,bolt:1,percenta:1,rovnik:1,astra:2,geora:2,prizma:2,
+  machor:1,kvapka:0,iskrovec:1,krysolit:2};
+const TOPIC={ember:5,bolt:2,astra:3,zlomko:0,percenta:1,rovnik:2,geora:3,prizma:3,datax:4,ratio:1,
+  machor:2,kvapka:0,iskrovec:1,krysolit:3};
 const cost=[2,0,1,3,0,0], priority=[1,3,2,2,4,1];
 const clamp=(value,max)=>Math.min(max,Math.max(0,value));
 const fighter=id=>({SpeciesId:id,Nickname:SPECIES[id],HP:100,MaxHP:100,AttackBonus:0,Energy:4,StrikePP:12,FocusPP:4,HealPP:2,HealCooldown:0,Shield:0,Focused:false});

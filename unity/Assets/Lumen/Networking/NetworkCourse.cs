@@ -65,8 +65,8 @@ namespace Lumen.Networking
             SetControllerPosition(destination);
             simulation.Position = destination; simulation.VerticalSpeed = 0f; simulation.Grounded = false;
             simulation.AcknowledgedInput = lastReceivedSequence;
-            simulation.ServerTime = NetworkManager.ServerTime.Time; simulation.Tick++;
-            ReceiveSnapshotRpc(simulation);
+            CaptureRenderPose(true);
+            PublishSnapshot(false);
         }
 
         private void TrackServerCourse()

@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using Lumen.Content;
 using Lumen.Core;
 using UnityEngine;
 
@@ -8,15 +8,26 @@ namespace Lumen.Runtime
     /// <summary>Unity inline class serialization may replace null with an empty object; identity and shape determine presence.</summary>
     public static class SaveNormalization
     {
-        private static ContentCatalog studyCatalog;
-
         public static void Normalize(GameSave save)
         {
             if (save == null) return;
             save.Options ??= new GameOptions(); save.Options.Normalize();
             save.Tutorial ??= new AcademyTutorial(); save.Tutorial.Normalize(save.Companions);
             save.PracticeBattle = NormalizeBattleState(save.PracticeBattle);
-            if (!IsValidStudyTest(save.ActiveStudyTest)) save.ActiveStudyTest = null;
+            ValidateCurriculumProgress(save, UnityCurriculum.Current);
+        }
+
+        public static void ValidateCurriculumProgress(GameSave save, UnityCurriculum curriculum)
+        {
+            var test = save.ActiveStudyTest;
+            var testCurriculum = test != null && CurriculumLabels.IsSchoolTopic(test.Subject) ? UnityCurriculum.School : curriculum;
+            if (!testCurriculum.StudyTests.IsValid(test)) save.ActiveStudyTest = null;
+            var progress = save.Profile?.Progress;
+            if (progress == null || string.IsNullOrEmpty(progress.ActiveQuestionId)) return;
+            var question = curriculum.Catalog.Find(progress.ActiveQuestionId);
+            if (question != null && question.Grade == CurriculumLabels.NormalizeGrade(save.Profile.Grade)) return;
+            progress.ActiveQuestionId = "";
+            progress.ActiveQuestionIsPractice = false;
         }
 
         /// <summary>JsonUtility may materialize inline-null fields on the live object as well as in JSON.</summary>
@@ -86,23 +97,6 @@ namespace Lumen.Runtime
             return battle;
         }
 
-        public static bool IsValidStudyTest(StudyTest test)
-        {
-            if (test == null || string.IsNullOrWhiteSpace(test.Id) || test.Grade < 7 || test.Grade > 9
-                || test.QuestionIds == null || test.Answers == null || test.QuestionIds.Length == 0
-                || test.QuestionIds.Length > 24 || test.Answers.Length != test.QuestionIds.Length) return false;
-            studyCatalog ??= ContentCatalog.CreateDefault();
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            bool unanswered = false;
-            for (int i = 0; i < test.QuestionIds.Length; i++)
-            {
-                var question = studyCatalog.Find(test.QuestionIds[i]);
-                if (question == null || question.Grade != test.Grade || question.Subject != test.Subject
-                    || !seen.Add(question.Id) || test.Answers[i] < -1 || test.Answers[i] > 3) return false;
-                if (test.Answers[i] < 0) unanswered = true;
-                else if (unanswered) return false;
-            }
-            return true;
-        }
+        public static bool IsValidStudyTest(StudyTest test) => test != null && UnityCurriculum.ForTopic(test.Subject).StudyTests.IsValid(test);
     }
 }

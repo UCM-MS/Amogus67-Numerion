@@ -1,0 +1,397 @@
+{
+  "Section": {
+    "Id": "school-history",
+    "Subject": 10,
+    "Name": "Dejepis",
+    "Description": "Čítaj pramene, skladaj časové osi a zisťuj, prečo sa menil svet.",
+    "UnlockLevel": 1
+  },
+  "Questions": [
+    {
+      "Id": "history-g7-01",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-history",
+      "Prompt": "Na stojane je text, ktorý sa má čítať pri bohoslužbe. Miestni obyvatelia nerozumejú jeho pôvodnému jazyku. Čo riešila misia Konštantína a Metoda?",
+      "Options": [
+        "Presunula bohoslužby na trh.",
+        "Preložila texty do slovanského jazyka.",
+        "Dovolila čítať iba vyškoleným pisárom.",
+        "Vymenila pergamen za papier."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Preklad sprístupnil obsah textu ľuďom, ktorí rozumeli slovanskému jazyku. Hlaholika umožnila tento jazyk zapisovať.",
+      "SourceUrl": "https://www.snm.sk/muzea-snm/historicke-muzeum/historicke-muzeum/navstivte/aktualne-vystavy?clanok=sv-cyril-a-metod-patroni-europy-najstarsie-doklady-krestanstva-na-slovensku"
+    },
+    {
+      "Id": "history-g7-02",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Kurátorka našla dve kartičky. Na prvej je názov hlaholika, na druhej názov staroslovienčina. Ako ich má označiť?",
+      "Options": [
+        "Hlaholika je názov misie, staroslovienčina je územie.",
+        "Obidva názvy označujú dva druhy písma.",
+        "Hlaholika je písmo, staroslovienčina je jazyk.",
+        "Hlaholika je jazyk, staroslovienčina je jeho písmo."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Písmo je súbor znakov, ktorými vieme zapisovať jazyk. Hlaholikou sa zapisovala staroslovienčina.",
+      "SourceUrl": "https://www.snm.sk/muzea-snm/historicke-muzeum/historicke-muzeum/navstivte/aktualne-vystavy?clanok=sv-cyril-a-metod-patroni-europy-najstarsie-doklady-krestanstva-na-slovensku"
+    },
+    {
+      "Id": "history-g7-03",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "V katalógu sú doklady kresťanstva z obdobia pred rokom 863 aj z pokračujúcej misie. Ktorý popis zodpovedá týmto dôkazom?",
+      "Options": [
+        "Misia upevnila už šíriace sa kresťanstvo a priniesla slovanské písomné texty.",
+        "Misia založila prvé osídlenie na Veľkej Morave.",
+        "Kresťanstvo sa začalo šíriť až po zániku Veľkej Moravy.",
+        "Staršie doklady dokazujú používanie hlaholiky pred misiou."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Staršie doklady ukazujú, že kresťanstvo tu bolo už pred príchodom bratov. Ich misia prispela k jeho šíreniu a k písomnej tvorbe v slovanskom jazyku.",
+      "SourceUrl": "https://www.snm.sk/muzea-snm/historicke-muzeum/historicke-muzeum/navstivte/aktualne-vystavy?clanok=sv-cyril-a-metod-patroni-europy-najstarsie-doklady-krestanstva-na-slovensku"
+    },
+    {
+      "Id": "history-g7-04",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-history",
+      "Prompt": "Tlačiar potrebuje pripraviť 60 rovnakých výtlačkov jednej strany. Ktorý postup vystihuje výhodu pohyblivých liter?",
+      "Options": [
+        "Pre každú kópiu vyrobí novú sadu písmen.",
+        "Stranu opíše šesťdesiatkrát a porovná prepisy.",
+        "Kovovými literami napíše rukopis a potom ho rozdelí.",
+        "Raz vysadí stranu a z tej istej sadzby pripraví viacero odtlačkov."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Jedenkrát zložená strana môže vytvárať opakované odtlačky. Potom sa jednotlivé litery dajú použiť pri sadzbe ďalšej strany.",
+      "SourceUrl": "https://www.loc.gov/loc/lcib/0503/heavenly.html"
+    },
+    {
+      "Id": "history-g7-05",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Prečo mohla kníhtlač pomôcť šíriť rovnaký učebný text do viacerých škôl?",
+      "Options": [
+        "Tlačené písmo každý pochopil bez učenia.",
+        "Po príprave sadzby bolo možné získať viac rovnakých výtlačkov.",
+        "Tlačiarne pripojili školské knižnice k spoločnej sieti.",
+        "Každá vytlačená kniha musela byť dostupná zadarmo."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Výhodou bol opakovateľný postup. Viaceré školy mohli pracovať s rovnakou knihou, ak dokázali získať jej výtlačky.",
+      "SourceUrl": "https://www.loc.gov/loc/lcib/0503/heavenly.html"
+    },
+    {
+      "Id": "history-g7-06",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "Jedna vytlačená stránka opisuje udalosť opačne ako rukopis s rovnakým dátumom. Čo by mala historička urobiť?",
+      "Options": [
+        "Vybrať zápis, ktorý je ľahšie čitateľný.",
+        "Uprednostniť rukopis, keďže vznikol ručne.",
+        "Zistiť, kto zápisy vytvoril, a porovnať ich s ďalšími dôkazmi.",
+        "Tlačený text považovať za presnejší, lebo vyšiel vo viacerých kusoch."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Spôsob rozmnoženia textu nerozhoduje o jeho pravdivosti. Porovnanie autorov, účelu a ďalších dôkazov pomáha odhaliť medzery aj skreslenia.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/dejepis_nsv_2014.pdf"
+    },
+    {
+      "Id": "history-g8-01",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-history",
+      "Prompt": "Vo výrobni šesť ľudí ručne vyrába ten istý tovar. Každý robí iba jeden krok a potom výrobok posunie ďalej. Aký typ práce to vystihuje?",
+      "Options": [
+        "Domáca výroba pre vlastnú potrebu",
+        "Továrenská výroba poháňaná strojmi",
+        "Samostatná remeselná dielňa jedného majstra",
+        "Manufaktúra s rozdelením ručnej práce"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Manufaktúra spája ručnú výrobu s deľbou práce. Špecializácia pracovníkov môže zrýchliť výrobu aj bez strojového pohonu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/dejepis_nsv_2014.pdf"
+    },
+    {
+      "Id": "history-g8-02",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Priareň používa stroj poháňaný vodným kolesom. Čo je najlepšie zohľadniť pri výbere miesta pre prevádzku?",
+      "Options": [
+        "Stály prietok vody, ktorá môže poháňať koleso.",
+        "Najvyššiu nadmorskú výšku bez vodného zdroja.",
+        "Veľkosť najbližšej obilnej sýpky.",
+        "Vzdialenosť k pasienkom bez ohľadu na tok vody."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Vodné koleso využíva energiu toku. Priareň závisí od dostupného prietoku; umiestnenie budovy teda ovplyvňuje zdroj pohonu.",
+      "SourceUrl": "https://blog.scienceandindustrymuseum.org.uk/preserving-history-thanks/"
+    },
+    {
+      "Id": "history-g8-03",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "Záznam majiteľa ukazuje rast výroby po zavedení strojov. Ktorý ďalší prameň najviac pomôže zistiť, ako sa zmenili pracovné podmienky?",
+      "Options": [
+        "Katalóg predajcu nových strojov.",
+        "Plán koľají mimo mesta bez údajov o továrni.",
+        "Pracovný poriadok a dobové výpovede pracovníkov.",
+        "Ďalší súčet vyrobených kusov za ten istý rok."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Počet vyrobených kusov vypovedá o objeme výroby. Pracovný poriadok a výpovede pracovníkov dopĺňajú obraz o pracovnom čase, pravidlách a skúsenostiach ľudí.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/dejepis_nsv_2014.pdf"
+    },
+    {
+      "Id": "history-g8-04",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-history",
+      "Prompt": "Čo chceli Štúr, Hurban a Hodža dosiahnuť dohodou v Hlbokom v roku 1843?",
+      "Options": [
+        "Vytvoriť spoločnú banku pre všetky slovenské mestá.",
+        "Dohodnúť sa na podobe spisovnej slovenčiny.",
+        "Založiť prvú slovenskú priareň.",
+        "Zriadiť vlastný štát so sídlom v Hlbokom."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Dohoda z roku 1843 sa týkala novej podoby spisovnej slovenčiny. Spoločná norma pomáhala autorom z rôznych regiónov písať pre tých istých čitateľov.",
+      "SourceUrl": "https://matica.sk/hviezdnu-trojicu-skvelo-doplnali-aj-skveli-turcania/"
+    },
+    {
+      "Id": "history-g8-05",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Editor z 19. storočia chce vydávať časopis pre čitateľov z viacerých regiónov. Ako mu pomôže spoločná spisovná podoba jazyka?",
+      "Options": [
+        "Všetky články bude musieť písať v nárečí jedného čitateľa.",
+        "Časopis sa bude čítať ľahšie, až keď všetky nárečia zaniknú.",
+        "Písanie článkov môže nahradiť prekladom do latinčiny.",
+        "Autori budú pri publikovaní používať spoločné pravidlá."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Dohodnuté pravidlá uľahčujú spoločné vydávanie textov. Ľudia môžu popritom doma naďalej hovoriť vlastným nárečím.",
+      "SourceUrl": "https://matica.sk/hviezdnu-trojicu-skvelo-doplnali-aj-skveli-turcania/"
+    },
+    {
+      "Id": "history-g8-06",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "Archív má záznam o jazykovej dohode z roku 1843 a Memorandum národa slovenského z roku 1861. Aký je hlavný rozdiel medzi ich cieľmi?",
+      "Options": [
+        "Dohoda sa zamerala na spisovný jazyk, memorandum na politické a kultúrne požiadavky.",
+        "Dohoda stanovila pracovný čas, memorandum ceny kníh.",
+        "Dohoda rozdelila územia, memorandum ju nahradilo pravopisom.",
+        "Oba dokumenty iba opísali výslovnosť rôznych miest."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Spisovná norma usmerňovala písanie. Memorandum formulovalo verejné požiadavky slovenského národného hnutia v Uhorsku.",
+      "SourceUrl": "https://matica.sk/memorandum-naroda-slovenskeho-6-a-7-jun-1861/"
+    },
+    {
+      "Id": "history-g9-01",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Na osi udalostí je vyhlásenie československého štátu v Prahe a prijatie deklarácie v Martine. Ako ich zoradíš?",
+      "Options": [
+        "Martin 28. októbra a Praha 30. októbra 1918.",
+        "Obidve udalosti prebehli naraz 30. októbra 1918.",
+        "Praha 28. októbra, potom Martin 30. októbra 1918.",
+        "Obidve udalosti prebehli naraz 28. októbra 1918."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Vyhlásenie v Prahe sa udialo 28. októbra. Martinská deklarácia nasledovala o dva dni, 30. októbra 1918.",
+      "SourceUrl": "https://www.vhu.sk/zrod-ceskoslovenskej-republiky-v-roku-1918-103-vyrocie/"
+    },
+    {
+      "Id": "history-g9-02",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Ako súvisí rozpad Rakúsko-Uhorska na konci prvej svetovej vojny so vznikom Československa?",
+      "Options": [
+        "Starý štát strácal schopnosť udržať sa a vznikol priestor pre nový štát.",
+        "Rakúsko-Uhorsko sa iba premenovalo a celé územie zostalo spoločné.",
+        "Československo vzniklo až po druhej svetovej vojne.",
+        "Rakúsko-Uhorsko si upevnilo vládu nad všetkými svojimi krajinami."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Rozpad monarchie otvoril cestu k zmene štátneho usporiadania. Svoj podiel mala aj domáca a zahraničná činnosť predstaviteľov československého odboja.",
+      "SourceUrl": "https://www.vhu.sk/zrod-ceskoslovenskej-republiky-v-roku-1918-103-vyrocie/"
+    },
+    {
+      "Id": "history-g9-03",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "school-history",
+      "Prompt": "Tvoj tím skúma, aké stanovisko prijali slovenskí predstavitelia v Martine. Ktorý prameň je pre túto otázku najpriamejší?",
+      "Options": [
+        "Denník účastníka vojny z iného regiónu.",
+        "Predvojnový cestovný poriadok z Martina.",
+        "Fotografia Prahy bez uvedeného dátumu.",
+        "Dobové znenie Martinskej deklarácie."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Text deklarácie zachytáva, aké stanovisko zhromaždenie prijalo. Pri práci s ním pomáha overiť si jeho dátum a okolnosti vzniku.",
+      "SourceUrl": "https://www.vhu.sk/zrod-ceskoslovenskej-republiky-v-roku-1918-103-vyrocie/"
+    },
+    {
+      "Id": "history-g9-04",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-history",
+      "Prompt": "Ktorá postupnosť vystihuje zmenu režimu v Československu?",
+      "Options": [
+        "Slobodné voľby v júni 1990, potom demonštrácie v novembri 1989.",
+        "Demonštrácie v novembri 1989, potom slobodné voľby v júni 1990.",
+        "Vznik Československa v júni 1990, potom demonštrácie.",
+        "Demonštrácie a slobodné voľby v rovnaký novembrový deň."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Po novembrových demonštráciách roku 1989 sa menilo politické usporiadanie. Slobodné voľby s účasťou viacerých politických subjektov nasledovali v júni 1990.",
+      "SourceUrl": "https://www.upn.gov.sk/sk/16-17-november-1989---demonstracia-studentov-v-bratislave/"
+    },
+    {
+      "Id": "history-g9-05",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "V parlamentnom zázname vidíš, že sa z ústavy vypustila vedúca úloha komunistickej strany. Čo táto zmena znamenala?",
+      "Options": [
+        "Zákon zakázal všetkým stranám uchádzať sa o hlasy.",
+        "Voľby sa natrvalo presunuli do parlamentu bez účasti verejnosti.",
+        "Jedna strana stratila ústavne zaručené vedúce postavenie.",
+        "Nová ústava priznala to isté postavenie každej strane bez volieb."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Odstránenie tejto výsady bolo jedným z krokov k politickej súťaži. Výsledky slobodných volieb mohli rozhodovať o zastúpení rôznych strán.",
+      "SourceUrl": "https://www.upn.gov.sk/sk/16-17-november-1989---demonstracia-studentov-v-bratislave/"
+    },
+    {
+      "Id": "history-g9-06",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "school-history",
+      "Prompt": "Výstava chce ukázať, čo sa dialo počas študentského pochodu v Bratislave 16. novembra 1989. Ktorá dvojica pomôže overiť si priebeh?",
+      "Options": [
+        "Dobová fotografia s overeným časom a miestom plus výpoveď účastníka.",
+        "Dva dnešné príspevky, ktoré iba preberajú ten istý nedatovaný obrázok.",
+        "Júnové volebné výsledky a turistická mapa dnešnej Bratislavy.",
+        "Novembrový leták z iného mesta a nesúvisiace rodinné video."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Fotografia a výpoveď môžu poskytnúť rozdielne pohľady na tú istú udalosť. Ak sa v detailoch rozchádzajú, je dôvod pátrať po ďalšom nezávislom doklade.",
+      "SourceUrl": "https://www.upn.gov.sk/sk/16-17-november-1989---demonstracia-studentov-v-bratislave/"
+    }
+  ],
+  "Lessons": [
+    {
+      "Id": "lesson-history-g7-01",
+      "Grade": 7,
+      "Subject": 10,
+      "Title": "Veľká Morava a jazyk misie",
+      "Explanation": "Veľká Morava bola ranostredovekým politickým útvarom. Knieža Rastislav požiadal Byzanciu o misiu a roku 863 prišli Konštantín, známy aj ako Cyril, a Metod. Kresťanstvo sa v oblasti šírilo už pred ich príchodom.\n\nKonštantín pripravil hlaholiku, súbor písmen pre slovanský jazyk. Misia prekladala texty do staroslovienčiny, aby im miestni ľudia lepšie rozumeli. Tak vznikali aj nové písomné texty.",
+      "WorkedExample": "Dostaneš kartičku s nápisom „hlaholika“ a druhú so slovom „staroslovienčina“. K prvej pridáš znak pierka, lebo ide o sústavu písmen. K druhej pridáš znak reči, lebo ide o jazyk písaného aj čítaného textu.",
+      "Takeaway": "Písmo a jazyk sú odlišné veci. Hlaholika označuje písmo, staroslovienčina jazyk.",
+      "SourceUrl": "https://www.snm.sk/muzea-snm/historicke-muzeum/historicke-muzeum/navstivte/aktualne-vystavy?clanok=sv-cyril-a-metod-patroni-europy-najstarsie-doklady-krestanstva-na-slovensku"
+    },
+    {
+      "Id": "lesson-history-g7-02",
+      "Grade": 7,
+      "Subject": 10,
+      "Title": "Kníhtlač: jedna sadzba, veľa kníh",
+      "Explanation": "Pri ručnom prepisovaní musel pisár zapísať text každého nového výtlačku znova. V Európe v 15. storočí Johannes Gutenberg zdokonalil tlač s pohyblivými kovovými literami. Tlačiar rozložil kovové písmená do riadkov, z pripraveného textu vyrobil odtlačky a písmená potom využil na ďalšiu stranu.\n\nViaceré rovnaké výtlačky uľahčovali šírenie kníh, správ a nápadov. To, že sa rovnaký text dostal k viacerým čitateľom, ešte nehovorí, či mu rozumeli alebo či bol spoľahlivý.",
+      "WorkedExample": "Dve školy chcú 40 kópií strany s kalendárom. Pisár by ju ručne zapísal 40-krát. Tlačiar potrebuje písmená usporiadať raz a potom stranu 40-krát odtlačiť. Keď školám pošle výtlačky, deti môžu pracovať s rovnakým znením.",
+      "Takeaway": "Tlač pomáha rozmnožiť text. Jeho pravdivosť sa overuje porovnaním prameňov.",
+      "SourceUrl": "https://www.loc.gov/loc/lcib/0503/heavenly.html"
+    },
+    {
+      "Id": "lesson-history-g8-01",
+      "Grade": 8,
+      "Subject": 10,
+      "Title": "Od remeselnej dielne k továrni",
+      "Explanation": "V remeselnej dielni môže výrobok vzniknúť takmer celý pod rukami jedného skúseného remeselníka. Manufaktúra rozdelí prácu medzi skupinu pracovníkov a každý sa sústredí na určitý krok, prevažne ručne.\n\nV továrni má veľkú časť práce na starosti stroj. V 18. storočí používali niektoré priarne stroje poháňané vodným kolesom. Stroj zmenil rýchlosť výroby aj rytmus práce. Kto obsluhoval stroj, musel sa prispôsobiť chodu prevádzky.",
+      "WorkedExample": "Tri pradiarske dielne pracujú odlišne. V A každý človek samostatne pripraví vlákno aj priadzu. V B jeden pracovník ručne pripravuje vlákna a druhý ich spriada. V C priebeh spriadania určuje stroj poháňaný kolesom. A je remeselná dielňa, B pripomína manufaktúru a C strojovú výrobu v továrni.",
+      "Takeaway": "Pri porovnávaní výroby sleduj, kto robí jednotlivé kroky a čo ich poháňa.",
+      "SourceUrl": "https://blog.scienceandindustrymuseum.org.uk/preserving-history-thanks/"
+    },
+    {
+      "Id": "lesson-history-g8-02",
+      "Grade": 8,
+      "Subject": 10,
+      "Title": "Spisovná slovenčina a národné hnutie",
+      "Explanation": "V 19. storočí slovenské národné hnutie podporovalo tvorbu v slovenčine a usilovalo sa o uznanie práv Slovákov v Uhorsku. V roku 1843 sa v Hlbokom Ľudovít Štúr, Jozef Miloslav Hurban a Michal Miloslav Hodža dohodli na podobe spisovnej slovenčiny. Spoločné pravidlá umožňovali autorom z odlišných krajov publikovať pre to isté publikum.\n\nPolitické a kultúrne požiadavky formulovalo aj Memorandum národa slovenského z roku 1861. Štúrovská kodifikácia a memorandum predstavujú dve odlišné činnosti národného hnutia.",
+      "WorkedExample": "V archíve nájdeš jazykovú príručku a memorandum. Príručku použiješ pri otázke „Ako mali redaktori písať?“ Memorandum použiješ pri otázke „Čo slovenskí predstavitelia verejne žiadali?“ Pri oboch si overíš autora a rok.",
+      "Takeaway": "Kodifikácia znamená dohodu o pravidlách spisovného jazyka. Memorandum formuluje verejné požiadavky.",
+      "SourceUrl": "https://matica.sk/memorandum-naroda-slovenskeho-6-a-7-jun-1861/"
+    },
+    {
+      "Id": "lesson-history-g9-01",
+      "Grade": 9,
+      "Subject": 10,
+      "Title": "Ako v roku 1918 vzniklo Československo",
+      "Explanation": "Koncom prvej svetovej vojny sa monarchia Rakúsko-Uhorsko rozpadávala. Na vznik nového štátu vplývala vojna, zmeny v monarchii a činnosť domáceho aj zahraničného československého odboja.\n\nV Prahe oznámili vznik československého štátu 28. októbra 1918. Slovenskí predstavitelia sa v Martine 30. októbra prihlásili k spoločnému štátu prijatím deklarácie. Dve rôzne miesta a dátumy patria k jednému procesu.",
+      "WorkedExample": "Na časovú os zakreslíš 28. október (Praha) a 30. október (Martin). Pod Prahu napíšeš „vyhlásenie štátu“ a pod Martin „stanovisko slovenských predstaviteľov“. Tak vysvetlíš súvislosť bez toho, aby si z oboch udalostí urobil jedno stretnutie.",
+      "Takeaway": "Rozlišuj dlhšiu politickú zmenu a jednotlivé udalosti, ktoré ju pomohli uskutočniť.",
+      "SourceUrl": "https://www.vhu.sk/zrod-ceskoslovenskej-republiky-v-roku-1918-103-vyrocie/"
+    },
+    {
+      "Id": "lesson-history-g9-02",
+      "Grade": 9,
+      "Subject": 10,
+      "Title": "November 1989 a návrat slobodných volieb",
+      "Explanation": "Študenti v Bratislave demonštrovali 16. novembra 1989. O deň neskôr polícia násilne zasiahla proti demonštrácii v Prahe. Nasledovali verejné protesty a vyjednávanie. Koncom novembra parlament vypustil z ústavy vedúcu úlohu komunistickej strany.\n\nV júni 1990 prebehli slobodné voľby, v ktorých súťažili viaceré politické subjekty. Protesty a voľby ukazujú dve odlišné veci: ako ľudia žiadali zmenu a ako potom rozhodovali o svojich zástupcoch.",
+      "WorkedExample": "V archíve máš fotografiu pochodu a tabuľku volebných výsledkov. Prvá ukáže miesto demonštrácie a pri doplnení o ďalší zdroj jej priebeh. Tabuľka ukáže, kto vo voľbách kandidoval a koľko hlasov získal. Každý prameň odpovedá na inú otázku.",
+      "Takeaway": "Pri zmene režimu sleduj občiansky protest aj následné zmeny pravidiel a inštitúcií.",
+      "SourceUrl": "https://www.upn.gov.sk/sk/16-17-november-1989---demonstracia-studentov-v-bratislave/"
+    }
+  ]
+}

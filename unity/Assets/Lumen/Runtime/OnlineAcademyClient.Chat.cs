@@ -25,8 +25,10 @@ namespace Lumen.Runtime
         public static readonly string[] EmoteIds = LumenEmotes.Ids;
         public OnlineRoomMessage[] RoomMessages { get; private set; } = Array.Empty<OnlineRoomMessage>();
         public string ChatStatus { get; private set; } = "Chat je dostupný hráčom v rovnakej miestnosti.";
+        public bool ChatProblem { get; private set; }
         public bool ChatSending => pendingChat != null || chatSending;
         public bool ChatHistoryReady { get; private set; }
+        internal long ChatServerTime { get; private set; }
         public event Action<OnlineRoomMessage[]> RoomMessagesChanged;
         public event Action<string> ChatStatusChanged;
 
@@ -54,17 +56,17 @@ namespace Lumen.Runtime
             int count = 0;
             for (int i = 0; i < text.Length; i++, count++)
                 if (char.IsHighSurrogate(text[i]) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1])) i++;
-            if (count == 0 || count > 240) { SetChatStatus("Napíš správu s dĺžkou 1 až 240 znakov."); return; }
+            if (count == 0 || count > 240) { SetChatStatus("Napíš správu s dĺžkou 1 až 240 znakov.", true); return; }
             QueueChat(text, "");
         }
         public void SendEmote(string id)
         {
-            if (!EmoteIds.Contains(id)) { SetChatStatus("Táto emócia nie je dostupná."); return; }
+            if (!EmoteIds.Contains(id)) { SetChatStatus("Táto emócia nie je dostupná.", true); return; }
             QueueChat("", id);
         }
         private void QueueChat(string text, string emote)
         {
-            if (!InRoom) { SetChatStatus("Najprv sa pripoj do spoločnej miestnosti."); return; }
+            if (!InRoom) { SetChatStatus("Najprv sa pripoj do spoločnej miestnosti.", true); return; }
             SyncChatRoom();
             if (ChatSending) { SetChatStatus("Počkaj na odoslanie predchádzajúcej správy."); return; }
             pendingChat = new ChatRequest { code = RoomCode, text = text, emoteId = emote, clientMessageId = Guid.NewGuid().ToString("N") };
@@ -74,7 +76,7 @@ namespace Lumen.Runtime
         {
             if (chatRoom == RoomCode && chatGeneration == generation) return;
             chatRoom = RoomCode; chatGeneration = generation; chatCursor = 0; nextChatPoll = 0;
-            pendingChat = null; chatInFlight = false; chatSending = false; ChatHistoryReady = false;
+            pendingChat = null; chatInFlight = false; chatSending = false; ChatHistoryReady = false; ChatServerTime = 0;
             RoomMessages = Array.Empty<OnlineRoomMessage>(); RoomMessagesChanged?.Invoke(RoomMessages);
             SetChatStatus(InRoom ? "Chat miestnosti · najviac 240 znakov." : "Chat je dostupný hráčom v rovnakej miestnosti.");
         }
@@ -94,7 +96,7 @@ namespace Lumen.Runtime
         {
             chatInFlight = true; int requestGeneration = generation; string room = RoomCode;
             body.afterId = chatCursor; nextChatPoll = Time.unscaledTime + 1.5f;
-            if (!ValidOrigin(BaseUrl)) { chatInFlight = false; chatSending = false; SetChatStatus("Neplatná adresa servera chatu."); yield break; }
+            if (!ValidOrigin(BaseUrl)) { chatInFlight = false; chatSending = false; SetChatStatus("Neplatná adresa servera chatu.", true); yield break; }
             if (sending) SetChatStatus("Odosielam…");
             using (var request = new UnityWebRequest(BaseUrl.TrimEnd('/') + "/api/unity/" + path, "POST"))
             {
@@ -113,7 +115,7 @@ namespace Lumen.Runtime
                 }
                 else
                 {
-                    SetChatStatus(!string.IsNullOrEmpty(response?.message) ? response.message : "Chat je dočasne nedostupný. Pohyb a súboj pokračujú.");
+                    SetChatStatus(!string.IsNullOrEmpty(response?.message) ? response.message : "Chat je dočasne nedostupný.", true);
                     nextChatPoll = Time.unscaledTime + (request.responseCode == 429 ? 3 : 5);
                 }
             }
@@ -132,13 +134,13 @@ namespace Lumen.Runtime
             bool changed = next.Length != RoomMessages.Length || next.Where((message, i) => message.id != RoomMessages[i].id).Any();
             bool firstHistory = historyRead && !ChatHistoryReady;
             if (historyRead) ChatHistoryReady = true;
-            chatCursor = Math.Max(chatCursor, update.cursor); RoomMessages = next;
+            chatCursor = Math.Max(chatCursor, update.cursor); RoomMessages = next; ChatServerTime = update.serverTime;
             if (changed || firstHistory) RoomMessagesChanged?.Invoke(RoomMessages);
         }
-        private void SetChatStatus(string message)
+        private void SetChatStatus(string message, bool problem = false)
         {
-            if (ChatStatus == message) return;
-            ChatStatus = message; ChatStatusChanged?.Invoke(message);
+            if (ChatStatus == message && ChatProblem == problem) return;
+            ChatStatus = message; ChatProblem = problem; ChatStatusChanged?.Invoke(message);
         }
     }
 }

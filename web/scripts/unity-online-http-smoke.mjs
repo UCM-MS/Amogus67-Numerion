@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import questions from '../worker/unity-curriculum.mjs';
 
 const origin=new URL(process.argv[2]||'http://127.0.0.1:4174');
-const ownerProduction='https://numerion.example.invalid';
-if(!['127.0.0.1','localhost','[::1]'].includes(origin.hostname)&&!(origin.origin===ownerProduction&&process.argv.includes('--owner-production')))
-  throw new Error('Use the loopback preview, or explicitly select --owner-production for the owned Numerion Site.');
-origin.pathname='/';origin.search='';origin.hash='';
+if(process.argv.length>3||!['127.0.0.1','localhost','[::1]'].includes(origin.hostname)||!['http:','https:'].includes(origin.protocol)
+  ||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)
+  throw new Error('Use a loopback HTTP(S) origin without credentials, path, query or fragment.');
 let checks=0,code='',alice,bob;
 const expect=(actual,expected,label)=>{assert.deepEqual(actual,expected,label);checks++;};
 const p=name=>({name,skin:2,outfit:5,hair:1,accessory:2,pet:'ember',petGear:0,grade:9,x:0,y:0,z:12,yaw:90,party:['ember','ratio','geora']});

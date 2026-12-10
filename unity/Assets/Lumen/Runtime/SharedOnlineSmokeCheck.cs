@@ -15,10 +15,11 @@ namespace Lumen.Runtime
     {
         [Serializable] private sealed class Evidence
         {
-            public int SchemaVersion = 1, ElapsedSeconds, PlayerCount, Round, RoundsResolved, OwnSide = -1, WinnerSide = -2, OwnCorrectAnswers, MathSubmissions;
+            public int SchemaVersion = 1, ElapsedSeconds, PlayerCount, Round, RoundsResolved, OwnSide = -1, WinnerSide = -2, OwnCorrectAnswers, MathSubmissions, OwnAccessory, ServerOwnAccessory = -1;
             public string Role, Phase = "WAIT_GAME", RoomCode = "", OwnName = "", ServerOrigin = "", BattleId = "", Outcome = "", Error = "";
-            public bool Connected, LiveRoomTwoPeers, SawPeerMovement, MathRound, BattleResult, Passed, TimedOut;
+            public bool Connected, LiveRoomTwoPeers, SawPeerMovement, MathRound, BattleResult, Passed, TimedOut, AppearanceMatchesRoom;
             public string[] PeerNames = Array.Empty<string>();
+            public int[] PeerAccessories = Array.Empty<int>();
             public string EvidenceKind = "Actual UnityWebRequest SDK execution; this file does not verify rendered UI.";
         }
         private Evidence evidence;
@@ -65,7 +66,7 @@ namespace Lumen.Runtime
             }
             Application.targetFrameRate = 30;
             if (!game.Save.HasCreatedProfile || game.BattleParty().Length == 0) { Fail("The isolated QA profile must already have a created player and at least one owned pet."); yield break; }
-            evidence.OwnName = game.Profile.DisplayName; evidence.ServerOrigin = game.Online.BaseUrl;
+            evidence.OwnName = game.Profile.DisplayName; evidence.ServerOrigin = game.Online.BaseUrl; evidence.OwnAccessory = game.Profile.Appearance.Accessory;
             game.Hud?.CloseModal();
             evidence.Phase = evidence.Role == "host" ? "CREATING_ROOM" : "JOINING_ROOM"; Publish(true);
             if (evidence.Role == "host") game.Online.CreateRoom(); else game.Online.JoinRoom(requestedRoom);
@@ -83,6 +84,10 @@ namespace Lumen.Runtime
                 var room = online.Room;
                 evidence.RoomCode = room.code; evidence.PlayerCount = room.players?.Length ?? 0;
                 evidence.PeerNames = (room.players ?? Array.Empty<OnlinePeer>()).Select(p => p.name).ToArray();
+                evidence.PeerAccessories = (room.players ?? Array.Empty<OnlinePeer>()).Select(p => p.accessory).ToArray();
+                var ownPresence = (room.players ?? Array.Empty<OnlinePeer>()).FirstOrDefault(p => p.id == online.IdentityId);
+                evidence.ServerOwnAccessory = ownPresence?.accessory ?? -1;
+                evidence.AppearanceMatchesRoom = ownPresence != null && evidence.ServerOwnAccessory == evidence.OwnAccessory;
                 if (evidence.PlayerCount >= 2) evidence.LiveRoomTwoPeers = true;
                 foreach (var peer in room.players ?? Array.Empty<OnlinePeer>())
                 {
@@ -136,7 +141,7 @@ namespace Lumen.Runtime
                         evidence.Phase = "BATTLE_FINISHED";
                     }
                 }
-                if (evidence.LiveRoomTwoPeers && evidence.SawPeerMovement && evidence.MathRound && evidence.BattleResult)
+                if (evidence.LiveRoomTwoPeers && evidence.SawPeerMovement && evidence.MathRound && evidence.BattleResult && evidence.AppearanceMatchesRoom)
                 { evidence.Passed = true; evidence.Phase = "PASS"; finished = true; Publish(true); Debug.Log("LUMEN_SHARED_ONLINE_SMOKE_PASS: " + evidence.RoomCode); if (quitWhenDone) StartCoroutine(QuitAfterLeave(0)); yield break; }
                 Publish(); yield return null;
             }

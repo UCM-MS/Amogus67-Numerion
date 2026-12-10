@@ -25,7 +25,22 @@ export function createTestD1({file=':memory:',migrate=true}={}){
   }
   return {
     prepare(sql){return new Statement(sql);},
-    async batch(statements){db.exec('BEGIN');try{const results=[];for(const s of statements){const r=db.prepare(s.sql).run(...s.args);results.push({success:true,results:[],meta:{changes:Number(r.changes),last_row_id:Number(r.lastInsertRowid)}});}db.exec('COMMIT');return results;}catch(e){db.exec('ROLLBACK');throw e;}},
+    async batch(statements){
+      db.exec('BEGIN');
+      try {
+        const results=statements.map(({sql,args})=>{
+          const statement=db.prepare(sql);
+          if(statement.columns().length)return {success:true,results:statement.all(...args),meta:{}};
+          const result=statement.run(...args);
+          return {success:true,results:[],meta:{changes:Number(result.changes),last_row_id:Number(result.lastInsertRowid)}};
+        });
+        db.exec('COMMIT');
+        return results;
+      } catch(error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
     async exec(sql){db.exec(sql);return {count:1,duration:0};},
     close(){db.close();},database:db
   };

@@ -16,6 +16,23 @@ using SessionState = UnityEditor.SessionState;
 
 namespace Lumen.Editor
 {
+    public sealed class IntelXeSSBuildNotices : IPostprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+
+        public void OnPostprocessBuild(BuildReport report)
+        {
+            if (report.summary.platform != BuildTarget.StandaloneWindows64) return;
+            string source = Path.Combine(Application.dataPath, "Plugins", "XeSS");
+            if (!File.Exists(Path.Combine(source, "XeSSRenderingPlugin.dll"))) return;
+
+            string destination = Path.Combine(Path.GetDirectoryName(report.summary.outputPath), "ThirdPartyNotices", "Intel-XeSS");
+            Directory.CreateDirectory(destination);
+            foreach (string notice in new[] { "Intel-Unity-Plugin-LICENSE.txt", "Intel-XeSS-SDK-LICENSE.txt", "Intel-XeSS-SDK-Third-Party.txt" })
+                File.Copy(Path.Combine(source, notice), Path.Combine(destination, notice), true);
+        }
+    }
+
     [InitializeOnLoad]
     public static class LumenProjectBuilder
     {
@@ -96,7 +113,7 @@ namespace Lumen.Editor
         {
             PlayerSettings.companyName = "Lumen Academy";
             PlayerSettings.productName = "Numerion";
-            PlayerSettings.bundleVersion = "0.19.0";
+            PlayerSettings.bundleVersion = "0.54.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "sk.lumen.academy");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             PlayerSettings.runInBackground = true;
@@ -133,7 +150,12 @@ namespace Lumen.Editor
         [MenuItem("Numerion/Validate Academy")]
         public static void Validate()
         {
+            CurriculumValidation.Run();
+            TeacherGradebookValidation.Run();
             Prepare();
+            WardrobeValidation.Run();
+            ProfileValidation.Run();
+            AvatarCraftValidation.Run();
             SurveyorCraftValidation.Run();
             SharedPeerPlaybackValidation.Run();
             OnlineInterfaceValidation.Run();
@@ -142,7 +164,6 @@ namespace Lumen.Editor
             OfflineTrainerValidation.Run();
             OfflineJourneyValidation.Run();
             EmoteExperienceValidation.Run();
-            AvatarCraftValidation.Run();
             ValidateImmersion();
             ValidatePetExperience();
             PersistenceValidation.Run();
@@ -150,12 +171,15 @@ namespace Lumen.Editor
             ChatValidation.Run();
             ScrollValidation.Run();
             ValidateSocialCampus();
-            ProfileValidation.Run();
             NavigationValidation.Run();
             ValidateLivingCampus();
             var layout = AcademyWorld.Build(true);
             WorldPlacementValidation.Validate(layout);
             AcademyRouteValidation.Validate(layout);
+            CloudRaceValidation.Run();
+            TargetRangeValidation.Run();
+            ValidateActivityZones();
+            KartAudioValidation.Run();
             MapValidation.Validate(layout);
             if (layout.Root.GetComponentsInChildren<Renderer>(true).Length != 0)
                 throw new InvalidOperationException("Headless world allocated renderers.");
@@ -172,6 +196,13 @@ namespace Lumen.Editor
             if (!AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath).GetComponent<NetworkExplorer>())
                 throw new InvalidOperationException("Network prefab is missing its player behaviour.");
             Debug.Log("LUMEN_VALIDATION_PASSED: headless colliders, six subjects, collectibles, course and network prefab.");
+        }
+
+        public static void ValidateActivityZones()
+        {
+            PulseArenaWorldValidation.Run();
+            PulseArenaGameplayValidation.Run();
+            WildWorldValidation.Run();
         }
 
         [MenuItem("Numerion/Validate Living Campus and First Steps")]

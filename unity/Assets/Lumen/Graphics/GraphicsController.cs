@@ -1,4 +1,5 @@
 using System;
+using Lumen.Runtime;
 using Lumen.World;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -15,7 +16,9 @@ namespace Lumen.Graphics
         public bool IsPhotoMode => Mode == RenderMode.PathTracing;
         public event Action<bool> PhotoModeChanged;
         public string LastStatus { get; private set; } = "HDRP · rasterizácia";
-        public const int PhotoSamples = 256;
+        public const int PhotoSamples = 64;
+        public RenderUpscaler ActiveUpscaler { get; private set; }
+        public string UpscalingStatus { get; private set; } = "Natívne rozlíšenie";
 
         private Volume volume;
         private VolumeProfile profile;
@@ -26,6 +29,10 @@ namespace Lumen.Graphics
         private Camera gameCamera;
         private RenderMode previousGameplayMode = RenderMode.Raster;
         private Light sun;
+        private RenderUpscaler preferredUpscaler;
+        private UpscalePreset preferredPreset;
+        private RenderPipeline observedPipeline;
+        private bool observedXR;
 
         public static GraphicsController Create(Camera camera)
         {
@@ -62,9 +69,9 @@ namespace Lumen.Graphics
             environment.skyType.Override(3); // GradientSky's documented SkyUniqueID.
             environment.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
             var sky = profile.Add<GradientSky>(true);
-            sky.top.Override(new Color(0.22f, 0.49f, 0.72f));
-            sky.middle.Override(new Color(0.63f, 0.79f, 0.85f));
-            sky.bottom.Override(new Color(0.87f, 0.84f, 0.75f));
+            sky.top.Override(new Color(0.19f, 0.43f, 0.74f));
+            sky.middle.Override(new Color(0.57f, 0.78f, 0.89f));
+            sky.bottom.Override(new Color(0.95f, 0.85f, 0.72f));
             sky.gradientDiffusion.Override(1.3f);
             sky.skyIntensityMode.Override(SkyIntensityMode.Lux);
             sky.desiredLuxValue.Override(18000);
@@ -85,8 +92,8 @@ namespace Lumen.Graphics
             occlusion.temporalAccumulation.Override(true);
             occlusion.rayTracing.Override(false);
             var color = profile.Add<ColorAdjustments>(true);
-            color.contrast.Override(8);
-            color.saturation.Override(4);
+            color.contrast.Override(5);
+            color.saturation.Override(12);
             var fog = profile.Add<Fog>(true);
             fog.enabled.Override(true);
             fog.enableVolumetricFog.Override(false);
@@ -94,7 +101,7 @@ namespace Lumen.Graphics
             fog.baseHeight.Override(-18);
             fog.maximumHeight.Override(10);
             fog.maxFogDistance.Override(500);
-            fog.tint.Override(new Color(0.74f, 0.85f, 0.9f));
+            fog.tint.Override(new Color(0.70f, 0.83f, 0.91f));
 
             reflections = profile.Add<ScreenSpaceReflection>(true);
             reflections.enabled.Override(true);
@@ -109,7 +116,7 @@ namespace Lumen.Graphics
             pathTracing.enable.Override(false);
             pathTracing.maximumSamples.Override(PhotoSamples);
             pathTracing.minimumDepth.Override(1);
-            pathTracing.maximumDepth.Override(8);
+            pathTracing.maximumDepth.Override(4);
             pathTracing.maximumIntensity.Override(10);
             pathTracing.layerMask.Override(~0);
             var raySettings = profile.Add<RayTracingSettings>(true);
@@ -132,7 +139,128 @@ namespace Lumen.Graphics
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Skybox;
             RenderSettings.ambientIntensity = 1;
-            LastStatus = "HDRP · rasterizácia · TAA · odrazy v obraze";
+            LastStatus = "HDRP · rasterizácia · odrazy v obraze";
+            RefreshUpscaling();
+        }
+
+        public bool UpscalingAvailable(RenderUpscaler upscaler, out string reason)
+        {
+            if (upscaler == RenderUpscaler.Native)
+            { reason = "Natívne rozlíšenie"; return true; }
+            if (upscaler != RenderUpscaler.Dlss && upscaler != RenderUpscaler.Fsr2 && upscaler != RenderUpscaler.XeSS)
+            { reason = "Neznáma metóda škálovania."; return false; }
+            if (Application.platform != RuntimePlatform.WindowsPlayer && Application.platform != RuntimePlatform.WindowsEditor)
+            { reason = "Toto škálovanie je dostupné vo Windows."; return false; }
+            var api = SystemInfo.graphicsDeviceType;
+            if (api == GraphicsDeviceType.Null)
+            { reason = "Grafické zariadenie nie je dostupné."; return false; }
+            if (api != GraphicsDeviceType.Direct3D12 && (upscaler != RenderUpscaler.Dlss || api != GraphicsDeviceType.Direct3D11))
+            { reason = "Pre tento režim spusti hru cez DirectX 12."; return false; }
+
+            string feature = upscaler switch
+            {
+                RenderUpscaler.Dlss => "DLSS",
+                RenderUpscaler.Fsr2 => "FSR2",
+                _ => IntelXeSSUpscaler.Name
+            };
+            var asset = GraphicsSettings.currentRenderPipeline as HDRenderPipelineAsset;
+            if (!asset)
+            { reason = "Aktívny renderovací pipeline nie je HDRP."; return false; }
+            var settings = asset.currentPlatformRenderPipelineSettings.dynamicResolutionSettings;
+            if (!settings.enabled || settings.advancedUpscalerNames == null || !settings.advancedUpscalerNames.Contains(feature))
+            { reason = feature + " nie je povolené v aktívnom HDRP profile."; return false; }
+            if (!(RenderPipelineManager.currentPipeline is HDRenderPipeline))
+            { reason = "HDRP sa ešte inicializuje."; return false; }
+
+            if (upscaler == RenderUpscaler.XeSS) return IntelXeSSUpscaler.IsAvailable(out reason);
+            bool detected = upscaler == RenderUpscaler.Dlss
+                ? HDDynamicResolutionPlatformCapabilities.DLSSDetected
+                : HDDynamicResolutionPlatformCapabilities.FSR2Detected;
+            reason = detected ? UpscalerName(upscaler) + " · " + SystemInfo.graphicsDeviceName
+                : upscaler == RenderUpscaler.Dlss
+                    ? "DLSS vyžaduje rozpoznanú kartu GeForce RTX a kompatibilný ovládač."
+                    : "HDRP na tomto zariadení nezistil podporu FSR 2.";
+            return detected;
+        }
+
+        public void SetUpscalingPreference(RenderUpscaler upscaler, UpscalePreset preset)
+        {
+            if (upscaler == preferredUpscaler && preset == preferredPreset) return;
+            preferredUpscaler = upscaler;
+            preferredPreset = preset;
+            RefreshUpscaling();
+        }
+
+        public static string UpscalerName(RenderUpscaler upscaler) => upscaler switch
+        {
+            RenderUpscaler.Dlss => "NVIDIA DLSS Super Resolution",
+            RenderUpscaler.Fsr2 => "AMD FSR 2",
+            RenderUpscaler.XeSS => IntelXeSSUpscaler.Name,
+            _ => "Natívne rozlíšenie"
+        };
+
+        public static string UpscalePresetName(UpscalePreset preset) => preset switch
+        {
+            UpscalePreset.Balanced => "Vyvážená",
+            UpscalePreset.Performance => "Výkon",
+            _ => "Kvalita"
+        };
+
+        private void LateUpdate()
+        {
+            if (preferredUpscaler != RenderUpscaler.Native &&
+                (observedPipeline != RenderPipelineManager.currentPipeline || observedXR != UnityEngine.XR.XRSettings.isDeviceActive
+                    || ActiveUpscaler == RenderUpscaler.XeSS && !IntelXeSSUpscaler.IsAvailable(out _)))
+                RefreshUpscaling();
+        }
+
+        private void RefreshUpscaling()
+        {
+            observedPipeline = RenderPipelineManager.currentPipeline;
+            observedXR = UnityEngine.XR.XRSettings.isDeviceActive;
+            ActiveUpscaler = RenderUpscaler.Native;
+            if (preferredUpscaler == RenderUpscaler.Native)
+                UpscalingStatus = "Natívne rozlíšenie";
+            else if (IsPhotoMode || observedXR)
+                UpscalingStatus = IsPhotoMode ? "Natívne rozlíšenie počas fotorežimu" : "Natívne rozlíšenie počas VR";
+            else if (!UpscalingAvailable(preferredUpscaler, out string reason))
+                UpscalingStatus = "Natívne rozlíšenie · " + reason;
+            else
+            {
+                ActiveUpscaler = preferredUpscaler;
+                UpscalingStatus = UpscalerName(ActiveUpscaler) + " · " + UpscalePresetName(preferredPreset);
+            }
+
+            bool dlss = ActiveUpscaler == RenderUpscaler.Dlss;
+            bool fsr2 = ActiveUpscaler == RenderUpscaler.Fsr2;
+            bool xess = ActiveUpscaler == RenderUpscaler.XeSS;
+            gameCamera.allowDynamicResolution = cameraData.allowDynamicResolution = dlss || fsr2 || xess;
+            cameraData.allowDeepLearningSuperSampling = dlss;
+            cameraData.allowFidelityFX2SuperResolution = fsr2;
+            if (xess) IntelXeSSUpscaler.SetQuality(preferredPreset);
+            if (dlss)
+            {
+                cameraData.deepLearningSuperSamplingUseCustomQualitySettings = true;
+                cameraData.deepLearningSuperSamplingUseCustomAttributes = true;
+                cameraData.deepLearningSuperSamplingUseOptimalSettings = true;
+                cameraData.deepLearningSuperSamplingQuality = (uint)(preferredPreset switch
+                {
+                    UpscalePreset.Balanced => UnityEngine.NVIDIA.DLSSQuality.Balanced,
+                    UpscalePreset.Performance => UnityEngine.NVIDIA.DLSSQuality.MaximumPerformance,
+                    _ => UnityEngine.NVIDIA.DLSSQuality.MaximumQuality
+                });
+            }
+            if (fsr2)
+            {
+                cameraData.fidelityFX2SuperResolutionUseCustomQualitySettings = true;
+                cameraData.fidelityFX2SuperResolutionUseOptimalSettings = true;
+                cameraData.fidelityFX2SuperResolutionQuality = (uint)(preferredPreset switch
+                {
+                    UpscalePreset.Balanced => UnityEngine.AMD.FSR2Quality.Balanced,
+                    UpscalePreset.Performance => UnityEngine.AMD.FSR2Quality.Performance,
+                    _ => UnityEngine.AMD.FSR2Quality.Quality
+                });
+            }
         }
 
         public bool RayTracingAvailable(out string reason)
@@ -202,18 +330,23 @@ namespace Lumen.Graphics
             cameraData.antialiasing = mode == RenderMode.PathTracing
                 ? HDAdditionalCameraData.AntialiasingMode.None
                 : HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing;
+            RefreshUpscaling();
             WorldAnimation.Frozen = IsPhotoMode;
             if (RenderPipelineManager.currentPipeline is HDRenderPipeline pipeline) pipeline.ResetPathTracing();
             if (wasPhoto != IsPhotoMode) PhotoModeChanged?.Invoke(IsPhotoMode);
             message = mode == RenderMode.PathTracing
-                ? "Path tracing · fotorežim · 256 vzoriek · pohyb a animácie pozastavené; pripojenie zostáva aktívne."
+                ? $"Path tracing · {PhotoSamples} vzoriek · pohyb pozastavený · Esc ukončí fotorežim."
                 : rayGameplay ? "DXR aktívny · ray-traced odrazy a globálne osvetlenie."
-                : "HDRP · rasterizácia · TAA · odrazy v obraze";
+                : "HDRP · rasterizácia · odrazy v obraze";
             LastStatus = message;
             return true;
         }
 
-        public bool ExitPhotoMode(out string message) => TrySetMode(previousGameplayMode, out message);
+        public bool ExitPhotoMode(out string message)
+        {
+            if (TrySetMode(previousGameplayMode, out message)) return true;
+            return TrySetMode(RenderMode.Raster, out message);
+        }
 
         public void ResetPhotoAccumulation()
         { if (RenderPipelineManager.currentPipeline is HDRenderPipeline pipeline) pipeline.ResetPathTracing(); }

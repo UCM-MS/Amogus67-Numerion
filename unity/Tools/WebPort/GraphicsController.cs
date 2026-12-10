@@ -35,8 +35,8 @@ namespace Lumen.Graphics
             QualitySettings.softParticles = false;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(.59f, .72f, .8f);
-            RenderSettings.ambientEquatorColor = new Color(.46f, .49f, .47f);
-            RenderSettings.ambientGroundColor = new Color(.22f, .27f, .29f);
+            RenderSettings.ambientEquatorColor = new Color(.53f, .57f, .61f);
+            RenderSettings.ambientGroundColor = new Color(.29f, .36f, .42f);
             RenderSettings.ambientIntensity = 1;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
@@ -48,10 +48,10 @@ namespace Lumen.Graphics
             lightObject.transform.rotation = Quaternion.Euler(38, -32, 0);
             var sun = lightObject.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1, .91f, .78f);
+            sun.color = new Color(1, .95f, .86f);
             sun.intensity = 1.12f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = .7f;
+            sun.shadowStrength = .6f;
             sun.shadowBias = .045f;
             sun.shadowNormalBias = .2f;
             RenderSettings.sun = sun;
@@ -60,9 +60,9 @@ namespace Lumen.Graphics
             {
                 var sky = new Material(skyShader) { name = "Lumen / Web sky" };
                 sky.SetFloat("_SunSize", .035f);
-                sky.SetFloat("_AtmosphereThickness", .8f);
-                sky.SetColor("_SkyTint", new Color(.51f, .62f, .71f));
-                sky.SetColor("_GroundColor", new Color(.69f, .76f, .77f));
+                sky.SetFloat("_AtmosphereThickness", .92f);
+                sky.SetColor("_SkyTint", new Color(.43f, .59f, .75f));
+                sky.SetColor("_GroundColor", new Color(.81f, .76f, .68f));
                 sky.SetFloat("_Exposure", 1.1f);
                 RenderSettings.skybox = sky;
             }

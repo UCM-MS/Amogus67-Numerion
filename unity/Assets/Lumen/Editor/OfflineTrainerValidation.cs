@@ -67,7 +67,7 @@ namespace Lumen.Editor
             var catalog = ContentCatalog.CreateDefault(); var service = new LearningService(catalog);
             foreach (var trainer in OfflineTrainerRules.Trainers)
             for (int grade = 7; grade <= 9; grade++)
-            foreach (Subject topic in Enum.GetValues(typeof(Subject)))
+            foreach (var topic in CurriculumLabels.MathTopics)
             for (int count = 1; count <= 3; count++)
             {
                 int seed = grade * 31 + (int)topic * 7 + count;

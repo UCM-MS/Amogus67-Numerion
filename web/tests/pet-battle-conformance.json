@@ -27076,6 +27076,610 @@
           "Volt používa Voltový impulz: 22 poškodenia. Menší účinok proti tomuto typu. Bonus matematickej špecializácie!"
         ]
       }
+    },
+    {
+      "label": "frontier-affinity-machor",
+      "initial": {
+        "Id": "conformance-machor",
+        "Seed": 1,
+        "Round": 1,
+        "RoundsResolved": 0,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "machor",
+                "Nickname": "Machor",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "ember",
+                "Nickname": "Iskra",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          0,
+          0
+        ],
+        "Log": [
+          "Začína priateľský súboj. Správna matematická odpoveď aktivuje zvolený ťah."
+        ]
+      },
+      "left": {
+        "Kind": 0,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": 2,
+        "ActionId": "conformance-machor:1:0"
+      },
+      "right": {
+        "Kind": 1,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": -1,
+        "ActionId": "conformance-machor:1:1"
+      },
+      "expected": {
+        "Id": "conformance-machor",
+        "Seed": 1,
+        "Round": 2,
+        "RoundsResolved": 1,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "machor",
+                "Nickname": "Machor",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 3,
+                "StrikePP": 11,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "ember",
+                "Nickname": "Iskra",
+                "HP": 77,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 6,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          1,
+          1
+        ],
+        "Log": [
+          "Kolo 1",
+          "Iskra vytvára ochranný štít a dopĺňa energiu.",
+          "Machor používa Koreňový nápor: 23 poškodenia. Typová výhoda! Bonus matematickej špecializácie!"
+        ]
+      }
+    },
+    {
+      "label": "frontier-affinity-kvapka",
+      "initial": {
+        "Id": "conformance-kvapka",
+        "Seed": 1,
+        "Round": 1,
+        "RoundsResolved": 0,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "kvapka",
+                "Nickname": "Kvapka",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "astra",
+                "Nickname": "Astra",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          0,
+          0
+        ],
+        "Log": [
+          "Začína priateľský súboj. Správna matematická odpoveď aktivuje zvolený ťah."
+        ]
+      },
+      "left": {
+        "Kind": 0,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": 0,
+        "ActionId": "conformance-kvapka:1:0"
+      },
+      "right": {
+        "Kind": 1,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": -1,
+        "ActionId": "conformance-kvapka:1:1"
+      },
+      "expected": {
+        "Id": "conformance-kvapka",
+        "Seed": 1,
+        "Round": 2,
+        "RoundsResolved": 1,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "kvapka",
+                "Nickname": "Kvapka",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 3,
+                "StrikePP": 11,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "astra",
+                "Nickname": "Astra",
+                "HP": 77,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 6,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          1,
+          1
+        ],
+        "Log": [
+          "Kolo 1",
+          "Astra vytvára ochranný štít a dopĺňa energiu.",
+          "Kvapka používa Prúd jazierka: 23 poškodenia. Typová výhoda! Bonus matematickej špecializácie!"
+        ]
+      }
+    },
+    {
+      "label": "frontier-affinity-iskrovec",
+      "initial": {
+        "Id": "conformance-iskrovec",
+        "Seed": 1,
+        "Round": 1,
+        "RoundsResolved": 0,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "iskrovec",
+                "Nickname": "Iskrovec",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "ember",
+                "Nickname": "Iskra",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          0,
+          0
+        ],
+        "Log": [
+          "Začína priateľský súboj. Správna matematická odpoveď aktivuje zvolený ťah."
+        ]
+      },
+      "left": {
+        "Kind": 0,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": 1,
+        "ActionId": "conformance-iskrovec:1:0"
+      },
+      "right": {
+        "Kind": 1,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": -1,
+        "ActionId": "conformance-iskrovec:1:1"
+      },
+      "expected": {
+        "Id": "conformance-iskrovec",
+        "Seed": 1,
+        "Round": 2,
+        "RoundsResolved": 1,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "iskrovec",
+                "Nickname": "Iskrovec",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 3,
+                "StrikePP": 11,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "ember",
+                "Nickname": "Iskra",
+                "HP": 77,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 6,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          1,
+          1
+        ],
+        "Log": [
+          "Kolo 1",
+          "Iskra vytvára ochranný štít a dopĺňa energiu.",
+          "Iskrovec používa Iskrový výboj: 23 poškodenia. Typová výhoda! Bonus matematickej špecializácie!"
+        ]
+      }
+    },
+    {
+      "label": "frontier-affinity-krysolit",
+      "initial": {
+        "Id": "conformance-krysolit",
+        "Seed": 1,
+        "Round": 1,
+        "RoundsResolved": 0,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "krysolit",
+                "Nickname": "Krysolit",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "bolt",
+                "Nickname": "Volt",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 4,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          0,
+          0
+        ],
+        "Log": [
+          "Začína priateľský súboj. Správna matematická odpoveď aktivuje zvolený ťah."
+        ]
+      },
+      "left": {
+        "Kind": 0,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": 3,
+        "ActionId": "conformance-krysolit:1:0"
+      },
+      "right": {
+        "Kind": 1,
+        "TargetSlot": 0,
+        "Correct": true,
+        "Topic": -1,
+        "ActionId": "conformance-krysolit:1:1"
+      },
+      "expected": {
+        "Id": "conformance-krysolit",
+        "Seed": 1,
+        "Round": 2,
+        "RoundsResolved": 1,
+        "Phase": 0,
+        "Winner": -2,
+        "IsPractice": false,
+        "Teams": [
+          {
+            "Name": "Tím 1",
+            "Pets": [
+              {
+                "SpeciesId": "krysolit",
+                "Nickname": "Krysolit",
+                "HP": 100,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 3,
+                "StrikePP": 11,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          },
+          {
+            "Name": "Tím 2",
+            "Pets": [
+              {
+                "SpeciesId": "bolt",
+                "Nickname": "Volt",
+                "HP": 77,
+                "MaxHP": 100,
+                "AttackBonus": 0,
+                "Energy": 6,
+                "StrikePP": 12,
+                "FocusPP": 4,
+                "HealPP": 2,
+                "HealCooldown": 0,
+                "Shield": 0,
+                "Focused": false
+              }
+            ],
+            "Active": 0
+          }
+        ],
+        "PendingActions": [
+          null,
+          null
+        ],
+        "RewardClaimed": [
+          false,
+          false
+        ],
+        "CorrectAnswers": [
+          1,
+          1
+        ],
+        "Log": [
+          "Kolo 1",
+          "Volt vytvára ochranný štít a dopĺňa energiu.",
+          "Krysolit používa Kryštálový lom: 23 poškodenia. Typová výhoda! Bonus matematickej špecializácie!"
+        ]
+      }
     }
   ]
 }

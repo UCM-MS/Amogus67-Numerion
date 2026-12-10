@@ -45,9 +45,34 @@ namespace Lumen.Networking
         public const float SprintSpeed = 8.5f;
         public const float Gravity = -22f;
         public const float JumpSpeed = 7.2f;
+        public const float PresentationSnapDistance = 3.5f;
 
         public static bool IsNewer(uint incoming, uint previous) => unchecked((int)(incoming - previous)) > 0;
         public static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+        public static double SnapshotTime(double previous, double serverTime, bool fixedStep)
+        {
+            // NGO advances ServerTime once per rendered frame. Catch-up FixedUpdates still need distinct samples.
+            return Math.Max(serverTime, previous + (fixedStep ? Step : .0001d));
+        }
+
+        public static float RenderBlend(double renderTime, double fixedTime) =>
+            Mathf.Clamp01((float)((renderTime - fixedTime) / Step));
+
+        public static Vector3 RemoteRenderPosition(ExplorerSnapshot from, ExplorerSnapshot to, double renderTime)
+        {
+            double span = to.ServerTime - from.ServerTime;
+            if (span <= .0001d) return to.Position;
+            if ((to.Position - from.Position).sqrMagnitude > PresentationSnapDistance * PresentationSnapDistance)
+                return to.Position;
+            if (renderTime <= to.ServerTime)
+                return Vector3.Lerp(from.Position, to.Position, (float)((renderTime - from.ServerTime) / span));
+
+            // Cover a brief lost-packet gap without drifting away from the last confirmed pose.
+            Vector3 velocity = (to.Position - from.Position) / (float)span;
+            velocity = Vector3.ClampMagnitude(velocity, SprintSpeed);
+            return to.Position + velocity * (float)Math.Min(renderTime - to.ServerTime, Step * 2d);
+        }
 
         public static bool TrySanitize(ExplorerInput input, out ExplorerInput sanitized)
         {

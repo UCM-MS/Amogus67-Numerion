@@ -1,10 +1,10 @@
 # Shared Unity PC + Web protocol · 2 November 2026
 
-Unity Windows and WebGL use the same `OnlineAcademyClient` and `/api/unity` HTTP API. This revision is prepared locally; it has not been published to the existing public site. `/classic` and its existing APIs are preserved.
+Unity Windows and WebGL use the same `OnlineAcademyClient` and `/api/unity` HTTP API. `/classic` and its existing APIs are preserved.
 
 The normal **Hrať spolu** panel creates or joins a six-character room, with up to 16 players. Native players use `UnityWebRequest`; browsers use their page's origin. State is stored in D1 in deployment or SQLite in the local preview. There is no UDP or Durable Object dependency for this path and no claim of a measured 16-device session.
 
-Clients publish presence at **5 Hz**, independently of rendering. The server rejects non-finite values, world-bound violations, old sequence numbers and implausible displacement. This HTTP path validates snapshots; it does not simulate controller physics as the native UDP path below does. Peers interpolate visible transforms. An absent player expires after 15 seconds. Spawn/course/checkpoint requests use approved world positions. Six shared beacon bits require proximity to registered positions.
+As of Numerion 0.39, the client targets a 90 ms room pulse in active kart and pulse arena matches and 105 ms elsewhere. Only one request is in flight; network and server latency lower the observed rate, and the service accepts at most one pose per 80 ms. Controller physics runs at 60 Hz and peers render buffered motion between approved poses. The HTTP service validates snapshots; it does not simulate controller physics as the native UDP path below does. An absent player expires after 15 seconds. Spawn/course/checkpoint requests use approved world positions. Six shared beacon bits require proximity to registered positions.
 
 Duels require a challenge and explicit acceptance. Each player commits one hidden action per round; the server controls the 60-second deadline, resources, switches, knockouts and winner. Questions cover grades 7–9 and six mathematics strands. Public question fields include `grade`, integer `subject` 0–5, readable `topic`, prompt and shuffled options. The answer key and solution appear only after evaluation. Client-supplied `Correct` or `Topic` values are never trusted. QuickStrike requires no question and grants no mathematical artifact or participation credit.
 

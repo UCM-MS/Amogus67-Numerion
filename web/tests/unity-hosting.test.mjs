@@ -18,15 +18,25 @@ validateDataManifest(split.manifest);
 assert.throws(()=>validateDataManifest({...split.manifest,bytes:1}));
 assert.throws(()=>validateDataManifest({...split.manifest,parts:[{...split.manifest.parts[0],file:'https://evil.test/data'}]}));
 assert.throws(()=>validateDataManifest({...split.manifest,parts:[split.manifest.parts[0],split.manifest.parts[0]]}));
+const firstResponse=Promise.withResolvers(), completed=[];
+let pending=0, peakPending=0;
 const loader=async(url,options)=>{
   urls.push(String(url));
   if(String(url).includes('data-manifest'))return Response.json(split.manifest);
-  const file=split.files.find(f=>String(url).endsWith(f.file));assert.ok(file);assert.ok(options.integrity);
+  const index=split.files.findIndex(f=>String(url).endsWith(f.file));assert.ok(index>=0);
+  const file=split.files[index];assert.equal(options.integrity,split.manifest.parts[index].integrity);
+  peakPending=Math.max(peakPending,++pending);
+  if(index===0)await firstResponse.promise;
+  if(index===1)firstResponse.resolve();
+  completed.push(file.file);pending--;
   return new Response(file.data);
 };
 const steps=[],prepared=await prepareNumerionData('/unity/Build/WebGL.data.unityweb?v=0.8.0',p=>steps.push(p),loader);
 const loaded=Buffer.from(await (await fetch(prepared.url)).arrayBuffer());
 assert.deepEqual(loaded,original);assert.deepEqual(gunzipSync(loaded),gunzipSync(original));assert.equal(steps.at(-1),1);prepared.release();
+assert.ok(steps.every((value,index)=>index===0||value>steps[index-1]));
+assert.equal(peakPending,2);assert.equal(completed[0],split.files[1].file);
+assert.equal(urls.length,split.files.length+1);assert.equal(new Set(urls).size,urls.length);
 assert.equal(urls[0],'https://numerion.test/unity/Build/data-manifest.json?v=0.8.0');
 const fallback=await prepareNumerionData('/unity/Build/WebGL.data.unityweb',null,async()=>new Response('',{status:404}));assert.match(fallback.url,/WebGL.data.unityweb$/);
 await assert.rejects(()=>prepareNumerionData('/unity/Build/WebGL.data.unityweb',null,async url=>String(url).includes('manifest')?Response.json(split.manifest):new Response('short')));
@@ -57,5 +67,5 @@ try {
   if(dirname(fixture)!==temporaryBase||!basename(fixture).startsWith(prefix))throw new Error('Unsafe hosting test cleanup path.');
   rmSync(fixture,{recursive:true,force:true});
 }
-console.log('UNITY_HOSTING_PASS: exact gzip reconstruction, integrity metadata, bounded safe parts, progress, missing/truncated data, original fallback.');
+console.log('UNITY_HOSTING_PASS: exact gzip reconstruction with out-of-order responses, bounded downloads, integrity metadata, progress, missing/truncated data, original fallback.');
 console.log('UNITY_RELEASE_IDENTITY_PASS: actual rebuild replaces the old pinned version/hash with current entry/manifest identity and safely removes the old chunk.');

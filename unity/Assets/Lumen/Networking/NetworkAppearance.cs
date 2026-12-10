@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Text;
 using Unity.Netcode;
+using Lumen.Core;
 
 namespace Lumen.Networking
 {
@@ -20,7 +21,7 @@ namespace Lumen.Networking
 
         public NetworkAppearance Sanitized() => new NetworkAppearance(
             Math.Clamp(SkinTone, 0, 7), Math.Clamp(OutfitColor, 0, 7),
-            Math.Clamp(HairStyle, 0, 3), Math.Clamp(Accessory, 0, 3));
+            Math.Clamp(HairStyle, 0, 3), WardrobeCatalog.SanitizeAppearance(Accessory));
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {

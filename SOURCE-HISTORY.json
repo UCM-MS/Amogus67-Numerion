@@ -1,0 +1,336 @@
+{
+  "excluded": [
+    "vendor packages and derived source assets",
+    "personal settings and helper paths",
+    "generated builds",
+    "deployment identity",
+    "private logs and historical QA captures"
+  ],
+  "milestones": [
+    {
+      "description": "matematické jadro a spoločný základ",
+      "origins": {
+        "unity": {
+          "commit": "22a2658a6652ed50eab8eb034134bbdbf783364b",
+          "committedAt": "2026-11-02T16:17:18+01:00",
+          "tag": "v0.7.0-math-academy"
+        },
+        "web": {
+          "commit": "40c57b3f14a11c3fe02f095810fea5e16fdaa3e6",
+          "committedAt": "2026-11-02T16:17:18+01:00",
+          "tag": "v0.7.0-math-academy"
+        }
+      },
+      "portableTransformations": [
+        {
+          "original_sha256": "ae17e93632d0eb8eaec7834617ee70e5eba60745d4664b3561adaf8cb57afc5b",
+          "path": "unity/ProjectSettings/ProjectSettings.asset",
+          "portable_sha256": "54b7701e1447802f9ce4468d85059c00b2df681ea7281d0fb9916572e42aa0c5",
+          "reason": "Paid Sirenix/Odin source is excluded; the optional editor dashboard must stay disabled until a licensed SDK is imported.",
+          "removed_symbols": {
+            "Standalone": [
+              "ODIN_INSPECTOR",
+              "ODIN_INSPECTOR_3",
+              "ODIN_INSPECTOR_3_1",
+              "ODIN_INSPECTOR_3_2",
+              "ODIN_INSPECTOR_3_3",
+              "ODIN_VALIDATOR",
+              "ODIN_VALIDATOR_3_1",
+              "ODIN_VALIDATOR_3_2",
+              "ODIN_VALIDATOR_3_3"
+            ]
+          },
+          "rule": "remove-optional-odin-sdk-defines-v1"
+        },
+        {
+          "original_sha256": "99643e70c01524656c5cf719f387b31614545d1705d53f6948fd2f984df2860a",
+          "path": "web/scripts/sync-curriculum.mjs",
+          "portable_sha256": "ce62c00b3787d2c85f2fd491d94ecca5afbdcfaacf92f9d70fd29c4ec237a990",
+          "rule": "course-layout"
+        },
+        {
+          "original_sha256": "14d8a64778ceceb53457e65eecb0063be86790f4be114e536147bcaa3cb6010e",
+          "path": "web/scripts/sync-unity-curriculum.mjs",
+          "portable_sha256": "c5532dc9932110e2562c10e34af5e684355f0d7fcc272687bae89739acf8f8a5",
+          "rule": "course-layout"
+        }
+      ],
+      "sourceFiles": 383,
+      "sourceSha256": "3e750e8f2fbfc67fba7b762291a48ba9e78d59411d8e2ecf98d2d82e1f75f5f3",
+      "version": "0.7.0"
+    },
+    {
+      "description": "mapa, chat a editor postavy",
+      "origins": {
+        "unity": {
+          "commit": "bcaf2e28acabc1969af69d6b1d534a872f0691ab",
+          "committedAt": "2026-11-03T13:21:55+01:00",
+          "tag": "v0.11.0-numerion"
+        },
+        "web": {
+          "commit": "9f109c48abaa0a98e9204618bc259f2f88af3ea8",
+          "committedAt": "2026-11-03T13:21:56+01:00",
+          "tag": "v0.11.0-numerion"
+        }
+      },
+      "portableTransformations": [
+        {
+          "original_sha256": "a6dd609201bbf84227b06c33b280fa27a7aa593fad40613e32099b352e89bc84",
+          "path": "unity/ProjectSettings/ProjectSettings.asset",
+          "portable_sha256": "055e58fc3b03ac4fad6ed9fa539a3f38ee50afb58fdcda096a91a327605d3cfe",
+          "reason": "Paid Sirenix/Odin source is excluded; the optional editor dashboard must stay disabled until a licensed SDK is imported.",
+          "removed_symbols": {
+            "Standalone": [
+              "ODIN_INSPECTOR",
+              "ODIN_INSPECTOR_3",
+              "ODIN_INSPECTOR_3_1",
+              "ODIN_INSPECTOR_3_2",
+              "ODIN_INSPECTOR_3_3",
+              "ODIN_VALIDATOR",
+              "ODIN_VALIDATOR_3_1",
+              "ODIN_VALIDATOR_3_2",
+              "ODIN_VALIDATOR_3_3"
+            ]
+          },
+          "rule": "remove-optional-odin-sdk-defines-v1"
+        },
+        {
+          "original_sha256": "99643e70c01524656c5cf719f387b31614545d1705d53f6948fd2f984df2860a",
+          "path": "web/scripts/sync-curriculum.mjs",
+          "portable_sha256": "ce62c00b3787d2c85f2fd491d94ecca5afbdcfaacf92f9d70fd29c4ec237a990",
+          "rule": "course-layout"
+        },
+        {
+          "original_sha256": "14d8a64778ceceb53457e65eecb0063be86790f4be114e536147bcaa3cb6010e",
+          "path": "web/scripts/sync-unity-curriculum.mjs",
+          "portable_sha256": "c5532dc9932110e2562c10e34af5e684355f0d7fcc272687bae89739acf8f8a5",
+          "rule": "course-layout"
+        }
+      ],
+      "sourceFiles": 437,
+      "sourceSha256": "4b39e65a4f6ec137f6fcaf3c90d6f880d51dec132ba223565d2c8d9f8b2cea71",
+      "version": "0.11.0"
+    },
+    {
+      "description": "trasy a denník výprav",
+      "origins": {
+        "unity": {
+          "commit": "956a5fb153560c4b641527ab9dce06bc41ddf498",
+          "committedAt": "2026-11-04T07:26:08+01:00",
+          "tag": "v0.13.0-numerion"
+        },
+        "web": {
+          "commit": "2a42d77088985e463eb36582a0b0101084bf187d",
+          "committedAt": "2026-11-04T07:26:09+01:00",
+          "tag": "v0.13.0-numerion"
+        }
+      },
+      "portableTransformations": [
+        {
+          "original_sha256": "ac7dd04b5bf71bbed0bf04c812dc508266dbab0b72a323db9a5328575b4a18eb",
+          "path": "unity/ProjectSettings/ProjectSettings.asset",
+          "portable_sha256": "909dd28e236db3e776c5f19396b7b766af1d1b57dd39c21a6cb3157d487a8e2d",
+          "reason": "Paid Sirenix/Odin source is excluded; the optional editor dashboard must stay disabled until a licensed SDK is imported.",
+          "removed_symbols": {
+            "Standalone": [
+              "ODIN_INSPECTOR",
+              "ODIN_INSPECTOR_3",
+              "ODIN_INSPECTOR_3_1",
+              "ODIN_INSPECTOR_3_2",
+              "ODIN_INSPECTOR_3_3",
+              "ODIN_VALIDATOR",
+              "ODIN_VALIDATOR_3_1",
+              "ODIN_VALIDATOR_3_2",
+              "ODIN_VALIDATOR_3_3"
+            ]
+          },
+          "rule": "remove-optional-odin-sdk-defines-v1"
+        },
+        {
+          "original_sha256": "99643e70c01524656c5cf719f387b31614545d1705d53f6948fd2f984df2860a",
+          "path": "web/scripts/sync-curriculum.mjs",
+          "portable_sha256": "ce62c00b3787d2c85f2fd491d94ecca5afbdcfaacf92f9d70fd29c4ec237a990",
+          "rule": "course-layout"
+        },
+        {
+          "original_sha256": "14d8a64778ceceb53457e65eecb0063be86790f4be114e536147bcaa3cb6010e",
+          "path": "web/scripts/sync-unity-curriculum.mjs",
+          "portable_sha256": "c5532dc9932110e2562c10e34af5e684355f0d7fcc272687bae89739acf8f8a5",
+          "rule": "course-layout"
+        }
+      ],
+      "sourceFiles": 487,
+      "sourceSha256": "2c3613afae9f23b6a53f3c16d94c1ab2c30359c39a1f11d0662d6041b312f36f",
+      "version": "0.13.0"
+    },
+    {
+      "description": "zjednodušené rozhranie a učivo",
+      "origins": {
+        "unity": {
+          "commit": "c64fe4128cb83d7e54ed8a009e90893ad9142bed",
+          "committedAt": "2026-11-05T18:34:50+01:00",
+          "tag": "v0.15.1-numerion"
+        },
+        "web": {
+          "commit": "5b4d9193e8d2580123657af3a48dff83c2422121",
+          "committedAt": "2026-11-05T18:40:13+01:00",
+          "tag": "v0.15.1-numerion"
+        }
+      },
+      "portableTransformations": [
+        {
+          "original_sha256": "9297aa44f756f6e4168a669e27d22449278168085fdd4d6a1ec4c2f01d7ee414",
+          "path": "unity/ProjectSettings/ProjectSettings.asset",
+          "portable_sha256": "25f6ed135ca9be09d52d77ed6d281496f911f585929ba19952ef22930925ed93",
+          "reason": "Paid Sirenix/Odin source is excluded; the optional editor dashboard must stay disabled until a licensed SDK is imported.",
+          "removed_symbols": {
+            "Standalone": [
+              "ODIN_INSPECTOR",
+              "ODIN_INSPECTOR_3",
+              "ODIN_INSPECTOR_3_1",
+              "ODIN_INSPECTOR_3_2",
+              "ODIN_INSPECTOR_3_3",
+              "ODIN_VALIDATOR",
+              "ODIN_VALIDATOR_3_1",
+              "ODIN_VALIDATOR_3_2",
+              "ODIN_VALIDATOR_3_3"
+            ]
+          },
+          "rule": "remove-optional-odin-sdk-defines-v1"
+        },
+        {
+          "original_sha256": "99643e70c01524656c5cf719f387b31614545d1705d53f6948fd2f984df2860a",
+          "path": "web/scripts/sync-curriculum.mjs",
+          "portable_sha256": "ce62c00b3787d2c85f2fd491d94ecca5afbdcfaacf92f9d70fd29c4ec237a990",
+          "rule": "course-layout"
+        },
+        {
+          "original_sha256": "14d8a64778ceceb53457e65eecb0063be86790f4be114e536147bcaa3cb6010e",
+          "path": "web/scripts/sync-unity-curriculum.mjs",
+          "portable_sha256": "c5532dc9932110e2562c10e34af5e684355f0d7fcc272687bae89739acf8f8a5",
+          "rule": "course-layout"
+        }
+      ],
+      "sourceFiles": 551,
+      "sourceSha256": "a59055fc8c44e12eb762d0de462f98ae8401e187d04b83bc0eb01c307c6ae707",
+      "version": "0.15.1"
+    },
+    {
+      "description": "výpravy a spoločné súboje",
+      "origins": {
+        "unity": {
+          "commit": "9bdd841369e07ea5ec92b31b5e59d7b93980f9af",
+          "committedAt": "2026-11-06T22:29:20+01:00",
+          "tag": "v0.19.0-numerion"
+        },
+        "web": {
+          "commit": "b03ed4cb7b5d2c71c0989eae899f5475fb128ede",
+          "committedAt": "2026-11-06T22:29:47+01:00",
+          "tag": "v0.19.0-numerion"
+        }
+      },
+      "portableTransformations": [
+        {
+          "original_sha256": "34a90f7d9897cdf5b6de4907f799af016800a7cce740931e8c7965339529bdb6",
+          "path": "unity/ProjectSettings/ProjectSettings.asset",
+          "portable_sha256": "98afb362f871c31002e0b4dedff7100157f5a2cc80f150189c6145fffe2daf9c",
+          "reason": "Paid Sirenix/Odin source is excluded; the optional editor dashboard must stay disabled until a licensed SDK is imported.",
+          "removed_symbols": {
+            "Standalone": [
+              "ODIN_INSPECTOR",
+              "ODIN_INSPECTOR_3",
+              "ODIN_INSPECTOR_3_1",
+              "ODIN_INSPECTOR_3_2",
+              "ODIN_INSPECTOR_3_3",
+              "ODIN_VALIDATOR",
+              "ODIN_VALIDATOR_3_1",
+              "ODIN_VALIDATOR_3_2",
+              "ODIN_VALIDATOR_3_3"
+            ]
+          },
+          "rule": "remove-optional-odin-sdk-defines-v1"
+        },
+        {
+          "original_sha256": "99643e70c01524656c5cf719f387b31614545d1705d53f6948fd2f984df2860a",
+          "path": "web/scripts/sync-curriculum.mjs",
+          "portable_sha256": "ce62c00b3787d2c85f2fd491d94ecca5afbdcfaacf92f9d70fd29c4ec237a990",
+          "rule": "course-layout"
+        },
+        {
+          "original_sha256": "14d8a64778ceceb53457e65eecb0063be86790f4be114e536147bcaa3cb6010e",
+          "path": "web/scripts/sync-unity-curriculum.mjs",
+          "portable_sha256": "c5532dc9932110e2562c10e34af5e684355f0d7fcc272687bae89739acf8f8a5",
+          "rule": "course-layout"
+        }
+      ],
+      "sourceFiles": 629,
+      "sourceSha256": "7a0ce418848761a5d7ae5c1d64007cfabfe0c33b7d6f3c2a482e3852cf5f1036",
+      "version": "0.19.0"
+    },
+    {
+      "description": "vrstvený šatník, denné úlohy a živá akadémia",
+      "origins": {
+        "unity": {
+          "commit": "97de7d6e8378e22ea8233f343418a8590ebfaa2b",
+          "committedAt": "2026-11-07T23:11:51+01:00",
+          "tag": "v0.21.0-numerion"
+        },
+        "web": {
+          "commit": "1857fcb251e168548af96f24bb88b4c5fe4d33fb",
+          "committedAt": "2026-11-07T23:08:53+01:00",
+          "tag": "v0.21.0-numerion"
+        }
+      },
+      "portableTransformations": [
+        {
+          "original_sha256": "378fdef4740d9f452cdba71d0b8072c8df6c13a51e408b1c97694900819d8ae5",
+          "path": "unity/ProjectSettings/ProjectSettings.asset",
+          "portable_sha256": "2399ed739e740d6342439de30f07213c2614469b430203dd29f2a1355c1e6552",
+          "reason": "Paid Sirenix/Odin source is excluded; the optional editor dashboard must stay disabled until a licensed SDK is imported.",
+          "removed_symbols": {
+            "Standalone": [
+              "ODIN_INSPECTOR",
+              "ODIN_INSPECTOR_3",
+              "ODIN_INSPECTOR_3_1",
+              "ODIN_INSPECTOR_3_2",
+              "ODIN_INSPECTOR_3_3",
+              "ODIN_VALIDATOR",
+              "ODIN_VALIDATOR_3_1",
+              "ODIN_VALIDATOR_3_2",
+              "ODIN_VALIDATOR_3_3"
+            ]
+          },
+          "rule": "remove-optional-odin-sdk-defines-v1"
+        },
+        {
+          "original_sha256": "99643e70c01524656c5cf719f387b31614545d1705d53f6948fd2f984df2860a",
+          "path": "web/scripts/sync-curriculum.mjs",
+          "portable_sha256": "ce62c00b3787d2c85f2fd491d94ecca5afbdcfaacf92f9d70fd29c4ec237a990",
+          "rule": "course-layout"
+        },
+        {
+          "original_sha256": "14d8a64778ceceb53457e65eecb0063be86790f4be114e536147bcaa3cb6010e",
+          "path": "web/scripts/sync-unity-curriculum.mjs",
+          "portable_sha256": "c5532dc9932110e2562c10e34af5e684355f0d7fcc272687bae89739acf8f8a5",
+          "rule": "course-layout"
+        }
+      ],
+      "sourceFiles": 639,
+      "sourceSha256": "ea9e1c2b22e96c7deb3aea58a6db1adebd1d8a8da2c0f7b587a064b60d3309c2",
+      "version": "0.21.0"
+    }
+  ],
+  "originalProvenance": {
+    "unity": {
+      "commit": "12f6b5cb3a1ea95861ac179eca1a3d71a4ca7aea",
+      "committedAt": "2026-10-19T21:00:31+02:00",
+      "tag": "v0.1.0-og"
+    },
+    "web": {
+      "committedAt": "2026-10-08T14:09:33+02:00",
+      "firstReachableCommit": "c2f857b06286174ac81e8e6ade9a8892714ed18c",
+      "preservedRoute": "/classic"
+    }
+  },
+  "publisher": "Ivan-Beneda"
+}

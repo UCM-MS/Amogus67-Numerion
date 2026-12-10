@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Lumen.Core;
+using Lumen.Networking;
 using Lumen.World;
 using UnityEngine;
 
@@ -23,6 +24,19 @@ namespace Lumen.Runtime
         public PetBattleState BattleState => SaveNormalization.NormalizeBattleState(IsOnlineBattle ? Online.Battle.state : Save.PracticeBattle);
         public bool IsOnlineBattle => !preferPractice && Online?.Battle?.state != null && (Online.Battle.status == "active" || Online.Battle.status == "finished");
         public int BattleSide => IsOnlineBattle ? Online.Battle.side : 0;
+
+        private bool HasActiveBattleScore()
+        {
+            if (PrologueActive && Hud.FeaturePanel == "PROLOGUE") return true;
+            if (Hud.FeaturePanel == WildBattlePanel)
+                return WildBattleState != null && (!WildBattleState.Complete || Hud.IsBattlePlaybackBusy(WildBattleState.Id));
+            if (Hud.FeaturePanel == StoryBattlePanel)
+                return StoryBattleState != null && (!StoryBattleState.Complete || Hud.IsBattlePlaybackBusy(StoryBattleState.Id));
+            if (!Hud.ShowingBattleForScore || Online?.Battle?.status == "challenge") return false;
+            var battle = IsOnlineBattle ? Online.Battle.state : Save.PracticeBattle;
+            return battle != null && (!battle.Complete || Hud.IsBattlePlaybackBusy(battle.Id));
+        }
+
         private readonly Dictionary<string, AvatarVisual> sharedAvatars = new Dictionary<string, AvatarVisual>();
         private readonly Dictionary<string, OnlinePeer> sharedTargets = new Dictionary<string, OnlinePeer>();
         private readonly Dictionary<string, string> sharedLooks = new Dictionary<string, string>();
@@ -38,6 +52,7 @@ namespace Lumen.Runtime
         {
             Save.Artifacts ??= new ArtifactInventory(); Save.BattleParty ??= new List<string>(); ArtifactRules.Normalize(Save.Artifacts);
             Online = gameObject.AddComponent<OnlineAcademyClient>(); Online.Initialize(Presence, () => Save);
+            Online.InitializeWildWorld(WildPresence);
             Online.StatusChanged += message => {
                 Notify(message);
                 if (!Online.Busy) {
@@ -80,7 +95,8 @@ namespace Lumen.Runtime
         }
         private OnlinePresence Presence()
         {
-            var a = Profile.Appearance; var p = PlayerPosition;
+            var a = Profile.Appearance;
+            var p = RaceOnlineActive ? raceReturn : PulseArenaOnlineActive ? pulseReturnPosition : WildWorldActive ? wildReturnPosition : PlayerPosition;
             return new OnlinePresence { name = Profile.DisplayName, skin = a.SkinTone, outfit = a.OutfitColor, hair = a.HairStyle,
                 accessory = a.Accessory, pet = Save.Companions.EquippedId ?? "", petGear = Save.Companions.Equipped?.Gear ?? 0,
                 grade = Profile.Grade, x = p.x, y = p.y, z = p.z, yaw = offline != null ? offline.transform.eulerAngles.y : yaw, party = BattleParty() };
@@ -97,26 +113,32 @@ namespace Lumen.Runtime
         }
         private void ReceiveSharedRoom(OnlineRoom room)
         {
+            bool localWild = ApplySharedWildSnapshot(room);
             string code = room?.code ?? "";
-            if (code != sharedPlaybackRoom) { ClearSharedPeers(); sharedPlaybackRoom = code; }
+            bool joinedRoom = code != sharedPlaybackRoom;
+            if (joinedRoom) { ClearSharedPeers(); sharedPlaybackRoom = code; }
             ResetRoomChatContext(room); sharedPresent.Clear();
             if (room != null) foreach (var peer in room.players ?? Array.Empty<OnlinePeer>()) {
                 if (peer == null || string.IsNullOrWhiteSpace(peer.id) || peer.id.Length > 128) continue;
                 if (peer.id == Online?.IdentityId) {
+                    if (RaceOnlineActive || PulseArenaOnlineActive || localWild) continue;
                     if (!SharedPeerPlayback.IsValidSnapshot(peer)) continue;
                     Vector3 approved = new Vector3(peer.x, peer.y, peer.z);
                     if (Time.unscaledTime < pendingRespawnUntil) {
                         if (Vector3.Distance(approved, pendingRespawnPosition) < 2) pendingRespawnUntil = 0;
-                    } else if (!Connected && Vector3.Distance(PlayerPosition, approved) > 2.5f) TeleportOffline(approved);
+                    } else if (joinedRoom && !Connected && (PlayerPosition - approved).sqrMagnitude > 6.25f)
+                        TeleportOffline(approved);
+                    else ReconcileSharedWalker(room, peer, room.SentAcademyPosition, approved, 2.5f);
                     continue;
                 }
+                if (PulseArenaOnlineActive || IsRemotePulseParticipant(peer.id) || OnlineWildPose.IsValid(peer.wild) != localWild) continue;
                 sharedPresent.Add(peer.id);
                 if (!sharedPlayback.TryGetValue(peer.id, out var playback)) {
                     if (sharedPlayback.Count >= 16) continue; // Existing server room cap; malformed rosters cannot grow cosmetic actors without bound.
                     playback = new SharedPeerPlayback();
-                    if (!playback.TryReceive(peer, Time.unscaledTime)) continue;
+                    if (!playback.TryReceive(peer, Time.unscaledTime, localWild)) continue;
                     sharedPlayback[peer.id] = playback;
-                } else if (!playback.TryReceive(peer, Time.unscaledTime)) continue;
+                } else if (!playback.TryReceive(peer, Time.unscaledTime, localWild)) continue;
                 sharedTargets[peer.id] = peer;
                 if (!sharedAvatars.TryGetValue(peer.id, out var avatar) || !avatar) {
                     avatar = AvatarFactory.Create(peer.name); avatar.transform.SetPositionAndRotation(playback.TargetPosition, playback.TargetRotation); playback.ApplyPendingSnap(avatar);
@@ -126,9 +148,11 @@ namespace Lumen.Runtime
                 string look = peer.name + ":" + peer.skin + ":" + peer.outfit + ":" + peer.hair + ":" + peer.accessory + ":" + peer.pet + ":" + peer.petGear;
                 if (!sharedLooks.TryGetValue(peer.id, out var previous) || previous != look) {
                     var species = CompanionRules.Find(peer.pet);
-                    avatar.SetName(peer.name); avatar.SetNameVisible(Save.Options.ShowNames); avatar.ApplyAppearance(new AvatarAppearance { SkinIndex = peer.skin, ColorIndex = peer.outfit,
-                        Hair = peer.hair, Hat = peer.accessory == 3 ? 2 : peer.accessory == 1 ? 1 : 0, Backpack = peer.accessory == 2 ? 1 : 0,
-                        Pet = species?.Visual ?? 0, PetGear = peer.petGear }); sharedLooks[peer.id] = look;
+                    var appearance = Appearance(new NetworkAppearance(peer.skin, peer.outfit, peer.hair, peer.accessory));
+                    appearance.Pet = species?.Visual ?? 0;
+                    appearance.PetGear = peer.petGear;
+                    avatar.SetName(peer.name); avatar.SetNameVisible(Save.Options.ShowNames);
+                    avatar.ApplyAppearance(appearance); sharedLooks[peer.id] = look;
                 }
             }
             foreach (string id in sharedAvatars.Keys.Where(id => !sharedPresent.Contains(id)).ToArray()) {
@@ -142,11 +166,32 @@ namespace Lumen.Runtime
             string roster = room == null ? "" : string.Join("|", (room.players ?? Array.Empty<OnlinePeer>()).Where(p => p != null && !string.IsNullOrWhiteSpace(p.id) && p.id.Length <= 128).Select(p => p.id));
             if (roster != sharedRoster) { sharedRoster = roster; if (Hud && Hud.FeaturePanel == "ONLINE") Hud.ShowMultiplayer(); }
         }
+
+        private static bool SharedWalkerNeedsCorrection(Vector3? sent, Vector3 approved, long sampleStamp, long serverTime, float tolerance)
+            => sent.HasValue && serverTime > 0 && sampleStamp == serverTime
+                && (sent.Value - approved).sqrMagnitude > tolerance * tolerance;
+
+        private void ReconcileSharedWalker(OnlineRoom room, OnlinePeer self, Vector3? sent, Vector3 approved, float tolerance)
+        {
+            if (Connected || self == null || !SharedWalkerNeedsCorrection(sent, approved, self.seenAt, room.serverTime, tolerance))
+                return;
+            // Compare against the submitted position. Motion after the request was sent is expected.
+            if ((PlayerPosition - approved).sqrMagnitude > .04f) TeleportOffline(approved);
+        }
+
         private void UpdateSharedAcademy(float dt)
         {
+            bool wild = SharedWildWorldActive;
+            bool canUseRealtime = SharedConnected && !RaceOnlineActive && !PulseArenaOnlineActive && (!WildWorldActive || wild);
+            string mode = wild ? "wild" : "academy";
+            float now = Time.unscaledTime;
             foreach (var pair in sharedAvatars)
-                if (pair.Value && sharedTargets.ContainsKey(pair.Key) && sharedPlayback.TryGetValue(pair.Key, out var playback))
-                    playback.Advance(pair.Value, dt, Time.unscaledTime, !PhotoMode);
+            {
+                if (!pair.Value || !sharedTargets.ContainsKey(pair.Key) || !sharedPlayback.TryGetValue(pair.Key, out var playback)) continue;
+                if (canUseRealtime && Online.TryGetRealtimePose(mode, "", pair.Key, 0, out var pose))
+                    playback.TryReceiveRealtime(new Vector3(pose.x, pose.y, pose.z), pose.yaw, pose.poseAt, now, wild);
+                playback.Advance(pair.Value, dt, now, !PhotoMode, canUseRealtime);
+            }
         }
         private void ReceiveSharedBattle(OnlineBattle battle)
         {
@@ -165,6 +210,7 @@ namespace Lumen.Runtime
         }
         public void RequestSharedRespawn(string destination, int checkpoint, Vector3 position)
         {
+            if (SharedConnected && WildWorldActive) { Notify("Najprv sa vráť z Divočiny cez návratový portál."); return; }
             if (SharedConnected) { pendingRespawnPosition = position; pendingRespawnUntil = Time.unscaledTime + 4; Online.Respawn(destination, checkpoint); }
             TeleportOffline(position);
         }

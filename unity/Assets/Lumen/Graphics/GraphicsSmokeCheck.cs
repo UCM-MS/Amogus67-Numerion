@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Lumen.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
@@ -31,6 +32,8 @@ namespace Lumen.Graphics
             public string PipelineAsset, PipelineImplementation, RenderMode;
             public string RequestedRenderMode, RenderModeRequestReason;
             public bool RenderModeRequestAccepted;
+            public string RequestedUpscaler, ActiveUpscaler, UpscalingStatus;
+            public int CameraRenderWidth, CameraRenderHeight, XeSSExecutedFrames;
             public float PipelineReadyAfterStartupSeconds, RenderModeRequestedAfterStartupSeconds;
             public bool AssetRayTracingEnabled, AssetReflectionsEnabled, AssetGlobalIlluminationEnabled;
             public string AssetRayTracingMode;
@@ -53,6 +56,7 @@ namespace Lumen.Graphics
         private string outputPath;
         private bool quitAfter;
         private string requestedRenderMode = "Raster";
+        private string requestedUpscaler;
         private bool renderModeRequestAccepted, renderModeSelectionComplete;
         private string renderModeRequestReason = "The render-mode request has not been attempted.";
         private float pipelineReadyAfterStartup, renderModeRequestedAfterStartup, modeAppliedAt;
@@ -69,6 +73,7 @@ namespace Lumen.Graphics
             check.quitAfter = HasFlag(arguments, "-lumen-smoke-quit");
             string mode = ArgumentValue(arguments, "-lumen-smoke-render-mode");
             if (!string.IsNullOrWhiteSpace(mode)) check.requestedRenderMode = mode;
+            check.requestedUpscaler = ArgumentValue(arguments, "-lumen-smoke-upscaler");
             string requested = ArgumentValue(arguments, "-lumen-smoke-output");
             try
             {
@@ -123,6 +128,17 @@ namespace Lumen.Graphics
             if (remaining > 0) yield return new WaitForSecondsRealtime(remaining);
             var report = ReadReport();
             if (!report.MainCameraPresent) { errors.Add("The game did not create its main camera."); errorCount++; }
+            if (!string.IsNullOrWhiteSpace(requestedUpscaler) && renderModeRequestAccepted)
+            {
+                string expected = report.RenderMode == nameof(RenderMode.PathTracing) ? nameof(RenderUpscaler.Native) : requestedUpscaler;
+                if (!string.Equals(report.ActiveUpscaler, expected, StringComparison.OrdinalIgnoreCase)
+                    || (report.ActiveUpscaler != nameof(RenderUpscaler.Native) && report.CameraRenderWidth >= report.Width)
+                    || (report.ActiveUpscaler == nameof(RenderUpscaler.XeSS) && report.XeSSExecutedFrames == 0))
+                {
+                    errors.Add("Requested upscaling was not active at the expected internal resolution: " + report.UpscalingStatus);
+                    errorCount++;
+                }
+            }
             if (report.GraphicsAvailable && !(Application.isEditor && Application.isBatchMode))
             {
                 // Read the player's completed framebuffer, including its own UI; no desktop pixels are accessed.
@@ -176,7 +192,12 @@ namespace Lumen.Graphics
                     requestedRenderMode = requested.ToString();
                     var controller = FindFirstObjectByType<GraphicsController>();
                     if (!controller) renderModeRequestReason = "No GraphicsController exists in the running scene.";
-                    else renderModeRequestAccepted = controller.TrySetMode(requested, out renderModeRequestReason);
+                    else
+                    {
+                        renderModeRequestAccepted = controller.TrySetMode(requested, out renderModeRequestReason);
+                        if (Enum.TryParse(requestedUpscaler, true, out RenderUpscaler upscaler) && Enum.IsDefined(typeof(RenderUpscaler), upscaler))
+                            controller.SetUpscalingPreference(upscaler, UpscalePreset.Quality);
+                    }
                 }
             }
             catch (Exception exception)
@@ -201,6 +222,7 @@ namespace Lumen.Graphics
             var controller = FindFirstObjectByType<GraphicsController>();
             var camera = Camera.main;
             var cameraData = camera ? camera.GetComponent<HDAdditionalCameraData>() : null;
+            var hdCamera = camera && pipeline != null ? HDCamera.GetOrCreate(camera) : null;
             var report = new Report {
                 Utc = DateTime.UtcNow.ToString("O"), UnityVersion = Application.unityVersion,
                 ApplicationVersion = Application.version, Platform = Application.platform.ToString(),
@@ -215,6 +237,10 @@ namespace Lumen.Graphics
                 RenderMode = controller ? controller.Mode.ToString() : "No graphics controller",
                 RequestedRenderMode = requestedRenderMode, RenderModeRequestAccepted = renderModeRequestAccepted,
                 RenderModeRequestReason = renderModeRequestReason,
+                RequestedUpscaler = requestedUpscaler, ActiveUpscaler = controller ? controller.ActiveUpscaler.ToString() : "Unavailable",
+                UpscalingStatus = controller ? controller.UpscalingStatus : "No graphics controller",
+                CameraRenderWidth = hdCamera?.actualWidth ?? 0, CameraRenderHeight = hdCamera?.actualHeight ?? 0,
+                XeSSExecutedFrames = IntelXeSSUpscaler.ExecutedFrames,
                 PipelineReadyAfterStartupSeconds = pipelineReadyAfterStartup,
                 RenderModeRequestedAfterStartupSeconds = renderModeRequestedAfterStartup,
                 Width = Screen.width, Height = Screen.height, TargetFrameRate = Application.targetFrameRate,

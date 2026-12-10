@@ -32,18 +32,21 @@ internal static class Program
 
     private static void CollectionAndMoves()
     {
-        Check(CompanionRules.Species.Length == 10 && CompanionRules.Species.Select(p => p.Id).Distinct().Count() == 10, "ten unique companions");
-        Check(CompanionRules.Species.Select(p => p.Visual).Distinct().Count() == 10, "ten distinct visual identifiers");
-        Check(CompanionRules.Species.All(p => !string.IsNullOrWhiteSpace(p.Specialty)), "every species has a math specialty");
+        var species = CompanionRules.Species;
+        var hatchery = species.Where(p => CompanionRules.IsHatcherySpecies(p.Id)).ToArray();
+        Check(species.Select(p => p.Id).Distinct().Count() == species.Length, "all companions have unique IDs");
+        Check(species.Select(p => p.Visual).Distinct().Count() == species.Length, "all companions have distinct visuals");
+        Check(species.All(p => !string.IsNullOrWhiteSpace(p.Specialty)), "every species has a math specialty");
+        Check(hatchery.Length == 10, "the original ten species remain available from eggs");
         var owned = new CompanionCollection();
-        CompanionRules.ClaimStarter(owned, "ember"); owned.Eggs = 10;
-        for (int i = 0; i < 9; i++)
+        CompanionRules.ClaimStarter(owned, "ember"); owned.Eggs = hatchery.Length;
+        for (int i = 1; i < hatchery.Length; i++)
         {
             var hatch = CompanionRules.Hatch(owned, out bool duplicate);
-            Check(hatch != null && !duplicate, "all ten species collected before duplicate " + i);
+            Check(hatch != null && !duplicate && CompanionRules.IsHatcherySpecies(hatch.SpeciesId), "hatchery species collected before duplicates");
         }
-        Check(owned.Owned.Count == 10, "full ten species collection");
-        Check(CompanionRules.Hatch(owned, out bool repeat) != null && repeat && owned.Owned.Count == 10, "duplicate after full collection grants XP");
+        Check(owned.Owned.Count == hatchery.Length, "full hatchery collection");
+        Check(CompanionRules.Hatch(owned, out bool repeat) != null && repeat && owned.Owned.Count == hatchery.Length, "duplicate after full hatchery collection grants XP");
         owned.EquippedId = "prizma"; owned.Owned.First(p => p.SpeciesId == "prizma").Nickname = "Priestor";
         var practice = PetBattleRules.CreatePractice(owned, "practice", 9);
         // Equipped pets must be considered before the three-pet party cap.
@@ -54,7 +57,8 @@ internal static class Program
         Throws(() => PetBattleRules.Create("bad", new[] { "unknown" }, new[] { "ember" }), "invalid species rejected");
         Throws(() => PetBattleRules.Create("bad", new[] { "ember", "ember" }, new[] { "ember" }), "duplicate party species rejected");
         Throws(() => PetBattleRules.Create("", new[] { "ember" }, new[] { "ember" }), "empty battle identifier rejected");
-        Check(CompanionRules.Species.Select(p => PetBattleRules.MoveLabel(PetBattleActionKind.Strike, p.Id)).Distinct().Count() == 10, "ten original signature moves");
+        Check(species.Select(p => PetBattleRules.MoveLabel(PetBattleActionKind.Strike, p.Id)).Distinct().Count() == species.Length,
+            "all companions have their own signature move");
         foreach (PetBattleActionKind kind in Enum.GetValues(typeof(PetBattleActionKind)))
             Check(!string.IsNullOrWhiteSpace(PetBattleRules.GetMove(kind).Description), "move has UI description " + kind);
         Check(!PetBattleRules.RequiresAnswer(PetBattleActionKind.QuickStrike) && PetBattleRules.RequiresAnswer(PetBattleActionKind.Strike), "only weak strike bypasses question");
@@ -239,6 +243,18 @@ internal static class Program
         add("focus-preserved-by-quick", swap, Command(swap, 0, PetBattleActionKind.QuickStrike, false), Command(swap, 1, PetBattleActionKind.Guard, false));
         var focused = Command(swap, 0, PetBattleActionKind.Strike); focused.Topic = (int)PetBattleRules.GetTopicAffinity("bolt");
         add("type-topic-focus-integer-floors", swap, focused, Command(swap, 1, PetBattleActionKind.Guard));
+        var frontierMatchups = new[]
+        {
+            (Species: "machor", Opponent: "ember"), (Species: "kvapka", Opponent: "astra"),
+            (Species: "iskrovec", Opponent: "ember"), (Species: "krysolit", Opponent: "bolt")
+        };
+        foreach (var matchup in frontierMatchups)
+        {
+            var state = PetBattleRules.Create("conformance-" + matchup.Species, new[] { matchup.Species }, new[] { matchup.Opponent }, 1);
+            var strike = Command(state, 0, PetBattleActionKind.Strike);
+            strike.Topic = (int)PetBattleRules.GetTopicAffinity(matchup.Species);
+            add("frontier-affinity-" + matchup.Species, state, strike, Command(state, 1, PetBattleActionKind.Guard));
+        }
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
         File.WriteAllText(path, JsonSerializer.Serialize(new { schemaVersion = 1, vectors }, new JsonSerializerOptions { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         Console.WriteLine("Exported " + vectors.Count + " server conformance vectors: " + Path.GetFullPath(path));
@@ -251,7 +267,7 @@ internal static class Program
         var catalog = ContentCatalog.CreateDefault(); var learning = new LearningService(catalog); int matches = 0, localRounds = 0;
         foreach (var trainer in OfflineTrainerRules.Trainers)
         for (int grade = 7; grade <= 9; grade++)
-        foreach (Subject topic in Enum.GetValues(typeof(Subject)))
+        foreach (Subject topic in CurriculumLabels.MathTopics)
         {
             var state = OfflineTrainerRules.Create(owned, trainer.Id, grade, topic, "harness-" + matches, grade + (int)topic);
             var profile = new PlayerProfile { Grade = grade };
@@ -350,9 +366,231 @@ internal static class Program
         Console.WriteLine("Offline journey: " + completed + " sequential first clears across3starterpets×grades7–9×parties1–3, " + resolved + " real local rounds; first-clear receipts deduplicated.");
     }
 
+    private static void OpeningPrologue()
+    {
+        int shieldedHP = 0;
+        int unsafeHP = 0;
+        foreach (var opening in new[] { PetBattleActionKind.Guard, PetBattleActionKind.QuickStrike })
+        for (int option = 0; option < 4; option++)
+        {
+            var scene = new AcademyPrologue();
+            var state = scene.Battle;
+            Check(AcademyPrologue.IsBattle(state.Id) && PetBattleRules.IsValidState(state), "prologue starts with a valid isolated battle");
+            Check(!scene.Answer(option) && !scene.Retreat() && !scene.Choose(PetBattleActionKind.Heal) && scene.OpeningTactic == null,
+                "prologue rejects skipping phases and unrelated moves");
+            Check(scene.Choose(opening) && state.Round == 2 && !scene.Choose(opening), "the opening move affects exactly one combat round");
+            Check(scene.OpeningTactic == opening, "opening tactic is retained for the instructional follow-up");
+            if (opening == PetBattleActionKind.Guard) shieldedHP = state.Teams[0].Fighter.HP;
+            else unsafeHP = state.Teams[0].Fighter.HP;
+            int enemyHP = state.Teams[1].Fighter.HP;
+            Check(!scene.Answer(-1) && !scene.Answer(4) && scene.Answer(option) && state.Round == 3,
+                "both correct and incorrect compass answers continue the story");
+            bool correct = option == scene.CompassQuestion.CorrectOption;
+            Check(scene.AnswerIndex == option && (state.Teams[1].Fighter.HP < enemyHP) == correct,
+                "correct arithmetic activates Iskra's attack and an incorrect answer preserves the explanation");
+            Check(!scene.Answer(option) && scene.Retreat() && !scene.Retreat(), "the final surge is applied exactly once");
+            Check(PetBattleRules.IsValidState(state) && state.Complete && state.Winner == 1 && state.Teams[0].Fighter.KnockedOut,
+                "the narrative loss is independent of the player's accuracy");
+            Check(!PetBattleRules.ClaimVictory(state, 0).Claimed && !PetBattleRules.ClaimVictory(state, 1).Claimed,
+                "the replayable introduction awards no battle progress or currency");
+        }
+        Check(shieldedHP > unsafeHP, "guard meaningfully mitigates the boss's first strike");
+        Check(new AcademyPrologue().Battle.Id != new AcademyPrologue().Battle.Id, "replays start with a fresh presentation id");
+    }
+
+    private static void AcademyStory()
+    {
+        var chapters = AcademyStoryRules.Chapters;
+        var catalog = ContentCatalog.CreateDefault();
+        var gradeProfile = new PlayerProfile { Grade = 8 };
+        var records = gradeProfile.Progress.Mastery;
+        records.Add(new MasteryRecord { Grade = 7, Subject = Subject.Mathematics, TotalAnswers = 20 });
+        records.Add(new MasteryRecord { Grade = 8, Subject = Subject.Languages, TotalAnswers = 1 });
+        Check(AcademyStoryRules.ChooseTopic(chapters[0], gradeProfile, catalog) == chapters[0].FallbackTopic,
+            "one answer or another grade cannot set the story topic");
+        records.Add(new MasteryRecord { Grade = 8, Subject = Subject.Languages, TotalAnswers = 5, CorrectAnswers = 1 });
+        records.Add(new MasteryRecord { Grade = 8, Subject = Subject.Science, TotalAnswers = 5, CorrectAnswers = 4 });
+        Check(AcademyStoryRules.ChooseTopic(chapters[0], gradeProfile, catalog) == Subject.Languages,
+            "the weakest available grade-eight math topic drives story questions");
+        Check(AcademyStoryRules.ChooseTopic(chapters[0], gradeProfile, new ContentCatalog()) == null,
+            "an empty grade cannot leak another grade's questions into a story fight");
+        Check(!AcademyStoryRules.IsUnlocked(chapters[2], new[] { chapters[1].Receipt }),
+            "a later receipt cannot unlock the final fight without the first chapter");
+        var firstActReceipts = new[] { "academy-story:v1:fountain", "academy-story:v1:dome", "academy-story:v1:threshold" };
+        Check(AcademyStoryRules.NextChapter(firstActReceipts) == chapters[3]
+            && AcademyStoryRules.IsUnlocked(chapters[3], firstActReceipts)
+            && !AcademyStoryRules.IsUnlocked(chapters[4], firstActReceipts),
+            "existing three-chapter saves continue immediately into the tidal conduit");
+        Check(AcademyStoryRules.ChooseTopic(chapters[3], gradeProfile, catalog) == Subject.Science
+            && AcademyStoryRules.ChooseTopic(chapters[4], gradeProfile, catalog) == Subject.History
+            && AcademyStoryRules.ChooseTopic(chapters[5], gradeProfile, catalog) == Subject.Languages,
+            "adapts when weakness fits the boss while keeping geometry and probability thematic");
+
+        string nonce = Guid.Empty.ToString("N");
+        var unprepared = AcademyStoryRules.CreateBattle(chapters[0], null, 7, Subject.Mathematics, nonce, 0);
+        Check(unprepared.Teams[0].Fighter.SpeciesId == "ember", "a new player can start with a borrowed Iskra");
+        Round(unprepared, PetBattleActionKind.Strike, PetBattleActionKind.QuickStrike, false);
+        Check(unprepared.CorrectAnswers[0] == 0 && unprepared.Teams[1].Fighter.HP == PetBattleRules.MaxHP,
+            "an incorrect math answer fails to activate the attack");
+        while (!unprepared.Complete)
+            Round(unprepared, PetBattleActionKind.QuickStrike, PetBattleActionKind.Guard, false, false);
+        Check(unprepared.Winner == 0 && !AcademyStoryRules.CanClear(unprepared, null),
+            "winning with question-free moves alone does not advance the story");
+
+        var roster = CompanionRules.Species;
+        var learning = new LearningService(catalog);
+        var now = new DateTime(2026, 11, 15, 12, 0, 0, DateTimeKind.Utc);
+        int wins = 0;
+        foreach (var lead in roster)
+        for (int seed = 0; seed < 16; seed++)
+        {
+            var receipts = new List<string>();
+            var profile = new PlayerProfile { Grade = 7 + seed % 3 };
+            var party = new CompanionCollection();
+            party.Owned.Add(new CompanionProgress { SpeciesId = lead.Id });
+            foreach (var chapter in chapters)
+            {
+                Check(AcademyStoryRules.NextChapter(receipts) == chapter, "campaign follows chapter order");
+                var topic = AcademyStoryRules.ChooseTopic(chapter, profile, catalog).Value;
+                var battle = AcademyStoryRules.CreateBattle(chapter, party, profile.Grade, topic, nonce, seed);
+                Check(AcademyStoryRules.TryRead(battle, out var chapterRead, out int gradeRead, out var topicRead)
+                    && chapterRead == chapter && gradeRead == profile.Grade && topicRead == topic, "fight preserves chapter, grade and topic");
+                if (chapter == chapters[2] || chapter.Mechanic != AcademyStoryMechanic.None)
+                    Check(battle.Teams[0].Pets.Length == 2 && battle.Teams[1].Pets.Length == chapter.EnemySpecies.Length
+                        && party.Owned.Count == 1, "bosses loan a second companion to a solo player without modifying the collection");
+                Check(!AcademyStoryRules.CanClear(battle, receipts), "unplayed encounters cannot unlock the next chapter");
+                while (!battle.Complete)
+                {
+                    var fighter = battle.Teams[0].Fighter;
+                    var cue = AcademyStoryRules.RoundCue(battle);
+                    var move = fighter.HP <= 52 && PetBattleRules.CanUse(battle, 0, PetBattleActionKind.Heal)
+                        ? PetBattleActionKind.Heal
+                        : chapter.Mechanic == AcademyStoryMechanic.Tide && cue.Threat ? PetBattleActionKind.Guard
+                        : chapter.Mechanic == AcademyStoryMechanic.Mirrors && cue.Threat && PetBattleRules.CanUse(battle, 0, PetBattleActionKind.Focus)
+                        ? PetBattleActionKind.Focus
+                        : PetBattleRules.CanUse(battle, 0, PetBattleActionKind.Strike) ? PetBattleActionKind.Strike
+                        : PetBattleRules.CanUse(battle, 0, PetBattleActionKind.Guard) ? PetBattleActionKind.Guard
+                        : PetBattleActionKind.QuickStrike;
+                    var question = learning.BeginQuestion(profile, topic, now, true);
+                    Check(question != null && question.Grade == profile.Grade && question.Subject == topic,
+                        "story selects a real question in the chosen grade, including when practising again");
+                    bool correct = learning.SubmitAnswer(profile, question.Id, question.CorrectOption, now).Correct;
+                    var action = Command(battle, 0, move, correct);
+                    action.Topic = (int)topic;
+                    var result = AcademyStoryRules.ResolveTurn(battle, action);
+                    Check(result.Accepted && result.RoundResolved && PetBattleRules.IsValidState(battle),
+                        "story resolves both commands through the shared rules and keeps the state valid");
+                }
+                Check(AcademyStoryRules.CanClear(battle, receipts), "solo " + lead.Id + ", seed " + seed
+                    + " can clear " + chapter.Id + " through correct answers and basic tactics");
+                receipts.Add(chapter.Receipt);
+                Check(AcademyStoryRules.IsComplete(chapter, receipts) && AcademyStoryRules.CanClear(battle, receipts),
+                    "a successful replay remains a completed chapter");
+                wins++;
+            }
+            Check(AcademyStoryRules.NextChapter(receipts) == null, "all six chapter receipts finish story");
+        }
+        AcademyStoryMechanics(chapters, nonce);
+        Console.WriteLine("Academy story: " + wins + " wins across grades, companions and deterministic opponents.");
+    }
+
+    private static void AcademyStoryMechanics(IReadOnlyList<AcademyStoryChapter> chapters, string nonce)
+    {
+        PetBattleState Setup(int chapterIndex, int round, int seed = 0)
+        {
+            var chapter = chapters[chapterIndex];
+            var battle = AcademyStoryRules.CreateBattle(chapter, null, 7, chapter.FallbackTopic, nonce, seed);
+            battle.Round = round;
+            battle.RoundsResolved = round - 1;
+            return battle;
+        }
+
+        void Resolve(PetBattleState battle, PetBattleActionKind move, bool correct = true)
+        {
+            var result = AcademyStoryRules.ResolveTurn(battle, Command(battle, 0, move, correct));
+            Check(result.Accepted && result.RoundResolved, "accepted story round resolves both actions");
+        }
+
+        var low = Setup(3, 1);
+        Check(AcademyStoryRules.RoundCue(low).Title == "Príliv 1/4", "low tide opens the one-quarter cycle");
+        Resolve(low, PetBattleActionKind.Strike);
+        int normalStrike = PetBattleRules.StrikePower * PetBattleRules.Effectiveness("ember", "kvapka") / 100;
+        Check(low.Teams[1].Fighter.HP == PetBattleRules.MaxHP - normalStrike - 8 && AcademyStoryRules.RoundCue(low).Step == 1,
+            "the low-tide strike gets its eight damage advantage and the gauge advances");
+        var surge = Setup(3, 4);
+        var guarded = Setup(3, 4);
+        Check(AcademyStoryRules.RoundCue(surge).Threat && AcademyStoryRules.RoundCue(surge).Title == "Príliv 4/4",
+            "nearby tidal danger is visible before choosing an action");
+        Resolve(surge, PetBattleActionKind.Guard, false);
+        Resolve(guarded, PetBattleActionKind.Guard);
+        Check(AcademyStoryRules.ResolvedCue(surge).Burst && !AcademyStoryRules.ResolvedCue(guarded).Burst
+            && guarded.Teams[0].Fighter.HP - surge.Teams[0].Fighter.HP == 9 + PetBattleRules.GuardShield,
+            "wrong guard leaves the surge intact and a correct guard removes the extra surge plus normal shielding");
+
+        var mirrored = Setup(4, 1);
+        Check(AcademyStoryRules.RoundCue(mirrored).Threat, "Cartesian reflection is telegraphed");
+        Resolve(mirrored, PetBattleActionKind.QuickStrike);
+        Check(AcademyStoryRules.ResolvedCue(mirrored).Deflected
+            && mirrored.Teams[1].Fighter.HP == 100 - PetBattleRules.QuickStrikePower * 40 / 100,
+            "mirror actually transmits two fifths of the attack");
+        var focused = Setup(4, 1);
+        Resolve(focused, PetBattleActionKind.Focus);
+        Resolve(focused, PetBattleActionKind.Strike);
+        Check(!AcademyStoryRules.ResolvedCue(focused).Deflected && focused.Teams[1].Fighter.HP < 70
+            && focused.Log.Contains("Sústredený výpad prelomil zrkadlový odraz."),
+            "one correct focus powers a strike through the perpendicular reflection");
+        var open = Setup(4, 3);
+        Check(!AcademyStoryRules.RoundCue(open).Threat, "third mirror phase announces an opening");
+        Resolve(open, PetBattleActionKind.Strike);
+        Check(!AcademyStoryRules.ResolvedCue(open).Deflected && open.Teams[1].Fighter.HP == 100
+            - (PetBattleRules.StrikePower * PetBattleRules.Effectiveness("ember", "geora") / 100 + 8),
+            "opening really adds eight damage to a regular strike");
+
+        int lowSignals = 0, highSignals = 0, triggeringSeed = -1;
+        for (int seed = 0; seed < 256; seed++)
+        {
+            var quiet = Setup(5, 2, seed);
+            var danger = Setup(5, 4, seed);
+            Check(AcademyStoryRules.RoundCue(quiet).Title == "Riziko výboja 1/4"
+                && AcademyStoryRules.RoundCue(danger).Title == "Riziko výboja 3/4"
+                && !AcademyStoryRules.RoundCue(danger).Burst, "forecast communicates likelihood without revealing the seeded outcome");
+            Resolve(quiet, PetBattleActionKind.QuickStrike);
+            Resolve(danger, PetBattleActionKind.QuickStrike);
+            if (AcademyStoryRules.ResolvedCue(quiet).Burst) lowSignals++;
+            if (AcademyStoryRules.ResolvedCue(danger).Burst) { highSignals++; triggeringSeed = seed; }
+        }
+        Check(lowSignals >= 38 && lowSignals <= 90 && highSignals >= 166 && highSignals <= 218,
+            "seeded forecast outcomes match the one-quarter and three-quarter displays across many sessions");
+        var triggered = Setup(5, 4, triggeringSeed);
+        var prevented = Setup(5, 4, triggeringSeed);
+        Resolve(triggered, PetBattleActionKind.Focus, false);
+        Resolve(prevented, PetBattleActionKind.Focus);
+        Check(AcademyStoryRules.ResolvedCue(triggered).Burst && !AcademyStoryRules.ResolvedCue(prevented).Burst
+            && prevented.Teams[0].Fighter.HP - triggered.Teams[0].Fighter.HP == 11,
+            "correct focus cancels the very same seeded burst and a wrong answer does not");
+
+        var rejected = Setup(5, 1);
+        var stale = Command(rejected, 0, PetBattleActionKind.Strike);
+        Resolve(rejected, PetBattleActionKind.Strike);
+        Check(!AcademyStoryRules.ResolveTurn(rejected, stale).Accepted && rejected.Round == 2
+            && rejected.PendingActions.All(command => command == null), "stale selection cannot advance a new round or leave a half-committed move");
+    }
+
     public static void Main(string[] args)
     {
-        CollectionAndMoves(); AttacksAndResources(); ReplaySwitchAndKnockout(); LoadoutsSerializationAndAi(); OfflineTrainers(); OfflineJourney();
+        if (args.Length == 1 && args[0] == "--prologue")
+        {
+            OpeningPrologue();
+            Console.WriteLine("Academy prologue: " + assertions + " assertions passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "--story")
+        {
+            AcademyStory();
+            Console.WriteLine("Academy story: " + assertions + " assertions passed.");
+            return;
+        }
+        CollectionAndMoves(); AttacksAndResources(); ReplaySwitchAndKnockout(); LoadoutsSerializationAndAi(); OfflineTrainers(); OfflineJourney(); OpeningPrologue(); AcademyStory();
         Console.WriteLine("Pet battle harness: " + assertions + " assertions passed.");
         if (args.Length == 2 && args[0] == "--export") Export(args[1]);
         if (args.Length == 2 && args[0] == "--fixtures") ExportFixtures(args[1]);

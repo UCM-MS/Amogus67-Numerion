@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Lumen.Graphics;
 using UnityEditor;
 using UnityEditor.Rendering;
 using UnityEngine;
@@ -51,6 +53,19 @@ namespace Lumen.Editor
             settings.supportSSGI = true;
             settings.supportMotionVectors = true;
             settings.supportSSAO = true;
+            var dynamicResolution = settings.dynamicResolutionSettings;
+            dynamicResolution.enabled = true;
+            dynamicResolution.useMipBias = true;
+            dynamicResolution.minPercentage = 50;
+            dynamicResolution.maxPercentage = 100;
+            dynamicResolution.forceResolution = false;
+            dynamicResolution.advancedUpscalerNames = new List<string>
+            {
+                nameof(AdvancedUpscalers.DLSS), nameof(AdvancedUpscalers.FSR2), IntelXeSSUpscaler.Name
+            };
+            dynamicResolution.DLSSUseOptimalSettings = true;
+            dynamicResolution.FSR2UseOptimalSettings = true;
+            settings.dynamicResolutionSettings = dynamicResolution;
             settings.hdShadowInitParams.supportScreenSpaceShadows = true;
             settings.hdShadowInitParams.maxScreenSpaceShadowSlots = 4;
             settings.hdShadowInitParams.maxDirectionalShadowMapResolution = 4096;

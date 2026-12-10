@@ -30,15 +30,35 @@ namespace Lumen.Runtime
         });
         public IReadOnlyList<ExpeditionDestination> Expeditions => expeditionDestinations;
         private float nextExpeditionJournalCheck;
+        private int lastExpeditionArrival = -1;
 
         private void UpdateExpeditionJournal()
         {
-            if (headless || Save == null || !Save.HasCreatedProfile || ModalOpen || PhotoMode || Time.unscaledTime < nextExpeditionJournalCheck) return;
+            if (headless || Save == null || !Save.HasCreatedProfile || ModalOpen || PhotoMode || RaceActive || PulseArenaActive
+                || Time.unscaledTime < nextExpeditionJournalCheck || Time.unscaledTime < pendingRespawnUntil) return;
             nextExpeditionJournalCheck = Time.unscaledTime + .5f;
             int index = ActiveExpeditionIndex;
-            if (!ExpeditionFieldGuide.RecordVisit(Save.Purchases, Profile.Grade, index)) return;
-            ProfileStore.Save(Save);
-            Notify("Objavené: " + Expeditions[index].Name + " · otvor učebnicu a zvládni tematický test. Pokrok nájdeš vo Výpravách.");
+            if (index >= 0 && SharedConnected && index != lastExpeditionArrival && !HasConfirmedExpeditionArrival(index)) return;
+            bool firstVisit = ExpeditionFieldGuide.RecordVisit(Save.Purchases, Profile.Grade, index);
+            if (firstVisit) ProfileStore.Save(Save);
+            if (index >= 0 && index != lastExpeditionArrival)
+            {
+                string action = !ExpeditionFieldGuide.OpenedTextbook(Save.Purchases, Profile.Grade, index)
+                    ? "K učebnici ťa dovedie značený chodník."
+                    : !ExpeditionFieldGuide.PassedTest(Profile, index) ? "Pokračuj k tematickému testu."
+                    : ExpeditionFieldGuide.CanClaim(Profile, Save.Purchases, index) ? "Vyzdvihni odmenu vo Výpravách."
+                    : "Preskúmaj terénne body A a B.";
+                Notify(Expeditions[index].Name + " · " + action);
+            }
+            lastExpeditionArrival = index;
+        }
+
+        private bool HasConfirmedExpeditionArrival(int index)
+        {
+            foreach (var peer in Online.Room?.players ?? System.Array.Empty<OnlinePeer>())
+                if (peer?.id == Online.IdentityId && SharedPeerPlayback.IsValidSnapshot(peer))
+                    return AcademyNavigation.Distance(new Vector3(peer.x, peer.y, peer.z), AcademyWorld.ExpeditionCenters[index]) <= 12.5f;
+            return false;
         }
 
         public void RecordExpeditionTextbook(Lesson lesson)
@@ -55,7 +75,9 @@ namespace Lumen.Runtime
                 {
                     // A lesson can open before the half-second arrival observer ticks.
                     // Confirm the real position immediately rather than dropping that opening.
-                    if (ActiveExpeditionIndex==i) changed |= ExpeditionFieldGuide.RecordVisit(Save.Purchases,Profile.Grade,i);
+                    if (ActiveExpeditionIndex == i && (!SharedConnected ||
+                        Time.unscaledTime >= pendingRespawnUntil && HasConfirmedExpeditionArrival(i)))
+                        changed |= ExpeditionFieldGuide.RecordVisit(Save.Purchases,Profile.Grade,i);
                     changed |= ExpeditionFieldGuide.RecordTextbook(Save.Purchases, Profile.Grade, i);
                 }
             return changed;
@@ -94,8 +116,8 @@ namespace Lumen.Runtime
             FaceExpeditionArrival(index == 2 ? 180 : 0);
             if (SharedConnected) RequestSharedRespawn("expedition", index, Expeditions[index].Anchor);
             else TeleportOffline(Expeditions[index].Anchor);
+            Audio?.Portal();
             if (ViewCamera != null) UpdateCamera(1);
-            Notify(Expeditions[index].Name + " · preskúmaj body A a B. Učebnica a test sú pri chodníku; návratový portál je pri príchode.");
         }
 
         public void ReturnFromExpedition()
@@ -105,12 +127,14 @@ namespace Lumen.Runtime
             FaceExpeditionArrival(180);
             if (SharedConnected) RequestSharedRespawn("expedition", 3, AcademyWorld.ExpeditionAnchors[3]);
             else TeleportOffline(AcademyWorld.ExpeditionAnchors[3]);
+            Audio?.Portal();
             if (ViewCamera != null) UpdateCamera(1);
             Notify("Návrat do akadémie Numerion. Rozpracovaný test a získaný pokrok zostávajú uložené.");
         }
 
         private bool CanTravelByExpeditionPortal()
         {
+            if (WildWorldActive) { Notify("Najprv sa vráť z Divočiny cez návratový portál."); return false; }
             // Legacy UDP movement remains server-authoritative; it has no expedition respawn RPC.
             if (Connected && !SharedConnected) { Notify("Portály fungujú v sólo svete a v spoločnej online miestnosti. Pred výpravou odíď z LAN relácie cez menu hrania."); return false; }
             if (SharedConnected && Online.Busy) { Notify("Počkaj na dokončenie požiadavky spoločnej miestnosti a otvor portál znova."); return false; }
@@ -141,7 +165,7 @@ namespace Lumen.Runtime
             if (id.StartsWith("expedition-test-", StringComparison.Ordinal)) { BeginStudyTest(Expeditions[index].Subject); return; }
             if (id.StartsWith("expedition-lesson-", StringComparison.Ordinal))
             {
-                var lessons = LessonCatalog.GetLessons(Profile.Grade, Expeditions[index].Subject);
+                var lessons = LessonsFor(Profile.Grade, Expeditions[index].Subject);
                 if (lessons.Count > 0) Hud.ShowLesson(lessons[0]); else Hud.ShowStudy();
                 return;
             }

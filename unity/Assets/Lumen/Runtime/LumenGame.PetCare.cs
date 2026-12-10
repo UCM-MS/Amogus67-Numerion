@@ -17,6 +17,7 @@ namespace Lumen.Runtime
             if(WorldAnimation.Frozen){Hud.SetPetCareFeedback("Animované reakcie sú pozastavené fotorežimom alebo obmedzením pohybu.");return;}
             var life=LocalCompanionLife();
             if(!life||!life.Interact(action)){Hud.SetPetCareFeedback("Počkaj chvíľu a priblíž sa k svojmu spoločníkovi.");return;}
+            Audio?.CompanionResponse(action);
             Hud.CloseModal();
             string name=Save.Companions.Equipped.Nickname;
             string message=action==CompanionAction.Pet?" si užíva tvoju pozornosť.":action==CompanionAction.Play?" má chuť na hru!"

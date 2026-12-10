@@ -1,0 +1,13 @@
+{
+  "name": "numerion-realtime",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "NUMERION_ROOMS", "class_name": "NumerionRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NumerionRoom"] }],
+  "vars": {
+    "NUMERION_ALLOWED_ORIGINS": "https://lumen-kroniky-poznania.vezen.chatgpt.site"
+  }
+}

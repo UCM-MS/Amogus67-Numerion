@@ -78,7 +78,7 @@ namespace Lumen.Networking
             if (failed) yield break;
             if (!Check(question.AgeBand == AgeBand.Ages13To15 && question.Options.Length == 4 && question.CorrectOption == -1,
                 "age cohort and question transmitted without an answer key")) yield break;
-            Question canonical = ContentCatalog.CreateDefault().Find(question.Id);
+            Question canonical = Lumen.Content.UnityCurriculum.Current.Catalog.Find(question.Id);
             if (!Check(canonical != null, "server question exists in the build curriculum")) yield break;
             local.SubmitQuizAnswer(question.Id, canonical.CorrectOption);
             yield return WaitFor(() => answer != null, 5, "authoritative quiz evaluation");

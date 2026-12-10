@@ -39,6 +39,7 @@ namespace Lumen.Editor
                     Require(renderers.Length>=20&&renderers.Length<=85&&renderers.All(r=>r.sharedMaterial&&r.GetComponent<MeshFilter>()&&r.GetComponent<MeshFilter>().sharedMesh),
                         "Every detailed species retains a bounded shared mesh/material silhouette.");
                     Require(motion.AnimatedPartCount>=4,"Each species has secondary articulation as well as blinking.");
+                    ValidateGear(motion,style);
                     ValidateCraft(root,motion,nodes,style);
                     ValidateBlink(motion,nodes);
                     ValidateGait(motion,nodes,rest,style);
@@ -68,9 +69,77 @@ namespace Lumen.Editor
                     Object.DestroyImmediate(root.gameObject);
                     Require(fixture.transform.childCount==0,"Destroying a presentation actor removes its entire bounded articulated hierarchy.");
                 }
-                Debug.Log("NUMERION_PET_ANIMATION_PASSED: "+checks+" checks; all ten actual detailed rigs, shared crafted iris/mouth/toe/wing meshes, actual jaw and chest gestures, rigid shell proportions, grounded guard soles, visible species gait, speed/turn anticipation, smooth transitions, distinct reward-free pet/play/greeting/stretch gestures, actual bounded owner-directed gaze, secondary articulation/blinks, every care/world/battle pose finite and bounded, immutable roots, exact reset/freeze/invalid-input guards and hierarchy cleanup. Headless transform validation; no GPU or synchronization claim.");
+                Debug.Log("NUMERION_PET_ANIMATION_PASSED: "+checks+" checks; ten actual detailed rigs with fitted scarf/diadem clearance and attachment, shared iris/mouth/toe/wing meshes, grounded guard soles, visible species gait, speed/turn anticipation, smooth transitions, actual owner gaze, secondary articulation/blinks, every care/world/battle pose finite and bounded, immutable roots, reset/freeze/invalid-input guards and hierarchy cleanup. Headless transform validation; no GPU or synchronization claim.");
             }
             finally { WorldAnimation.Frozen=frozen;if(fixture)Object.DestroyImmediate(fixture); }
+        }
+
+        private static void ValidateGear(CompanionModelMotion motion, int style)
+        {
+            var anchor = motion.HeadRig ? motion.HeadRig : motion.VisualRig;
+            var crown = anchor.Find("Companion earned crown");
+            Require(crown && crown.parent == anchor, "Species " + style + ": equipped diadem follows its real head or soft body.");
+            var crownBand = crown.Find("Hammered crown band").GetComponent<MeshFilter>();
+            var eyes = motion.VisualRig.GetComponentsInChildren<MeshFilter>()
+                .Where(part => part.name == "Companion eye" || part.name == "Owl pupil").ToArray();
+            Require(crownBand.sharedMesh.vertexCount <= 240 && eyes.Length == 2,
+                "The headpiece uses one bounded mesh and the two real eye parts remain present.");
+            float crownBase = GearMeshHeightRange(motion.VisualRig, crownBand).min;
+            float eyePeak = eyes.Max(eye => GearMeshHeightRange(motion.VisualRig, eye).max);
+            Require(crownBase > eyePeak, "Species " + style + ": diadem starts above both eyes.");
+            var crownPosition = crown.localPosition;
+            var crownRotation = crown.localRotation;
+            motion.SetAttention(new Vector3(2, 1, .4f));
+            for (int tick = 0; tick < 25; tick++) motion.ApplyPose(.025f, CompanionPose.Curious);
+            Require(crown.localPosition == crownPosition && crown.localRotation == crownRotation,
+                "Looking around cannot lag the wearable behind its presentation anchor.");
+            if (style == 7)
+                Require(anchor.name == "Turtle head pivot" && anchor.localPosition.z > .46f,
+                    "Geora's diadem travels with its extending head rather than remaining on the shell.");
+            motion.ResetPose();
+
+            var scarfPet = CompanionModels.Build(motion.transform.parent, style, new Color(.27f,.64f,.72f), 1);
+            try
+            {
+                var scarfMotion = scarfPet.GetComponent<CompanionModelMotion>();
+                var rig = scarfMotion.VisualRig;
+                var collar = rig.Find("Companion expedition scarf");
+                var scarf = collar ? collar.Find("Companion scarf pennant") : null;
+                Require(collar && scarf && !rig.GetComponentsInChildren<Transform>().Any(part => part.name == "Companion earned crown"),
+                    "Only the equipped garment is built, with its fold mounted under the real collar.");
+                var parts = collar.GetComponentsInChildren<MeshFilter>();
+                float neckline = parts.Max(part => GearMeshHeightRange(rig, part).max);
+                float lowestEye = rig.GetComponentsInChildren<MeshFilter>()
+                    .Where(part => part.name == "Companion eye" || part.name == "Owl pupil")
+                    .Min(part => GearMeshHeightRange(rig, part).min);
+                Require(parts.Length == 5 && neckline < lowestEye && parts.All(part => part.sharedMesh.vertexCount <= 320),
+                    "The scarf uses five compact attachments and its cut stays below both eyes.");
+                var initial = scarf.localRotation;
+                float greatestFlutter = 0;
+                for (int tick = 0; tick < 45; tick++)
+                {
+                    scarfMotion.SetLocomotion(6.3f, 130);
+                    scarfMotion.ApplyPose(.025f, CompanionPose.Walk);
+                    greatestFlutter = Mathf.Max(greatestFlutter, Quaternion.Angle(initial, scarf.localRotation));
+                }
+                Require(greatestFlutter > 1f, "The visible hem bends with locomotion.");
+                scarfMotion.ResetPose();
+                Require(scarf.localRotation == initial, "Reset also restores the fitted cloth.");
+            }
+            finally { Object.DestroyImmediate(scarfPet.gameObject); }
+        }
+
+        private static (float min, float max) GearMeshHeightRange(Transform reference, MeshFilter part)
+        {
+            var local = reference.worldToLocalMatrix * part.transform.localToWorldMatrix;
+            float low = float.PositiveInfinity, high = float.NegativeInfinity;
+            foreach (var vertex in part.sharedMesh.vertices)
+            {
+                float height = local.MultiplyPoint3x4(vertex).y;
+                low = Mathf.Min(low, height);
+                high = Mathf.Max(high, height);
+            }
+            return (low, high);
         }
 
         private static void ValidateCraft(Transform root,CompanionModelMotion motion,Transform[] nodes,int style)

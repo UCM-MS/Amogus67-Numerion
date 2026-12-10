@@ -6,9 +6,9 @@ Unity Web obsahuje rozšírenú akadémiu, menu, úpravu postavy, šesťkrokový
 
 Pôvodný svet tiež dostal nové menu, sprievodcu, šesť vekovo prispôsobených učebných oblastí, album 14 spoločníkov, podrobnejšie modely petov, novú architektúru akadémie a kolízie kamery so strechami. Jeho staré uložené hry zostávajú kompatibilné.
 
-## Verejná hra
+## Spoločná hra
 
-https://legacy-numerion.example.invalid
+Pôvodnú hru otvor na lokálnom serveri cez `/classic`.
 
 Menu → Hrať spolu → Vytvoriť spoločný svet. Kamarát otvorí pozývací odkaz alebo zadá šesťznakový kód. Až osem hráčov chodí v tom istom 3D ostrove; vidíš ich mená, pohyb, skoky, mávanie a spoločníkov. Spojenie pokračuje aj po zatvorení pozývacej karty. Mapa a tlačidlo Najbližší spoločný maják ukážu bezpečnú trasu.
 

@@ -1,24 +1,47 @@
 using System;
+using System.Collections.Generic;
+using Lumen.Content;
 using Lumen.Core;
 
 namespace Lumen.Runtime
 {
     public sealed partial class LumenGame
     {
-        private StudyTestService studyTests;
-        public StudyTestService StudyTests => studyTests ??= new StudyTestService(Catalog);
+        public IReadOnlyList<Section> SchoolSections => UnityCurriculum.School.Catalog.Sections;
+        public ContentCatalog StudyCatalogFor(Subject topic) => CurriculumLabels.IsSchoolTopic(topic)
+            ? UnityCurriculum.School.Catalog : Catalog;
+        public StudyTestService StudyTestsFor(Subject topic) => UnityCurriculum.ForTopic(topic).StudyTests;
+        public StudyTestService StudyTests => StudyTestsFor(Save?.ActiveStudyTest?.Subject ?? Subject.Mathematics);
         public StudyAnswerResult LastStudyAnswer { get; private set; }
         public string StudyRewardMessage { get; private set; } = "";
 
+        internal LessonBookPage[] LessonPages(Lesson lesson)
+        {
+            var chapters = LessonsFor(lesson.Grade, lesson.Subject);
+            var questions = StudyCatalogFor(lesson.Subject).Questions;
+            for (int i = 0; i < chapters.Count; i++)
+                if (chapters[i].Id == lesson.Id) return LessonBook.Create(lesson, questions, i);
+            return LessonBook.Create(lesson, questions);
+        }
+
         public void SetStudyGrade(int grade)
         {
+            if (!ChangeStudyGrade(grade)) return;
+            ProfileStore.Save(Save);
+            Notify(CurriculumLabels.Grade(Profile.Grade));
+        }
+
+        private bool ChangeStudyGrade(int grade)
+        {
             grade = CurriculumLabels.NormalizeGrade(grade);
-            if (Profile.Grade == grade) return;
-            Profile.Progress.ActiveQuestionId = ""; Profile.Progress.ActiveQuestionIsPractice = false;
+            if (Profile.Grade == grade) return false;
+            Profile.Grade = grade;
+            Profile.Progress.ActiveQuestionId = "";
+            Profile.Progress.ActiveQuestionIsPractice = false;
             CurrentQuestion = null;
-            var look = Profile.Appearance;
-            ApplyProfile(Profile.DisplayName, AgeBand.Ages13To15, look.SkinTone, look.OutfitColor, look.HairStyle, look.Accessory, grade);
-            Notify("Matematika · " + CurriculumLabels.Grade(grade) + ". Tvoja postava a zbierka zostávajú zachované.");
+            OnlineQuestion = false;
+            onlineQuestionDeadline = 0;
+            return true;
         }
 
         public void BeginStudyTest(Subject topic, bool replaceCurrent = false)
@@ -28,7 +51,7 @@ namespace Lumen.Runtime
                 Hud.ShowStudyReplacePrompt(topic); return;
             }
             int seed = unchecked((int)DateTime.UtcNow.Ticks);
-            Save.ActiveStudyTest = StudyTests.CreateTest(Profile, topic, seed, 6);
+            Save.ActiveStudyTest = StudyTestsFor(topic).CreateTest(Profile, topic, seed, UnityCurriculum.StudyTestQuestionCount);
             LastStudyAnswer = null; StudyRewardMessage = "";
             ProfileStore.Save(Save); Hud.ShowStudyTest();
         }
@@ -43,7 +66,7 @@ namespace Lumen.Runtime
             if (question == null) { Hud.ShowStudyResults(); return; }
             LastStudyAnswer = StudyTests.Submit(test, question.Id, option);
             if (LastStudyAnswer.Accepted) Audio?.Answer(LastStudyAnswer.Correct);
-            if (LastStudyAnswer.Accepted && LastStudyAnswer.Correct)
+            if (LastStudyAnswer.Accepted && LastStudyAnswer.Correct && CurriculumLabels.IsMathTopic(question.Subject))
                 GrantArtifact("question:" + question.Id, question.Subject);
             if (test.Completed) RecordStudyCompletion();
             ProfileStore.Save(Save); Hud.ShowStudyFeedback(question, LastStudyAnswer);

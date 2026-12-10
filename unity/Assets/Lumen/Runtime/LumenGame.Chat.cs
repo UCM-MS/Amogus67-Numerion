@@ -15,7 +15,7 @@ namespace Lumen.Runtime
 
         public void PerformEmote(string id)
         {
-            if (!LumenEmotes.IsValid(id) || PhotoMode || Time.unscaledTime < nextLocalEmote) return;
+            if (!CanPerformEmote(id) || PhotoMode || Time.unscaledTime < nextLocalEmote) return;
             if (VR != null && VR.OwnsCamera) { Notify("Gestá si môžeš pozrieť pri hraní na obrazovke."); return; }
             if (SharedConnected)
             {
@@ -33,17 +33,24 @@ namespace Lumen.Runtime
         private void PresentAvatarEmote(Transform actor, string id, bool local)
         {
             LumenEmoteBubble.Show(actor, id, Save.Options.ReduceMotion);
-            if (!Save.Options.ReduceMotion) actor.GetComponentInChildren<AvatarVisual>()?.PlayEmote(id);
-            if (local) Audio?.PlayEmote(id);
+            var visual = Save.Options.ReduceMotion ? null : actor.GetComponentInChildren<AvatarVisual>();
+            if (visual && !visual.PlayEmote(id)) visual = null;
+            if (!PhotoMode) Audio?.PlayEmote(id, actor, visual, local, PlayerPosition);
         }
 
         public void SetChatMuted(bool muted)
         {
             ChatMuted = muted;
             if (!muted) return;
-            if (offline) LumenEmoteBubble.Clear(offline.transform);
+            Audio?.StopRoomSocialAudio();
+            Hud?.ClearRoomChatUnread();
+            if (offline)
+            {
+                offline.GetComponentInChildren<AvatarVisual>()?.CancelEmote();
+                LumenEmoteBubble.Clear(offline.transform);
+            }
             foreach (var avatar in sharedAvatars.Values)
-                if (avatar) LumenEmoteBubble.Clear(avatar.transform);
+                if (avatar) { avatar.CancelEmote(); LumenEmoteBubble.Clear(avatar.transform); }
         }
 
         private void ResetRoomChatContext(OnlineRoom room)
@@ -51,6 +58,8 @@ namespace Lumen.Runtime
             string code = room?.code ?? "";
             if (code == emoteRoom) return;
             emoteRoom = code; emoteCursor = 0; emoteHistoryPrimed = false;
+            Audio?.StopRoomSocialAudio();
+            Hud?.ClearRoomChatUnread();
             if (offline) LumenEmoteBubble.Clear(offline.transform);
             Hud?.RefreshChat();
         }
@@ -67,33 +76,35 @@ namespace Lumen.Runtime
             {
                 emoteHistoryPrimed = true; emoteCursor = newest; return;
             }
-            OnlineRoomMessage notification = null;
+            int incoming = 0;
+            bool delivered = false;
+            long since = Online.ChatServerTime - 5000;
             foreach (var message in messages.Where(message => message.id > emoteCursor).OrderBy(message => message.id))
             {
                 if (ChatMuted) continue;
+                bool local = message.authorId == Online.IdentityId;
                 if (LumenEmotes.IsValid(message.emoteId))
                 {
                     Transform actor = null;
-                    if (message.authorId == Online.IdentityId)
+                    if (local)
                         actor = Connected ? Session.LocalPlayer.transform : offline != null ? offline.transform : null;
                     else if (sharedAvatars.TryGetValue(message.authorId, out var avatar) && avatar)
                         actor = avatar.transform;
-                    if (actor) PresentAvatarEmote(actor, message.emoteId, message.authorId == Online.IdentityId);
+                    // Resuming after a connection pause can add old rows to the transcript in one batch.
+                    if (actor && message.createdAt >= since)
+                        PresentAvatarEmote(actor, message.emoteId, local);
                 }
-                else if (!string.IsNullOrEmpty(message.text) && message.authorId != Online.IdentityId)
-                    notification = message;
+                else if (!string.IsNullOrEmpty(message.text))
+                {
+                    if (local) delivered = true;
+                    else incoming++;
+                }
             }
             emoteCursor = Math.Max(emoteCursor, newest);
-            if (notification != null && Hud != null && !Hud.ModalOpen)
-            {
-                string text = notification.text;
-                if (text.Length > 80)
-                {
-                    int length = char.IsHighSurrogate(text[79]) ? 79 : 80;
-                    text = text.Substring(0, length) + "…";
-                }
-                Notify(notification.authorName + ": " + text);
-            }
+            if (incoming > 0) Hud?.MarkRoomChatUnread(incoming);
+            bool chatOpen = Hud != null && Hud.ModalOpen && Hud.FeaturePanel == "CHAT";
+            if (!PhotoMode && (delivered && chatOpen || incoming > 0 && (chatOpen || !ModalOpen && !RaceActive && !PulseArenaActive)))
+                Audio?.ChatMessage(delivered && chatOpen);
         }
     }
 }

@@ -29,7 +29,14 @@ try {
   await read(alice,otherCode,0,404);
   await request('rooms/chat',{code},alice,403,{Origin:'https://other.test'});
   await request('rooms/chat',{code},alice,403,{'Sec-Fetch-Site':'cross-site'});
-  for(const emoteId of CHAT_EMOTES) {await send(bob,code,'',emoteId);time+=1000;}
+  for (const [index, emoteId] of CHAT_EMOTES.entries()) {
+    if (index > 0 && index % 4 === 0) {
+      for (const person of [alice, bob])
+        await request('rooms/pulse', {code, sequence: index / 4, presence: presence(person.name)}, person);
+    }
+    await send(index % 2 ? alice : bob, code, '', emoteId);
+    time += 3000;
+  }
   const unicode='🙂'.repeat(240);let reply=await send(alice,code,unicode,'',200,{authorId:eve.identityId,authorName:'Falošný autor',createdAt:1,id:1,identityToken:eve.identityToken});
   let message=reply.chat.messages.at(-1);
   equal(message.text,unicode,'limit counts Unicode codepoints, not UTF-16 surrogate halves');
