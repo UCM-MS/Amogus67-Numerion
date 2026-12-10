@@ -39,6 +39,11 @@ namespace Lumen.Editor
                 Font strong=Resources.Load<Font>("Fonts/BarlowSemiCondensed-SemiBold")??regular;
                 Set(hud,"font",regular);Set(hud,"strongFont",strong);Set(hud,"headingFont",strong);
                 var catalog=ContentCatalog.CreateDefault();
+                var owner=new GameObject("Inactive curriculum fixture");
+                owner.SetActive(false);
+                owner.transform.SetParent(root.transform,false);
+                var game=owner.AddComponent<LumenGame>();
+                typeof(LumenGame).GetProperty(nameof(LumenGame.Catalog)).SetValue(game,catalog);
                 var collection=new CompanionCollection {Owned=new List<CompanionProgress>{
                     new CompanionProgress{SpeciesId="ember",Nickname="Iskra"},new CompanionProgress{SpeciesId="bolt",Nickname="Volt"},new CompanionProgress{SpeciesId="astra",Nickname="Astra"}},EquippedId="ember"};
                 var battle=PetBattleRules.CreatePractice(collection,"ui-layout-validation",17);
@@ -50,7 +55,7 @@ namespace Lumen.Editor
                     foreach(var question in catalog.Questions)
                     {
                         var content=Open(hud,"Tematický test","MATEMATIKA / 7.–9. ROČNÍK");
-                        Call(hud,"BuildStudyQuestionContent",content,question,"9. ročník · otázka 6/6 · náročnosť 4/4",.8f,NoAnswer,NoAction,NoAction);
+                        BuildStudyFixture(hud,game,content,question,5);
                         AssertFits(hud,content,viewport,1,"study "+question.Id,true,false);
                         content=Open(hud,"Kolo 5 · Duel hráčov","ARÉNA / 9. ROČNÍK");
                         Call(hud,"BuildBattleFrame",content,battle,0,"VYRIEŠ ÚLOHU");
@@ -69,7 +74,8 @@ namespace Lumen.Editor
                 // The 85% preference must not silently reduce physical touch targets below 44 CSS pixels.
                 SetViewport(hud,root,new Vector2(1280,672),.85f);
                 var scaled=Open(hud,"Tematický test","MATEMATIKA");
-                Call(hud,"BuildStudyQuestionContent",scaled,catalog.Questions[0],"Otázka 1/6",0f,NoAnswer,NoAction,NoAction);
+                var openingQuestion = catalog.Questions[0];
+                BuildStudyFixture(hud,game,scaled,openingQuestion,0);
                 AssertFits(hud,scaled,new Vector2(1280,672),.85f,"85% accessibility scale",true,false);
                 ValidateOverflowFallback(hud,root,catalog.Questions[0]);
                 ValidateResize(hud,root);
@@ -136,6 +142,27 @@ namespace Lumen.Editor
         private static RectTransform[] Answers(RectTransform content)=>content.GetComponentsInChildren<Button>().Where(b=>b.name.StartsWith("Answer ",StringComparison.Ordinal)).Select(b=>b.GetComponent<RectTransform>()).ToArray();
         private static void SetViewport(LumenHud hud,GameObject root,Vector2 viewport,float scale)
         {Set(hud,"layoutPreviewSize",viewport);Set(hud,"interfaceScale",scale);root.GetComponent<RectTransform>().sizeDelta=viewport/scale;}
+        private static void BuildStudyFixture(LumenHud hud, LumenGame game, RectTransform body, Question question, int answered)
+        {
+            Set(hud, "game", game);
+            try
+            {
+                Call(hud, "BuildStudyQuestionContent", body, question, StudyScreenFixture(question, answered), NoAnswer, NoAction, NoAction);
+            }
+            finally { Set(hud, "game", null); }
+        }
+
+        internal static StudyTest StudyScreenFixture(Question question, int answered)
+        {
+            return new StudyTest
+            {
+                Grade = question.Grade,
+                Subject = question.Subject,
+                QuestionIds = Enumerable.Repeat(question.Id, 6).ToArray(),
+                Answers = Enumerable.Range(0, 6).Select(index => index < answered ? 0 : -1).ToArray()
+            };
+        }
+
         private static RectTransform Open(LumenHud hud,string title,string kicker)
         {var old=(GameObject)Get(hud,"modal");if(old)Object.DestroyImmediate(old);Set(hud,"modal",null);Call(hud,"Open",title,kicker);return (RectTransform)Get(hud,"body");}
         private static void Rebuild(LumenHud hud,RectTransform content)

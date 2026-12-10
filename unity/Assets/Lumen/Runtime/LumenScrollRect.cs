@@ -15,6 +15,8 @@ namespace Lumen.Runtime
     {
         private int dragPointer = int.MinValue;
         private readonly Vector3[] scrollbarCorners = new Vector3[4];
+        private float? pendingVerticalOffset;
+        private int restoreRequestedFrame;
         public bool ContentDragActive => dragPointer != int.MinValue;
 
         public override void OnScroll(PointerEventData data)
@@ -28,6 +30,7 @@ namespace Lumen.Runtime
             if (normalized.sqrMagnitude == 0) return;
             // A new wheel gesture takes over from an earlier touch flick rather
             // than adding a second independent velocity to the same content.
+            pendingVerticalOffset = null;
             StopMovement();
             data.scrollDelta = normalized;
             try { base.OnScroll(data); }
@@ -45,6 +48,7 @@ namespace Lumen.Runtime
         {
             if (data == null || data.button != PointerEventData.InputButton.Left || !IsActive() || !horizontal && !vertical
                 || !Finite(data.position) || ContentDragActive && data.pointerId != dragPointer) return;
+            pendingVerticalOffset = null;
             base.OnBeginDrag(data); dragPointer = data.pointerId;
         }
 
@@ -63,19 +67,63 @@ namespace Lumen.Runtime
         protected override void OnDisable()
         {
             dragPointer = int.MinValue;
+            pendingVerticalOffset = null;
             base.OnDisable();
         }
 
         public override void Rebuild(CanvasUpdate executing)
         {
             base.Rebuild(executing);
-            if (executing == CanvasUpdate.PostLayout) RefreshScrollbarTargets();
+            if (executing != CanvasUpdate.PostLayout) return;
+            ApplyQueuedVerticalOffset(false);
+            RefreshScrollbarTargets();
         }
 
         protected override void LateUpdate()
         {
-            base.LateUpdate(); RefreshScrollbarTargets();
+            base.LateUpdate();
+            if (pendingVerticalOffset.HasValue && Time.frameCount > restoreRequestedFrame)
+                ApplyQueuedVerticalOffset(true);
+            RefreshScrollbarTargets();
         }
+
+        internal float CaptureVerticalOffset()
+        {
+            if (!vertical || !content || !viewport) return 0;
+            if (pendingVerticalOffset is float offset) return offset;
+            float position = content.anchoredPosition.y;
+            return float.IsFinite(position) ? Mathf.Clamp(position, 0, VerticalExtent()) : 0;
+        }
+
+        internal void QueueVerticalOffset(float? offset)
+        {
+            pendingVerticalOffset = offset is float value && float.IsFinite(value) ? Mathf.Max(0, value) : null;
+            if (!pendingVerticalOffset.HasValue) return;
+            restoreRequestedFrame = Time.frameCount;
+            CanvasUpdateRegistry.TryRegisterCanvasElementForLayoutRebuild(this);
+        }
+
+        // A click on the scrollbar or an explicit scroll, such as revealing a focused input, wins.
+        protected override void SetNormalizedPosition(float value, int axis)
+        {
+            if (axis == 1 && !CanvasUpdateRegistry.IsRebuildingLayout()) pendingVerticalOffset = null;
+            base.SetNormalizedPosition(value, axis);
+        }
+
+        private void ApplyQueuedVerticalOffset(bool clamp)
+        {
+            if (!(pendingVerticalOffset is float offset) || !vertical || !content || !viewport || viewport.rect.height <= 0)
+                return;
+            float extent = VerticalExtent();
+            // Some panels force an early layout while their content is still being built.
+            // Wait through that pass if the saved position would not fit yet.
+            if (!clamp && offset > extent + .01f) return;
+            pendingVerticalOffset = null;
+            StopMovement();
+            base.SetNormalizedPosition(extent > .01f ? 1 - Mathf.Clamp01(offset / extent) : 1, 1);
+        }
+
+        private float VerticalExtent() => Mathf.Max(0, content.rect.height - viewport.rect.height);
 
         /// <summary>A long page must not shrink the real draggable thumb below its touch target.</summary>
         public void RefreshScrollbarTargets()

@@ -6,7 +6,30 @@ namespace Lumen.Runtime
 {
     public static class LumenEmotes
     {
-        public static readonly string[] Ids = { "wave", "cheer", "heart", "laugh", "think", "gg", "clap", "salute", "point", "dance" };
+        public static readonly string[] Ids = {
+            "wave", "cheer", "heart", "laugh", "think", "gg", "clap", "salute", "point", "dance",
+            "shuffle", "moonwalk", "robot", "spin", "highfive", "bow",
+            "victory", "drumroll", "starlight", "orbit",
+            "copper-step", "portal-groove", "field-flute", "star-sketch"
+        };
+        public static float Duration(string id) => id switch
+        {
+            "shuffle" => 4,
+            "moonwalk" => 4.1f,
+            "robot" => 3.8f,
+            "spin" => 3.2f,
+            "highfive" => 2.4f,
+            "bow" => 2.65f,
+            "victory" => 2.4f,
+            "drumroll" => 2.8f,
+            "starlight" => 3.1f,
+            "orbit" => 3.4f,
+            "copper-step" => 4f,
+            "portal-groove" => 4.4f,
+            "field-flute" => 3.2f,
+            "star-sketch" => 3.6f,
+            _ => 2.8f
+        };
         public static bool IsValid(string id) => System.Array.IndexOf(Ids, id) >= 0;
         public static string Label(string id)
         {
@@ -22,6 +45,20 @@ namespace Lumen.Runtime
                 case "salute": return "Pozdrav";
                 case "point": return "Tadiaľ";
                 case "dance": return "Tanec";
+                case "shuffle": return "Shuffle";
+                case "moonwalk": return "Moonwalk";
+                case "robot": return "Robot";
+                case "spin": return "Otočka";
+                case "highfive": return "Daj päť";
+                case "bow": return "Poklona";
+                case "victory": return "Víťazný postoj";
+                case "drumroll": return "Vzdušné bicie";
+                case "starlight": return "Svetlo hviezd";
+                case "orbit": return "Orbita";
+                case "copper-step": return "Medený krok";
+                case "portal-groove": return "Portálový rytmus";
+                case "field-flute": return "Lesná píšťala";
+                case "star-sketch": return "Kresba súhvezdia";
                 default: return "Reakcia";
             }
         }
@@ -40,6 +77,9 @@ namespace Lumen.Runtime
         private static readonly Color Gold = new Color(.96f,.74f,.35f);
         private static readonly Color Pale = new Color(1,.95f,.80f);
         private static readonly Color Coral = new Color(.94f,.43f,.46f);
+        private static readonly Color Copper = new Color(.71f, .39f, .22f);
+        private static readonly Color Violet = new Color(.74f, .63f, .98f);
+        private static readonly Color Aqua = new Color(.48f, .88f, .90f);
         private static readonly Vector2[] Heart = CreateHeart();
         private static readonly Vector2[] Frame = {
             new Vector2(-.88f,-.87f),new Vector2(.88f,-.87f),new Vector2(1.02f,-.73f),new Vector2(1.02f,.77f),
@@ -103,6 +143,20 @@ namespace Lumen.Runtime
                 case "salute": DrawSalute(mesh,t,size); break;
                 case "point": DrawPoint(mesh,t,size); break;
                 case "dance": DrawDance(mesh,t,size); break;
+                case "shuffle": DrawDance(mesh,t*1.3f,size); break;
+                case "moonwalk": DrawDance(mesh,-t*.85f,size*.87f); break;
+                case "robot": DrawRobot(mesh,t,size); break;
+                case "spin": DrawSpin(mesh,t,size); break;
+                case "highfive": DrawClap(mesh,t,size); break;
+                case "bow": DrawBow(mesh,t,size); break;
+                case "victory": DrawVictory(mesh, t, size); break;
+                case "drumroll": DrawDrumroll(mesh, t, size); break;
+                case "starlight": DrawStarlight(mesh, t, size); break;
+                case "orbit": DrawOrbit(mesh, t, size); break;
+                case "copper-step": DrawCopperStep(mesh, t, size); break;
+                case "portal-groove": DrawPortalGroove(mesh, t, size); break;
+                case "field-flute": DrawFieldFlute(mesh, t, size); break;
+                case "star-sketch": DrawStarSketch(mesh, t, size); break;
                 default: DrawWave(mesh,t,size); break;
             }
         }
@@ -237,6 +291,162 @@ namespace Lumen.Runtime
             Spark(mesh,-.66f,.05f,.10f,Pale);Spark(mesh,.63f,.58f,.11f,Gold);
         }
 
+        private void DrawRobot(VertexHelper mesh, float t, float size)
+        {
+            TransformIcon(0, size, Vector2.zero);
+            Box(mesh,-.35f,.06f,.7f,.62f,Gold);
+            Disc(mesh,-.15f,.44f,.064f,.064f,Ink);
+            Disc(mesh,.15f,.44f,.064f,.064f,Ink);
+            Line(mesh,-.13f,.23f,.13f,.23f,.06f,Ink);
+            Line(mesh,0,.68f,0,.85f,.08f,Gold);
+            Disc(mesh,0,.88f,.055f,.055f,Pale);
+            Box(mesh,-.24f,-.50f,.48f,.48f,Gold);
+            float arms = Mathf.PingPong(Mathf.Floor(t*3),2)*.13f;
+            Line(mesh,-.25f,-.17f,-.53f,.22f-arms,.12f,Gold);
+            Line(mesh,.25f,-.17f,.53f,.03f+arms,.12f,Gold);
+            Line(mesh,-.14f,-.49f,-.23f,-.77f,.13f,Gold);
+            Line(mesh,.14f,-.49f,.23f,-.77f,.13f,Gold);
+        }
+
+        private void DrawSpin(VertexHelper mesh, float t, float size)
+        {
+            TransformIcon(t*2.4f,size,Vector2.zero);
+            Arc(mesh,0,0,.65f,.65f,.2f,4.8f,.09f,Gold,18);
+            Triangle(mesh,new Vector2(.27f,-.68f),new Vector2(-.10f,-.83f),new Vector2(-.06f,-.46f),Gold);
+            Star(mesh,0,0,.31f,.12f,Pale);
+        }
+
+        private void DrawBow(VertexHelper mesh, float t, float size)
+        {
+            TransformIcon(-.32f-.18f*Mathf.Sin(t*3),size,new Vector2(.04f,-.06f));
+            Disc(mesh,.12f,.53f,.19f,.19f,Gold);
+            Capsule(mesh,.04f,.27f,-.17f,-.18f,.17f,Gold);
+            Capsule(mesh,.01f,.19f,-.49f,-.09f,.13f,Gold);
+            Capsule(mesh,.03f,.19f,.49f,.02f,.13f,Gold);
+            Capsule(mesh,-.16f,-.18f,-.39f,-.63f,.14f,Gold);
+            Capsule(mesh,-.16f,-.18f,.10f,-.66f,.14f,Gold);
+        }
+
+        private void DrawVictory(VertexHelper mesh, float time, float size)
+        {
+            TransformIcon(Mathf.Sin(time * 4f) * .055f, size, Vector2.zero);
+            Arc(mesh, -.40f, .34f, .27f, .23f, Mathf.PI * .5f, Mathf.PI * 1.5f, .12f, Gold, 9);
+            Arc(mesh, .40f, .34f, .27f, .23f, -Mathf.PI * .5f, Mathf.PI * .5f, .12f, Gold, 9);
+            Box(mesh, -.39f, .30f, .78f, .29f, Gold);
+            Disc(mesh, 0, .31f, .39f, .33f, Gold);
+            Box(mesh, -.075f, -.37f, .15f, .45f, Gold);
+            Box(mesh, -.33f, -.53f, .66f, .17f, Gold);
+            Line(mesh, -.37f, .51f, .37f, .51f, .065f, Pale);
+            Star(mesh, 0, .24f, .19f, .09f, Copper);
+            Spark(mesh, -.67f, -.37f, .12f + .025f * Mathf.Sin(time * 6f), Pale);
+            Spark(mesh, .65f, -.20f, .11f, Pale);
+        }
+
+        private void DrawDrumroll(VertexHelper mesh, float time, float size)
+        {
+            TransformIcon(0, size, Vector2.zero);
+            float beat = Mathf.Sin(time * 10.5f) * .15f;
+            Capsule(mesh, -.72f, .70f + beat, -.15f, .23f + beat, .085f, Pale);
+            Capsule(mesh, .72f, .70f - beat, .15f, .23f - beat, .085f, Gold);
+            Disc(mesh, 0, -.55f, .58f, .16f, Gold);
+            Box(mesh, -.55f, -.55f, 1.1f, .48f, Copper);
+            Line(mesh, -.43f, -.12f, -.27f, -.53f, .07f, Gold);
+            Line(mesh, -.13f, -.53f, .04f, -.12f, .07f, Gold);
+            Line(mesh, .22f, -.12f, .38f, -.53f, .07f, Gold);
+            Disc(mesh, 0, -.07f, .61f, .23f, Gold);
+            Disc(mesh, 0, -.045f, .48f, .149f, Pale);
+        }
+
+        private void DrawStarlight(VertexHelper mesh, float time, float size)
+        {
+            TransformIcon(-.15f, size, Vector2.zero);
+            float glimmer = .78f + .22f * Mathf.Sin(time * 4.1f);
+            Line(mesh, -.68f, -.54f, -.20f, -.21f, .065f, Violet);
+            Line(mesh, -.20f, -.21f, .32f, .11f, .065f, Aqua);
+            Spark(mesh, .35f, .17f, .60f, Aqua);
+            Spark(mesh, .35f, .17f, .34f, Pale);
+            Spark(mesh, -.24f, .42f, .27f * glimmer, Violet);
+            Spark(mesh, -.65f, -.52f, .20f, Aqua);
+            Disc(mesh, -.20f, -.21f, .10f, .10f, Pale, 10);
+        }
+
+        private void DrawOrbit(VertexHelper mesh, float time, float size)
+        {
+            TransformIcon(-.45f + .095f * Mathf.Sin(time * 2f), size, Vector2.zero);
+            Arc(mesh, 0, 0, .79f, .31f, 0, Mathf.PI, .075f, Violet, 15);
+            Disc(mesh, 0, 0, .36f, .36f, Aqua, 20);
+            Disc(mesh, -.11f, .13f, .17f, .095f, Pale, 12);
+            Arc(mesh, 0, 0, .79f, .31f, Mathf.PI, Mathf.PI * 2, .10f, Violet, 15);
+            float bearing = time * 1.9f + 4.75f;
+            Disc(mesh, Mathf.Cos(bearing) * .79f, Mathf.Sin(bearing) * .31f, .105f, .105f, Pale, 12);
+            Spark(mesh, -.61f, .60f, .12f, Aqua);
+        }
+
+        private void DrawCopperStep(VertexHelper mesh, float time, float size)
+        {
+            float alternating = Mathf.Sin(time * Mathf.PI / .45f);
+            TransformIcon(.26f, size, new Vector2(-.27f, .14f + alternating * .12f));
+            DrawTapShoe(mesh, Copper, Gold);
+            TransformIcon(-.28f, size, new Vector2(.29f, -.15f - alternating * .10f));
+            DrawTapShoe(mesh, new Color(.66f, .35f, .26f), Pale);
+            TransformIcon(0, size, Vector2.zero);
+            Spark(mesh, -.68f, -.45f, .13f + Mathf.Max(0, alternating) * .08f, Gold);
+            Spark(mesh, .66f, .53f, .12f + Mathf.Max(0, -alternating) * .08f, Pale);
+        }
+
+        private void DrawTapShoe(VertexHelper mesh, Color leather, Color metal)
+        {
+            Capsule(mesh, -.10f, -.12f, .21f, -.12f, .33f, leather);
+            Capsule(mesh, -.16f, -.08f, -.21f, .24f, .25f, leather);
+            Capsule(mesh, -.28f, -.24f, .36f, -.24f, .085f, metal);
+            Line(mesh, -.10f, .027f, .06f, .018f, .067f, metal);
+        }
+
+        private void DrawPortalGroove(VertexHelper mesh, float time, float size)
+        {
+            float pulse = Mathf.Sin(time * Mathf.PI * 4) * .045f;
+            TransformIcon(-.39f, size, Vector2.zero);
+            Arc(mesh, 0, 0, .46f + pulse, .76f + pulse, -.18f, 2.78f, .12f, Aqua, 13);
+            Arc(mesh, 0, 0, .46f + pulse, .76f + pulse, 3.0f, 6.0f, .11f, Violet, 13);
+            Capsule(mesh, -.68f, -.26f, .11f, -.04f, .095f, Violet);
+            Capsule(mesh, .09f, -.04f, -.05f, .14f, .095f, Pale);
+            Capsule(mesh, -.05f, .14f, .68f, .34f, .095f, Aqua);
+            Spark(mesh, .68f, .34f, .19f + pulse, Pale);
+        }
+
+        private void DrawFieldFlute(VertexHelper mesh, float time, float size)
+        {
+            TransformIcon(-.55f, size, new Vector2(-.04f, 0));
+            Capsule(mesh, -.74f, 0, .69f, 0, .255f, Copper);
+            Capsule(mesh, -.74f, .065f, .69f, .065f, .09f, Gold);
+            for (int hole = 0; hole < 4; hole++)
+                Disc(mesh, -.29f + hole * .204f, -.02f, .05f, .05f, Ink, 9);
+            Disc(mesh, .72f, -.005f, .076f, .113f, Gold, 10);
+            TransformIcon(0, size, Vector2.zero);
+            float rise = .07f * Mathf.Sin(time * 4);
+            Capsule(mesh, -.55f, .40f + rise, -.55f, .63f + rise, .055f, Aqua);
+            Disc(mesh, -.61f, .41f + rise, .088f, .056f, Aqua, 10);
+            Capsule(mesh, -.55f, .63f + rise, -.40f, .58f + rise, .055f, Aqua);
+            Spark(mesh, .57f, .37f - rise, .17f, Pale);
+        }
+
+        private void DrawStarSketch(VertexHelper mesh, float time, float size)
+        {
+            TransformIcon(0, size, Vector2.zero);
+            Vector2 left = new Vector2(-.71f, .08f), low = new Vector2(-.15f, -.52f),
+                top = new Vector2(.22f, .62f), right = new Vector2(.68f, -.04f);
+            Line(mesh, left.x, left.y, low.x, low.y, .078f, Violet);
+            Line(mesh, low.x, low.y, top.x, top.y, .078f, Violet);
+            Line(mesh, top.x, top.y, right.x, right.y, .078f, Violet);
+            Spark(mesh, left.x, left.y, .16f, Aqua);
+            Spark(mesh, low.x, low.y, .19f, Pale);
+            Spark(mesh, top.x, top.y, .25f, Pale);
+            Spark(mesh, right.x, right.y, .17f, Aqua);
+            float progress = .5f + Mathf.Sin(time * 3) * .5f;
+            Vector2 pen = Vector2.Lerp(low, top, progress);
+            Disc(mesh, pen.x, pen.y, .064f, .064f, Gold, 9);
+        }
+
         private void TransformIcon(float angle,float scale,Vector2 offset)
         { cosine=Mathf.Cos(angle);sine=Mathf.Sin(angle);zoom=scale;iconOffset=offset; }
 
@@ -350,7 +560,7 @@ namespace Lumen.Runtime
         {
             if(!bubble)CreateBubble();
             graphic.EmoteId=emoteId;graphic.ReduceMotion=reduceMotion;graphic.Animate=true;
-            graphic.SetVerticesDirty();expiresAt=Time.unscaledTime+4;
+            graphic.SetVerticesDirty();expiresAt=Time.unscaledTime+Mathf.Max(4,LumenEmotes.Duration(emoteId)+.35f);
             bubble.gameObject.SetActive(true);enabled=true;FaceCamera();
         }
 

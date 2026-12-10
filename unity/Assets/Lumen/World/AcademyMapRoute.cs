@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Lumen.Core;
 using UnityEngine;
 
 namespace Lumen.World
@@ -17,17 +18,27 @@ namespace Lumen.World
             var places = new List<Place>(9);
             if (world == null) return places;
             if (category == 0)
+            {
+                for (int i = 0; i < AcademyWorld.SchoolSubjectSlugs.Length; i++)
+                    Add(places, world, "school-" + AcademyWorld.SchoolSubjectSlugs[i],
+                        AcademyWorld.SchoolSubjectNames[i], AcademyWorld.SchoolDistrictNames[i] + " · učebnice a testy");
                 for (int i = 0; i < AcademyWorld.SubjectIds.Length; i++)
-                    Add(places, world, "section-" + AcademyWorld.SubjectIds[i], AcademyWorld.SubjectNames[i], "Pavilón · cvičenie a tematická skúška");
+                    Add(places, world, "section-" + AcademyWorld.SubjectIds[i], AcademyWorld.SubjectNames[i], "Matematika · cvičenie a tematická skúška");
+            }
             else if (category == 1)
             {
                 for (int i = 0; i < AcademyWorld.ExpeditionNames.Length; i++)
                     Add(places, world, "expedition-portal-" + i, AcademyWorld.ExpeditionNames[i], "Portál na námestí · vstup klávesom E alebo Objav");
-                Add(places, world, "sky-course", "Nebeská dráha", "Skoky a kontrolné body");
+                Add(places, world, AcademyWorld.CompanionIslePortalId, AcademyWorld.CompanionIsleName, "Portál pri štarte · sólo súboje petov");
+                Add(places, world, "sky-course", "Nebeská dráha", "Vstup do pretekov · výber tratí");
+                Add(places, world, "target-range", "Pulzná aréna", "Tréning a zápasy v aréne");
             }
             else
             {
-                Add(places, world, "study-library", "Matematická knižnica", "Učebnice a tematické testy");
+                Add(places, world, "school-directory", "Mapa predmetov", "Sprievodca študijnými pavilónmi");
+                Add(places, world, AcademyWorld.EmoteShopStationId, AcademyWorld.EmoteShopName, "Galéria gest pri Štúdiu postavy · exkluzívny tanec Orbita");
+                Add(places, world, "study-library", "Matematická knižnica", "Úvodná kapitola a učivo");
+                Add(places, world, AcademyWorld.ChronicleStationId, AcademyWorld.ChronicleStationName, "Kronika pri knižnici · príbeh a súboje");
                 Add(places, world, "pet-rest-grove", "Oddychová záhrada", "Tiché miesto a výber spoločníka");
                 Add(places, world, "companion-garden", "Záhrada spoločníkov", "Zbierka, tréning a liahnutie");
                 Add(places, world, "pet-arena", "Aréna spoločníkov", "Zostava a tréning pet duelov");
@@ -37,7 +48,13 @@ namespace Lumen.World
                 Add(places, world, "npc-tobi", "Tobi · mentor", "Pomoc s matematickým postupom");
                 Add(places, world, "npc-ema", "Ema · aréna", "Taktika a vysvetlenie súbojov");
                 foreach(var resident in CampusResidents.All)
-                    Add(places,world,resident.Id,resident.Name+" · "+(resident.GestureRole==2?"spoločníci":resident.GestureRole==1?"učebnice":"výpravy"),resident.Welcome);
+                {
+                    var mission = OfflineFieldExpeditionRules.Find(resident.FieldMission);
+                    string destination = mission == null
+                        ? (resident.GestureRole == 2 ? "spoločníci" : resident.GestureRole == 1 ? "učebnice" : "výpravy")
+                        : (mission.AcademySection < 0 ? AcademyWorld.ExpeditionNames[mission.Island] : AcademyWorld.SubjectNames[mission.AcademySection]);
+                    Add(places,world,resident.Id,resident.Name+" · "+destination,resident.Welcome);
+                }
             }
             return places;
         }
@@ -74,8 +91,14 @@ namespace Lumen.World
                 if (next.Portal)
                 {
                     int from = AcademyNavigation.Area(cursor), to = AcademyNavigation.Area(goal);
-                    Vector3 arrival = from >= 7 && from <= 9 ? AcademyWorld.ExpeditionAnchors[3]
-                        : to >= 7 && to <= 9 ? AcademyWorld.ExpeditionAnchors[to - 7] : cursor;
+                    Vector3 arrival = from switch
+                    {
+                        AcademyNavigation.CompanionIsleArea => AcademyWorld.CompanionIsleHubArrival,
+                        >= 7 and <= 9 => AcademyWorld.ExpeditionAnchors[3],
+                        _ when to == AcademyNavigation.CompanionIsleArea => AcademyWorld.CompanionIsleArrival,
+                        _ when to >= 7 && to <= 9 => AcademyWorld.ExpeditionAnchors[to - 7],
+                        _ => cursor
+                    };
                     arrival.y = 0;
                     if (AcademyNavigation.Distance(arrival, next.Position) < .01f) return false;
                     output.Add(new Leg(next.Position, arrival, true)); cursor = arrival;

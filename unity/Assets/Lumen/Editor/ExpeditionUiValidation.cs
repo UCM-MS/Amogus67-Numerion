@@ -98,7 +98,8 @@ namespace Lumen.Editor
                 Require(below.max.y <= above.min.y + 1, context + " top-level content sections do not overlap: " + direct[i - 1].name + "/" + direct[i].name);
             }
             var buttons = body.GetComponentsInChildren<Button>();
-            Require(buttons.Count(b => b.GetComponentInChildren<Text>().text.Contains("· Zlomky") || b.GetComponentInChildren<Text>().text.Contains("· Geometria") || b.GetComponentInChildren<Text>().text.Contains("· Rovnice")) == 3,
+            var selectors = new[] { "Zlomky", "Geometria", "Rovnice" };
+            Require(buttons.Select(b => b.GetComponentInChildren<Text>().text).Where(selectors.Contains).SequenceEqual(selectors),
                 context + " all three short destination selectors exist.");
             Require(buttons.Any(b => b.GetComponentInChildren<Text>().text == "Vyzdvihnúť odmenu") == (state == 1), context + " reward action only appears for the synthetic eligible state.");
             foreach (var button in buttons)
@@ -106,7 +107,7 @@ namespace Lumen.Editor
                 var rect = (RectTransform)button.transform; var caption = button.GetComponentInChildren<Text>();
                 Require(rect.rect.height * scale >= 43.5f && rect.rect.width * scale >= 43.5f, context + " actual44 CSS action: " + caption.text);
                 Require(caption.preferredHeight <= caption.rectTransform.rect.height + 1, context + " action caption fits: " + caption.text);
-                if (caption.text.Contains("· Zlomky") || caption.text.Contains("· Geometria") || caption.text.Contains("· Rovnice"))
+                if (selectors.Contains(caption.text))
                     Require(caption.preferredHeight <= caption.fontSize * 1.6f, context + " short destination name remains one line: " + caption.text);
                 var inContent = RectTransformUtility.CalculateRelativeRectTransformBounds(body, rect);
                 Require(inContent.min.x >= body.rect.xMin - 1 && inContent.max.x <= body.rect.xMax + 1, context + " action stays inside horizontal content bounds.");

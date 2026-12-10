@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -10,10 +11,23 @@ namespace Lumen.Runtime
 {
     public sealed partial class LumenHud
     {
-        private static readonly Color Brass = new Color(.91f, .67f, .30f);
-        private static readonly Color Chalk = new Color(.91f, .93f, .94f);
-        private static readonly Color SoftInk = new Color(.065f, .085f, .105f, .94f);
-        private static readonly Color Frame = new Color(.32f, .38f, .43f, .6f);
+        private static readonly Color Brass = new Color32(198, 155, 88, 255);
+        private static readonly Color Chalk = new Color32(247, 242, 224, 255);
+        private static readonly Color SoftInk = new Color32(23, 54, 59, 238);
+        private static readonly Color Frame = new Color32(120, 111, 82, 147);
+        private bool ShortMenuSurface => FeaturePanel is "MENU" or "MOBILE-MENU" or "JOURNAL-MENU" or "OPTIONS-MENU"
+            or "FIRST-PLAYER" or "TUTORIAL" or "RACE" or "RACE-ONLINE" or "RACE-PAUSE" or "RACE-RESULT" or "NPC" or "SETTINGS"
+            or "ACTIVITY-ZONES" or "EXPEDITIONS" or "study" or "study-topic" or "school-study" or "WILD-ATLAS" or "WILD-ATLAS-ENTRY";
+        private float PageHeightLimit => FeaturePanel switch
+        {
+            "FIRST-PLAYER" => 390,
+            "ACTIVITY-ZONES" or "EXPEDITIONS" => 460,
+            "study" or "study-topic" or "school-study" or "EMOTES" => 520,
+            "RACE" => 550,
+            "WILD-ATLAS" => 620,
+            "WILD-ATLAS-ENTRY" => 392,
+            _ => ShortMenuSurface ? 500 : 740
+        };
         private RectTransform hudBrand, hudStats, hudQuest, hudControls, hudMenu, hudChat, hudInteraction, hudNotification, hudGuide, hudQuickbar;
         private RectTransform modalSafeRoot, modalPanel;
         private Text modalHeading, modalKicker;
@@ -21,20 +35,20 @@ namespace Lumen.Runtime
         private GameObject titlePlayerCard;
         private RectTransform titleNavigation, menuEntryRow;
         private int menuEntryIndex;
-        private Button tutorialSkip;
         private Font headingFont, strongFont;
+        private static Font studySymbolFont;
         private static Font fallbackFont;
         private int layoutWidth = -1, layoutHeight = -1, menuSection;
         private Rect layoutSafeArea;
         private float interfaceScale = 1;
         private bool lastCompact;
-        private bool lastTouchInterface;
+        private bool lastTouchInterface, lastPulseArena;
         private Vector2 layoutCssSize;
 #if UNITY_EDITOR
         private Vector2 layoutPreviewSize;
 #endif
         private WindowKind windowKind;
-        private enum WindowKind { Page, Title, Menu }
+        private enum WindowKind { Page, Title, Menu, Battle }
 
         private Vector2 UiViewportSize
         {
@@ -84,8 +98,9 @@ namespace Lumen.Runtime
             scaler.matchWidthOrHeight=0;
             Rect safe = Screen.safeArea;
             if (safe.width <= 0 || safe.height <= 0) safe = new Rect(0, 0, Screen.width, Screen.height);
-            if (!force && layoutWidth == Screen.width && layoutHeight == Screen.height && layoutSafeArea == safe && lastCompact==compact&&layoutCssSize==viewport&&lastTouchInterface==TouchInterface) return;
-            layoutWidth = Screen.width; layoutHeight = Screen.height; layoutSafeArea = safe;lastCompact=compact;layoutCssSize=viewport;lastTouchInterface=TouchInterface;
+            bool pulseArena = game != null && game.PulseArenaActive;
+            if (!force && layoutWidth == Screen.width && layoutHeight == Screen.height && layoutSafeArea == safe && lastCompact==compact&&layoutCssSize==viewport&&lastTouchInterface==TouchInterface && lastPulseArena == pulseArena) return;
+            layoutWidth = Screen.width; layoutHeight = Screen.height; layoutSafeArea = safe;lastCompact=compact;layoutCssSize=viewport;lastTouchInterface=TouchInterface;lastPulseArena=pulseArena;
             Vector2 min = new Vector2(safe.xMin / Screen.width, safe.yMin / Screen.height);
             Vector2 max = new Vector2(safe.xMax / Screen.width, safe.yMax / Screen.height);
             if (hudRoot) Stretch(hudRoot, min, max);
@@ -105,26 +120,21 @@ namespace Lumen.Runtime
             if (hudBrand)
             {
                 hudBrand.gameObject.SetActive(false);
-                hudStats.gameObject.SetActive(false);
                 Anchor(hudBrand,new Vector2(0,1),new Vector2(0,1),new Vector2(16,-16),new Vector2(154,44));
-                Anchor(hudStats,new Vector2(1,1),new Vector2(1,1),new Vector2(compact?-108:-16,-12),new Vector2(Mathf.Min(260,safeWidth-132),54));
-                Anchor(hudMenu,new Vector2(1,1),new Vector2(1,1),new Vector2(-12,-12),new Vector2(84,MinimumTargetSize));
                 Anchor(hudChat,TouchInterface?new Vector2(.5f,0):Vector2.zero,TouchInterface?new Vector2(.5f,0):Vector2.zero,new Vector2(TouchInterface?0:16,TouchInterface?16/interfaceScale:62),TouchInterface?new Vector2(96/interfaceScale,44/interfaceScale):new Vector2(96,MinimumTargetSize));
-                Anchor(hudQuest,new Vector2(0,1),new Vector2(0,1),new Vector2(12,-12),new Vector2(Mathf.Min(360,safeWidth-120),64));
                 Anchor(hudControls,Vector2.zero,Vector2.zero,new Vector2(16,16),new Vector2(310,36));
                 hudControls.gameObject.SetActive(false);
-                hudQuickbar.gameObject.SetActive(false);
-                Anchor(hudQuickbar,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(0,16),new Vector2(360,MinimumTargetSize));
+                Anchor(hudQuickbar,Vector2.right,Vector2.right,new Vector2(-12,12)/interfaceScale,new Vector2(86,44)/interfaceScale);
                 Anchor(hudInteraction,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(0,TouchInterface?160/interfaceScale:74),new Vector2(Mathf.Min(520,safeWidth-32),TouchInterface?64/interfaceScale:64));
                 interact.gameObject.SetActive(!TouchInterface);
-                Anchor(hudNotification,new Vector2(0,1),new Vector2(0,1),new Vector2(portrait?16:12,portrait?-72:-12),new Vector2(Mathf.Min(480,safeWidth-(portrait?32:120)),64));
+                LayoutAdventureHud(safeWidth, safeHeight);
                 LayoutTutorialHud(safeWidth,safeHeight,portrait,compact);
             }
             if (modalPanel)
             {
                 if (windowKind == WindowKind.Title)
                 {
-                    Anchor(modalPanel,Vector2.zero,Vector2.zero,new Vector2(16,20),new Vector2(Mathf.Min(360,safeWidth-32),Mathf.Min(260,safeHeight-120)));
+                    Anchor(modalPanel,Vector2.zero,Vector2.zero,new Vector2(28,27),new Vector2(Mathf.Min(410,safeWidth-56),Mathf.Min(282,safeHeight-85)));
                     if (titlePlayerCard) titlePlayerCard.SetActive(!compact);
                     if(titleNavigation)
                     {
@@ -133,9 +143,26 @@ namespace Lumen.Runtime
                         Anchor(titleNavigation,new Vector2(0,1),new Vector2(0,1),new Vector2(16,-16),new Vector2(width,cell*(4/columns)+8*(4/columns-1)));
                     }
                 }
-                else Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min(FeaturePanel=="EMOTES"?520:windowKind==WindowKind.Menu?980:1100,safeWidth-24),Mathf.Min(FeaturePanel=="EMOTES"?520:740,safeHeight-24)));
+                else if (windowKind == WindowKind.Battle)
+                {
+                    Stretch(modalPanel, Vector2.zero, Vector2.one);
+                    if (modalHeading) modalHeading.fontSize = 29;
+                }
+                else if (windowKind == WindowKind.Menu && safeWidth > 890)
+                {
+                    Anchor(modalPanel,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(20,0),
+                        new Vector2(Mathf.Min(535,safeWidth*.51f),Mathf.Min(600,safeHeight-40)));
+                    modal.GetComponent<Image>().color = new Color32(18, 40, 43, 76);
+                    if (modalKicker) modalKicker.gameObject.SetActive(!string.IsNullOrEmpty(modalKicker.text));
+                }
+                else Anchor(modalPanel,new Vector2(.5f,.5f),new Vector2(.5f,.5f),Vector2.zero,new Vector2(Mathf.Min(ShortMenuSurface?620:FeaturePanel=="EMOTES"?520:1100,safeWidth-24),Mathf.Min(PageHeightLimit,safeHeight-24)));
                 var stack = modalPanel.GetComponent<VerticalLayoutGroup>();
-                if (stack) {stack.padding=new RectOffset(16,16,16,16);stack.spacing=8;}
+                if (stack)
+                {
+                    int gutter = windowKind == WindowKind.Battle ? 12 : 16;
+                    stack.padding = new RectOffset(gutter, gutter, gutter, gutter);
+                    stack.spacing = windowKind == WindowKind.Battle ? 5 : 8;
+                }
                 if(titlePlayerCard)
                 {
                     var identity=titlePlayerCard.GetComponent<RectTransform>();
@@ -218,16 +245,40 @@ namespace Lumen.Runtime
         private RectTransform BuildQuestionBlock(Transform parent,Question question,Action<int> submit)
         {
             var card=CompactCard(parent,Cream);card.name="Question and answers";
-            var prompt=CompactLabel(card,question.Prompt,20,Ink);prompt.gameObject.name="Question prompt";
+            var prompt=CompactLabel(card,StudyNotation(question.Prompt),20,Ink);prompt.gameObject.name="Question prompt";
             var choices=new List<Button>();RectTransform answerRow=null;
             for(int i=0;i<question.Options.Length;i++)
             {
                 int option=i;
                 if(i%2==0){answerRow=CSSRow(card);answerRow.GetComponent<LumenAdaptiveRow>().MinimumHorizontalWidth=520;}
-                var answer=CompactButton(answerRow,((char)('A'+i))+"  "+question.Options[i],()=>{foreach(var choice in choices)choice.interactable=false;submit(option);},Lavender,18);
+                var answer=CompactButton(answerRow,((char)('A'+i))+"  "+StudyNotation(question.Options[i]),()=>{foreach(var choice in choices)choice.interactable=false;submit(option);},Lavender,18);
                 answer.gameObject.name="Answer "+(char)('A'+i);choices.Add(answer);
             }
             return card;
+        }
+
+        private static string StudyNotation(string value)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Legacy uGUI on WebGL can omit glyphs even when the font contains them.
+            // Keep the source and answer keys in Unicode and format only the displayed text.
+            const string superscript = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ";
+            const string plain = "0123456789+-n";
+            return Regex.Replace(value ?? "", "[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ]+|[₀-₉ₙₚ→⇌]", match =>
+            {
+                char symbol = match.Value[0];
+                if (symbol >= '₀' && symbol <= '₉') return ((char)('0' + (symbol - '₀'))).ToString();
+                if (symbol == 'ₙ') return "_n";
+                if (symbol == 'ₚ') return "_p";
+                if (symbol == '→') return "->";
+                if (symbol == '⇌') return "<=>";
+                char[] exponent = new char[match.Length];
+                for (int i = 0; i < match.Length; i++) exponent[i] = plain[superscript.IndexOf(match.Value[i])];
+                return "^" + new string(exponent);
+            });
+#else
+            return value;
+#endif
         }
 
         private void AddScrollIndicator(ScrollRect scroll,Transform parent,RectTransform viewport)
@@ -255,10 +306,21 @@ namespace Lumen.Runtime
 
         private static Font ChooseFont(string value, Font preferred)
         {
-            if (fallbackFont == null) fallbackFont=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (preferred == null) return fallbackFont;
-            foreach(char c in value??"") if (!char.IsWhiteSpace(c) && !preferred.HasCharacter(c)) return fallbackFont;
-            return preferred;
+            if (CanDisplay(preferred, value)) return preferred;
+
+            if (studySymbolFont == null) studySymbolFont = Resources.Load<Font>("Fonts/DejaVuSansCondensed");
+            if (CanDisplay(studySymbolFont, value)) return studySymbolFont;
+
+            if (fallbackFont == null) fallbackFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            return fallbackFont;
+        }
+
+        private static bool CanDisplay(Font font, string value)
+        {
+            if (font == null) return false;
+            foreach (char character in value ?? "")
+                if (!char.IsWhiteSpace(character) && !font.HasCharacter(character)) return false;
+            return true;
         }
     }
 
@@ -266,11 +328,20 @@ namespace Lumen.Runtime
     {
         public RectTransform Track, Viewport;
         public bool ReserveViewport=true;
+        private float width;
+        private bool visible;
         public void Configure(float width)
         {
             if(!ReserveViewport||!Track||!Viewport)return;
+            this.width = width;
+            visible = Track.gameObject.activeSelf;
             Track.offsetMin=new Vector2(-width,0);Track.offsetMax=Vector2.zero;
-            Viewport.offsetMax=new Vector2(-width-4,Viewport.offsetMax.y);
+            Viewport.offsetMax=new Vector2(visible ? -width-4 : 0,Viewport.offsetMax.y);
+        }
+        private void LateUpdate()
+        {
+            if (ReserveViewport && Track && width > 0 && Track.gameObject.activeSelf != visible)
+                Configure(width);
         }
     }
 
@@ -279,6 +350,7 @@ namespace Lumen.Runtime
     {
         public float BaseHeight;
         public bool StackCards;
+        public bool StackMixedContent;
         public bool KeepHorizontal;
         public float MinimumHorizontalWidth=420;
         private bool column;
@@ -290,7 +362,8 @@ namespace Lumen.Runtime
         {
             bool buttonsOnly=rectChildren.Count>1;
             foreach(var child in rectChildren)buttonsOnly&=child.GetComponent<Button>()!=null;
-            bool next=!KeepHorizontal&&rectChildren.Count>1&&rectTransform.rect.width<(StackCards?680:MinimumHorizontalWidth)&&(buttonsOnly||StackCards);
+            bool next=!KeepHorizontal&&rectChildren.Count>1&&rectTransform.rect.width<(StackCards?680:MinimumHorizontalWidth)
+                &&(buttonsOnly||StackCards||StackMixedContent);
             bool changed=next!=column;column=next;return changed;
         }
 
@@ -318,13 +391,16 @@ namespace Lumen.Runtime
     internal sealed class LumenMenuTabLayout : MonoBehaviour
     {
         public float MinimumCellHeight=44;
+        public float MinimumCellWidth=80;
         public float ColumnThreshold=520;
+        public float MinimumWidthForFourColumns;
         private void LateUpdate()
         {
             var rect=(RectTransform)transform;var grid=GetComponent<GridLayoutGroup>();
-            int columns=rect.rect.width<ColumnThreshold?2:4;
+            float threshold = MinimumWidthForFourColumns > 0 ? MinimumWidthForFourColumns : ColumnThreshold;
+            int columns=rect.rect.width<threshold?2:4;
             float height=MinimumCellHeight;
-            var desired=new Vector2(Mathf.Max(80,(rect.rect.width-(columns-1)*grid.spacing.x)/columns),height);
+            var desired=new Vector2(Mathf.Max(MinimumCellWidth,(rect.rect.width-(columns-1)*grid.spacing.x)/columns),height);
             if(grid.cellSize!=desired){grid.cellSize=desired;grid.constraintCount=columns;}
             var element=GetComponent<LayoutElement>()??gameObject.AddComponent<LayoutElement>();element.minWidth=0;float total=height*(4/columns)+(4/columns-1)*grid.spacing.y;
             if(Mathf.Abs(element.preferredHeight-total)>.5f){element.minHeight=total;element.preferredHeight=total;}
@@ -350,8 +426,10 @@ namespace Lumen.Runtime
         private void Apply()
         {
             if(!button||!caption||!surface||!border)return;
-            available=button.IsInteractable();surface.color=available?background:new Color(.11f,.135f,.16f);
-            caption.color=available?foreground:new Color(.53f,.58f,.62f);
+            available=button.IsInteractable();
+            bool paper = background.grayscale > .48f;
+            surface.color = available ? background : paper ? new Color32(221,218,199,255) : new Color32(35,56,58,255);
+            caption.color = available ? foreground : paper ? new Color32(91,101,100,255) : new Color32(184,200,197,255);
             border.effectColor=available&&(hovered||selected||active)?accent:frame;
         }
         public void OnPointerEnter(PointerEventData eventData) { hovered=true;Apply(); }

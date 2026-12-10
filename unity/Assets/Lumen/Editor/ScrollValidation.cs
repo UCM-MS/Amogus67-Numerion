@@ -16,6 +16,7 @@ namespace Lumen.Editor
     public static class ScrollValidation
     {
         private static int checks;
+        private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
 
         [MenuItem("Numerion/Validate Panel Scrolling")]
         public static void Run()
@@ -91,6 +92,9 @@ namespace Lumen.Editor
                 data.position = new Vector2(100, 150); scroll.OnDrag(data); scroll.OnEndDrag(data);
                 CheckNear(content.anchoredPosition.y, 350, "Dragging retains the normal direct 1:1 uGUI content movement.");
 
+                CheckPageRestoration(scroll, content, data);
+                CheckModalHistory(root, scroll, content);
+
                 foreach (float value in new[] {float.NaN, float.PositiveInfinity, float.NegativeInfinity})
                     Require(LumenScrollMath.BoundedTicks(new Vector2(value, value), 44, new Vector2(400, 300), true, true) == Vector2.zero,
                         "Invalid input cannot poison content geometry.");
@@ -99,7 +103,7 @@ namespace Lumen.Editor
                 Require(LumenScrollMath.BoundedTicks(Vector2.one, 44, Vector2.zero, true, true) == Vector2.zero,
                     "A collapsed viewport ignores scrolling.");
                 Require(errors.Count == 0, "Actual scrolling errors: " + string.Join(" | ", errors));
-                Debug.Log("NUMERION_SCROLL_PASSED: " + checks + " actual Input System/uGUI checks; 6x multiplier normalization, fractional trackpad, event restoration, bounded wheel gestures, top/bottom, resized content and touch drag.");
+                Debug.Log("NUMERION_SCROLL_PASSED: " + checks + " actual Input System/uGUI checks; trackpad, wheel, touch drag, modal/category history, measured restoration, shorter lists and immediate input priority.");
             }
             finally
             {
@@ -111,6 +115,70 @@ namespace Lumen.Editor
 
         private static void Wheel(LumenScrollRect scroll, PointerEventData data, float y)
         { data.scrollDelta = new Vector2(0, y); scroll.OnScroll(data); }
+
+        private static void CheckPageRestoration(LumenScrollRect scroll, RectTransform content, PointerEventData pointer)
+        {
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0, 100);
+            Call(scroll, "QueueVerticalOffset", 470f);
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            CheckNear(content.anchoredPosition.y, 0, "An early layout with no content cannot consume the remembered offset.");
+            content.sizeDelta = new Vector2(0, 1400);
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            CheckNear(content.anchoredPosition.y, 470, "Post-layout restores the old offset once the new list is measured.");
+
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0, 500);
+            Call(scroll, "QueueVerticalOffset", 470f);
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            Call(scroll, "ApplyQueuedVerticalOffset", true);
+            CheckNear(content.anchoredPosition.y, 200, "A genuinely shorter rebuilt list clamps to its new end.");
+
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0, 1400);
+            Call(scroll, "QueueVerticalOffset", 470f);
+            Wheel(scroll, pointer, -6);
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            CheckNear(content.anchoredPosition.y, 44, "Wheel input during a pending restore remains in control.");
+
+            Call(scroll, "QueueVerticalOffset", 470f);
+            scroll.verticalNormalizedPosition = .5f;
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            CheckNear(content.anchoredPosition.y, 550, "Direct scroll or a keyboard reveal takes precedence over restoration.");
+        }
+
+        private static void CheckModalHistory(GameObject root, LumenScrollRect scroll, RectTransform content)
+        {
+            var hud = root.AddComponent<LumenHud>();
+            typeof(LumenHud).GetField("modal", Hidden).SetValue(hud, scroll.gameObject);
+            Call(hud, "AttachModalScroll", scroll, "Nastavenia", "");
+            Call(hud, "SetModalScrollContext", "settings/1");
+            content.anchoredPosition = new Vector2(0, 230);
+            Call(hud, "RememberModalScroll");
+            content.anchoredPosition = Vector2.zero;
+
+            Call(hud, "AttachModalScroll", scroll, "Nastavenia", "");
+            Call(hud, "SetModalScrollContext", "settings/2");
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            CheckNear(content.anchoredPosition.y, 0, "A different tab with the same title starts at its own top.");
+            content.anchoredPosition = new Vector2(0, 80);
+            Call(hud, "RememberModalScroll");
+
+            content.anchoredPosition = Vector2.zero;
+            Call(hud, "AttachModalScroll", scroll, "Nastavenia", "");
+            Call(hud, "SetModalScrollContext", "settings/1");
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            CheckNear(content.anchoredPosition.y, 230, "Returning restores the previous tab, independently of the one just shown.");
+
+            content.anchoredPosition = Vector2.zero;
+            Call(hud, "AttachModalScroll", scroll, "Nastavenia", "");
+            Call(hud, "SetModalScrollContext", "settings/2");
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            CheckNear(content.anchoredPosition.y, 80, "Each visited tab remembers its own offset.");
+        }
+
+        private static void Call(object target, string method, params object[] args) =>
+            target.GetType().GetMethod(method, Hidden).Invoke(target, args);
 
         private static void Stretch(RectTransform rect)
         { rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero; }

@@ -27,9 +27,9 @@ namespace Lumen.Editor
             checks = layouts = 0; bool frozen = WorldAnimation.Frozen; WorldAnimation.Frozen = false;
             try
             {
-                CheckSnapshots(); CheckStage(); CheckPlaybackAndHealth(); CheckLayouts(); CheckViewportLifecycle();
+                CheckSnapshots(); CheckTargetDensity(); CheckStage(); CheckWildStage(); CheckPrologueStage(); CheckPlaybackAndHealth(); CheckLayouts(); CheckViewportLifecycle();
                 Debug.Log("NUMERION_BATTLE_PRESENTATION_PASSED: " + checks + " checks / " + layouts
-                    + " actual UI layouts; real core strike/guard/heal/focus/switch/KO/forfeit snapshots, exact net HP deltas, duplicate and stale poll suppression, loadout baselines, explicit skipped-round behavior, layer/light/camera/mesh release, reduced motion, compact questions/actions and44CSS controls. GPU appearance and physical devices require separate playtests.");
+                    + " actual UI layouts; real core strike/guard/heal/focus/switch/KO/forfeit snapshots, exact net HP deltas, duplicate and stale poll suppression, loadout baselines, explicit skipped-round behavior, opening gate phases, layer/light/camera/mesh release, reduced motion, compact questions/actions and44CSS controls. GPU appearance and physical devices require separate playtests.");
             }
             finally { WorldAnimation.Frozen = frozen; }
         }
@@ -125,9 +125,87 @@ namespace Lumen.Editor
 
         private static Texture2D ReadActualBattle(Camera camera, RenderTexture target)
         {
-            camera.Render(); RenderTexture.active = target;
-            var frame = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
-            frame.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false); frame.Apply(false); return frame;
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture readback = null;
+            try
+            {
+                camera.Render();
+                if (target.antiAliasing > 1)
+                {
+                    readback = RenderTexture.GetTemporary(target.width, target.height, 0, target.format);
+                    UnityEngine.Graphics.Blit(target, readback);
+                }
+                RenderTexture.active = readback ? readback : target;
+                var frame = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+                frame.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
+                frame.Apply(false);
+                return frame;
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                if (readback) RenderTexture.ReleaseTemporary(readback);
+            }
+        }
+
+        private static void CheckPrologueStage()
+        {
+            var root = new GameObject("Prologue validation", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var view = new GameObject("Prologue scene", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                view.transform.SetParent(root.transform, false);
+                view.rectTransform.sizeDelta = new Vector2(640,256);
+                var presentation = root.AddComponent<LumenBattlePresentation>();
+                var scene = new AcademyPrologue();
+                presentation.Bind(view, null, null, scene.Battle, 0, false);
+                var stage = presentation.Stage.transform;
+                var west = stage.Find("Left seal shutter");
+                var passage = stage.Find("Jade passage");
+                var seam = stage.Find("Cracked seal");
+                Require(west && passage && seam && !passage.gameObject.activeSelf && seam.gameObject.activeSelf,
+                    "First view contains a closed seal and distinct fracture.");
+                Vector3 shut = west.localPosition;
+                float revealedLens = presentation.PreviewCamera.orthographicSize;
+                for (int frame = 0; frame < 20; frame++) presentation.Advance(.05f);
+                Require(presentation.PreviewCamera.orthographicSize < revealedLens,
+                    "The optional reveal pulls in from a wider framing.");
+                Require(scene.Choose(PetBattleActionKind.Guard), "Guard is a legal opening move.");
+                presentation.Bind(view, null, null, scene.Battle, 0, false);
+                Require(!passage.gameObject.activeSelf && west.localPosition == shut, "The first exchange cannot open the gate.");
+                Require(scene.Answer(0), "Incorrect compass answer still leaves the escape possible.");
+                presentation.Bind(view, null, null, scene.Battle, 0, false);
+                Require(!passage.gameObject.activeSelf, "The gate waits for its visual reveal after a confirmed answer.");
+                for (int frame = 0; frame < 20; frame++) presentation.Advance(.05f);
+                Require(passage.gameObject.activeSelf && !seam.gameObject.activeSelf && west.localPosition.x < shut.x - .2f,
+                    "The shutters part and the jade corridor replaces the fracture.");
+
+                var replay = new AcademyPrologue();
+                Require(replay.Choose(PetBattleActionKind.QuickStrike) && replay.Answer(replay.CompassQuestion.CorrectOption),
+                    "Alternative prologue moves reach the same gateway.");
+                presentation.Bind(view, null, null, replay.Battle, 0, true);
+                var replayStage = presentation.Stage.transform;
+                var runes = replayStage.Find("Turning gate runes");
+                Quaternion staticPose = runes.localRotation;
+                presentation.Advance(.05f);
+                Require(replayStage.Find("Jade passage").gameObject.activeSelf && runes.localRotation == staticPose,
+                    "Reduced motion opens the gate instantly and keeps the runes still.");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        private static void CheckTargetDensity()
+        {
+            Require(BattleArenaLayout.TargetPixels(640, 256, 1, false) == (640, 256),
+                "A standard-density arena renders at its physical dimensions.");
+            Require(BattleArenaLayout.TargetPixels(640, 256, 2, false) == (1280, 512),
+                "A high-density arena provides twice the samples in each dimension.");
+            Require(BattleArenaLayout.TargetPixels(480, 240, .75f, false) == (368, 192),
+                "A downscaled canvas uses a proportionally smaller GPU target.");
+            Require(BattleArenaLayout.TargetPixels(1920, 960, 2, false) == (1536, 768),
+                "A dense desktop surface preserves its aspect within the desktop texture budget.");
+            Require(BattleArenaLayout.TargetPixels(1600, 800, 2, true) == (960, 480),
+                "A dense touchscreen uses the separate mobile texture budget.");
         }
         private static int RenderedFXPixels(Camera camera, RenderTexture target, Texture2D withFX, LumenBattleEffects effects)
         {
@@ -262,6 +340,38 @@ namespace Lumen.Editor
             Require(!tracker.Observe(null), "An absent state produces no presentation event.");
         }
 
+        private static void CheckWildStage()
+        {
+            var root = new GameObject("Wild battle art validation", typeof(RectTransform), typeof(Canvas));
+            try
+            {
+                var view = new GameObject("Wild battle view", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                view.transform.SetParent(root.transform, false);
+                view.rectTransform.sizeDelta = new Vector2(700, 240);
+                var presenter = root.AddComponent<LumenBattlePresentation>();
+                var battle = Battle("wild-stage-validation");
+                var forest = LumenBattlePresentation.BiomeAt(new Vector3(-122, 0, -14));
+                var basin = LumenBattlePresentation.BiomeAt(new Vector3(-117, 0, 27));
+                Require(forest == WildBattleBiome.Forest && basin == WildBattleBiome.Basin,
+                    "New Wilderness regions select their own arena scenery.");
+                presenter.Bind(view, null, null, battle, 0, true, forest);
+                var forestStage = presenter.Stage;
+                var forestSky = presenter.PreviewCamera.backgroundColor;
+                Require(forestStage.transform.Find("Wild clearing floor")
+                    && forestStage.transform.Find("Native biome landmarks")
+                    && forestStage.GetComponentsInChildren<Collider>(true).Length == 0,
+                    "Wild battles allocate an isolated clearing without physical obstacles.");
+                presenter.Bind(view, null, null, battle, 0, true, basin);
+                Require(!forestStage && presenter.PreviewCamera.backgroundColor != forestSky,
+                    "Reusing a presentation releases its old stage when the biome changes.");
+                presenter.Bind(view, null, null, battle, 0, true);
+                Require(presenter.Stage.transform.Find("Arena limestone and plinths")
+                    && !presenter.Stage.transform.Find("Native biome landmarks"),
+                    "Normal pet duels still render their courtyard after a wild encounter.");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         private static void CheckStage()
         {
             GameObject root = null; bool frozen = WorldAnimation.Frozen;
@@ -299,12 +409,15 @@ namespace Lumen.Editor
                     "Actual camera projection also puts side1 owner left when viewing from the opponent's account.");
                 renderer.Bind(first, null, null, state, 0, false);
                 float ownerIdleX = camera.WorldToViewportPoint(ownerModel.transform.position).x;
+                float idleFrameSize = camera.orthographicSize;
+                Vector3 idleCameraPosition = camera.transform.localPosition;
                 Require(Vector3.Dot(ownerModel.transform.forward, opponentModel.transform.position - ownerModel.transform.position) > 0
                     && Vector3.Dot(opponentModel.transform.forward, ownerModel.transform.position - opponentModel.transform.position) > 0,
                     "Both actual model fronts face inward toward the opposing pet.");
                 var owned = stage.GetComponentsInChildren<MeshFilter>().Select(m => m.sharedMesh).Where(m => m.name.StartsWith("Numerion campus / Arena", StringComparison.Ordinal)).Distinct().ToArray();
-                Require(owned.Length == 3 && owned.Sum(m => m.vertexCount) < 6000,
-                    "Three bounded original arena meshes provide framed courtyard architecture, compass inlay and contact grounding.");
+                Require(owned.Length == 5 && owned.Sum(m => m.vertexCount) < 6000
+                    && owned.Any(m => m.name.Contains("island silhouette")) && owned.Any(m => m.name.Contains("compass crystal")),
+                    "Five bounded arena meshes provide the courtyard, horizon, compass inlay, crystal accents and contact grounding.");
                 var architecture = owned.Single(m => m.name.Contains("limestone"));
                 Require(architecture.bounds.max.y >= 1.15f && architecture.bounds.size.x >= 10,
                     "The actual architecture contains raised rear arcades and retaining steps, with an open central fighting area.");
@@ -312,8 +425,11 @@ namespace Lumen.Editor
                 else
                 {
                     var target = first.texture as RenderTexture;
-                    Require(target && target.width <= LumenBattlePresentation.MaximumTargetWidth && target.height <= LumenBattlePresentation.MaximumTargetHeight,
-                        "Real GPU target remains bounded independently of4K displays.");
+                    var expected = BattleArenaLayout.TargetPixels(900, 164, 1, false);
+                    Require(target && target.width == expected.width && target.height == expected.height,
+                        "Real GPU target uses its bounded physical layout dimensions.");
+                    Require(camera.allowMSAA == (target.antiAliasing > 1),
+                        "The camera's multisample setting follows the actual supported target.");
                 }
                 Round(state, PetBattleActionKind.Strike, PetBattleActionKind.Guard); renderer.Bind(first, leftNumber, rightNumber, state, 0, false); renderer.Advance(.05f);
                 var guarded = motions.Single(m => m.Style == CompanionRules.Find("astra").Visual);
@@ -329,6 +445,8 @@ namespace Lumen.Editor
                 for (int i = 0; i < 5; i++) renderer.Advance(.05f);
                 Require(guarded.Pose == CompanionPose.Hit && rightNumber.text == renderer.Tracker.HPDelta(1) + " HP",
                     "At contact, the real guarded model reacts and its label shows the exact authoritative net HP loss.");
+                Require(camera.orthographicSize < idleFrameSize && camera.orthographicSize > idleFrameSize * .94f,
+                    "A confirmed hit briefly accentuates the arena framing within the allowed movement range.");
                 string exactNumber = rightNumber.text;
                 renderer.Bind(first, leftNumber, rightNumber, state, 1, false);
                 Require(leftNumber.text == exactNumber && rightNumber.text == "", "Viewer-side changes remap exact HP labels to the correct screen side without altering the event.");
@@ -338,14 +456,16 @@ namespace Lumen.Editor
                 Require(renderer.Stage == stage && renderer.PreviewCamera == camera, "Rebuilding the battle page retains the same actual stage and camera.");
                 Require(renderer.EffectClock == clock && renderer.Tracker.EventSerial == serial && !first.texture, "A duplicate poll rebinds the surface without restarting effects or retaining the old target link.");
                 renderer.Bind(next, null, null, state, 0, true); clock = renderer.EffectClock; renderer.Advance(.05f);
-                Require(renderer.EffectClock == clock, "Reduced motion freezes the presentation phase.");
+                Require(renderer.EffectClock == clock && Mathf.Approximately(camera.orthographicSize, idleFrameSize)
+                    && camera.transform.localPosition == idleCameraPosition, "Reduced motion freezes the phase and keeps the camera steady.");
                 WorldAnimation.Frozen = true; renderer.Bind(next, null, null, state, 0, false); renderer.Advance(.05f);
                 Require(renderer.EffectClock == clock, "Global photo/reduced motion also freezes presentation time.");
                 WorldAnimation.Frozen = false; renderer.Bind(next, leftNumber, rightNumber, state, 0, false);
                 for (int i = 0; i < 25; i++) renderer.Advance(.05f);
                 Require(Mathf.Abs(camera.WorldToViewportPoint(ownerModel.transform.position).x - ownerIdleX) < .0001f
-                    && leftNumber.text == "" && rightNumber.text == "" && renderer.Effects.ActiveCount == 0,
-                    "Recovery returns the actual fighter to its home mark and retires all damage numbers/FX without accumulating objects.");
+                    && leftNumber.text == "" && rightNumber.text == "" && renderer.Effects.ActiveCount == 0
+                    && Mathf.Approximately(camera.orthographicSize, idleFrameSize) && camera.transform.localPosition == idleCameraPosition,
+                    "Recovery restores the resting frame and fighter position and retires damage numbers and effects.");
                 renderer.HidePreview();
                 Require(!camera.enabled && !next.texture && renderer.HasStage, "A question can hide rendering while retaining the bounded stage for the next resolved round.");
                 renderer.ReleaseStage();
@@ -472,12 +592,18 @@ namespace Lumen.Editor
                         try{hud.ShowBattle();Layout();}finally{if(old)Object.DestroyImmediate(old);}
                     }
                     View(new Vector2(1005,716));Show();
+                    CheckVisibleActions(hud, "Desktop battle fits all initial actions without scrolling at " + scale);
                     var stage=(LumenBattlePresentation)Get(hud,"battlePresentation");GameObject retained=stage.Stage;
                     var view=((RectTransform)Get(hud,"body")).GetComponentsInChildren<RawImage>().Single(v=>v.name=="Live battle arena");
+                    var battlePanel = (RectTransform)Get(hud, "modalPanel");
+                    Require(battlePanel.anchorMin == Vector2.zero && battlePanel.anchorMax == Vector2.one
+                        && battlePanel.offsetMin == Vector2.zero && battlePanel.offsetMax == Vector2.zero,
+                        "The active battle fills the safe viewport instead of opening in a centered card.");
                     var actions=((RectTransform)Get(hud,"body")).GetComponentsInChildren<Button>();int serial=stage.Tracker.EventSerial;float clock=stage.EffectClock;
                     View(new Vector2(390,796));
-                    Require(view.gameObject.activeInHierarchy&&Mathf.Abs(view.rectTransform.rect.height*scale-90)<1,
-                        "A1005x716-to390x796 resize immediately keeps the same live arena at90CSSpx on a tall phone: "+scale);
+                    Require(view.gameObject.activeInHierarchy && view.rectTransform.rect.height * scale >= 160,
+                        "A desktop-to-portrait resize keeps a useful live arena on a tall phone: " + scale);
+                    CheckVisibleActions(hud, "Portrait battle fits all initial actions without scrolling at " + scale);
                     Require(((RectTransform)Get(hud,"body")).GetComponentsInChildren<Button>().SequenceEqual(actions)
                         &&stage.Stage==retained&&stage.Tracker.EventSerial==serial&&stage.EffectClock==clock,
                         "Resize retains every real move/callback object and the same stage/event clock, rather than replacing a page under a pointer.");
@@ -493,6 +619,9 @@ namespace Lumen.Editor
                     Require(game.BattleQuestion==question&&game.PendingBattleMove==PetBattleActionKind.Strike
                         &&((RectTransform)Get(hud,"body")).GetComponentsInChildren<Button>().SequenceEqual(questionButtons),
                         "Question rotation keeps the exact pending question/answer callbacks and never submits or replaces an action.");
+                    Require(!((RectTransform)Get(hud, "battleTeams")).gameObject.activeSelf,
+                        "Short landscape keeps the question in focus by folding the fighter cards away.");
+                    CheckVisibleActions(hud, "Short landscape keeps all answers visible at " + scale, answersOnly: true);
                     // Use the actual shared rules to provide a confirmed result without invoking rewards or profile-file writes.
                     Round(save.PracticeBattle,PetBattleActionKind.Strike,PetBattleActionKind.Guard);
                     typeof(LumenGame).GetProperty("BattleQuestionOpen").SetValue(game,false);typeof(LumenGame).GetProperty("BattleQuestion").SetValue(game,null);
@@ -503,13 +632,30 @@ namespace Lumen.Editor
                     stage.Advance(.05f);clock=stage.EffectClock;serial=stage.Tracker.EventSerial;
                     View(new Vector2(320,520));Require(!resumed.gameObject.activeInHierarchy&&stage.HasStage,"A short phone hides3D immediately without destroying the retained stage.");
                     View(new Vector2(1005,716));
-                    Require(resumed.gameObject.activeInHierarchy&&Mathf.Abs(resumed.rectTransform.rect.height*scale-112)<1
-                        &&stage.Stage==retained&&stage.Tracker.EventSerial==serial&&stage.EffectClock==clock,
-                        "Returning to desktop rebinds the original retained preview at112CSSpx with no lost stage, extra observation or replayed FX.");
+                    float restoredHeight = resumed.rectTransform.rect.height * scale;
+                    Require(resumed.gameObject.activeInHierarchy && restoredHeight >= 96,
+                        "Returning to desktop restores a visible preview at " + scale + " scale: " + restoredHeight + " CSS pixels.");
+                    Require(stage.Stage == retained && stage.Tracker.EventSerial == serial && stage.EffectClock == clock,
+                        "Restoring the preview keeps the same stage, event and animation clock.");
+                    CheckVisibleActions(hud, "Desktop battle keeps its actions visible after returning at " + scale);
                     Require(save.Profile.Progress.XP==0&&save.Profile.Progress.Coins==0&&save.Purchases.Count==0,
                         "The resize/question lifecycle regression never grants learning rewards, submits an answer or writes a user profile.");
                 }
                 finally{((IDisposable)fixture).Dispose();}
+            }
+        }
+        private static void CheckVisibleActions(LumenHud hud, string context, bool answersOnly = false)
+        {
+            var body = (RectTransform)Get(hud, "body");
+            var scroll = body.GetComponentInParent<LumenScrollRect>();
+            scroll.Rebuild(CanvasUpdate.PostLayout);
+            scroll.verticalNormalizedPosition = 1;
+            foreach (var button in body.GetComponentsInChildren<Button>())
+            {
+                if (answersOnly && !button.name.StartsWith("Answer ", StringComparison.Ordinal)) continue;
+                Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, button.transform);
+                Require(bounds.min.y >= scroll.viewport.rect.yMin - 1 && bounds.max.y <= scroll.viewport.rect.yMax + 1,
+                    context + ": " + button.GetComponentInChildren<Text>().text);
             }
         }
         private static void CheckResizeActions(LumenHud hud,float scale)
@@ -522,7 +668,7 @@ namespace Lumen.Editor
                 Bounds b=RectTransformUtility.CalculateRelativeRectTransformBounds(body,rect);float hidden=Mathf.Max(0,body.rect.height-scroll.viewport.rect.height);
                 scroll.verticalNormalizedPosition=hidden>.001f?1-Mathf.Clamp(body.rect.yMax-b.center.y-scroll.viewport.rect.height*.5f,0,hidden)/hidden:1;
                 Canvas.ForceUpdateCanvases();Bounds visible=RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport,rect);
-                Require(visible.min.y>=scroll.viewport.rect.yMin-1&&visible.max.y<=scroll.viewport.rect.yMax+1,"Every retained move/switch/details action remains fully scroll-reachable with the90px phone arena.");
+                Require(visible.min.y>=scroll.viewport.rect.yMin-1&&visible.max.y<=scroll.viewport.rect.yMax+1,"Every retained move/switch/details action remains fully scroll-reachable with the larger phone arena.");
             }
             scroll.verticalNormalizedPosition=1;
         }

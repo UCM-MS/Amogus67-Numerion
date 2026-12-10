@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using Lumen.World;
 using UnityEditor;
 using UnityEngine;
@@ -57,7 +58,38 @@ namespace Lumen.Editor
                 Simulate(world, world.SpawnPosition, bridgeGoal);
                 Simulate(world, AcademyWorld.SectionPositions[i] + new Vector3(7, 0, 4), bridgeGoal);
             }
-            Debug.Log("NUMERION_NAVIGATION_PASSED: " + checks + " checks; real portal coordinates, finite reachable map clicks and fixed-topology routes between ten islands through six bridges/three portal pairs. Local obstacle avoidance remains player-controlled.");
+            ValidateFountainBypass(world);
+            Debug.Log("NUMERION_NAVIGATION_PASSED: " + checks + " checks; real portal coordinates, reachable map clicks, ten-island routes and a swept capsule check around the fountain.");
+        }
+
+        private static void ValidateFountainBypass(WorldLayout world)
+        {
+            Vector3 north = world.SpawnPosition;
+            north.y = 0;
+            Vector3 south = AcademyNavigation.InnerLanding(3);
+            Physics.SyncTransforms();
+            Require(PlazaObstruction(north, south, out var hit) && hit.collider.name == "Fountain basin",
+                "The direct southern route must reproduce the real fountain obstruction.");
+
+            var legs = new List<AcademyMapRoute.Leg>();
+            foreach (var (start, goal) in new[] { (north, south), (south, north) })
+            {
+                Require(AcademyNavigation.Next(world, start, goal).Caption == "Obíď fontánu", "The live arrow should offer the fountain bypass.");
+                Require(AcademyMapRoute.Build(world, start, goal, legs) && legs.Count >= 2, "The map should draw the same bypass.");
+                foreach (var leg in legs)
+                {
+                    Require(!leg.Portal, "A fountain bypass should only contain walking legs.");
+                    Require(!PlazaObstruction(leg.From, leg.To, out hit),
+                        "The plotted bypass intersects an obstacle: " + (hit.collider ? hit.collider.name : "unknown"));
+                }
+            }
+        }
+
+        private static bool PlazaObstruction(Vector3 from, Vector3 to, out RaycastHit hit)
+        {
+            Vector3 movement = to - from;
+            return Physics.CapsuleCast(from + Vector3.up * .55f, from + Vector3.up * 1.5f, .3f,
+                movement.normalized, out hit, movement.magnitude, ~0, QueryTriggerInteraction.Ignore);
         }
 
         private static Vector3 RegionCenter(int area) => area == 0 ? Vector3.zero

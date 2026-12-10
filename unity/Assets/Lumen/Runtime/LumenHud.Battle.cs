@@ -9,19 +9,41 @@ namespace Lumen.Runtime
     public sealed partial class LumenHud
     {
         public string FeaturePanel { get; private set; } = "";
+        internal bool ShowingBattleForScore => FeaturePanel is "BATTLE" or "BATTLE-DETAILS" or "BATTLE-FORFEIT" or "PROLOGUE" or LumenGame.WildBattlePanel
+            or LumenGame.StoryBattlePanel
+            || FeaturePanel == "PET-HELPER" && battleHelper;
         private LumenBattlePresentation battlePresentation;
         private bool rebuildingBattleFrame;
         private RawImage battleArenaView;
         private Text battleArenaSummary, battleLeftNumber, battleRightNumber;
+        private RectTransform battleTeams;
         private Vector2 battleArenaViewport;
+        private Rect battleArenaSafeArea;
         private float battleArenaScale;
         private bool battleArenaQuestion;
         private readonly RectTransform[] battleIdentity = new RectTransform[2], battleFallbackPortrait = new RectTransform[2];
         private readonly string[] battlePortraitSpecies = new string[2];
         public bool IsBattlePlaybackBusy(string battleId) => battlePresentation && battlePresentation.IsPlaybackBusyFor(battleId);
         private void RefreshBattleAfterPlayback()
-        { if (game && FeaturePanel == "BATTLE" && !game.BattleQuestionOpen) ShowBattle(); }
-        private void PlayPresentedBattleCue(BattleVisualCue cue,int side)=>game?.Audio?.PlayBattleCue(cue,battlePresentation&&side==battlePresentation.ViewerSide?0:1);
+        {
+            if (game && FeaturePanel == "BATTLE" && !game.BattleQuestionOpen) ShowBattle();
+            else if (game && FeaturePanel == LumenGame.WildBattlePanel && game.WildBattleQuestion == null) ShowWildBattle();
+            else if (game && FeaturePanel == LumenGame.StoryBattlePanel && game.StoryBattleQuestion == null) ShowAcademyStoryBattle();
+            else if (FeaturePanel == "PROLOGUE" && prologueNext) prologueNext.interactable = true;
+        }
+        private void PlayPresentedBattleCue(BattleVisualCue cue, int side)
+        {
+            if (!battlePresentation) return;
+            var tracker = battlePresentation.Tracker;
+            if (AcademyPrologue.IsBattle(tracker.BattleId) && side != battlePresentation.ViewerSide && (cue & BattleVisualCue.Strike) != 0)
+            {
+                game?.Audio?.PresentPrologueCue(AcademyPrologueCue.GuardianStrike);
+                cue &= ~BattleVisualCue.Strike;
+                if (cue == BattleVisualCue.None) return;
+            }
+            var style = LumenBattleEffects.AttackStyleFor(tracker.ActingSpecies(side));
+            game?.Audio?.PlayBattleCue(cue, side == battlePresentation.ViewerSide ? 0 : 1, style, tracker.HPDelta(side));
+        }
 
         private void CleanupBattlePresentation()
         { if (!rebuildingBattleFrame && battlePresentation) {battlePresentation.ReleaseStage();game?.Audio?.StopBattleSounds();} }
@@ -133,7 +155,7 @@ namespace Lumen.Runtime
         private void ShowTrainerTopics(string id, int grade, Subject current)
         {
             Open("Učivo pre súboj", ""); FeaturePanel = "OFFLINE-TRAINER";
-            foreach (Subject topic in Enum.GetValues(typeof(Subject)))
+            foreach (var topic in CurriculumLabels.MathTopics)
             {
                 Subject selected = topic;
                 CompactButton(body, CurriculumLabels.SubjectName(topic), () => ShowOfflineTrainerSetup(id, grade, selected), topic == current ? Selected : Lavender, 18);
@@ -187,11 +209,12 @@ namespace Lumen.Runtime
             }
             var state = game.BattleState;
             if (!PetBattleRules.IsValidState(state)) { ShowArena(); return; }
-            int side = game.BattleSide, opponent = 1 - side;
+            int side = game.BattleSide;
             rebuildingBattleFrame = true;
-            try { Open("Kolo " + state.Round + " · " + (game.IsOnlineBattle ? "Duel hráčov" : state.Teams[1].Name), "ARÉNA / " + CurriculumLabels.Grade(game.Profile.Grade).ToUpperInvariant()); }
+            try { Open(game.IsOnlineBattle ? "Duel hráčov" : "Súboj s " + state.Teams[1].Name, ""); }
             finally { rebuildingBattleFrame = false; }
             FeaturePanel = "BATTLE";
+            windowKind = WindowKind.Battle;
             bool waitingForOpponent=game.IsOnlineBattle&&(game.Online.Busy||(online.submitted!=null&&online.submitted.Length>side&&online.submitted[side]));
             string phase=state.Complete?"SÚBOJ UKONČENÝ":waitingForOpponent?"ŤAH ODOSLANÝ":game.BattleQuestionOpen?"VYRIEŠ ÚLOHU":"VYBER ŤAH";
             BuildBattleFrame(body,state,side,phase);
@@ -222,7 +245,9 @@ namespace Lumen.Runtime
             }
             var footer=CSSRow(body);
             if(game.BattleQuestionOpen&&game.Save.Options.PetHelp)CompactButton(footer,"Pomoc",ShowPetHelper,Mint);
-            CompactButton(footer,string.IsNullOrEmpty(game.BattleExplanation)?"Ťahy a priebeh":"Vysvetlenie a priebeh",ShowBattleDetails,string.IsNullOrEmpty(game.BattleExplanation)?Lavender:Selected);
+            CompactButton(footer,"Priebeh súboja",ShowBattleDetails,Cream);
+            ApplyViewportLayout(true);
+            RefreshBattleViewport();
         }
 
         private void BuildJourneyResult(PetBattleState state, OfflineJourneyStage stage, int grade)
@@ -243,21 +268,50 @@ namespace Lumen.Runtime
 
         private void RefreshBattleViewport()
         {
-            if (FeaturePanel != "BATTLE" || !ModalOpen || !game || !battleArenaView || !battlePresentation) return;
+            bool isPrologue = FeaturePanel == "PROLOGUE";
+            bool isWild = FeaturePanel == LumenGame.WildBattlePanel;
+            bool isStory = FeaturePanel == LumenGame.StoryBattlePanel;
+            if ((!isPrologue && !isWild && !isStory && FeaturePanel != "BATTLE") || !ModalOpen || !game || !battleArenaView || !battlePresentation) return;
             Vector2 viewport = UiViewportSize;
-            if (battleArenaViewport == viewport && Mathf.Approximately(battleArenaScale, interfaceScale)) return;
-            var state = game.BattleState; if (!PetBattleRules.IsValidState(state)) return;
-            battleArenaViewport = viewport; battleArenaScale = interfaceScale;
+            if (battleArenaViewport == viewport && battleArenaSafeArea == layoutSafeArea && Mathf.Approximately(battleArenaScale, interfaceScale)) return;
+            var state = isPrologue ? game.Prologue?.Battle
+                : isWild ? game.WildBattleState
+                : isStory ? game.StoryBattleState : game.BattleState;
+            if (!PetBattleRules.IsValidState(state)) return;
+            battleArenaViewport = viewport; battleArenaSafeArea = layoutSafeArea; battleArenaScale = interfaceScale;
+            bool compactQuestion = battleArenaQuestion && viewport.x > viewport.y && viewport.y < 480;
+            battleTeams.gameObject.SetActive(!compactQuestion);
             float height = BattleArenaLayout.PreviewCssHeight(viewport.x, viewport.y, battleArenaQuestion);
-            battleArenaView.gameObject.SetActive(height > 0); battleArenaSummary.gameObject.SetActive(height > 0);
-            if (height > 0) SetHeight(battleArenaView.rectTransform, height / Mathf.Max(.5f, interfaceScale));
-            for (int side = 0; side < 2; side++) UpdateBattleFallbackPortrait(side, height <= 0 && viewport.x >= 520);
-            // Settle geometry in this resize pass: keep existing action objects/callbacks instead of replacing the page under a pointer.
-            Canvas.ForceUpdateCanvases();
-            if (body) LayoutRebuilder.ForceRebuildLayoutImmediate(body);
-            if (modalPanel) LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
-            if (height > 0) battlePresentation.Bind(battleArenaView, battleLeftNumber, battleRightNumber, state, game.BattleSide, game.Save?.Options?.ReduceMotion ?? false);
+            SetBattlePreviewLayout(height);
+            if (height > 0)
+            {
+                // Measure the wrapped action labels and team cards at the current width before allocating room to the arena.
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+                var scroll = body.GetComponentInParent<UnityEngine.UI.ScrollRect>();
+                float available = scroll.viewport.rect.height - LayoutUtility.GetPreferredHeight(body)
+                    + LayoutUtility.GetPreferredHeight(battleArenaView.rectTransform);
+                height = Mathf.Min(height, available * interfaceScale - 2);
+                if (height < 96) height = 0;
+                SetBattlePreviewLayout(height);
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(modalPanel);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+            if (height > 0)
+                battlePresentation.Bind(battleArenaView, battleLeftNumber, battleRightNumber, state,
+                    isPrologue || isWild || isStory ? 0 : game.BattleSide, game.Save?.Options?.ReduceMotion ?? false,
+                    isWild ? game.CurrentWildBattleBiome : default, storyChapter: isStory ? game.ActiveStoryChapterIndex : -1);
             else battlePresentation.HidePreview();
+        }
+
+        private void SetBattlePreviewLayout(float height)
+        {
+            bool visible = height > 0;
+            battleArenaView.gameObject.SetActive(visible);
+            battleArenaSummary.gameObject.SetActive(visible && !string.IsNullOrEmpty(battleArenaSummary.text));
+            if (visible) SetHeight(battleArenaView.rectTransform, height / interfaceScale);
+            for (int side = 0; side < 2; side++) UpdateBattleFallbackPortrait(side, !visible && battleTeams.gameObject.activeSelf && UiViewportSize.x >= 520);
         }
         private void UpdateBattleFallbackPortrait(int side, bool visible)
         {
@@ -271,7 +325,16 @@ namespace Lumen.Runtime
 
         private void BuildBattleFrame(Transform parent,PetBattleState state,int side,string phase)
         {
-            CompactLabel(parent,"KOLO "+state.Round+" · "+phase,17,Ink);
+            string phaseLabel = phase switch
+            {
+                "SÚBOJ UKONČENÝ" => "Súboj ukončený",
+                "ŤAH ODOSLANÝ" => "Čakáš na súpera",
+                "VYRIEŠ ÚLOHU" => "Vyrieš úlohu",
+                "NALADIŤ KOMPAS" => "Nalaď kompas",
+                "OTVORENÁ BRÁNA" => "Otvorená brána",
+                _ => "Vyber ťah"
+            };
+            var round = CompactLabel(parent, "Kolo " + state.Round + " · " + phaseLabel, 17, Ink);
             float arenaHeight = game != null ? BattleArenaLayout.PreviewCssHeight(UiViewportSize.x, UiViewportSize.y, phase == "VYRIEŠ ÚLOHU") : 0;
             if (game != null)
             {
@@ -284,24 +347,26 @@ namespace Lumen.Runtime
                     battlePresentation.RoundPlaybackCompleted+=RefreshBattleAfterPlayback;
                 }
                 battlePresentation.Observe(state, side, game.Save?.Options?.ReduceMotion ?? false);
+                if (phase == "VYBER ŤAH" && battlePresentation.IsPlaybackBusyFor(state.Id))
+                    Put(round, "Kolo " + state.Round + " · Prebieha ťah");
                 if (arenaHeight <= 0) battlePresentation.HidePreview();
             }
-            battleArenaQuestion = phase == "VYRIEŠ ÚLOHU"; battleArenaViewport = UiViewportSize; battleArenaScale = interfaceScale;
+            battleArenaQuestion = phase == "VYRIEŠ ÚLOHU"; battleArenaViewport = Vector2.zero;
             var arena = new GameObject("Live battle arena", typeof(RectTransform), typeof(RawImage), typeof(LayoutElement));
             arena.transform.SetParent(parent, false); battleArenaView = arena.GetComponent<RawImage>();
             battleArenaView.color = Color.white; battleArenaView.raycastTarget = false;
             SetHeight(battleArenaView.rectTransform, Mathf.Max(1, arenaHeight) / Mathf.Max(.5f, interfaceScale));
             var outline = arena.AddComponent<Outline>(); outline.effectColor = Frame; outline.effectDistance = new Vector2(1, -1);
             battleLeftNumber = BattleImpactNumber(battleArenaView.transform); battleRightNumber = BattleImpactNumber(battleArenaView.transform);
-            string summary = battlePresentation?.Tracker.Summary ?? "";
+            string summary = battleArenaQuestion ? "" : battlePresentation?.Tracker.Summary ?? "";
             if (summary.Length > 120) summary = summary.Substring(0, 117) + "…";
             battleArenaSummary = CompactLabel(parent, summary, 14, Muted);
-            arena.SetActive(arenaHeight > 0); battleArenaSummary.gameObject.SetActive(arenaHeight > 0);
-            if (arenaHeight > 0) battlePresentation.Bind(battleArenaView, battleLeftNumber, battleRightNumber, state, side, game.Save?.Options?.ReduceMotion ?? false);
-            var teams=CSSRow(parent,0,true);teams.name="Battle faceoff";
-            BattleTeamCard(teams,state.Teams[side],"TY",Lavender,arenaHeight <= 0,side);
-            var versus=CompactLabel(teams,"VS",13,Muted);versus.alignment=TextAnchor.MiddleCenter;SetWidth(versus.rectTransform,22);
-            BattleTeamCard(teams,state.Teams[1-side],"SÚPER",Mint,arenaHeight <= 0,1-side);
+            arena.SetActive(arenaHeight > 0);
+            battleArenaSummary.gameObject.SetActive(arenaHeight > 0 && summary.Length > 0);
+            battleTeams=CSSRow(parent,0,true);battleTeams.name="Battle faceoff";
+            BattleTeamCard(battleTeams,state.Teams[side],"Ty",Lavender,arenaHeight <= 0,side);
+            var versus=CompactLabel(battleTeams,"VS",13,Muted);versus.alignment=TextAnchor.MiddleCenter;SetWidth(versus.rectTransform,22);
+            BattleTeamCard(battleTeams,state.Teams[1-side],"Súper",Mint,arenaHeight <= 0,1-side);
         }
 
         private Text BattleImpactNumber(Transform parent)
@@ -314,7 +379,7 @@ namespace Lumen.Runtime
 
         private void BuildBattleQuestionContent(Transform parent,Question question,string move,Action<int> answer)
         {
-            CompactLabel(parent,move+" · správna odpoveď aktivuje ťah",14,Muted);
+            CompactLabel(parent,move,16,Muted);
             BuildQuestionBlock(parent,question,answer);
         }
 
@@ -336,14 +401,14 @@ namespace Lumen.Runtime
                 string error=PetBattleRules.AvailabilityError(state,side,kind);
                 string cost=kind==PetBattleActionKind.QuickStrike?"bez úlohy":move.EnergyCost+" E";
                 if(!string.IsNullOrEmpty(error))cost=error.Contains("energie")?"chýba energia":"nedostupné";
-                if(index++%2==0)row=CSSRow(parent);
+                if(index++%2==0)row=CSSRow(parent, 0, true);
                 var button=CompactButton(row,move.Name+" · "+cost,()=>choose(action,0),kind==PetBattleActionKind.Strike?Lime:Lavender);
                 button.interactable=!playbackBusy&&string.IsNullOrEmpty(error);
             }
             var pets=state.Teams[side].Pets;row=null;index=0;
             for(int i=0;i<pets.Length;i++)if(i!=state.Teams[side].Active)
             {
-                int slot=i;var pet=pets[i];if(index++%2==0)row=CSSRow(parent);
+                int slot=i;var pet=pets[i];if(index++%2==0)row=CSSRow(parent, 0, true);
                 var button=CompactButton(row,"Vymeniť: "+pet.Nickname+" · "+pet.HP+" HP",()=>choose(PetBattleActionKind.Switch,slot),Cream,16);
                 button.interactable=!playbackBusy&&PetBattleRules.CanUse(state,side,PetBattleActionKind.Switch,slot);
             }
@@ -359,14 +424,12 @@ namespace Lumen.Runtime
                 UpdateBattleFallbackPortrait(canonicalSide, showPortrait && UiViewportSize.x>=520);
             }
             var names=TextColumn(identity);
-            CompactLabel(names,caption,12,Muted);CompactLabel(names,p.Nickname,18,Ink);
-            CompactLabel(card,p.HP+"/"+p.MaxHP+" HP · energia "+p.Energy+"/6",16,Ink);
+            CompactLabel(names,caption+" · "+p.Nickname,18,Ink);
+            CompactLabel(names,p.HP+"/"+p.MaxHP+" HP · "+p.Energy+"/6 E",15,Muted);
             var hp=ImageNode("HP",card,Lavender);SetHeight(hp.rectTransform,6);
             var fill=ImageNode("HP fill",hp.transform,p.HP*3<p.MaxHP?new Color(.88f,.39f,.33f):new Color(.55f,.73f,.58f));
             fill.type=UnityEngine.UI.Image.Type.Filled;fill.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;fill.fillAmount=p.HP/(float)Math.Max(1,p.MaxHP);Stretch(fill.rectTransform,Vector2.zero,Vector2.one);
             if(battlePresentation&&canonicalSide>=0)battlePresentation.BindHealthBar(fill,canonicalSide);
-            var energy=CSSRow(card,4,true);
-            for(int i=0;i<6;i++){var pip=ImageNode("Energy "+(i+1),energy,i<p.Energy?Brass:Lavender);var sizing=pip.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();sizing.flexibleWidth=1;sizing.minHeight=4;}
             if(p.Shield>0||p.Focused)CompactLabel(card,(p.Shield>0?"Štít "+p.Shield:"")+(p.Focused?" · sústredený":""),13,Muted);
         }
 

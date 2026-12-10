@@ -10,54 +10,74 @@ namespace Lumen.Runtime
         public void ShowNpc(string id)
         {
             if (!game.Save.HasCreatedProfile) { ShowProfile(true); return; }
-            if(ShowCampusResident(id))return;
+            if (ShowCampusResident(id)) return;
             string name = id == "npc-tobi" ? "Tobi" : id == "npc-ema" ? "Ema" : "Mira";
-            string role = id == "npc-tobi" ? "MATEMATICKÝ MENTOR" : id == "npc-ema" ? "STRATÉGIA PET DUELU" : "SPRIEVODKYŇA AKADÉMIOU";
-            Open(name, "AKADÉMIA / " + role); FeaturePanel = "NPC";
-            BuildNpcDialogueHeader(id, name, role);
-            var pet = game.Save.Companions.Equipped;
-            CompactLabel(body, "Ahoj, " + game.Profile.DisplayName + "." + (pet == null ? "" : " Vidím, že " + pet.Nickname + " ťa sprevádza!"), 21, Ink);
+            string role = id == "npc-tobi" ? "MATEMATICKÝ MENTOR" : id == "npc-ema" ? "STRATÉGKA ARÉNY" : "SPRIEVODKYŇA AKADÉMIE";
+            var tutorial = game.Save.Tutorial;
+            Open(name, ""); FeaturePanel = "NPC";
             if (id == "npc-tobi")
             {
-                CompactLabel(body, "Nemusíš hádať. Najprv si ujasni, čo poznáš, čo hľadáš a ktorý postup sa hodí. Čo si dnes precvičíme?", 18, Muted);
-                CompactButton(body, "Vybrať učebnicu pre " + CurriculumLabels.Grade(game.Profile.Grade), () => ShowGuideTopics(id), Lime);
-                CompactButton(body, "Vyzvať Tobiho · offline súboj", () => ShowOfflineTrainer("tobi"), Lavender);
-                CompactButton(body, "Ako rozumne vyriešiť slovnú úlohu?", () => ShowGuideBranch(id, "reading"), Lavender);
-                CompactButton(body, "Čo keď odpoviem nesprávne?", () => ShowGuideBranch(id, "mistakes"), Cream);
-                CompactButton(body, "Učebnice a tematické testy", ShowStudy, Mint);
+                BuildNpcDialogueHeader(id, role, "Vyber si tému. Ukážem ti jeden postup a ty si ho vyskúšaš.");
+                CompactButton(body, "Vybrať učivo", () => ShowGuideTopics(id), Lime);
             }
             else if (id == "npc-ema")
             {
-                CompactLabel(body, "V aréne nerozhoduje iba sila. Sleduj energiu, zásoby schopností a ďalšieho peta v zostave. Ukážem ti, ako nad tým premýšľať.", 18, Muted);
-                CompactButton(body, "Vysvetli mi prvý súboj", () => ShowGuideBranch(id, "battle"), Lime);
-                CompactButton(body, "Vyzvať Emu · offline súboj", () => ShowOfflineTrainer("ema"), Lavender);
-                CompactButton(body, "Na čo sú typy a matematická špecializácia?", () => ShowGuideBranch(id, "affinity"), Lavender);
-                CompactButton(body, "Ako pomáhajú artefakty?", () => ShowGuideBranch(id, "artifacts"), Cream);
-                CompactButton(body, "Zostava a aréna spoločníkov", ShowArena, Mint);
+                BuildNpcDialogueHeader(id, role, "Chceš skúsiť arénu? Najprv ti ukážem, ako funguje jeden ťah.");
+                CompactButton(body, "Ako sa bojuje", () => ShowGuideBranch(id, "battle"), Lime);
+            }
+            else if (tutorial.Active && tutorial.Step == 2)
+            {
+                BuildNpcDialogueHeader(id, role, "Za mostom ťa čaká prvá výzva. Vyber si spoločníka, ktorý ti pri príklade pomôže s postupom.");
+                CompactButton(body, "Vybrať spoločníka", ShowPets, Lime);
+                ApplyViewportLayout(true);
+                return;
             }
             else
             {
-                CompactLabel(body, "Vitaj v matematickej akadémii. Môžeš objavovať vlastným tempom. Začneme ovládaním, prvým spoločníkom alebo prehľadom miest?", 18, Muted);
-                if (game.Save.Tutorial.Active && !game.Save.Tutorial.Complete)
-                    CompactButton(body, "Ďalší krok: " + AcademyTutorial.Titles[game.Save.Tutorial.Step], () => RunTutorialAction(true), Lime);
-                CompactButton(body, game.Save.Tutorial.Complete ? "Pripomenúť sprievodcu" : "Ukáž mi prvé kroky", ShowTutorial, Lime);
-                if (!game.Save.Tutorial.Complete) CompactButton(body, "Pokračovať so sprievodcom vo svete", () => game.ResumeTutorial(), Mint);
-                CompactButton(body, "Ako sa pohybujem a rozprávam s postavami?", () => ShowGuideBranch(id, "controls"), Lavender);
-                CompactButton(body, "Kde nájdem matematiku, petov a spoluhráčov?", () => ShowGuideBranch(id, "places"), Cream);
-                CompactButton(body, pet == null ? "Vybrať prvého spoločníka zadarmo" : "Pozrieť mojich spoločníkov", ShowPets, Mint);
+                BuildNpcDialogueHeader(id, role, "Ak nevieš, kam ďalej, ukážem ti ďalší krok.");
+                CompactButton(body, "Sprievodca akadémiou", ShowTutorial, Lime);
             }
-            CompactButton(body, "Späť do akadémie", CloseModal, Cream);
+            CompactButton(body, "Ďalšie možnosti", () => ShowGuideOptions(id, name), Lavender);
+            ApplyViewportLayout(true);
+        }
+
+        private void ShowGuideOptions(string id, string name)
+        {
+            Open(name + " · možnosti", ""); FeaturePanel = "NPC";
+            if (id == "npc-tobi")
+            {
+                CompactButton(body, "Vyzvať Tobiho na súboj", () => ShowOfflineTrainer("tobi"), Lime);
+                CompactButton(body, "Ako riešiť slovnú úlohu", () => ShowGuideBranch(id, "reading"), Lavender);
+                CompactButton(body, "Ako sa učiť z chýb", () => ShowGuideBranch(id, "mistakes"), Lavender);
+                CompactButton(body, "Učebnice a testy", ShowStudy, Lavender);
+            }
+            else if (id == "npc-ema")
+            {
+                CompactButton(body, "Vyzvať Emu na súboj", () => ShowOfflineTrainer("ema"), Lime);
+                CompactButton(body, "Typy spoločníkov", () => ShowGuideBranch(id, "affinity"), Lavender);
+                CompactButton(body, "Výbava a artefakty", () => ShowGuideBranch(id, "artifacts"), Lavender);
+                CompactButton(body, "Otvoriť arénu", ShowArena, Lavender);
+            }
+            else
+            {
+                CompactButton(body, "Ovládanie a interakcia", () => ShowGuideBranch(id, "controls"), Lime);
+                CompactButton(body, "Mapa, knižnica a mince", () => ShowGuideBranch(id, "places"), Lavender);
+                CompactButton(body, "Spoločníci", ShowPets, Lavender);
+                if (!game.Save.Tutorial.Complete)
+                    CompactButton(body, "Pokračovať v prvých krokoch", game.ResumeTutorial, Lavender);
+            }
+            CompactButton(body, "Späť k rozhovoru", () => ShowNpc(id), Cream);
+            ApplyViewportLayout(true);
         }
 
         private void ShowGuideTopics(string npcId)
         {
             Open("Tobi · učivo", "UČENIE / " + CurriculumLabels.Grade(game.Profile.Grade).ToUpperInvariant()); FeaturePanel = "NPC";
-            BuildNpcDialogueHeader(npcId, "Tobi", "MATEMATICKÝ MENTOR");
-            CompactLabel(body, "Každá kapitola vysvetlí princíp, ukáže samostatný vzorový príklad a ponúkne tematický test. Tvoj ročník zostáva " + game.Profile.Grade + ".", 18, Muted);
+            BuildNpcDialogueHeader(npcId, "MATEMATICKÝ MENTOR", "Vyber si kapitolu alebo test pre " + game.Profile.Grade + ". ročník.");
             foreach (var section in game.Catalog.Sections)
             {
                 var topic = section.Subject;
-                var lesson = LessonCatalog.GetLessons(game.Profile.Grade, topic).FirstOrDefault();
+                var lesson = game.LessonsFor(game.Profile.Grade, topic).FirstOrDefault();
                 var card = CompactCard(body, Cream);
                 Label(card, section.Name, 29, Purple);
                 Label(card, lesson?.Takeaway ?? section.Description, 25, Ink);
@@ -71,7 +91,7 @@ namespace Lumen.Runtime
         {
             string name = id == "npc-tobi" ? "Tobi" : id == "npc-ema" ? "Ema" : "Mira";
             Open(name + " · rada", "AKADÉMIA / ROZHOVOR"); FeaturePanel = "NPC";
-            BuildNpcDialogueHeader(id, name, "TVOJ SPRIEVODCA");
+            BuildNpcDialogueHeader(id, "TVOJ SPRIEVODCA", "");
             if (branch == "controls")
             {
                 GuideNote("Rozhliadni sa a urob prvý krok", "WASD alebo šípky ťa pohybujú, Shift zrýchli chôdzu a medzerník skočí. Kameru otáčaš pravým tlačidlom myši; kolieskom meníš vzdialenosť.");
@@ -80,9 +100,9 @@ namespace Lumen.Runtime
             }
             else if (branch == "places")
             {
-                GuideNote("Šesť oblastí, jedna matematika", "Pavilóny patria číslam a zlomkom, percentám a pomeru, výrazom a rovniciam, geometrii, dátam a praktickým úlohám. V učebnici nájdeš postup pre svoj ročník.");
-                GuideNote("Objavuj s ostatnými", "V Hrať spolu vytvoríš miestnosť alebo zadáš kód kamaráta. Spolu môžete chodiť a rozsvecovať majáky. Aréna pridáva pet duely; knižnica sa hodí na pokojné učenie.");
-                CompactButton(body, "Mapa akadémie", ShowMap, Lavender);
+                GuideNote("Knižnica na námestí", "Otvorená kniha pri tabuli KNIŽNICA sprístupní učebnice a testy pre tvoj ročník. Priblíž sa ku knihe a použi interakciu.");
+                GuideNote("Mince za objavovanie", "Na učebných ostrovoch hľadaj malé žiariace kryštály. Zoberieš ich tak, že k nim prídeš. Každý nový kryštál ti pridá aj mincu.");
+                CompactButton(body, "Označiť knižnicu na mape", ShowLibraryRoute, Lavender);
                 CompactButton(body, "Otvoriť knižnicu", ShowStudy, Lime);
                 CompactButton(body, "Hrať spolu", ShowMultiplayer, Mint);
             }
@@ -127,9 +147,18 @@ namespace Lumen.Runtime
             var card = CompactCard(body, Cream); CompactLabel(card, title, 20, Purple); CompactLabel(card, text, 17, Ink);
         }
 
+        private void ShowLibraryRoute()
+        {
+            var library = game.World?.Stations.FirstOrDefault(station => station && station.Id == "study-library");
+            if (library) SelectMapDestination(library.transform.position);
+            ShowMap();
+        }
+
+        private bool battleHelper;
         public void ShowPetHelper()
         {
             string previous = FeaturePanel;
+            battleHelper = previous == "BATTLE";
             Question question = null;
             Action back = CloseModal;
             if (previous == "BATTLE") { if (game.BattleQuestionOpen) question = game.BattleQuestion; back = ShowBattle; }
@@ -146,9 +175,9 @@ namespace Lumen.Runtime
             else CompactLabel(body, "Aj ťažšia úloha sa dá rozdeliť na malé kroky. Prvého vlastného spoločníka si vyberieš zadarmo v zbierke.", 18, Ink);
             if (question != null)
             {
-                CompactLabel(body, CurriculumLabels.Grade(question.Grade) + " · " + CurriculumLabels.SubjectName(question.Subject), 17, Purple);
+                CompactLabel(body, CurriculumLabels.Grade(question.Grade) + " · " + game.TopicName(question.Subject), 17, Purple);
                 GuideNote("Ako na túto tému", HelperPrinciple(question.Subject));
-                var lesson = LessonCatalog.GetLessons(question.Grade, question.Subject).FirstOrDefault();
+                var lesson = game.LessonsFor(question.Grade, question.Subject).FirstOrDefault();
                 if (lesson != null) GuideNote("Pamätaj na princíp", lesson.Takeaway);
                 GuideNote("Pred potvrdením", "Povedz si vlastnými slovami, čo hľadáš. Zapíš údaje a jednotky, zvoľ postup a urob odhad. Potom skontroluj výsledok. Táto pomôcka nemení tvoju odpoveď, skóre ani odmenu.");
                 if (previous == "BATTLE" && game.IsOnlineBattle) CompactLabel(body, "Online kolo pokračuje podľa času servera aj počas čítania pomôcky.", 16, Purple);

@@ -10,4 +10,8 @@ https://github.com/google/fonts/tree/main/ofl/cormorantsc
 Copyright 2015 The Cormorant Project Authors
 License: CormorantSC-OFL.txt (SIL Open Font License 1.1)
 
+DejaVu Sans Condensed Regular 2.37
+https://github.com/dejavu-fonts/dejavu-fonts/releases/tag/version_2_37
+License: DejaVu-LICENSE.txt (Bitstream Vera, Arev and public-domain DejaVu changes)
+
 The original font binaries are included unchanged. Game art, layout and branding are original to LUMEN.

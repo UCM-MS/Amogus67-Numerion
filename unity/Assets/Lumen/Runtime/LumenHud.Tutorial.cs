@@ -7,10 +7,16 @@ namespace Lumen.Runtime
 {
     public sealed partial class LumenHud
     {
-        private Text tutorialKicker;
+        private const string MiraStation = "npc-mira";
         private Image tutorialProgress, tutorialProgressTrack;
+        private Text tutorialActionLabel;
         private int tutorialTrackedStep = -1;
         private Vector3? tutorialAssignedWaypoint;
+        private string tutorialAssignedWaypointName;
+        private bool tutorialHandoffPending;
+        private float tutorialSafeHeight;
+        private Rect tutorialPosition;
+        private bool tutorialPortraitWalk;
 
         private void BuildTutorialHud()
         {
@@ -19,7 +25,6 @@ namespace Lumen.Runtime
             var edge = ImageNode("Guide brass edge", hudGuide, Brass); edge.raycastTarget = false;
             Stretch(edge.rectTransform, Vector2.zero, new Vector2(0, 1));
             edge.rectTransform.sizeDelta = new Vector2(2, 0);
-            tutorialKicker = CompactLabel(hudGuide, "PRVÉ KROKY", 12, Brass);
             tutorialTitle = CompactLabel(hudGuide, "Urob prvé kroky", 18, Chalk);
             tutorialText = CompactLabel(hudGuide, "", 14, Muted);
             tutorialProgressTrack = ImageNode("Onboarding progress rail", hudGuide, Frame); tutorialProgressTrack.raycastTarget = false;
@@ -27,42 +32,55 @@ namespace Lumen.Runtime
             tutorialProgress.type = Image.Type.Filled; tutorialProgress.fillMethod = Image.FillMethod.Horizontal;
             Stretch(tutorialProgress.rectTransform, Vector2.zero, Vector2.one);
             tutorialAction = CompactButton(hudGuide, "Ovládanie", TutorialAction, Lime, 15);
-            tutorialSkip = CompactButton(hudGuide, "Odložiť", () => game.SuspendTutorial(), Lavender, 14);
+            tutorialActionLabel = tutorialAction.GetComponentInChildren<Text>(true);
             tutorialCard.SetActive(false);
         }
 
-        // The tracker contains actual instructions on every viewport. CSS-sized controls
-        // keep its two actions reachable even when the interface scale is changed.
         private void LayoutTutorialHud(float safeWidth, float safeHeight, bool portrait, bool compact)
         {
-            if (!hudGuide || !tutorialKicker) return;
-            float scale = Mathf.Max(.5f, interfaceScale), cssHeight = safeHeight * scale;
-            bool shortScreen = !portrait && cssHeight < 500;
-            float width = Mathf.Min(portrait ? 360 : 320, safeWidth * scale - (portrait ? 32 : 120)) / scale;
-            float height = (shortScreen ? 132 : 142) / scale;
-            float top = (portrait ? 72 : 12) / scale;
-            // Extremely short windows retain the controls and avoid extending offscreen.
-            top = Mathf.Min(top, Mathf.Max(8 / scale, safeHeight - height - 8 / scale));
+            tutorialSafeHeight = safeHeight;
+            tutorialPortraitWalk = portrait && safeWidth * interfaceScale < 600;
+            float scale = Mathf.Max(.5f, interfaceScale);
+            tutorialPosition = AdventureHudGeometry(safeWidth * scale, safeHeight * scale, TouchInterface, false).Goal;
+            LayoutTutorialStep();
+        }
+
+        private void LayoutTutorialStep()
+        {
+            if (!hudGuide || tutorialPosition.width <= 0) return;
+            float scale = Mathf.Max(.5f, interfaceScale);
+            float width = tutorialPosition.width / scale;
+            float inset = 12 / scale;
+            float contentWidth = width - inset * 2;
+            bool showAction = tutorialAction.gameObject.activeSelf;
+            float titleHeight = FitTutorialLabel(tutorialTitle, contentWidth, 23 / scale, 17, 14, scale);
+            float hintHeight = FitTutorialLabel(tutorialText, contentWidth, 34 / scale, 14, 12, scale);
+            float hintTop = 8 / scale + titleHeight;
+            float height = Mathf.Max((showAction ? 120 : 73) / scale,
+                hintTop + hintHeight + (showAction ? 55 : 8) / scale);
+            float top = Mathf.Min(tutorialPosition.y / scale,
+                Mathf.Max(8 / scale, tutorialSafeHeight - height - 8 / scale));
+            if (tutorialPortraitWalk && !showAction)
+                top = Mathf.Max(top, tutorialSafeHeight - height - (TouchInterface ? 232 : 100) / scale);
             Anchor(hudGuide, new Vector2(0, 1), new Vector2(0, 1),
-                new Vector2(16 / scale, -top), new Vector2(width, height));
-            float inset = 12 / scale, contentWidth = width - inset * 2;
-            tutorialKicker.gameObject.SetActive(false);
-            tutorialProgressTrack.gameObject.SetActive(false);
-            Anchor(tutorialTitle.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(inset, -8 / scale), new Vector2(contentWidth, 24 / scale));
-            // Unity's rounded font size can make two lines taller at 120% scale.
-            // Short landscape keeps real instruction space instead of clipping the text.
-            float textHeight = (shortScreen ? 42 : 45) / scale;
-            Anchor(tutorialText.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(inset, -36 / scale), new Vector2(contentWidth, textHeight));
-            Anchor(tutorialProgressTrack.rectTransform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(inset, (shortScreen ? 54 : 60) / scale), new Vector2(contentWidth, 3 / scale));
-            float skipWidth = 86 / scale, gap = 6 / scale, target = 44 / scale;
+                new Vector2(tutorialPosition.x / scale, -top), new Vector2(width, height));
+            Anchor(tutorialTitle.rectTransform, Vector2.up, Vector2.up, new Vector2(inset, -7 / scale), new Vector2(contentWidth, titleHeight));
+            Anchor(tutorialText.rectTransform, Vector2.up, Vector2.up, new Vector2(inset, -hintTop), new Vector2(contentWidth, hintHeight));
+            Anchor(tutorialProgressTrack.rectTransform, Vector2.zero, Vector2.zero,
+                new Vector2(inset, 5 / scale), new Vector2(contentWidth, 2 / scale));
             Anchor(tutorialAction.GetComponent<RectTransform>(), Vector2.zero, Vector2.zero,
-                new Vector2(inset, 8 / scale), new Vector2(contentWidth - skipWidth - gap, target));
-            Anchor(tutorialSkip.GetComponent<RectTransform>(), new Vector2(1, 0), new Vector2(1, 0),
-                new Vector2(-inset, 8 / scale), new Vector2(skipWidth, target));
-            SetTutorialFont(tutorialKicker, 12, scale); SetTutorialFont(tutorialTitle, 17, scale);
-            SetTutorialFont(tutorialText, shortScreen ? 13 : 14, scale);
-            SetTutorialFont(ButtonText(tutorialAction), 15, scale); SetTutorialFont(ButtonText(tutorialSkip), 14, scale);
-            tutorialText.gameObject.SetActive(true); tutorialSkip.gameObject.SetActive(true);
+                new Vector2(inset, 11 / scale), new Vector2(contentWidth, 44 / scale));
+            SetTutorialFont(tutorialActionLabel, 15, scale);
+        }
+
+        private static float FitTutorialLabel(Text label, float width, float height, int pixels, int minPixels, float scale)
+        {
+            SetTutorialFont(label, pixels, scale);
+            label.rectTransform.sizeDelta = new Vector2(width, height);
+            int minimum = Mathf.Max(10, Mathf.RoundToInt(minPixels / scale));
+            while (label.fontSize > minimum && label.preferredHeight > height)
+                label.fontSize--;
+            return Mathf.Max(height, label.preferredHeight);
         }
 
         private static void SetTutorialFont(Text label, int cssSize, float scale)
@@ -76,31 +94,78 @@ namespace Lumen.Runtime
         {
             if (!tutorialCard || game == null) return;
             var guide = game.Save.Tutorial;
+            if (!guide.Complete) tutorialHandoffPending = false;
+            else if (tutorialTrackedStep >= 0) tutorialHandoffPending = true;
             bool notice = toastCard && toastCard.activeSelf;
-            bool visible = guide.Active && !guide.Complete && !notice && !titleOpen && !ModalOpen && !game.PhotoMode
+            bool guiding = guide.Active && !guide.Complete && !game.WildWorldActive && string.IsNullOrEmpty(trackedQuestId);
+            if (!guiding)
+            {
+                ReleaseTutorialWaypoint();
+                tutorialTrackedStep = -1;
+            }
+            bool handoff = tutorialHandoffPending && string.IsNullOrEmpty(trackedQuestId) && !game.StoryTracked
+                && !mapDestination.HasValue && game.Target == null;
+            bool visible = (guiding || handoff) && !notice && !titleOpen && !ModalOpen && !game.PhotoMode
+                && !game.RaceActive && !game.CourseActive && !game.WildWorldActive
                 && !(game.VR != null && game.VR.OwnsCamera);
             tutorialCard.SetActive(visible);
             if (hudQuest) hudQuest.gameObject.SetActive(!visible && !notice);
-            if (!guide.Active || guide.Complete)
+            if (!guiding)
             {
-                ReleaseTutorialWaypoint(); tutorialTrackedStep = -1; return;
+                if (visible) PresentTutorialTracker("Úvod je hotový", "Mirin príbeh pokračuje v kronike.", "Čo ďalej?", 1);
+                return;
             }
             int step = Mathf.Clamp(guide.Step, 0, AcademyTutorial.TotalSteps - 1);
             if (step != tutorialTrackedStep)
             {
                 ReleaseTutorialWaypoint(); tutorialTrackedStep = step;
-                if (!mapDestination.HasValue && (step == 1 || step == 5)) SetTutorialWaypoint(step, false);
+                if (!mapDestination.HasValue) SetTutorialWaypoint(step);
             }
             // Mira's marker follows her short local walk; another map selection stays untouched.
-            if (step == 1 && OwnsTutorialWaypoint()) SetTutorialWaypoint(step, false);
+            if (step == 1 && OwnsTutorialWaypoint()) SetTutorialWaypoint(step);
             if (!visible) return;
-            Put(tutorialKicker, "PRVÉ KROKY  ·  " + (step + 1) + "/" + AcademyTutorial.TotalSteps);
-            Put(tutorialTitle, AcademyTutorial.Titles[step]);
-            string hint = AcademyTutorial.Hint(step, TouchInterface);
-            if(step==0&&TouchInterface&&LumenTouchControls.Instance&&LumenTouchControls.Instance.LeftHanded)
-                hint="Pohyb: pravá páčka. Kameru otáčaš potiahnutím vľavo.";
-            Put(tutorialText, hint); Put(ButtonText(tutorialAction), TutorialActionCaption(step));
-            tutorialProgress.fillAmount = (float)step / AcademyTutorial.TotalSteps;
+            PresentTutorialTracker($"{step + 1}/{AcademyTutorial.TotalSteps} · {AcademyTutorial.Titles[step]}", TutorialFocusHint(step),
+                step == 0 ? "" : TutorialActionCaption(step), (step == 0 ? guide.Distance / 8f : step) / AcademyTutorial.TotalSteps);
+        }
+
+        private void PresentTutorialTracker(string title, string hint, string action, float progress)
+        {
+            bool showAction = !string.IsNullOrEmpty(action);
+            bool relayout = tutorialTitle.text != title || tutorialText.text != hint;
+            if (tutorialAction.gameObject.activeSelf != showAction)
+            {
+                tutorialAction.gameObject.SetActive(showAction);
+                relayout = true;
+            }
+            Put(tutorialTitle, title);
+            Put(tutorialText, hint);
+            Put(tutorialActionLabel, action);
+            if (relayout) LayoutTutorialStep();
+            tutorialProgress.fillAmount = progress;
+        }
+
+        private string TutorialFocusHint(int step)
+        {
+            switch (step)
+            {
+                case 0:
+                    int metres = Mathf.Clamp(Mathf.FloorToInt(game.Save.Tutorial.Distance), 0, 8);
+                    if (!TouchInterface) return $"Pohyb: WASD alebo ľavá páčka · {metres}/8 m";
+                    bool leftHanded = LumenTouchControls.Instance && LumenTouchControls.Instance.LeftHanded;
+                    return $"Použi {(leftHanded ? "pravú" : "ľavú")} páčku · {metres}/8 m";
+                case 1:
+                    if (mapDestination.HasValue && !OwnsTutorialWaypoint()) return "Tlačidlom označíš Miru na mape.";
+                    return TouchInterface ? "Sleduj šípku a pri Mire klepni na Objav." : "Sleduj šípku. Pri Mire použi interakciu.";
+                case 2: return "Otvor zbierku a vyber si spoločníka zadarmo.";
+                case 3: return "V zbierke stlač Vziať na výpravu.";
+                case 4: return "Otvor mapu a nájdi svoju polohu.";
+                case AcademyTutorial.PavilionStep: return mapDestination.HasValue && !OwnsTutorialWaypoint()
+                    ? "Tlačidlom označíš pavilón na mape." : "Sleduj šípku cez most k pavilónu.";
+                case AcademyTutorial.QuizStep: return "Pri kiosku Čísla a zlomky otvor výzvu.";
+                case AcademyTutorial.AnswerStep: return "Vyrieš jeden príklad. Nápovedu nájdeš pri otázke.";
+                case AcademyTutorial.LibraryStep: return "Vráť sa po moste ku knižnici. Sleduj šípku.";
+                default: return "Otvor kapitolu pre svoj ročník a skús listovať.";
+            }
         }
 
         private static string TutorialActionCaption(int step)
@@ -108,12 +173,16 @@ namespace Lumen.Runtime
             switch (step)
             {
                 case 0: return "Ovládanie";
-                case 1: return "Naviesť k Mire";
+                case 1: return "Cesta k Mire";
                 case 2: return "Vybrať pomocníka";
                 case 3: return "Vziať na výpravu";
                 case 4: return "Otvoriť mapu";
-                case 5: return "Naviesť k pavilónu";
-                default: return "Otvoriť výzvu";
+                case AcademyTutorial.PavilionStep: return "Cesta k pavilónu";
+                case AcademyTutorial.QuizStep: return "Nájsť kvízový kiosk";
+                case AcademyTutorial.AnswerStep: return "Vrátiť sa k výzve";
+                case AcademyTutorial.LibraryStep: return "Cesta do knižnice";
+                case AcademyTutorial.TextbookStep: return "Otvoriť prvú kapitolu";
+                default: return "Čo ďalej?";
             }
         }
 
@@ -124,53 +193,138 @@ namespace Lumen.Runtime
             {
                 case 0: if (fromGuide) CloseModal(); else ShowTutorialGuide(); break;
                 case 1:
-                    if (!ModalOpen && game.Target != null && game.Target.Id == "npc-mira") game.Interact();
-                    else { CloseModal(); SetTutorialWaypoint(step, true); }
+                case AcademyTutorial.PavilionStep:
+                case AcademyTutorial.QuizStep:
+                case AcademyTutorial.AnswerStep:
+                case AcademyTutorial.LibraryStep:
+                    if (ModalOpen) CloseModal();
+                    if (IsTutorialInteractionTarget(game.Target)) game.Interact();
+                    else SetTutorialWaypoint(step);
                     break;
                 case 2: case 3: ShowPets(); break;
                 case 4: ShowMap(); break;
-                case 5: CloseModal(); SetTutorialWaypoint(step, true); break;
-                case 6: case 7: game.BeginQuiz(Subject.Mathematics); break;
-                default: game.EnterAcademy(); break;
+                case AcademyTutorial.TextbookStep: OpenTutorialTextbook(); break;
+                default: ShowTutorialGuide(); break;
             }
         }
 
-        private void SetTutorialWaypoint(int step, bool notify)
+        private bool IsTutorialInteractionTarget(InteractiveStation station)
         {
-            if (game.World == null) return;
-            if (step == 1)
+            if (!station) return false;
+            return game.Save.Tutorial.Step switch
             {
-                foreach (var station in game.World.Stations)
-                {
-                    if (!station || station.Id != "npc-mira") continue;
-                    mapDestination = station.transform.position; mapDestinationName = "Mira · sprievodkyňa";
-                    tutorialAssignedWaypoint = mapDestination;
-                    if (notify) game.Notify(TouchInterface ? "Sleduj šípku. Pri Mire klepni na interakciu." : "Sleduj šípku. Pri Mire stlač E.");
-                    return;
-                }
-            }
-            else if (step == 5)
+                1 => station.Id == MiraStation,
+                AcademyTutorial.QuizStep or AcademyTutorial.AnswerStep => station.Id == LumenGame.TutorialPavilionStation,
+                AcademyTutorial.LibraryStep => station.Id == LumenGame.TutorialLibraryStation,
+                _ => false
+            };
+        }
+
+        private void SetTutorialWaypoint(int step)
+        {
+            if (step == AcademyTutorial.PavilionStep)
             {
-                // Select a walkable point in front of the central exhibit, not its solid plinth.
-                mapDestination = AcademyWorld.SectionPositions[0] + new Vector3(0, 0, 6);
-                mapDestinationName = "Čísla a zlomky · prvý pavilón"; tutorialAssignedWaypoint = mapDestination;
-                if (notify) game.Notify("Šípka ťa povedie cez most k prvému pavilónu. Obíď miestne prekážky.");
+                // The forecourt is walkable. The next step marks the actual quiz kiosk.
+                AssignTutorialWaypoint(AcademyWorld.SectionPositions[0] + new Vector3(0, 0, 6), "Čísla a zlomky · prvý pavilón");
+                return;
             }
+
+            string stationId = step switch
+            {
+                1 => MiraStation,
+                AcademyTutorial.QuizStep or AcademyTutorial.AnswerStep => LumenGame.TutorialPavilionStation,
+                AcademyTutorial.LibraryStep => LumenGame.TutorialLibraryStation,
+                _ => null
+            };
+            if (stationId == null || game.World == null) return;
+            foreach (var station in game.World.Stations)
+            {
+                if (!station || station.Id != stationId) continue;
+                var entrance = station.transform.position;
+                if (station.Id == LumenGame.TutorialLibraryStation) entrance += Vector3.forward * 2.25f;
+                string label = step == 1 ? "Mira · sprievodkyňa" : station.Id == LumenGame.TutorialLibraryStation
+                    ? "Matematická knižnica" : "Kvíz · Čísla a zlomky";
+                AssignTutorialWaypoint(entrance, label);
+                return;
+            }
+        }
+
+        private void AssignTutorialWaypoint(Vector3 position, string name)
+        {
+            mapDestination = tutorialAssignedWaypoint = position;
+            mapDestinationName = tutorialAssignedWaypointName = name;
         }
 
         private bool OwnsTutorialWaypoint() => tutorialAssignedWaypoint.HasValue && mapDestination.HasValue
+            && tutorialAssignedWaypointName == mapDestinationName
             && (tutorialAssignedWaypoint.Value - mapDestination.Value).sqrMagnitude < .001f;
 
         private void ReleaseTutorialWaypoint()
         {
             if (OwnsTutorialWaypoint()) { mapDestination = null; mapDestinationName = null; }
             tutorialAssignedWaypoint = null;
+            tutorialAssignedWaypointName = null;
         }
 
         private void ShowTutorialGuide()
         {
-            Open("Prvé kroky v Numerione", "SPRIEVODCA / UČ SA OBJAVOVANÍM"); FeaturePanel = "TUTORIAL";
+            tutorialHandoffPending = false;
+            if (game.Save.Tutorial.Complete) tutorialTrackedStep = -1;
+            Open("Prvé kroky", ""); FeaturePanel = "TUTORIAL";
             BuildTutorialGuideContent();
+        }
+
+        private void AddTutorialCompanionAction(CompanionCollection collection)
+        {
+            var guide = game.Save.Tutorial;
+            if (!guide.Active || (guide.Step != 3 && guide.Step != 4)) return;
+            var pet = guide.Step == 3 && collection.Owned.Count > 0 ? collection.Owned[0] : null;
+            if (guide.Step == 3 && pet == null) return;
+
+            var current = CompactCard(body, Mint);
+            CompactLabel(current, $"PRVÉ KROKY · {guide.Step + 1}/{AcademyTutorial.TotalSteps}", 14, Brass);
+            if (pet != null)
+            {
+                CompactLabel(current, pet.Nickname + " je pripravený ísť s tebou.", 18, Chalk);
+                CompactButton(current, "Vziať na výpravu", () => game.EquipCompanion(pet.SpeciesId), Lime, 18);
+            }
+            else
+            {
+                CompactLabel(current, "Teraz sa zorientuj na mape akadémie.", 18, Chalk);
+                CompactButton(current, "Otvoriť mapu", ShowMap, Lime, 18);
+            }
+        }
+
+        private bool AddTutorialAnswerAction(AnswerResult answer)
+        {
+            if (!answer.Accepted || !answer.Correct) return false;
+            var guide = game.Save.Tutorial;
+            // Local grading updates the guide before showing this panel. LAN grading
+            // shows the panel first and commits the result in the same callback.
+            if (!guide.Active || (guide.Step != AcademyTutorial.AnswerStep && guide.Step != AcademyTutorial.LibraryStep)) return false;
+            CompactButton(body, "Cesta do knižnice", () =>
+            {
+                CloseModal();
+                SetTutorialWaypoint(AcademyTutorial.LibraryStep);
+            }, Lime, 18);
+            return true;
+        }
+
+        internal void ShowTutorialLibrary()
+        {
+            Open("Matematická knižnica", "");
+            FeaturePanel = "TUTORIAL";
+            CompactLabel(body, "Každá téma má učebnicu s postupmi a priestor na precvičenie. Začni kapitolou pre svoj ročník.", 18, Chalk);
+            CompactButton(body, "Otvoriť prvú kapitolu", OpenTutorialTextbook, Lime, 18);
+            ApplyViewportLayout(true);
+        }
+
+        private void OpenTutorialTextbook()
+        {
+            var chapters = game.LessonsFor(game.Profile.Grade, Subject.Mathematics);
+            if (chapters.Count == 0) { ShowStudy(); return; }
+            ShowLesson(chapters[0]);
+            game.RecordTutorialTextbookOpened();
         }
 
         private void BuildTutorialGuideContent()
@@ -179,24 +333,29 @@ namespace Lumen.Runtime
             var current = Card(body, Mint);
             if (guide.Complete)
             {
-                Label(current, "Prvé kroky už poznáš", 30, Brass);
-                Label(current, AcademyTutorial.Instructions[AcademyTutorial.TotalSteps], 24, Ink);
-                ButtonNode(current, "Späť do akadémie", () => game.EnterAcademy(), Lime);
-                ButtonNode(current, "Zopakovať sprievodcu", () => game.RestartTutorial(), Lavender);
+                Label(current, "Úvod je hotový. Kam ďalej?", 30, Brass);
+                Label(current, "Výboj z Prasknutej brány zanechal stopy aj na ostrove. Pokračuj v Mirinom príbehu v kronike.", 23, Ink);
+                CompactButton(current, "Otvoriť príbeh Akadémie", ShowAcademyStory, Lime, 18);
+                CompactButton(current, "Pokračovať v učive", ShowStudy, Lavender, 17);
+                CompactButton(current, "Preskúmať mapu", ShowMap, Lavender, 17);
+                CompactButton(current, "Vybrať hernú zónu", ShowActivityZones, Lavender, 17);
+                ButtonNode(body, "Zopakovať sprievodcu", game.RestartTutorial, Cream);
             }
             else
             {
-                Label(current, "TERAZ  ·  " + (guide.Step + 1) + "/" + AcademyTutorial.TotalSteps, 20, Brass);
+                Label(current, (guide.Step + 1) + " / " + AcademyTutorial.TotalSteps, 20, Brass);
                 Label(current, AcademyTutorial.Titles[guide.Step], 30, Ink);
-                Label(current, TutorialLongInstruction(guide.Step), 25, Ink);
+                Label(current, TutorialFocusHint(guide.Step), 25, Ink);
                 ButtonNode(current, guide.Step == 0 ? "Idem sa prejsť" : TutorialActionCaption(guide.Step), () =>
                 {
+                    StopQuestTracking();
                     guide.Active = true;
                     RunTutorialAction(true);
                 }, Lime);
                 ButtonNode(current, "Odložiť a hrať voľne", () => { CloseModal(); game.SuspendTutorial(); }, Lavender);
             }
             ButtonNode(body, "Všetky kroky a ovládanie", ShowTutorialOverview, Lavender);
+            if (game.CanPlayPrologue) CompactButton(body, "Zopakovať prológ", game.ReplayPrologue, Cream);
         }
 
         private void ShowTutorialOverview()
@@ -225,7 +384,8 @@ namespace Lumen.Runtime
                 : "Prejdi 8 metrov po námestí ľavou páčkou. Kameru otočíš potiahnutím vpravo. Tlačidlo Skok je na pravej strane.";
             if (step == 1) return "Mira je na námestí. Sleduj navigačnú šípku, priblíž sa a klepni na interakciu. Rozhovor ti vysvetlí akadémiu.";
             if (step == 4) return "V Ponuke otvor Mapu. Tvoja šípka ukazuje polohu a smer. Klepnutím na mapu označíš cieľ. Zatvor ju tlačidlom vpravo hore a pokračuj podľa šípky.";
-            if (step == 6) return "Pri kiosku klepni na interakciu alebo zvoľ Otvoriť výzvu. Dostaneš matematickú úlohu pre svoj ročník. Učebnice a tematické testy nájdeš v Ponuke.";
+            if (step == AcademyTutorial.QuizStep) return "Pri kiosku Čísla a zlomky klepni na Objav. Výzva je pre tvoj ročník.";
+            if (step == AcademyTutorial.LibraryStep) return "Sleduj značku cez most ku knižnici. Pri vstupe klepni na Objav.";
             return AcademyTutorial.Instructions[step];
         }
     }

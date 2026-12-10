@@ -13,6 +13,9 @@ namespace Lumen.Runtime
     {
         public const int NodesPerSide = 26, MaximumRenderers = NodesPerSide * 2;
         private const int Projectile = 0, Impact = 5, Ring = 13, Mote = 16, Rune = 22;
+        internal static readonly Color DamageTint = new Color(1, .55f, .42f);
+        internal static readonly Color GuardTint = new Color(.48f, .81f, 1);
+        internal static readonly Color RestoreTint = new Color(.60f, .88f, .62f);
         private sealed class Side
         {
             public readonly Transform[] Nodes = new Transform[NodesPerSide];
@@ -22,12 +25,13 @@ namespace Lumen.Runtime
             public string Species, AttackSpecies;
             public Color Tint;
             public BattleAttackStyle Style;
-            public MaterialPropertyBlock Color, AttackColor;
+            public MaterialPropertyBlock Color, AttackColor, AttackHighlight;
             public uint Visible;
             public float ImpactScale = 1;
         }
         private readonly Side[] sides = { new Side(), new Side() };
         private readonly Mesh[] meshes = new Mesh[3];
+        private readonly MaterialPropertyBlock damageColor, guardColor, restoreColor;
         private Transform root;
         private string battleId;
         private int serial = -1;
@@ -45,6 +49,12 @@ namespace Lumen.Runtime
 
         public LumenBattleEffects(Transform stage, int layer)
         {
+            damageColor = new MaterialPropertyBlock();
+            guardColor = new MaterialPropertyBlock();
+            restoreColor = new MaterialPropertyBlock();
+            SetTint(damageColor, DamageTint);
+            SetTint(guardColor, GuardTint);
+            SetTint(restoreColor, RestoreTint);
             root = new GameObject("Battle effects / fixed mesh pool") { layer = layer }.transform;
             root.SetParent(stage, false);
             var crystal = new CampusMeshDraft(); crystal.Rock(Vector3.zero, Vector3.one, 0);
@@ -66,6 +76,7 @@ namespace Lumen.Runtime
             for (int side = 0; side < 2; side++)
             {
                 Side group = sides[side]; group.Color = new MaterialPropertyBlock(); group.AttackColor = new MaterialPropertyBlock();
+                group.AttackHighlight = new MaterialPropertyBlock();
                 for (int node = 0; node < NodesPerSide; node++)
                 {
                     var item = new GameObject("Battle FX side " + side + " / " + node) { layer = layer };
@@ -100,7 +111,8 @@ namespace Lumen.Runtime
         public void Refresh(BattlePresentationTracker tracker, int viewerSide, float clock, bool reducedMotion, bool frozen)
         {
             if (!root || tracker == null || !float.IsFinite(clock) || clock < 0) return;
-            if (battleId != tracker.BattleId || serial != tracker.EventSerial)
+            bool newEvent = battleId != tracker.BattleId || serial != tracker.EventSerial;
+            if (newEvent)
             {
                 bool sameBattle = battleId == tracker.BattleId;
                 if (sameBattle && tracker.EventSerial > serial) PresentationCount++;
@@ -117,15 +129,18 @@ namespace Lumen.Runtime
             {
                 Side group = sides[side]; string species = tracker.Species(side);
                 string attackSpecies = Has(group, BattleVisualCue.Strike) ? tracker.ActingSpecies(side) : species;
-                if (group.Species == species && group.AttackSpecies == attackSpecies) continue;
-                group.Species = species; group.AttackSpecies = attackSpecies; group.Tint = SpeciesTint(species);
-                group.Style = AttackStyleFor(attackSpecies);
-                SetTint(group.Color, group.Tint); SetTint(group.AttackColor, SpeciesTint(attackSpecies));
-                for (int node = 0; node < NodesPerSide; node++)
+                bool speciesChanged = group.Species != species || group.AttackSpecies != attackSpecies;
+                if (speciesChanged)
                 {
-                    group.Renderers[node].SetPropertyBlock(node < Impact ? group.AttackColor : group.Color);
-                    if (node < Impact) group.Filters[node].sharedMesh = meshes[group.Style == BattleAttackStyle.Orbit ? 1 : 0];
+                    group.Species = species; group.AttackSpecies = attackSpecies; group.Tint = SpeciesTint(species);
+                    group.Style = AttackStyleFor(attackSpecies);
+                    Color attackTint = SpeciesTint(attackSpecies);
+                    SetTint(group.Color, group.Tint); SetTint(group.AttackColor, attackTint);
+                    SetTint(group.AttackHighlight, Color.Lerp(attackTint, new Color(1f, .97f, .82f), .41f));
+                    for (int node = Projectile; node < Impact; node++)
+                        group.Filters[node].sharedMesh = meshes[group.Style == BattleAttackStyle.Orbit ? 1 : 0];
                 }
+                if (newEvent || speciesChanged) ApplyCueColors(group);
             }
             if (frozen) return;
             DisplayClock = clock; ActiveCount = 0;
@@ -144,6 +159,22 @@ namespace Lumen.Runtime
                     if (visible) ActiveCount++;
                 }
             }
+        }
+        private void ApplyCueColors(Side group)
+        {
+            // Projectiles keep the math affinity palette; contact and support use the same colors as the result labels.
+            MaterialPropertyBlock ringColor = group.Color;
+            if (Has(group, BattleVisualCue.Guard)) ringColor = guardColor;
+            else if (Has(group, BattleVisualCue.Heal)) ringColor = restoreColor;
+            else if (Has(group, BattleVisualCue.Hit) && !Has(group, BattleVisualCue.Strike | BattleVisualCue.Switch)) ringColor = damageColor;
+            MaterialPropertyBlock moteColor = Has(group, BattleVisualCue.ShieldBlock) ? guardColor : group.Color;
+
+            group.Renderers[Projectile].SetPropertyBlock(group.AttackHighlight);
+            for (int node = Projectile + 1; node < Impact; node++) group.Renderers[node].SetPropertyBlock(group.AttackColor);
+            for (int node = Impact; node < Ring; node++) group.Renderers[node].SetPropertyBlock(damageColor);
+            for (int node = Ring; node < Mote; node++) group.Renderers[node].SetPropertyBlock(ringColor);
+            for (int node = Mote; node < Rune; node++) group.Renderers[node].SetPropertyBlock(moteColor);
+            for (int node = Rune; node < NodesPerSide; node++) group.Renderers[node].SetPropertyBlock(restoreColor);
         }
         private static void SetTint(MaterialPropertyBlock block, Color tint)
         {
@@ -184,7 +215,7 @@ namespace Lumen.Runtime
                     float progress = (time - BattleVisualTiming.Release) / (BattleVisualTiming.Impact - BattleVisualTiming.Release) - i * .09f;
                     if (progress < 0 || progress > 1) continue;
                     Vector3 point = Vector3.Lerp(p, destination, progress);
-                    float scale = .125f * (1 - i * .16f);
+                    float scale = .165f * (1 - i * .15f);
                     Quaternion rotation; Vector3 size;
                     if (group.Style == BattleAttackStyle.Pulse)
                     {
@@ -192,14 +223,14 @@ namespace Lumen.Runtime
                         float zigzag = (Mathf.PingPong(progress * 6, 1) * 2 - 1) * Mathf.Sin(progress * Mathf.PI);
                         point.y += zigzag * .13f;
                         if (group.AttackSpecies == "rovnik") point.z += (i % 2 == 0 ? 1 : -1) * .09f;
-                        size = new Vector3(scale * 2.2f, scale * .55f, scale * .55f); rotation = Quaternion.Euler(0, 0, zigzag * 24);
+                        size = new Vector3(scale * 2.55f, scale * .54f, scale * .54f); rotation = Quaternion.Euler(0, 0, zigzag * 24);
                     }
                     else if (group.Style == BattleAttackStyle.Orbit)
                     {
                         // Spatial companions send face-on measured rings; the same preallocated mesh supplies their outline.
                         point.y += Mathf.Sin(progress * Mathf.PI) * .12f;
                         if (group.AttackSpecies == "astra") point.y += Mathf.Sin(progress * Mathf.PI) * .12f;
-                        size = new Vector3(scale * 1.35f, 1, scale * 1.35f); rotation = Quaternion.Euler(90, 0, time * 100 + i * 18);
+                        size = new Vector3(scale * 1.52f, 1, scale * 1.52f); rotation = Quaternion.Euler(90, 0, time * 150 + i * 23);
                     }
                     else
                     {
@@ -218,9 +249,10 @@ namespace Lumen.Runtime
                 {
                     float angle = i * Mathf.PI / 4 + side * .3f;
                     // Contact fans away from the actual incoming direction; the model's rearward reaction shares that weight.
-                    Vector3 direction = new Vector3(Mathf.Cos(angle) + Mathf.Sign(p.x)*.28f, Mathf.Sin(angle) * .7f, .20f);
-                    Place(group, Impact + i, p + direction * (.08f + progress * .65f),
-                        new Vector3(.045f * strength, .13f * strength, .04f * strength), Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg - 90));
+                    Vector3 direction = new Vector3(Mathf.Cos(angle) + Mathf.Sign(p.x) * .36f, Mathf.Sin(angle) * .72f, .23f);
+                    float spread = Mathf.Sqrt(progress);
+                    Place(group, Impact + i, p + direction * (.08f + spread * .72f),
+                        new Vector3(.049f * strength, .20f * strength, .047f * strength), Quaternion.Euler(0, 0, angle * Mathf.Rad2Deg - 90));
                 }
             }
             if(Has(group,BattleVisualCue.Hit)&&!Has(group,BattleVisualCue.Switch)&&!Has(group,BattleVisualCue.Guard)&&!Has(group,BattleVisualCue.Heal)
@@ -228,7 +260,8 @@ namespace Lumen.Runtime
             {
                 float contact=(time-BattleVisualTiming.Impact)/.27f;
                 // One thin contact outline supplies a readable point of impact without an added light or screen shake.
-                Place(group,Ring,p+new Vector3(0,0,.02f),new Vector3(.14f+contact*.38f,1,.14f+contact*.38f)*(1-contact*.65f),Quaternion.Euler(90,0,0));
+                float expansion = .18f + Mathf.Sqrt(contact) * .51f;
+                Place(group,Ring,p+new Vector3(0,0,.08f),new Vector3(expansion,1,expansion)*(1-contact*.59f),Quaternion.Euler(90,0,0));
             }
             if(Has(group,BattleVisualCue.ShieldBlock)&&time>=BattleVisualTiming.Impact&&time<.76f)
             {

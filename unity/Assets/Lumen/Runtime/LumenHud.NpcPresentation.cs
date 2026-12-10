@@ -9,20 +9,17 @@ namespace Lumen.Runtime
     {
         private LumenCharacterPreview dialoguePreview;
 
-        private void BuildNpcDialogueHeader(string id, string name, string role)
+        private void BuildNpcDialogueHeader(string id, string role, string message)
         {
-            var row = CSSRow(body, 112, true);
+            var row = CSSRow(body, 78, true);
             row.name = "Mentor conversation / live portrait";
             var portrait = new GameObject("Mentor portrait", typeof(RectTransform), typeof(RawImage), typeof(LayoutElement), typeof(LumenCharacterPreview));
             portrait.transform.SetParent(row, false);
-            var size = portrait.GetComponent<LayoutElement>(); size.minWidth = 94; size.preferredWidth = 94; size.flexibleWidth = 0;
-            size.minHeight = 112; size.preferredHeight = 112;
+            var size = portrait.GetComponent<LayoutElement>(); size.minWidth = 64; size.preferredWidth = 64; size.flexibleWidth = 0;
+            size.minHeight = 78; size.preferredHeight = 78;
             var text = TextColumn(row);
-            CompactLabel(text, name, 24, Brass);
             CompactLabel(text, role, 13, Muted);
-            CompactLabel(text, CampusResidents.Find(id)?.Welcome??(id == "npc-tobi" ? "Najprv pochop postup. Potom ho skús sám."
-                : id == "npc-ema" ? "Premyslený ťah sa začína dobrým plánom."
-                : "Tvoja cesta akadémiou sa začína malým krokom."), 16, Ink);
+            if (!string.IsNullOrEmpty(message)) CompactLabel(text, message, 18, Ink);
             var source = game.World.Stations.FirstOrDefault(s => s && s.Id == id)?.GetComponent<AvatarVisual>();
             dialoguePreview = portrait.GetComponent<LumenCharacterPreview>();
             dialoguePreview.Initialize(source ? source.Appearance : new AvatarAppearance());

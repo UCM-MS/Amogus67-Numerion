@@ -51,10 +51,13 @@ namespace Lumen.Editor
                 var font = Resources.Load<Font>("Fonts/BarlowSemiCondensed-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 var strong = Resources.Load<Font>("Fonts/BarlowSemiCondensed-SemiBold") ?? font;
                 Set(hud, "font", font); Set(hud, "strongFont", strong); Set(hud, "headingFont", strong);
-                foreach (Vector2 window in new[] { new Vector2(320, 568), new Vector2(844, 390), new Vector2(1024, 768) })
+                foreach (Vector2 viewport in new[] { new Vector2(320, 520), new Vector2(844, 342), new Vector2(1024, 720) })
                     foreach (float scale in new[] { .85f, 1f, 1.2f })
+                    {
+                        CheckMapLabels(hud, root, viewport, scale);
                         for (int category = 0; category < 3; category++)
-                            CheckScreen(hud, root, game, new Vector2(window.x, window.y - 48), scale, category, events);
+                            CheckScreen(hud, root, game, viewport, scale, category, events);
+                    }
                 Require(errors.Count == 0, "No actual Unity picker errors: " + string.Join(" | ", errors));
                 Require(save.Profile.Progress.Coins == 0 && save.Profile.Progress.XP == 0 && save.Purchases.Count == 0,
                     "Inspecting destinations must not grant progression or write receipts.");
@@ -76,6 +79,45 @@ namespace Lumen.Editor
             }
         }
 
+        private static void CheckMapLabels(LumenHud hud, GameObject root, Vector2 viewport, float scale)
+        {
+            var previous = (GameObject)Get(hud, "modal");
+            if (previous) Object.DestroyImmediate(previous);
+            Set(hud, "modal", null);
+            Set(hud, "layoutPreviewSize", viewport);
+            Set(hud, "interfaceScale", scale);
+            root.GetComponent<RectTransform>().sizeDelta = viewport / scale;
+            hud.ShowMap();
+            var panel = (RectTransform)Get(hud, "modalPanel");
+            var body = (RectTransform)Get(hud, "body");
+            for (int pass = 0; pass < 4; pass++)
+            {
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+                hud.RefreshMap();
+            }
+            var labels = (List<Text>)Get(hud, "mapPlaceLabels");
+            var frames = (List<RectTransform>)Get(hud, "mapPlaceFrames");
+            var chart = (RectTransform)Get(hud, "mapFrame");
+            string context = viewport.x + "x" + viewport.y + "@" + scale + " chart";
+            Require(labels.Count == 12 && frames.Count == labels.Count, context + " keeps all named plaques.");
+            using var generator = new TextGenerator();
+            for (int i = 0; i < labels.Count; i++)
+            {
+                Text label = labels[i];
+                Rect rect = label.rectTransform.rect;
+                generator.Populate(label.text, label.GetGenerationSettings(rect.size));
+                Require(generator.lineCount == label.text.Count(character => character == '\n') + 1 &&
+                    label.preferredWidth <= rect.width + 1 && label.preferredHeight <= rect.height + 1,
+                    context + " has room for the complete label: " + label.text);
+                Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(chart, frames[i]);
+                Require(bounds.min.x >= chart.rect.xMin - 1 && bounds.max.x <= chart.rect.xMax + 1 &&
+                    bounds.min.y >= chart.rect.yMin - 1 && bounds.max.y <= chart.rect.yMax + 1,
+                    context + " keeps the plaque inside the chart: " + label.text);
+            }
+        }
+
         private static void CheckScreen(LumenHud hud, GameObject root, LumenGame game, Vector2 viewport, float scale, int category, EventSystem events)
         {
             screens++;
@@ -92,7 +134,7 @@ namespace Lumen.Editor
             string context = viewport.x + "x" + viewport.y + "@" + scale + "/category" + category;
             Require(scroll && scroll.vertical && !scroll.horizontal && scroll.content == body, context + " actual vertical scroll owns the picker.");
             Require(scroll.viewport.rect.height * scale >= 44, context + " usable viewport retains a complete touch target.");
-            var tabs = body.GetChild(1).GetComponent<RectTransform>();
+            var tabs = (RectTransform)body.Find("Map categories");
             var selectors = tabs.GetComponentsInChildren<Button>();
             string[] expected = viewport.x < 480 ? new[] { "Učivo", "Cesty", "Hub" } : new[] { "Učenie", "Výpravy", "Zázemie" };
             Require(selectors.Length == 3 && selectors.Select(b => b.GetComponentInChildren<Text>().text).SequenceEqual(expected), context + " three responsive category captions remain present.");
@@ -106,9 +148,13 @@ namespace Lumen.Editor
             var labels = body.GetComponentsInChildren<Text>();
             foreach (Text label in labels)
                 Require(label.preferredHeight <= label.rectTransform.rect.height + 1, context + " actual label has enough measured height: " + label.text);
-            int destinations = AcademyMapPlaces.ForCategory(game.World, category).Count;
             var buttons = body.GetComponentsInChildren<Button>();
-            Require(buttons.Count(b => b.GetComponentInChildren<Text>().text == "Označiť na mape") == destinations, context + " every actual station has a pin action.");
+            var destinationButtons = buttons.Where(button => button.name.StartsWith("Map destination ", StringComparison.Ordinal)).ToArray();
+            var destinations = AcademyMapPlaces.ForCategory(game.World, category);
+            Require(destinationButtons.Length == destinations.Count &&
+                destinations.All(place => destinationButtons.Any(button => button.name == "Map destination " + place.Id &&
+                    button.GetComponentInChildren<Text>().text.StartsWith(place.Title + " · ", StringComparison.Ordinal))),
+                context + " every named station has a direct pin action.");
             Require(buttons.Any(b => b.GetComponentInChildren<Text>().text == "Späť na mapu"), context + " back action remains at the page end.");
             foreach (Button button in buttons)
             {
@@ -158,7 +204,8 @@ namespace Lumen.Editor
                 Require(events.currentSelectedGameObject == selected, context + " rotation retains actual EventSystem button focus.");
                 float hidden = Mathf.Max(0, body.rect.height - scroll.viewport.rect.height);
                 Require(Mathf.Abs(body.anchoredPosition.y - Mathf.Clamp(previousOffset, 0, hidden)) < 1.5f,
-                    context + " rotation retains the list offset within its resized physical bounds.");
+                    context + " rotation retains the list offset within its resized physical bounds. Before " + previousOffset
+                        + ", after " + body.anchoredPosition.y + ", maximum " + hidden);
                 string[] names = viewport.x < 480 ? new[] { "Učivo", "Cesty", "Hub" } : new[] { "Učenie", "Výpravy", "Zázemie" };
                 using (var generator = new TextGenerator())
                     for (int i = 0; i < selectors.Length; i++)
