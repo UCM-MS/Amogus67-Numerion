@@ -1,0 +1,407 @@
+{
+  "Section": {
+    "Id": "school-geography",
+    "Subject": 9,
+    "Name": "Geografia",
+    "Description": "Čítaj mapy a skúmaj, ako podnebie, reliéf a voda ovplyvňujú život v Európe, na Slovensku aj na vzdialených kontinentoch.",
+    "UnlockLevel": 1
+  },
+  "Questions": [
+    {
+      "Id": "geography-g7-01",
+      "Subject": 9,
+      "Grade": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Dve európske mestá ležia na rovnakej zemepisnej šírke a v podobnej výške. Ktorý rozdiel je najpravdepodobnejší medzi mestom pri Atlantiku a mestom hlboko vo vnútrozemí?",
+      "Options": [
+        "Pobrežné mesto má väčší rozdiel medzi letom a zimou.",
+        "Pobrežné mesto má spravidla miernejšiu zimu a menší ročný výkyv teploty.",
+        "Pobrežné mesto musí mať dlhší letný deň.",
+        "Vnútrozemské mesto má v každom mesiaci rovnakú teplotu."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Voda mení teplotu pomalšie ako pevnina. Blízkosť Atlantiku tak tlmí zimný chlad a letné horúčavy.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g7-02",
+      "Subject": 9,
+      "Grade": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Potok ústi do Váhu a Váh do Dunaja. Do ktorého mora po tejto trase odtečie voda z potoka?",
+      "Options": [
+        "Do Severného mora",
+        "Do Baltského mora",
+        "Do Jadranského mora",
+        "Do Čierneho mora"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Váh je prítokom Dunaja. Dunaj tečie na východ do Čierneho mora a voda z jeho prítokov sleduje rovnaký smer.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g7-03",
+      "Subject": 9,
+      "Grade": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Dve kvapky dopadnú na opačné strany horského hrebeňa. Jedna odtečie do Rýna, druhá do Dunaja. Čo na tomto mieste tvorí hrebeň?",
+      "Options": [
+        "Rozvodie medzi dvoma povodiami",
+        "Ústie rieky",
+        "Riečnu deltu",
+        "Riečny meander"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Rozvodie je hranica území, z ktorých voda odteká rôznym smerom. V tomto prípade obe kvapky zostúpia z hrebeňa do iného systému riek.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g7-04",
+      "Subject": 9,
+      "Grade": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Na mape Európy s mierkou 1 : 5 000 000 sú dve sídla od seba vzdialené 4 cm. Aká je ich skutočná vzdialenosť vzdušnou čiarou?",
+      "Options": [
+        "20 km",
+        "125 km",
+        "200 km",
+        "2 000 km"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Jeden centimeter na mape predstavuje 5 000 000 cm v teréne, čiže 50 km. Štyri centimetre predstavujú 200 km.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g7-05",
+      "Subject": 9,
+      "Grade": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Dve cesty spájajú rovnaké európske mestá. Jedna vedie dolinou, druhá cez vysoký horský hrebeň. Ktorý údaj najlepšie ukáže, aké stúpanie čaká cyklistu?",
+      "Options": [
+        "Počet písmen v názvoch miest",
+        "Výškový profil oboch trás",
+        "Rozloha štátu, v ktorom mestá ležia",
+        "Hustota obyvateľstva v cieľovom meste"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Výškový profil zobrazuje, ako sa nadmorská výška mení po trase. Z neho sa dá porovnať, kde a koľko bude cyklista stúpať.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g7-06",
+      "Subject": 9,
+      "Grade": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Ktorý pár máp najlepšie pomôže preveriť, či hustejšie osídlené oblasti ležia v nížinách?",
+      "Options": [
+        "Mapa jazykov a administratívna mapa",
+        "Politická mapa a mapa železníc",
+        "Mapa lesov a mapa teplôt",
+        "Mapa hustoty obyvateľstva a fyzická mapa výšok"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Mapa hustoty ukáže rozloženie obyvateľstva. Fyzická mapa ukáže nížiny a vyššie položené oblasti. Porovnaj tie isté miesta na oboch mapách.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g8-01",
+      "Subject": 9,
+      "Grade": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Ktorý reťazec správne ukazuje cestu vody z rieky Poprad do mora?",
+      "Options": [
+        "Poprad → Váh → Dunaj → Čierne more",
+        "Poprad → Hornád → Tisa → Čierne more",
+        "Poprad → Dunajec → Visla → Baltské more",
+        "Poprad → Hron → Dunaj → Jadranské more"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Rieka Poprad ústi do Dunajca. Dunajec sa vlieva do Visly, ktorá prúdi do Baltského mora.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g8-02",
+      "Subject": 9,
+      "Grade": 8,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-geography",
+      "Prompt": "Na ktorom z uvedených území je najpravdepodobnejšia dlhá cyklotrasa s malým prevýšením?",
+      "Options": [
+        "Na Podunajskej nížine",
+        "Na hlavnom hrebeni Vysokých Tatier",
+        "Na hrebeni Nízkych Tatier",
+        "V strmých častiach Malej Fatry"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Podunajská nížina má oproti uvedeným horským hrebeňom prevažne rovinatý reliéf, ktorý uľahčuje návrh trasy s miernym sklonom.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g8-03",
+      "Subject": 9,
+      "Grade": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Okres má 36 000 obyvateľov a rozlohu 450 km². Aká je priemerná hustota obyvateľstva?",
+      "Options": [
+        "8 obyvateľov/km²",
+        "45 obyvateľov/km²",
+        "450 obyvateľov/km²",
+        "80 obyvateľov/km²"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Hustotu vypočítaš ako počet obyvateľov delený rozlohou. Podiel 36 000 ÷ 450 je 80 obyvateľov/km².",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g8-04",
+      "Subject": 9,
+      "Grade": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Organizuješ výlet na Slovensku a chceš zistiť, či navrhnutá trasa prechádza cez národný park. Ktorá mapa ti poskytne potrebné hranice?",
+      "Options": [
+        "Mapa priemerných januárových teplôt",
+        "Mapa veľkoplošných chránených území",
+        "Mapa hustoty obyvateľstva",
+        "Mapa národnostného zloženia"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Na mape chránených území nájdeš hranice jednotlivých národných parkov. Keď skombinuješ túto vrstvu s pešou trasou, uvidíš prípadný prienik.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g8-05",
+      "Subject": 9,
+      "Grade": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Mesto leží v kotline. Cesty do okolia sa zbiehajú v úzkej doline. Ktoré vysvetlenie najlepšie vyplýva z reliéfu?",
+      "Options": [
+        "Kotliny vznikajú len pri mori.",
+        "V každej kotline môže byť iba jedna cesta.",
+        "Dolina poskytuje trasu s menším stúpaním než priame prekonanie hrebeňa.",
+        "Nadmorská výška terénu nemá vplyv na vedenie cesty."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Cesta sa pri vedení dolinou môže vyhnúť strmým svahom a prudkému prevýšeniu. Rozhodnutie v praxi ovplyvňujú aj sídla, voda a ochrana prírody.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g8-06",
+      "Subject": 9,
+      "Grade": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Na mape okres A vyzerá rozlohou väčší než okres B, oba však majú rovnaký počet obyvateľov. Ktorý okres má vyššiu priemernú hustotu, ak je A aj podľa údajov väčší?",
+      "Options": [
+        "Okres B",
+        "Okres A",
+        "Hustota musí byť rovnaká",
+        "Rozhoduje len nadmorská výška okresov"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Rovnaký počet ľudí sa v okrese B delí menšou rozlohou. Výsledkom je vyšší počet obyvateľov na jeden kilometer štvorcový.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g9-01",
+      "Subject": 9,
+      "Grade": 9,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Sonda pri ostrove našla nízky prstenec koralového materiálu obklopujúci lagúnu. O aký útvar ide?",
+      "Options": [
+        "Ľadovcové údolie",
+        "Atol",
+        "Riečnu deltu",
+        "Pevninskú plošinu"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Atol je typicky prstenec koralového útesu a prípadných ostrovčekov, ktorý uzatvára alebo obklopuje lagúnu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g9-02",
+      "Subject": 9,
+      "Grade": 9,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Ktorý pár faktorov pomáha vysvetliť rozsiahle suché oblasti vo vnútri Austrálie?",
+      "Options": [
+        "Vysoké zrážky a hustá sieť riek",
+        "Veľká blízkosť oceána a časté vlhké vetry po celom vnútrozemí",
+        "Chladné polárne leto a permafrost",
+        "Zostupujúci vzduch v subtropickom pásme a veľká vzdialenosť niektorých území od zdrojov vlhkosti"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Zostupujúci subtropický vzduch sťažuje vznik zrážok. K suchu v mnohých vnútrozemských oblastiach prispieva aj vzdialenosť od vlhkých vzduchových hmôt.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g9-03",
+      "Subject": 9,
+      "Grade": 9,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Ktorý proces pomáha vysvetliť vznik Ánd aj časté zemetrasenia pozdĺž západnej Južnej Ameriky?",
+      "Options": [
+        "Podsúvanie platne Nazca pod Juhoamerickú platňu",
+        "Rozlievanie Amazonky v období dažďov",
+        "Každoročné topenie morského ľadu v Arktíde",
+        "Vznik prílivu a odlivu pôsobením Mesiaca"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Oceánska platňa Nazca sa na západe podsúva pod kontinentálnu Juhoamerickú platňu. Pozdĺž rozhrania vznikajú zemetrasenia a dlhodobé pohyby súvisia so zdvihom pohoria.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g9-04",
+      "Subject": 9,
+      "Grade": 9,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-geography",
+      "Prompt": "Ktorý oceán prijíma vodu z Amazonky pri jej ústí?",
+      "Options": [
+        "Tichý oceán",
+        "Južný oceán",
+        "Atlantický oceán",
+        "Severný ľadový oceán"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Amazonka preteká Južnou Amerikou prevažne na východ a ústi do Atlantiku pri severovýchodnom pobreží Brazílie.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g9-05",
+      "Subject": 9,
+      "Grade": 9,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Čo najlepšie vysvetľuje, že pri severnom póle môže v júni Slnko svietiť celý deň?",
+      "Options": [
+        "V júni sa Zem prestáva otáčať.",
+        "Severná pologuľa je vtedy vďaka sklonu zemskej osi priklonená k Slnku.",
+        "V júni svieti Slnko samostatne iba nad Arktídou.",
+        "Morský ľad mení smer obehu Zeme okolo Slnka."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Sklon zemskej osi udržiava oblasť okolo severného pólu počas severného leta na osvetlenej strane aj pri každodennej rotácii Zeme.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "geography-g9-06",
+      "Subject": 9,
+      "Grade": 9,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Ktoré porovnanie správne vystihuje stred oboch polárnych oblastí?",
+      "Options": [
+        "Stred oboch tvorí kontinent obklopený oceánom.",
+        "Severný pól leží na pevninskom ľadovci Grónska a južný na plávajúcej kryhe.",
+        "Oba póly ležia v tom istom oceáne.",
+        "Severný pól leží v oceáne, južný pól na kontinente."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Severný pól je v Severnom ľadovom oceáne. Južný pól leží vo vnútrozemí Antarktídy, na povrchu jej pevninského ľadovca.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    }
+  ],
+  "Lessons": [
+    {
+      "Id": "lesson-geography-g7-01",
+      "Subject": 9,
+      "Grade": 7,
+      "Title": "Atlantik, podnebie a povodia Európy",
+      "Explanation": "Podnebie opisuje typický priebeh počasia za dlhé obdobie. Oceán pomaly mení teplotu a vzduch od Atlantiku prináša na západ Európy vlhkosť. Pri pobreží bývajú zimy miernejšie a letá chladnejšie ako vo vnútrozemí na rovnakej zemepisnej šírke. Ďalej od mora sa zväčša zväčšuje rozdiel medzi zimnou a letnou teplotou. Výsledok mení aj nadmorská výška či poloha voči pohoriu.\n\nPovodie je územie, z ktorého voda odteká do určitej rieky. Rozvodie je hranica medzi povodiami. V horskej oblasti často vedie po hrebeni. Voda zo strany orientovanej k Rýnu môže odtiecť do Severného mora, zatiaľ čo prítoky Dunaja ju odvedú do Čierneho mora.",
+      "WorkedExample": "Dve fiktívne meteorologické stanice ležia na rovnakej šírke a v rovnakej výške. Stanica A má v januári 6 °C a v júli 17 °C. Rozdiel je 17 − 6 = 11 °C. Stanica B má v januári −5 °C a v júli 23 °C. Rozdiel je 23 − (−5) = 28 °C. Menší výkyv a miernejšia zima pri A ukazujú na silnejší vplyv oceánu.",
+      "Takeaway": "Porovnaj priemery zimných a letných mesiacov. Na mape povodí sleduj rieku cez jej prítoky až k miestu, kde ústi.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g7-02",
+      "Subject": 9,
+      "Grade": 7,
+      "Title": "Čo z mapy Európy prezradí reliéf",
+      "Explanation": "Fyzická mapa ukazuje tvar zemského povrchu, vodstvo a výšku krajiny. Výškové farby vysvetľuje legenda každej mapy. Nízky pás od pobrežia do vnútrozemia môže napovedať, kde sa ľahšie postaví dopravný koridor. V Alpách sa cesty často držia dolín a cez horský hrebeň prechádzajú priesmykom alebo tunelom.\n\nTematická mapa ukazuje konkrétny jav, napríklad hustotu osídlenia alebo využitie krajiny. Polož fyzickú a tematickú mapu vedľa seba. Všímaj si, kde veľké sídla ležia pri rieke, v nížine alebo pri pobreží. Z mapového vzoru si vytvor domnienku a over ju aj ďalšou informáciou, napríklad polohou historických obchodných ciest.",
+      "WorkedExample": "Na mape s mierkou 1 : 2 500 000 je vzdialenosť dvoch prístavov vzdušnou čiarou 3 cm. Jeden centimeter predstavuje 2 500 000 cm, teda 25 km. Tri centimetre predstavujú 75 km. Loď, ktorá obchádza mys, môže prejsť dlhšiu trasu.",
+      "Takeaway": "Najprv pozri legendu a mierku. Pri výbere cesty porovnaj dĺžku s terénom, ktorý musíš prekonať.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g8-01",
+      "Subject": 9,
+      "Grade": 8,
+      "Title": "Slovensko od nížin po karpatské rozvodie",
+      "Explanation": "Veľkú časť Slovenska tvoria Karpaty. V nich nájdeš vysoké pohoria, doliny aj kotliny. Podunajská nížina leží na juhozápade a Východoslovenská nížina na juhovýchode. V kotlinách a nížinách sú rozsiahlejšie rovné plochy, na ktorých sa ľahšie budujú sídla a dopravné trasy. V horách sa trasy často držia dolín.\n\nVäčšina vody zo Slovenska odteká cez Dunaj do Čierneho mora. Váh aj Hron patria do tohto úmoria. Rieka Poprad tečie opačným smerom cez Dunajec a Vislu do Baltského mora. Keď chceš určiť úmorie potoka alebo rieky, sleduj celý reťazec prítokov po jeho ústie do mora.",
+      "WorkedExample": "Pri plánovaní dvoch expedícií sleduj riekami kvapky vody. Prvú spusti v Hornom Považí do Váhu. Váh sa vlieva do Dunaja a ten do Čierneho mora. Druhú spusti do rieky Poprad. Poprad sa spojí s Dunajcom, Dunajec s Vislou a Visla ústi do Baltského mora.",
+      "Takeaway": "Na mape hľadaj skutočné spojenie riek. Dve geograficky blízke rieky môžu odvádzať vodu do rôznych morí.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g8-02",
+      "Subject": 9,
+      "Grade": 8,
+      "Title": "Ako porovnávať slovenské sídla a regióny",
+      "Explanation": "Počet obyvateľov a hustota zaľudnenia odpovedajú na rôzne otázky. Počet udáva, koľko ľudí v území žije. Hustota vyjadruje priemerný počet ľudí na kilometer štvorcový. Rovnaký počet obyvateľov môže znamenať husto osídlenú kotlinu alebo oveľa rozsiahlejší región s dedinami ďaleko od seba.\n\nPre porovnanie slovenských regiónov si vyber vhodné vrstvy. Mapa cestnej a železničnej siete pomáha vysvetliť dostupnosť sídla. Mapa chránených území ukazuje, kde treba trasu prispôsobiť ochrane prírody. Bratislava a Košice sú veľké mestské centrá s významnými dopravnými a vzdelávacími funkciami. Menšie sídlo však môže plniť dôležitú úlohu pre svoje okolie, napríklad ako miesto, kde sa stretávajú regionálne autobusové linky.",
+      "WorkedExample": "Fiktívny okres A má 60 000 obyvateľov a 500 km², okres B má 42 000 obyvateľov a 300 km². Výpočet dá 120 obyvateľov/km² v A a 140 obyvateľov/km² v B. B má menej obyvateľov, ale vyššiu priemernú hustotu.",
+      "Takeaway": "Pri porovnávaní regiónov uvádzaj, či sa pozeráš na počet, hustotu alebo dostupnosť. Tieto údaje môžeš dať vedľa seba na tematickej mape.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g9-01",
+      "Subject": 9,
+      "Grade": 9,
+      "Title": "Austrália a vznik ostrovov Oceánie",
+      "Explanation": "Veľká časť Austrálie leží v subtropickom pásme, kde zostupujúci vzduch sťažuje vznik zrážok. Vzdialenosť od zdrojov vlhkosti a reliéf ovplyvňujú, koľko vody sa dostane do vnútrozemia. Veľké predelové vrchy ovplyvňujú rozloženie zrážok na východe. Mnoho austrálskych miest sa rozrástlo pri pobreží, kde boli priaznivejšie podmienky pre osídlenie a obchod po mori.\n\nOstrovy Oceánie majú rôzny pôvod. Pevninské ostrovy tvoria časti kontinentálnej kôry. Sopečný ostrov môže vzniknúť, keď opakované výlevy lávy vybudujú vrch až nad hladinu oceána. Pri koralových ostrovoch sa hromadí materiál vytváraný útesovými organizmami. Atol často tvorí nízky prstenec útesov alebo ostrovčekov okolo lagúny.",
+      "WorkedExample": "Na mape ostrov A siaha nad hladinu vysoko a jeho svahy tvoria stuhnuté lávové prúdy. To ukazuje na sopečný pôvod. Ostrov B má tvar nízkeho prstenca okolo lagúny a tvoria ho útesy a koralový piesok. Tieto znaky zodpovedajú atolu.",
+      "Takeaway": "Pri ostrovoch spoj tvar, výšku a horniny. Pri podnebí Austrálie si všímaj zemepisnú šírku, vzdialenosť od mora aj horské prekážky.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g9-02",
+      "Subject": 9,
+      "Grade": 9,
+      "Title": "Amerika medzi Andami a Atlantikom",
+      "Explanation": "Na západe Južnej Ameriky sa oceánska platňa Nazca podsúva pod Juhoamerickú platňu. Podsúvanie súvisí so zdvihom Ánd, zemetraseniami a sopečnou činnosťou. Na mape sleduj, ako sa pásmo Ánd vinie pozdĺž tichomorského pobrežia.\n\nNa východ od Ánd zaberá veľkú plochu povodie Amazonky. Tropický dažďový les podporujú vysoké teploty a množstvo zrážok. Rieka Amazonka odvádza vodu z veľkého územia do Atlantického oceána. Plochu povodia čítaj ako celý odvodňovaný priestor a všimni si aj malé prítoky ďaleko od hlavného koryta.",
+      "WorkedExample": "Expedícia odletí z roviny pri Amazonke na západ. Vrstevnice sa k sebe začnú približovať, čo ukazuje strmší svah. Posádka stúpa do Ánd. Keď porovná mapu reliéfu s mapou pohybu platní, na západnom okraji kontinentu uvidí súvislosť horského pásma s rozhraním platní.",
+      "Takeaway": "Pri skúmaní zemetrasení sa pozri na hranice platní. Pri skúmaní rieky sleduj prítoky a miesto, kde odovzdá vodu oceánu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-geography-g9-03",
+      "Subject": 9,
+      "Grade": 9,
+      "Title": "Polárny deň a krajina okolo pólov",
+      "Explanation": "Antarktída je kontinent sústredený okolo južného pólu. Väčšinu jeho povrchu pokrýva pevninský ľad. V strede Arktídy je Severný ľadový oceán, kde sa rozloha morského ľadu mení s ročným obdobím. Oceán na okraji obklopujú časti pevniny a ostrovy vrátane Grónska.\n\nZemská os je naklonená. Keď je v lete severná pologuľa priklonená k Slnku, pri severnom póle Slnko denne nezapadá. V tom istom období je pri južnom póle polárna noc. O pol roka sa situácia obráti. Pri polárnom kruhu je obdobie nepretržitého svetla či tmy kratšie ako priamo na póle.",
+      "WorkedExample": "Výskumná stanica blízko severného pólu má v júni nepretržité denné svetlo. Ak chceš rovnaké podmienky na stanici pri južnom póle, plánuj expedíciu na obdobie okolo decembra. Vtedy je k Slnku viac priklonená južná pologuľa.",
+      "Takeaway": "Polárny deň a noc vysvetľuje sklon zemskej osi pri obehu okolo Slnka. Morský a pevninský ľad rozlíšiš podľa toho, na čom ležia.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/geografia_nsv_2014.pdf"
+    }
+  ]
+}

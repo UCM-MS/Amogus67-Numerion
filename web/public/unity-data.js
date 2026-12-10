@@ -23,13 +23,25 @@ export async function prepareNumerionData(originalUrl, onProgress, fetchFile = f
   if (!response.ok) throw new Error('Herné dáta sa nepodarilo načítať.');
   const manifest = validateDataManifest(await response.json()), blobs = [];
   let received = 0;
-  for (const part of manifest.parts) {
+  async function fetchPart(part) {
     const url = new URL(part.file, original);
     const result = await fetchFile(url, {cache:'force-cache', integrity:part.integrity});
     if (!result.ok) throw new Error('Chýba časť herných dát. Obnov stránku.');
     const blob = await result.blob();
     if (blob.size !== part.bytes) throw new Error('Stiahnuté herné dáta nie sú úplné.');
-    blobs.push(blob); received += blob.size; onProgress?.(received / manifest.bytes);
+    return blob;
+  }
+  // Overlap requests without buffering every in-flight response on smaller devices.
+  const parallelDownloads = 2;
+  for (let start = 0; start < manifest.parts.length; start += parallelDownloads) {
+    const parts = manifest.parts.slice(start, start + parallelDownloads);
+    const batch = await Promise.all(parts.map(fetchPart));
+    // Promise.all preserves manifest order even when the second response arrives first.
+    for (const blob of batch) {
+      blobs.push(blob);
+      received += blob.size;
+    }
+    onProgress?.(received / manifest.bytes);
   }
   const url = URL.createObjectURL(new Blob(blobs, {type:'application/octet-stream'}));
   return {url, release(){URL.revokeObjectURL(url);}};

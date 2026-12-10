@@ -27,6 +27,8 @@ __pycache__/
 *.pyc
 /Assets/Plugins/Sirenix/
 /Assets/Plugins/Sirenix.meta
+/Assets/Plugins/XeSS/
+/Assets/Plugins/XeSS.meta
 /Assets/AssetStoreTools/
 /Assets/AssetStoreTools.meta
 /Assets/Synty/

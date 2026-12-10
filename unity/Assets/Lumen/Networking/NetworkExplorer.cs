@@ -23,6 +23,8 @@ namespace Lumen.Networking
         public bool IsGrounded => simulation.Grounded;
         public float Speed { get; private set; }
         public uint AuthoritativeTick => IsServer ? simulation.Tick : lastSnapshotTick;
+        public Vector3 RenderPosition => IsServer || IsOwner
+            ? Vector3.Lerp(renderPreviousPosition, renderPosition, RenderBlend) : transform.position;
 
         private readonly NetworkVariable<FixedString128Bytes> displayName = new NetworkVariable<FixedString128Bytes>(
             new FixedString128Bytes("Objaviteľ"), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
@@ -48,6 +50,11 @@ namespace Lumen.Networking
         private float inputTokens = 16f;
         private bool initialized;
         private int jumpRepeatTicks;
+        private double lastPublishedSnapshotTime = double.NegativeInfinity;
+        private Transform presentation;
+        private Vector3 renderPreviousPosition, renderPosition;
+        private Quaternion renderPreviousRotation, renderRotation;
+        private static float RenderBlend => NetworkMovement.RenderBlend(Time.timeAsDouble, Time.fixedTimeAsDouble);
 
         private void Awake() => controller = GetComponent<CharacterController>();
 
@@ -56,6 +63,8 @@ namespace Lumen.Networking
             base.OnNetworkSpawn();
             controller ??= GetComponent<CharacterController>();
             simulation = new ExplorerSnapshot { Position = transform.position, Yaw = transform.eulerAngles.y };
+            lastPublishedSnapshotTime = double.NegativeInfinity;
+            CaptureRenderPose(true);
             // Remote objects are render-only, so their controllers do not obstruct local prediction.
             controller.enabled = IsServer || IsOwner;
             foreach (NetworkExplorer other in players)
@@ -81,6 +90,7 @@ namespace Lumen.Networking
             displayName.OnValueChanged -= OnNameChanged; appearance.OnValueChanged -= OnAppearanceChanged;
             beaconsMask.OnValueChanged -= OnTeamMaskChanged; teamShards.OnValueChanged -= OnTeamShardsChanged;
             pendingInputs.Clear(); snapshots.Clear(); serverCommands.Clear();
+            presentation = null;
             if (IsOwner) NetworkSession.Instance?.UnregisterLocalPlayer(this);
             Despawned?.Invoke(this); base.OnNetworkDespawn();
         }
@@ -136,12 +146,39 @@ namespace Lumen.Networking
                 {
                     SetControllerPosition(NetworkSession.Instance != null ? NetworkSession.Instance.SpawnOrigin : Vector3.up * 2f);
                     simulation.Position = transform.position; simulation.VerticalSpeed = 0f; simulation.Grounded = false;
+                    CaptureRenderPose(true);
                 }
                 TrackServerCourse();
-                simulation.Tick++; simulation.ServerTime = NetworkManager.ServerTime.Time;
-                ReceiveSnapshotRpc(simulation);
+                PublishSnapshot(true);
             }
+            if (IsServer || IsOwner) CaptureRenderPose();
             Speed = new Vector2(transform.position.x - previousPosition.x, transform.position.z - previousPosition.z).magnitude / NetworkMovement.Step;
+        }
+
+        private void PublishSnapshot(bool fixedStep)
+        {
+            simulation.Tick++;
+            simulation.ServerTime = NetworkMovement.SnapshotTime(lastPublishedSnapshotTime, NetworkManager.ServerTime.Time, fixedStep);
+            lastPublishedSnapshotTime = simulation.ServerTime;
+            ReceiveSnapshotRpc(simulation);
+        }
+
+        public void AttachPresentation(Transform avatar) => presentation = avatar;
+
+        private void CaptureRenderPose(bool snap = false)
+        {
+            renderPreviousPosition = snap ? transform.position : renderPosition;
+            renderPreviousRotation = snap ? transform.rotation : renderRotation;
+            renderPosition = transform.position;
+            renderRotation = transform.rotation;
+        }
+
+        private void LateUpdate()
+        {
+            if (!initialized || !presentation || !(IsServer || IsOwner)) return;
+            float blend = RenderBlend;
+            presentation.SetPositionAndRotation(Vector3.Lerp(renderPreviousPosition, renderPosition, blend),
+                Quaternion.Slerp(renderPreviousRotation, renderRotation, blend));
         }
 
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Owner)]
@@ -173,13 +210,19 @@ namespace Lumen.Networking
             if (IsOwner)
             {
                 // Rewind to the acknowledged authoritative position, then replay only unacknowledged input.
+                Vector3 previous = transform.position;
                 pendingInputs.RemoveAll(input => !NetworkMovement.IsNewer(input.Sequence, snapshot.AcknowledgedInput));
                 SetControllerPosition(snapshot.Position); transform.rotation = Quaternion.Euler(0f, snapshot.Yaw, 0f);
                 simulation = snapshot;
                 foreach (ExplorerInput command in pendingInputs) simulation = NetworkMovement.Simulate(controller, simulation, command);
+                if ((transform.position - previous).sqrMagnitude > NetworkMovement.PresentationSnapDistance * NetworkMovement.PresentationSnapDistance)
+                    CaptureRenderPose(true);
             }
             else
             {
+                if (snapshots.Count > 0 && (snapshot.Position - snapshots[snapshots.Count - 1].Position).sqrMagnitude
+                    > NetworkMovement.PresentationSnapDistance * NetworkMovement.PresentationSnapDistance)
+                    snapshots.Clear();
                 snapshots.Add(snapshot);
                 if (snapshots.Count > 24) snapshots.RemoveAt(0);
                 simulation.Grounded = snapshot.Grounded;
@@ -190,11 +233,11 @@ namespace Lumen.Networking
         {
             if (!initialized || IsServer || IsOwner || snapshots.Count == 0) return;
             double renderTime = NetworkManager.ServerTime.Time - .1;
-            while (snapshots.Count >= 2 && snapshots[1].ServerTime <= renderTime) snapshots.RemoveAt(0);
+            while (snapshots.Count > 2 && snapshots[1].ServerTime <= renderTime) snapshots.RemoveAt(0);
             ExplorerSnapshot from = snapshots[0], to = snapshots.Count > 1 ? snapshots[1] : from;
             float blend = to.ServerTime > from.ServerTime ? Mathf.Clamp01((float)((renderTime - from.ServerTime) / (to.ServerTime - from.ServerTime))) : 1f;
             Vector3 previousPosition = transform.position;
-            transform.SetPositionAndRotation(Vector3.Lerp(from.Position, to.Position, blend),
+            transform.SetPositionAndRotation(NetworkMovement.RemoteRenderPosition(from, to, renderTime),
                 Quaternion.Euler(0f, Mathf.LerpAngle(from.Yaw, to.Yaw, blend), 0f));
             Speed = new Vector2(transform.position.x - previousPosition.x, transform.position.z - previousPosition.z).magnitude / Mathf.Max(.001f, Time.deltaTime);
         }

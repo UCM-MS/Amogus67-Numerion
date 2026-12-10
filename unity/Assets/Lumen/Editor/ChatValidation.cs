@@ -71,7 +71,10 @@ namespace Lumen.Editor
                 context + " panel fits the available browser canvas.");
             Require(!outer.vertical && !outer.horizontal, context + " only the message transcript scrolls.");
             Require(transcript.GetComponent<RectTransform>().rect.height >= 99, context + " keeps a useful transcript viewport.");
-            Require(grid.constraintCount == (body.rect.width - 4 < 620 ? 3 : 6), context + " uses six wide or three narrow reaction columns.");
+            Require(!reactions.gameObject.activeInHierarchy && !((Button)Get(hud, "chatLatest")).gameObject.activeSelf,
+                context + " opens with a transcript and composer, with reactions and the jump to latest out of the way.");
+            Call(hud, "ToggleChatExtras"); Rebuild(hud);
+            Require(grid.constraintCount == (body.rect.width - 20 < 620 ? 3 : 6), context + " uses six wide or three narrow reaction columns.");
             var buttons = reactions.GetComponentsInChildren<Button>();
             Require(buttons.Length == 6, context + " exposes all six room reactions.");
             foreach (var reaction in buttons)
@@ -84,6 +87,8 @@ namespace Lumen.Editor
             AssertInside(outer.viewport, ((Button)Get(hud, "chatSend")).GetComponent<RectTransform>(), context + " send action stays visible.");
             Require(input.GetComponent<RectTransform>().rect.height * scale >= 43.5f, context + " composer retains its44px touch height.");
             Require(input.characterLimit == 240 && input.lineType == InputField.LineType.SingleLine, context + " bounded composer contract remains intact.");
+            Call(hud, "ToggleChatExtras"); Rebuild(hud);
+            Require(!reactions.gameObject.activeInHierarchy, context + " reactions collapse without rebuilding the composer.");
 
             var messages = Messages(60);
             Call(hud, "SetChatMessages", messages, true); Rebuild(hud);
@@ -95,16 +100,19 @@ namespace Lumen.Editor
 
             const string draft = "Rozpracovaný <b>text</b> pre spoluhráčov";
             input.text = draft;
-            transcript.verticalNormalizedPosition = .65f;
-            float historyOffset = content.anchoredPosition.y;
+            var anchoredRow = (RectTransform)content.Find("Room message 30");
+            float historyOffset = 12 - anchoredRow.localPosition.y - anchoredRow.rect.yMax;
+            content.anchoredPosition = new Vector2(0, historyOffset);
             Require(content.rect.height > transcript.viewport.rect.height, context + " history fixture actually needs scrolling.");
             Call(hud, "SetChatMessages", Messages(61), false); Rebuild(hud);
             Require(ReferenceEquals(input, Get(hud, "chatInput")) && input.text == draft,
                 context + " an incoming message does not recreate the composer or erase the typed draft.");
-            Require(Mathf.Abs(content.anchoredPosition.y - historyOffset) <= 1, context + " incoming messages preserve a reader's history offset.");
+            var sameRow = (RectTransform)content.Find("Room message 30");
+            Require(sameRow && Mathf.Abs(content.anchoredPosition.y + sameRow.localPosition.y + sameRow.rect.yMax - 12) <= 1,
+                context + " adding a message and retiring the oldest row keeps the same message at the same viewport offset.");
             Require(transcript.verticalNormalizedPosition > .04f && (int)Get(hud, "chatUnseen") > 0,
                 context + " reading history does not jump to the latest message.");
-            Require(((Button)Get(hud, "chatLatest")).interactable, context + " new messages leave a usable return-to-latest action.");
+            Require(((Button)Get(hud, "chatLatest")).gameObject.activeInHierarchy, context + " new messages reveal a usable return-to-latest action.");
             Call(hud, "FollowChat");
             Call(hud, "SetChatMessages", Messages(62), false); Rebuild(hud);
             Require(transcript.verticalNormalizedPosition <= .04f && (int)Get(hud, "chatUnseen") == 0,

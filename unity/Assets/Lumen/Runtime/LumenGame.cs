@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Lumen.Content;
 using Lumen.Core;
 using Lumen.Networking;
 using Lumen.World;
@@ -12,6 +13,10 @@ namespace Lumen.Runtime
 {
     public sealed partial class LumenGame : MonoBehaviour
     {
+        internal const string TutorialPavilionStation = "section-math";
+        internal const string TutorialLibraryStation = "study-library";
+        private const string AcademyWelcomeNotice = "Numerion · ďalší cieľ nájdeš v ponuke.";
+        private const string AvatarReadyNotice = "Tvoja postava je pripravená. Vyraz objavovať.";
         public GameObject ExplorerPrefab;
         public GameSave Save { get; private set; }
         public PlayerProfile Profile => Save.Profile;
@@ -32,7 +37,7 @@ namespace Lumen.Runtime
         public float CourseSeconds { get; private set; }
         public int CourseCheckpoint { get; private set; }
         public bool CourseActive { get; private set; }
-        public string Toast { get; private set; } = "Numerion · ďalší cieľ nájdeš v ponuke.";
+        public string Toast { get; private set; } = AcademyWelcomeNotice;
         public bool OnlineQuestion { get; private set; }
         public Question CurrentQuestion { get; private set; }
         public Subject CurrentSubject { get; private set; }
@@ -40,10 +45,17 @@ namespace Lumen.Runtime
         private GameObject offline;
         private CharacterController offlineController;
         private AvatarVisual offlineAvatar;
+        private Transform offlineVisualRoot;
+        private Vector3 previousLocalFixedPosition;
+        private Quaternion previousLocalFixedRotation;
+        private bool localFixedPoseReady;
         private StationFocus stationFocus;
         private Transform pet;
         private Vector3 offlineVelocity;
-        private float yaw = 180, pitch = 24, cameraDistance = 6.5f, saveTimer, toastUntil, courseFall;
+        private float offlineGroundSpeed, offlineLandingSpeed;
+        private bool offlineGrounded = true;
+        private const float AcademyArrivalPitch = 5f, AcademyArrivalDistance = 9.7f;
+        private float yaw = 180, pitch = AcademyArrivalPitch, cameraDistance = AcademyArrivalDistance, saveTimer, toastUntil, courseFall;
         private bool headless;
         private bool jumpQueued, wasOnline;
         private int pendingOnlineChoice = -1;
@@ -55,6 +67,9 @@ namespace Lumen.Runtime
         private readonly Dictionary<NetworkExplorer, AvatarVisual> peers = new Dictionary<NetworkExplorer, AvatarVisual>();
         private readonly HashSet<string> acceptedNetworkAnswers = new HashSet<string>();
         private readonly ExplorerCameraCollision cameraCollision = new ExplorerCameraCollision();
+        private Vector3 cameraFocus;
+        private float cameraYaw, cameraPitch;
+        private bool cameraReady;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoBoot()
@@ -69,11 +84,12 @@ namespace Lumen.Runtime
         private void Awake()
         {
             headless = Application.isBatchMode && Environment.GetCommandLineArgs().Any(a => a == "-lumen-server" || a == "-lumen-smoke");
+            Catalog = UnityCurriculum.Current.Catalog;
+            Learning = new LearningService(Catalog);
             Save = headless ? new GameSave() : ProfileStore.Load(); Save.Options ??= new GameOptions(); Save.Options.Normalize(); NativePerformance.Apply(Save);
             if (!headless && !Application.isEditor && Display.main.systemWidth > 0)
                 Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
             Time.fixedDeltaTime = 1f / 60; Time.maximumDeltaTime = .15f;
-            Catalog = ContentCatalog.CreateDefault(); Learning = new LearningService(Catalog);
             world = AcademyWorld.Build(headless);
             Session = new GameObject("LUMEN Network · 60 Hz").AddComponent<NetworkSession>();
             ExplorerPrefab ??= Resources.Load<GameObject>("Generated/Explorer");
@@ -93,8 +109,10 @@ namespace Lumen.Runtime
             offline.transform.rotation = Quaternion.Euler(0, yaw, 0);
             offlineController = offline.AddComponent<CharacterController>();
             ExplorerPhysics.Configure(offlineController);
+            offlineVisualRoot = new GameObject("Local explorer presentation").transform;
+            offlineVisualRoot.SetParent(offline.transform, false);
             offlineAvatar = AvatarFactory.Create(Profile.DisplayName, Appearance());
-            offlineAvatar.transform.SetParent(offline.transform, false);
+            offlineAvatar.transform.SetParent(offlineVisualRoot, false);
             offlineAvatar.ConfigureCompanionWorld();
             offlineAvatar.SetNameVisible(false);
             NpcMentorMotion.BindAll(offline.transform);
@@ -104,7 +122,6 @@ namespace Lumen.Runtime
             ViewCamera.nearClipPlane = .07f; ViewCamera.farClipPlane = 450;
             cameraGo.AddComponent<AudioListener>();
             Graphics = Lumen.Graphics.GraphicsController.Create(ViewCamera);
-            Graphics.PhotoModeChanged += active => { if (active) Notify("Fotorežim · nepohybuj kamerou, kým sa obraz vyčistí. Esc otvorí menu."); };
             Hud = gameObject.AddComponent<LumenHud>(); Hud.Initialize(this);
             Touch=gameObject.AddComponent<LumenTouchControls>();Touch.Initialize(this);
             VR = gameObject.AddComponent<NativeVRRuntime>(); VR.Initialize(this);
@@ -128,52 +145,72 @@ namespace Lumen.Runtime
             Vector2 touchLook=Touch?Touch.ConsumeLookDelta():Vector2.zero;
             bool touchJump=Touch&&Touch.ConsumeJump(),touchInteract=Touch&&Touch.ConsumeInteract();
             bool touchRecenter=Touch&&Touch.ConsumeCameraRecenter();
+            if (Touch && Touch.ConsumePulseArenaReload()) QueuePulseArenaReload();
             float dt = Mathf.Min(Time.deltaTime, .1f);
             var keyboard = Keyboard.current;
             if (onlineQuestionDeadline > 0 && Time.unscaledTime > onlineQuestionDeadline) { onlineQuestionDeadline = 0; Hud.CloseModal(); Notify("Server neodpovedá. Otázku môžeš otvoriť znova; odmeny sa neduplikujú."); }
             if (Connected) { lastOnlinePosition = Session.LocalPlayer.transform.position; wasOnline = true; }
             else if (wasOnline) { wasOnline = false; offline.SetActive(true); TeleportOffline(lastOnlinePosition); NpcMentorMotion.BindAll(offline.transform); CourseActive = false; Notify("Spojenie sa ukončilo. Pokračuješ v sólo svete."); }
+            RaceFrame();
+            UpdatePulseArena(dt);
             if (!ModalOpen && !PhotoMode) jumpQueued |= keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
             if(!ModalOpen&&!PhotoMode)jumpQueued|=touchJump;
             if(touchInteract&&!ModalOpen&&!PhotoMode)Interact();
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Hud.ToggleMenu();
-            if (keyboard != null && keyboard.mKey.wasPressedThisFrame && (!ModalOpen || Hud.FeaturePanel == "MAP")) Hud.ToggleMap();
-            if (keyboard != null && !ModalOpen && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)) Hud.ShowChat();
-            if (!ModalOpen && keyboard != null)
+            if (RaceActive && !ModalOpen && keyboard != null && keyboard.eKey.wasPressedThisFrame) UseRaceItem();
+            if (!RaceActive && !PulseArenaActive && keyboard != null && keyboard.mKey.wasPressedThisFrame && (!ModalOpen || Hud.FeaturePanel is "MAP" or "WILD-MAP")) Hud.ToggleMap();
+            if (!RaceActive && !PulseArenaActive && keyboard != null && !ModalOpen && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)) Hud.ShowChat();
+            if (!RaceActive && !PulseArenaActive && !ModalOpen && keyboard != null)
             {
                 if (keyboard.eKey.wasPressedThisFrame) Interact();
-                if (keyboard.kKey.wasPressedThisFrame) Hud.ShowCurriculum();
-                if (keyboard.jKey.wasPressedThisFrame) Hud.ShowJournal();
+                if (keyboard.kKey.wasPressedThisFrame) Hud.ShowSchoolStudy();
+                if (keyboard.jKey.wasPressedThisFrame)
+                {
+                    if (WildWorldActive) Hud.ShowWildWorld();
+                    else Hud.ShowQuestJournal();
+                }
                 if (keyboard.pKey.wasPressedThisFrame) Hud.ShowPetCare();
                 if (keyboard.bKey.wasPressedThisFrame) Hud.ShowEmotes();
             }
             var mouse = Mouse.current;
-            if(!ModalOpen&&!PhotoMode&&!(VR!=null&&VR.OwnsCamera))
+            ReadPulseArenaTrigger(mouse, Gamepad.current);
+            float minimumPitch = PulseArenaActive ? -28 : 4;
+            float maximumPitch = PulseArenaActive ? 58 : 65;
+            if(!RaceActive&&!ModalOpen&&!PhotoMode&&!(VR!=null&&VR.OwnsCamera))
             {
-                if (touchRecenter) RecenterTouchCamera();
+                if (touchRecenter && !PulseArenaActive) RecenterTouchCamera();
                 yaw+=touchLook.x*.16f*Save.Options.MouseSensitivity;
-                pitch=Mathf.Clamp(pitch-touchLook.y*.12f*Save.Options.MouseSensitivity*(Save.Options.InvertCamera?-1:1),8,65);
+                pitch=Mathf.Clamp(pitch-touchLook.y*.12f*Save.Options.MouseSensitivity*(Save.Options.InvertCamera?-1:1),minimumPitch,maximumPitch);
             }
-            if (!ModalOpen && !(VR != null && VR.OwnsCamera) && mouse != null && mouse.rightButton.isPressed)
+            if (!RaceActive && !ModalOpen && !PhotoMode && !(VR != null && VR.OwnsCamera) && mouse != null
+                && (mouse.rightButton.isPressed || PulseArenaActive && Cursor.lockState == CursorLockMode.Locked))
             {
                 Vector2 delta = mouse.delta.ReadValue(); yaw += delta.x * .16f * Save.Options.MouseSensitivity;
-                pitch = Mathf.Clamp(pitch - delta.y * .12f * Save.Options.MouseSensitivity * (Save.Options.InvertCamera ? -1 : 1), 8, 65);
+                pitch = Mathf.Clamp(pitch - delta.y * .12f * Save.Options.MouseSensitivity * (Save.Options.InvertCamera ? -1 : 1), minimumPitch, maximumPitch);
             }
-            if (!ModalOpen && mouse != null) cameraDistance = Mathf.Clamp(cameraDistance - mouse.scroll.ReadValue().y * .004f, 3, 11);
+            if (!RaceActive && !PulseArenaActive && !ModalOpen && mouse != null) cameraDistance = Mathf.Clamp(cameraDistance - mouse.scroll.ReadValue().y * .004f, 3, 11);
             if (Gamepad.current != null && !ModalOpen)
             {
-                if (!(VR != null && VR.OwnsCamera)) {
+                if (!RaceActive && !(VR != null && VR.OwnsCamera)) {
                     var look = Gamepad.current.rightStick.ReadValue(); yaw += look.x * 125 * dt;
-                    pitch = Mathf.Clamp(pitch - look.y * 80 * dt * (Save.Options.InvertCamera ? -1 : 1), 8, 65);
+                    pitch = Mathf.Clamp(pitch - look.y * 80 * dt * (Save.Options.InvertCamera ? -1 : 1), minimumPitch, maximumPitch);
                 }
-                if (Gamepad.current.buttonWest.wasPressedThisFrame) Interact();
+                if (Gamepad.current.buttonWest.wasPressedThisFrame)
+                {
+                    if (PulseArenaActive) QueuePulseArenaReload();
+                    else Interact();
+                }
                 if (!PhotoMode) jumpQueued |= Gamepad.current.buttonSouth.wasPressedThisFrame;
             }
             if (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame) Hud.ToggleMenu();
             WorldAnimation.Frozen = PhotoMode || Save.Options.ReduceMotion;
+            if (!Connected && offlineAvatar)
+            {
+                offlineAvatar.TickTravel(dt, offlineGroundSpeed, offlineGrounded, offlineVelocity.y, offlineLandingSpeed);
+                offlineLandingSpeed = 0;
+            }
             UpdateWorld(dt);
             UpdateSharedAcademy(dt);
-            if (!PhotoMode && !(VR != null && VR.OwnsCamera)) UpdateCamera(dt);
             if (toastUntil > 0 && Time.unscaledTime > toastUntil) { Toast = ""; toastUntil = 0; }
             saveTimer += dt; if (saveTimer > 20) { saveTimer = 0; ProfileStore.Save(Save); }
             Hud.Refresh();
@@ -184,6 +221,9 @@ namespace Lumen.Runtime
             if (headless || offline == null) return;
             if (!Connected && !offline.activeSelf) { offline.SetActive(true); TeleportOffline(wasOnline ? lastOnlinePosition : world.SpawnPosition); }
             if (PhotoMode) { if (Connected) Session.LocalPlayer.SetInput(Vector2.zero, yaw, false); jumpQueued = false; return; }
+            previousLocalFixedPosition = offline.transform.position;
+            previousLocalFixedRotation = offline.transform.rotation;
+            localFixedPoseReady = !Connected;
             Vector2 move = Vector2.zero; bool jump = false, sprint = false;
             bool xrJump = VR != null && VR.ConsumeJump();
             if (!ModalOpen && !PhotoMode)
@@ -205,22 +245,51 @@ namespace Lumen.Runtime
             }
             jumpQueued = false;
             move = Vector2.ClampMagnitude(move, 1);
-            if (jump && Save.Tutorial.Active) { tutorialJumpUntil = Time.unscaledTime + 1.5f; tutorialJumpY = PlayerPosition.y; }
+            if (RaceActive) { RaceFixedTick(move, jump); return; }
+            if (PulseArenaActive)
+            {
+                if (ModalOpen || !Application.isFocused || !PulseRoundPlayable) return;
+                if (!PulseArenaOnlineActive) TickPulseBots(Time.fixedDeltaTime);
+                sprint = false;
+                if (!PulseArenaActive || pulsePlayer.IsOut) return;
+            }
+            if (jump && !PulseArenaActive && Save.Tutorial.Active) { tutorialJumpUntil = Time.unscaledTime + 1.5f; tutorialJumpY = PlayerPosition.y; }
             if (Connected) { Session.LocalPlayer.SetInput(move, yaw, jump, sprint); return; }
             bool grounded = offlineController.isGrounded;
             if (grounded && offlineVelocity.y < 0) offlineVelocity.y = -2;
-            if (jump && grounded) offlineVelocity.y = 7;
+            if (jump && grounded)
+            {
+                offlineVelocity.y = 7;
+                Audio?.TravelJump();
+            }
             offlineVelocity.y = Mathf.Max(ExplorerPhysics.TerminalSpeed, offlineVelocity.y - 22 * Time.fixedDeltaTime);
             Vector3 forward = Quaternion.Euler(0, yaw, 0) * new Vector3(move.x, 0, move.y);
+            Vector3 beforeMove = offline.transform.position;
             var contacts = offlineController.Move((forward * (sprint ? 7.8f : 5.4f) + offlineVelocity) * Time.fixedDeltaTime);
-            offlineVelocity.y = ExplorerPhysics.ResolveVerticalSpeed(offlineVelocity.y, contacts, offlineController.isGrounded);
-            if (forward.sqrMagnitude > .01f) offline.transform.rotation = Quaternion.Slerp(offline.transform.rotation, Quaternion.LookRotation(forward), .2f);
+            Vector3 displacement = offline.transform.position - beforeMove;
+            offlineGroundSpeed = new Vector2(displacement.x, displacement.z).magnitude / Time.fixedDeltaTime;
+            offlineGrounded = offlineController.isGrounded || (contacts & CollisionFlags.Below) != 0;
+            if (!grounded && offlineGrounded)
+            {
+                offlineLandingSpeed = Mathf.Max(offlineLandingSpeed, -offlineVelocity.y);
+                if (!ModalOpen) Audio?.TravelLand(offline.transform.position, -offlineVelocity.y);
+            }
+            offlineVelocity.y = ExplorerPhysics.ResolveVerticalSpeed(offlineVelocity.y, contacts, offlineGrounded);
+            if (PulseArenaActive) offline.transform.rotation = Quaternion.Euler(0, yaw, 0);
+            else if (forward.sqrMagnitude > .01f) offline.transform.rotation = Quaternion.Slerp(offline.transform.rotation, Quaternion.LookRotation(forward), .2f);
             if (offline.transform.position.y < -12)
             {
+                if (PulseArenaActive)
+                {
+                    var self = Online?.LocalArenaPlayer;
+                    if (PulseArenaOnlineActive && self != null) TeleportOffline(new Vector3(self.x, self.y, self.z));
+                    else PlacePulseFighter(pulsePlayer);
+                    return;
+                }
+                if (TryReturnToWildWorldAfterFall()) return;
                 if (SharedConnected) RequestSharedRespawn("spawn", -1, world.SpawnPosition);
                 else TeleportOffline(world.SpawnPosition);
             }
-            if (!PhotoMode) offlineAvatar.Tick(Time.fixedDeltaTime, move.sqrMagnitude > .01f);
         }
 
         private void RecenterTouchCamera()
@@ -231,21 +300,71 @@ namespace Lumen.Runtime
             yaw = actor.eulerAngles.y; pitch = 24;
         }
 
+        private void LateUpdate()
+        {
+            PresentLocalMovement();
+            if (headless || !ViewCamera || !offline || PhotoMode || (VR != null && VR.OwnsCamera))
+            {
+                cameraReady = false;
+                return;
+            }
+            UpdateCamera(Mathf.Min(Time.unscaledDeltaTime, .1f));
+            FireQueuedPulse();
+        }
+
+        private Vector3 LocalRenderPosition => offlineVisualRoot ? offlineVisualRoot.position : PlayerPosition;
+
+        private void PresentLocalMovement()
+        {
+            if (!offlineVisualRoot || !offline.activeSelf) return;
+            if (!localFixedPoseReady || PhotoMode || raceRescueFlying || (VR != null && VR.OwnsCamera))
+            {
+                offlineVisualRoot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+                return;
+            }
+            float alpha = Mathf.Clamp01((float)((Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime));
+            var actor = offline.transform;
+            offlineVisualRoot.SetPositionAndRotation(Vector3.Lerp(previousLocalFixedPosition, actor.position, alpha),
+                Quaternion.Slerp(previousLocalFixedRotation, actor.rotation, alpha));
+        }
+
         private void UpdateCamera(float dt)
         {
-            var pivot = PlayerPosition + Vector3.up * 1.35f;
-            Vector3 offset = Quaternion.Euler(pitch, yaw, 0) * new Vector3(0, 0, -cameraDistance);
-            ViewCamera.transform.position = cameraCollision.Resolve(pivot, offset, ViewCamera.transform.position,
+            if (PulseArenaActive) { UpdatePulseView(dt); return; }
+            var pivot = (Connected ? Session.LocalPlayer.RenderPosition : LocalRenderPosition) + Vector3.up * 1.35f;
+            bool cut = !cameraReady || dt >= .9f || (cameraFocus - pivot).sqrMagnitude > 36f;
+            float blend = cut ? 1f : 1f - Mathf.Exp(-(RaceActive ? 13f : 20f) * dt);
+            cameraFocus = Vector3.Lerp(cameraFocus, pivot, blend);
+            cameraYaw = cut ? yaw : Mathf.LerpAngle(cameraYaw, yaw, blend);
+            cameraPitch = Mathf.Lerp(cameraPitch, pitch, blend);
+            Vector3 orbit = Quaternion.Euler(cameraPitch, cameraYaw, 0) * Vector3.back * cameraDistance;
+            Vector3 offset = cameraFocus - pivot + orbit;
+            Transform rig = ViewCamera.transform;
+            rig.position = cameraCollision.Resolve(pivot, offset, cut ? pivot + offset : rig.position,
                 Connected ? Session.LocalPlayer.transform : offline.transform, dt);
-            ViewCamera.transform.LookAt(pivot);
+            Vector3 look = (rig.position - pivot).sqrMagnitude < 1f ? pivot : cameraFocus;
+            if ((look - rig.position).sqrMagnitude > .0001f) rig.LookAt(look);
+            cameraReady = true;
         }
 
         private void UpdateWorld(float dt)
         {
+            UpdateWildWorld(dt);
+            if (PulseArenaActive)
+            {
+                Audio?.TickWorld(PlayerPosition, !ModalOpen && !PhotoMode, dt, false, false, false);
+                Target = null;
+                stationFocus?.Present(null, false, dt);
+                return;
+            }
             UpdateExpeditionJournal();
             Vector3 position = PlayerPosition;
-            Audio?.TickWorld(position, !ModalOpen && !PhotoMode, dt);
-            if (Save.Tutorial.Active && !ModalOpen && !PhotoMode)
+            bool battling = HasActiveBattleScore();
+            bool studying = Hud.FeaturePanel is "QUESTION" or "FIELD-QUESTION" or "FIELD-ANSWER"
+                or "lesson" or "study-test" or "study-feedback" || battling && BattleQuestionOpen;
+            Audio?.TickWorld(position, !ModalOpen && !PhotoMode, dt, studying, battling, RaceActive, inWilderness: WildWorldActive);
+            if (RaceActive) { Target = null; stationFocus?.Present(null, false, dt); return; }
+            if (Save.Tutorial.Active && !ModalOpen && !PhotoMode && !CourseActive && !WildWorldActive)
             {
                 int previousStep = Save.Tutorial.Step;
                 float distance = Vector2.Distance(new Vector2(position.x, position.z), new Vector2(tutorialLastPosition.x, tutorialLastPosition.z));
@@ -285,6 +404,7 @@ namespace Lumen.Runtime
                     item.SetCollected(true);
                     if (Save.Collected.Contains(item.Id)) continue;
                     Save.Collected.Add(item.Id); Profile.Progress.XP += 10; Profile.Progress.Coins += item.Value;
+                    Audio?.CrystalPickup();
                     Profile.Progress.PetXP += 2; Notify($"Prieskum · +10 XP · +{item.Value} mincí"); ProfileStore.Save(Save);
                 }
                 else if (!item.IsBeacon && Save.Collected.Contains(item.Id)) item.SetCollected(true);
@@ -312,6 +432,7 @@ namespace Lumen.Runtime
             if (headless) return;
             var avatar = AvatarFactory.Create(explorer.DisplayName, explorer.IsOwner ? Appearance() : Appearance(explorer.Appearance));
             avatar.transform.SetParent(explorer.transform, false); avatar.SetNameVisible(!explorer.IsOwner && Save.Options.ShowNames);
+            explorer.AttachPresentation(avatar.transform);
             avatar.ConfigureCompanionWorld();
             peers[explorer] = avatar;
             if (explorer.IsOwner && VR != null && VR.Active) avatar.SetVisible(false);
@@ -323,9 +444,16 @@ namespace Lumen.Runtime
             if (headless) return;
             offline?.SetActive(false);
             NpcMentorMotion.BindAll(explorer.transform);
-            explorer.QuestionReceived += q => { onlineQuestionDeadline = 0; CurrentQuestion = q; OnlineQuestion = true; Hud.ShowQuestion(q); };
+            explorer.QuestionReceived += q =>
+            {
+                if (!OnlineQuestion || onlineQuestionDeadline <= 0 || q == null || q.Grade != Profile.Grade) return;
+                onlineQuestionDeadline = 0;
+                CurrentQuestion = q;
+                Hud.ShowQuestion(q);
+            };
             explorer.QuizAnswerReceived += result =>
             {
+                if (!OnlineQuestion || onlineQuestionDeadline <= 0 || CurrentQuestion?.Grade != Profile.Grade) return;
                 onlineQuestionDeadline = 0;
                 bool freshAnswer = result.Accepted && CurrentQuestion != null && acceptedNetworkAnswers.Add(CurrentQuestion.Id);
                 if (freshAnswer)
@@ -347,7 +475,13 @@ namespace Lumen.Runtime
                 Hud.ShowAnswer(result);
                 if (freshAnswer) RewardCompanionAnswer(result);
             };
-            explorer.QuizError += message => { onlineQuestionDeadline = 0; Hud.CloseModal(); Notify(message); };
+            explorer.QuizError += message =>
+            {
+                if (!OnlineQuestion || onlineQuestionDeadline <= 0) return;
+                onlineQuestionDeadline = 0;
+                Hud.CloseModal();
+                Notify(message);
+            };
             explorer.CourseCompleted += FinishCourse;
         }
         public void Disconnect()
@@ -357,30 +491,60 @@ namespace Lumen.Runtime
         }
         public void Interact()
         {
-            if (PhotoMode) { Hud.ShowGraphics(); return; }
+            if (RaceActive) { UseRaceItem(); return; }
+            if (PulseArenaActive && !PhotoMode) { QueuePulseArenaShot(); return; }
+            if (PhotoMode) { Hud.ExitPhotoMode(); return; }
             if (Target == null) { Notify("Priblíž sa ku kiosku alebo otvor mapu klávesom M."); return; }
             switch (Target.Mode)
             {
-                case "parkour": StartCourse(); return;
+                case "parkour": Hud.ShowRaceHub(); return;
                 case "pets": Hud.ShowPets(); return;
+                case AcademyWorld.ChronicleStationId: Hud.ShowAcademyStory(); return;
+                case "emote-shop": Hud.ShowAcademyShopFromStation(); return;
                 case "customize": Hud.ShowProfile(false); return;
                 case "coop": Hud.ShowMultiplayer(); return;
                 case "expedition": InteractWithExpeditionStation(); return;
                 case "arena": Hud.ShowArena(); return;
+                case "companion-isle": InteractWithCompanionIsle(); return;
+                case "target-range": Hud.ShowPulseArena(); return;
+                case "wild-world": InteractWithWildWorld(); return;
+                case "school-directory": Hud.ShowSchoolStudy(); return;
+                case "study-subject":
+                    if (Target.Subject == "math") Hud.ShowStudy();
+                    else if (CurriculumLabels.TrySchoolTopic(Target.Subject, out var schoolTopic)) Hud.ShowStudyTopic(schoolTopic);
+                    else Hud.ShowSchoolStudy();
+                    return;
                 case "npc":
                     if (Save.Tutorial.Active && Target.Id == "npc-mira")
                     { Save.Tutorial.TalkedToMira = true; CheckTutorialCompletion(); ProfileStore.Save(Save); }
                     Hud.ShowNpc(Target.Id); return;
-                case "study": Hud.ShowStudy(); return;
+                case "study":
+                    var guide = Save.Tutorial;
+                    if (Target.Id == TutorialLibraryStation && guide.Active
+                        && (guide.Step == AcademyTutorial.LibraryStep || guide.Step == AcademyTutorial.TextbookStep))
+                    {
+                        if (!guide.VisitedLibrary)
+                        {
+                            guide.VisitedLibrary = true;
+                            ProfileStore.Save(Save);
+                        }
+                        Hud.ShowTutorialLibrary();
+                    }
+                    else Hud.ShowStudy();
+                    return;
                 case "artifacts": Hud.ShowArtifacts(); return;
                 default: BeginQuiz(ParseSubject(Target.Subject)); return;
             }
         }
+        public IReadOnlyList<Lesson> LessonsFor(int grade, Subject subject) => UnityCurriculum.ForTopic(subject).LessonsFor(grade, subject);
+        public string TopicName(Subject subject) =>
+            StudyCatalogFor(subject)?.Sections.FirstOrDefault(section => section.Subject == subject)?.Name ?? CurriculumLabels.SubjectName(subject);
+
         public void BeginQuiz(Subject subject)
         {
             if (Save.Tutorial.Active && !Save.Tutorial.OpenedQuiz)
             { Save.Tutorial.OpenedQuiz = true; ProfileStore.Save(Save); }
-            CurrentSubject = subject; OnlineQuestion = Connected;
+            CurrentQuestion = null; CurrentSubject = subject; OnlineQuestion = Connected;
             if (OnlineQuestion) { onlineQuestionDeadline = Time.unscaledTime + 8; Hud.ShowWaiting("Hostiteľ pripravuje otázku…"); Session.LocalPlayer.BeginQuiz(subject, Profile.AgeBand, Profile.Grade); }
             else { CurrentQuestion = Learning.BeginQuestion(Profile, subject, DateTime.UtcNow, true); Hud.ShowQuestion(CurrentQuestion); }
         }
@@ -392,14 +556,17 @@ namespace Lumen.Runtime
         }
         public void ApplyProfile(string name, AgeBand age, int skin, int outfit, int hair, int accessory, int grade = 7)
         {
+            if (!CanWearAccessory(accessory)) { Notify("Tento doplnok ešte nemáš odomknutý. Najprv ho získaj za herné mince."); return; }
             Profile.DisplayName = ProfileRules.CleanName(name); Profile.AgeBand = age;
-            Profile.Grade = CurriculumLabels.NormalizeGrade(grade);
+            ChangeStudyGrade(grade);
             Profile.Appearance.SkinTone = skin; Profile.Appearance.OutfitColor = outfit;
             Profile.Appearance.HairStyle = hair; Profile.Appearance.Accessory = accessory;
-            ProfileRules.Normalize(Profile); Save.HasCreatedProfile = true;
+            ProfileRules.Normalize(Profile);
+            if (!Save.HasCreatedProfile && !Save.Purchases.Contains(PendingPrologue)) Save.Purchases.Add(PendingPrologue);
+            Save.HasCreatedProfile = true;
             offlineAvatar.SetName(Profile.DisplayName); offlineAvatar.ApplyAppearance(Appearance());
             Session.SendAppearance(Profile.DisplayName, NetworkLook()); ProfileStore.Save(Save);
-            Notify("Tvoja postava je pripravená. Vyraz objavovať.");
+            Notify(AvatarReadyNotice);
         }
         public AvatarAppearance Appearance()
         {
@@ -407,7 +574,11 @@ namespace Lumen.Runtime
             appearance.Pet = equipped == null ? 0 : CompanionRules.Find(equipped.SpeciesId).Visual;
             appearance.PetGear = equipped?.Gear ?? 0; return appearance;
         }
-        private AvatarAppearance Appearance(NetworkAppearance a) => new AvatarAppearance { SkinIndex = a.SkinTone, ColorIndex = a.OutfitColor, Hair = a.HairStyle, Hat = a.Accessory == 3 ? 2 : a.Accessory == 1 ? 1 : 0, Backpack = a.Accessory == 2 ? 1 : 0, Pet = 0 };
+        private AvatarAppearance Appearance(NetworkAppearance a) => new AvatarAppearance
+        {
+            SkinIndex = a.SkinTone, ColorIndex = a.OutfitColor, Hair = a.HairStyle,
+            Accessory = WardrobeCatalog.SanitizeAppearance(a.Accessory), Hat = 0, Backpack = 0, Pet = 0
+        };
         public NetworkAppearance NetworkLook() => new NetworkAppearance(Profile.Appearance.SkinTone, Profile.Appearance.OutfitColor, Profile.Appearance.HairStyle, Profile.Appearance.Accessory);
         public void StartCourse()
         {
@@ -444,10 +615,15 @@ namespace Lumen.Runtime
         }
         public void EnterAcademy(bool guided = false)
         {
-            if (!Save.HasCreatedProfile) { Hud.ShowProfile(true); return; }
+            if (!Save.HasCreatedProfile) { Hud.ShowFirstPlayer(); return; }
             Save.Tutorial.Normalize(Save.Companions);
+            if (PrologueActive || TryStartOpeningPrologue()) return;
             Hud.CloseModal();
-            if (guided || (!Save.Tutorial.Complete && !Save.Purchases.Contains("tutorial-dismissed"))) Save.Tutorial.Active = true;
+            if (!Save.Tutorial.Complete && (guided || !Save.Purchases.Contains("tutorial-dismissed")))
+            {
+                Save.Tutorial.Active = true;
+                if (Toast == AcademyWelcomeNotice || Toast == AvatarReadyNotice) { Toast = ""; toastUntil = 0; }
+            }
             tutorialLastPosition = PlayerPosition; ProfileStore.Save(Save);
         }
         public void ResumeTutorial()
@@ -475,6 +651,14 @@ namespace Lumen.Runtime
             if (!Save.Tutorial.TryClaimCompletionReward()) return;
             Profile.Progress.Coins += 120; Profile.Progress.XP += 20; Save.Companions.Eggs++;
             ProfileStore.Save(Save); Notify("Úvod zvládnutý! +120 mincí · +20 XP · 1 vajíčko pre zbierku.");
+        }
+        internal void RecordTutorialTextbookOpened()
+        {
+            var guide = Save.Tutorial;
+            if (!guide.Active || guide.Step != AcademyTutorial.TextbookStep) return;
+            guide.OpenedTextbook = true;
+            CheckTutorialCompletion();
+            ProfileStore.Save(Save);
         }
         private void RewardCompanionAnswer(AnswerResult result)
         {
@@ -506,6 +690,7 @@ namespace Lumen.Runtime
         public void HatchCompanion()
         {
             var pet = CompanionRules.Hatch(Save.Companions, out bool duplicate); if (pet == null) return;
+            Audio?.Hatch();
             RefreshCompanion(); Hud.ShowHatchResult(pet, duplicate);
         }
         public void BuyCompanionEgg()
@@ -532,11 +717,25 @@ namespace Lumen.Runtime
                 Save.Companions.Equipped.XP += r.PetXP;
                 RefreshCompanion();
             }
-            Notify(r.Claimed ? $"Odmena · +{r.XP} XP · +{r.Coins} mincí · +{r.PetXP} XP spoločníka" : r.Error);
-            ProfileStore.Save(Save); Hud.ShowQuests();
+            Notify(r.Claimed ? "Odmena · " + LumenHud.QuestReward(r.Coins, r.XP, r.PetXP) : r.Error);
+            ProfileStore.Save(Save);
+            if (id?.StartsWith("math.", StringComparison.Ordinal) == true) Hud.ShowStudyGoals();
+            else Hud.ShowQuests();
         }
         public void Notify(string message) { Toast = message; toastUntil = Time.unscaledTime + 5; }
-        public void TeleportOffline(Vector3 destination) { if (offlineController == null) return; offlineController.enabled = false; offline.transform.position = destination; offlineVelocity = Vector3.zero; offlineController.enabled = true; }
+        public void TeleportOffline(Vector3 destination)
+        {
+            if (offlineController == null) return;
+            offlineController.enabled = false;
+            cameraReady = false;
+            offline.transform.position = destination;
+            localFixedPoseReady = false;
+            if (offlineVisualRoot) offlineVisualRoot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            offlineVelocity = Vector3.zero;
+            offlineGroundSpeed = offlineLandingSpeed = 0;
+            offlineGrounded = true;
+            offlineController.enabled = true;
+        }
         public static Subject ParseSubject(string name) { switch (name) { case "math": return Subject.Mathematics; case "science": return Subject.Science; case "nature": return Subject.Nature; case "history": return Subject.History; case "language": return Subject.Languages; default: return Subject.Technology; } }
         public WorldLayout World => world;
         private void OnApplicationPause(bool paused) { if (!headless && paused && Save != null) ProfileStore.Save(Save); }

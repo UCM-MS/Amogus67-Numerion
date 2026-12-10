@@ -6,7 +6,7 @@ Webová verzia je Unity WebGL 2 / IL2CPP player vytvorený z rovnakých C# hern�
 
 Prehliadač plánuje snímky podľa displeja, bez pevného limitu 60 FPS. Výslednú frekvenciu a VRR ovplyvňujú prehliadač, výkon, monitor a systém. Natívne limity FPS a VSync uložené v spoločnom profile web neprepisuje. DXR, path tracing a PC OpenXR zostávajú natívnymi možnosťami. Prídavné platené dekorácie Synty nie sú súčasťou webového exportu; prvky hubu vytvorené našou geometriou sú spoločné. Preto rovnaká hrateľnosť neznamená identický renderer a každý dekoratívny model.
 
-Použi nainštalovaný Unity 6000.6.6f1 s modulom Web Build Support:
+Použi verziu Unity z `ProjectSettings/ProjectVersion.txt` s modulom Web Build Support.
 
 ```powershell
 Unity.exe -batchmode -nographics -quit -projectPath <web-project> -buildTarget WebGL -executeMethod Lumen.Editor.LumenWebBuilder.Build -logFile <log>

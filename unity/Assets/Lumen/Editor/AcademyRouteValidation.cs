@@ -16,7 +16,11 @@ namespace Lumen.Editor
             if (layout == null || !layout.Root) throw new ArgumentNullException(nameof(layout));
             if (layout.Root.GetComponentsInChildren<Renderer>(true).Length != 0)
                 throw new InvalidOperationException("Academy server geometry unexpectedly allocated renderers.");
-            if (layout.Stations.Count != 35+CampusResidents.All.Length+OfflineFieldExpeditionRules.Missions.Sum(m=>m.Points.Count) || layout.Collectibles.Count != 24 || layout.ParkourPlatforms.Count != 9)
+            int activityStations = 3 + OfflineTrainerRules.Trainers.Count; // Two companion portals, trainers and the target range.
+            int schoolStations = AcademyWorld.SchoolSubjectSlugs.Length + 1;
+            int galleryStations = 1;
+            const int chronicleStations = 1;
+            if (layout.Stations.Count != 35+CampusResidents.All.Length+OfflineFieldExpeditionRules.Missions.Sum(m=>m.Points.Count)+activityStations+schoolStations+galleryStations+chronicleStations || layout.Collectibles.Count != 24 || layout.ParkourPlatforms.Count != 9)
                 throw new InvalidOperationException("Academy route validation: gameplay anchors changed.");
             Physics.SyncTransforms();
             int checks = 0;
@@ -24,9 +28,41 @@ namespace Lumen.Editor
             foreach (var station in layout.Stations)
             {
                 // Every station must be approachable within its interaction radius without a jump.
-                bool openMarker = station.Id == "pet-rest-grove" || OfflineFieldExpeditionRules.TryParseStation(station.Id, out _, out _);
+                bool schoolMarker = station.Mode == "study-subject" || station.Mode == "school-directory";
+                bool shopMarker = station.Id == AcademyWorld.EmoteShopStationId;
+                bool openMarker = schoolMarker || shopMarker || station.Id == "pet-rest-grove" || OfflineFieldExpeditionRules.TryParseStation(station.Id, out _, out _);
                 CheckStandingRoom(station.Id, station.transform.position + (openMarker ? Vector3.zero : Vector3.forward * 2.25f));
                 checks++;
+                if (schoolMarker)
+                {
+                    Vector3 approach = station.transform.position + Vector3.forward * .85f;
+                    CheckStandingRoom(station.Id + " approach", approach);
+                    if (layout.NearestStation(approach) != station || station.GetComponentInChildren<Collider>())
+                        throw new InvalidOperationException("School station must resolve from a step-free approach: " + station.Id);
+                    checks++;
+                }
+                if (shopMarker)
+                {
+                    Vector3 approach = station.transform.position + station.transform.forward * 1.65f;
+                    CheckSweptRoute(station.Id + " service counter", approach, station.transform.position);
+                    checks++;
+                }
+                if (station.Id == AcademyWorld.ChronicleStationId)
+                {
+                    Vector3 approach = station.transform.position + Vector3.forward * 1.6f;
+                    CheckStandingRoom(station.Id + " reading side", approach);
+                    CheckSweptRoute(station.Id + " reading side", approach + Vector3.forward * 1.5f, approach);
+                    if (layout.NearestStation(approach) != station)
+                        throw new InvalidOperationException("The Chronicle must be reachable from its step-free reading side.");
+                    checks++;
+                }
+                if (station.Id.StartsWith("expedition-portal-", StringComparison.Ordinal) || station.Id.StartsWith("expedition-return-", StringComparison.Ordinal)
+                    || station.Id == AcademyWorld.CompanionIslePortalId || station.Id == AcademyWorld.CompanionIsleReturnId)
+                {
+                    Vector3 center = station.transform.position;
+                    CheckSweptRoute(station.Id + " arch opening", center + Vector3.forward * .85f, center + Vector3.back * .85f);
+                    checks++;
+                }
             }
             foreach (Vector3 destination in AcademyWorld.SectionPositions)
             {
@@ -50,6 +86,13 @@ namespace Lumen.Editor
             {
                 CheckStandingRoom("expedition portal arrival", arrival); checks++;
             }
+            CheckStandingRoom("companion portal arrival", AcademyWorld.CompanionIsleArrival); checks++;
+            CheckStandingRoom("companion portal return arrival", AcademyWorld.CompanionIsleHubArrival); checks++;
+            foreach (var station in layout.Stations.Where(s => s.Id.StartsWith(AcademyWorld.CompanionIsleTrainerPrefix, StringComparison.Ordinal)))
+            {
+                CheckSweptRoute(station.Id, AcademyWorld.CompanionIsleArrival, station.transform.position);
+                checks++;
+            }
             for (int island = 0; island < AcademyWorld.ExpeditionCenters.Length; island++)
                 foreach (var station in layout.Stations.Where(s => s.Id == "expedition-lesson-" + island || s.Id == "expedition-test-" + island))
                 {
@@ -59,9 +102,14 @@ namespace Lumen.Editor
             RequireSolidCount(layout, "Exhibit plinth", 6); checks++;
             RequireSolidCount(layout, "Fountain stone pedestal", 1); checks++;
             RequireSolidCount(layout, "Upper fountain bowl", 1); checks++;
+            RequireSolidCount(layout, "Bridge pier", 36); checks++;
+            RequireSolidCount(layout, "Portal limestone pier", 12); checks++;
+            RequireSolidCount(layout, "Portal lintel", 6); checks++;
+            RequireSolidCount(layout, "Island shoulder weathered rock", 18); checks++;
+            RequireSolidCount(layout, "Chronicle lectern solid base", 1); checks++;
             CheckCylinderSilhouette(layout); checks++;
             int movementChecks = ValidateControllerContacts();
-            Debug.Log("LUMEN_WORLD_ROUTES_PASSED: actual station approaches, swept bridges, major solids and cylinder silhouette; "+layout.Stations.Count+" stations, four portal arrivals, six bridges and nine checkpoint floors; zero server renderers. Total " + checks + " world checks.");
+            Debug.Log("LUMEN_WORLD_ROUTES_PASSED: actual station approaches, swept bridges, major solids and cylinder silhouette; "+layout.Stations.Count+" stations, six portal arrivals, six bridges and nine checkpoint floors; zero server renderers. Total " + checks + " world checks.");
             Debug.Log("NUMERION_CONTROLLER_CONTACTS_PASSED: " + movementChecks + " real CharacterController checks for floor, walls, low steps and ceilings.");
         }
 

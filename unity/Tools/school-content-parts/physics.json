@@ -1,0 +1,397 @@
+{
+  "Section": {
+    "Id": "school-physics",
+    "Subject": 7,
+    "Name": "Fyzika",
+    "Description": "Vysvetli zmeny skupenstva, sleduj dráhu svetla a vypočítaj, čo sa deje v elektrickom obvode.",
+    "UnlockLevel": 1
+  },
+  "Questions": [
+    {
+      "Id": "physics-g7-01",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-physics",
+      "Prompt": "Na vonkajšej strane studeného pohára sa objavia kvapky vody. Ako tam vznikli?",
+      "Options": [
+        "Voda pretiekla cez sklo.",
+        "Vodná para zo vzduchu na studenom povrchu skondenzovala.",
+        "Sklo sa pri ochladení rozpustilo.",
+        "Kvapky vznikli varom okolitého vzduchu."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Keď sa pri chladnom povrchu vzduch ochladí pod rosný bod, časť vodnej pary sa zmení na kvapalinu. Tento dej je kondenzácia.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=6"
+    },
+    {
+      "Id": "physics-g7-02",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "V nádobe je čistý ľad s vodou pri 0 °C a bežnom tlaku. Čo sa deje pri pomalom dodávaní tepla, kým zostáva viditeľný ľad?",
+      "Options": [
+        "Teplota stúpa a množstvo ľadu rastie.",
+        "Teplota klesá a množstvo ľadu klesá.",
+        "Teplota stúpa rovnako rýchlo ako po roztopení ľadu.",
+        "Teplota zostáva približne 0 °C a množstvo ľadu klesá."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Dodávané teplo spôsobuje topenie. Kým je prítomná kvapalná voda aj ľad blízko rovnováhy, ich teplota pri bežnom tlaku zostáva blízko 0 °C.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=6"
+    },
+    {
+      "Id": "physics-g7-03",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-physics",
+      "Prompt": "Dve rovnaké mokré utierky sú v rovnako teplej miestnosti. Ktorá uschne spravidla najrýchlejšie?",
+      "Options": [
+        "Rozprestretá utierka na mieste, kde prúdi vzduch.",
+        "Zložená utierka v uzatvorenej nádobe.",
+        "Rozprestretá utierka v uzatvorenej vlhkej nádobe.",
+        "Zložená utierka pod nepriedušnou fóliou."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Veľká odkrytá plocha uľahčuje vyparovanie. Prúdenie odvádza od utierky vlhký vzduch a privádza vzduch s nižším obsahom vodnej pary.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=6"
+    },
+    {
+      "Id": "physics-g7-04",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-physics",
+      "Prompt": "Kovová a drevená lyžica sa zohrievajú ponoreným koncom v teplej vode. Ktorou sa teplo prenesie k rukoväti rýchlejšie?",
+      "Options": [
+        "Drevenou, pretože pláva na hladine.",
+        "Oboma rovnako rýchlo, pretože majú rovnaký tvar.",
+        "Kovovou, pretože kov vedie teplo lepšie ako drevo.",
+        "Drevenou, pretože kov spravidla vedie elektrický prúd."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Kov má vyššiu tepelnú vodivosť. Materiál lyžice ovplyvní, ako rýchlo sa teplo vedením rozšíri až k rukoväti.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=7"
+    },
+    {
+      "Id": "physics-g7-05",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Na 1 kg vody treba približne 4,2 kJ na zvýšenie teploty o 1 °C. Koľko tepla prijme 0,5 kg vody pri ohriatí o 10 °C?",
+      "Options": [
+        "4,2 kJ",
+        "21 kJ",
+        "42 kJ",
+        "84 kJ"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Vynásob hmotnosť, mernú tepelnú kapacitu a zmenu teploty. Výsledok je 0,5 × 4,2 × 10 = 21 kJ.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=7"
+    },
+    {
+      "Id": "physics-g7-06",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "school-physics",
+      "Prompt": "Zmiešaš 200 g vody pri 20 °C so 100 g vody pri 50 °C. Aká je približná výsledná teplota bez tepelných strát?",
+      "Options": [
+        "35 °C",
+        "40 °C",
+        "25 °C",
+        "30 °C"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Teplejšia časť má polovičnú hmotnosť, preto sa jej teplota musí zmeniť o dvojnásobok. Pri výsledných 30 °C sa teplejšia časť ochladí o 20 °C a chladnejšia sa zohreje o 10 °C. Teplo odovzdané teplejšou časťou sa rovná teplu prijatému chladnejšou.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=7"
+    },
+    {
+      "Id": "physics-g8-01",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-physics",
+      "Prompt": "Paprsky z lampy narazia na kartón. Za kartónom je na stene tmavý obrys. Čo obrys vysvetľuje?",
+      "Options": [
+        "Kartón zastavil časť priamo sa šíriaceho svetla.",
+        "Kartón vyrobil tmavé svetlo.",
+        "Svetlo prešlo kartónom bez zmeny a zastavila ho až stena.",
+        "Stena pohltila viac svetla na strane bližšej k lampe."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Kartón je nepriehľadný. Za ním vznikne tieň, kam lampové svetlo z určitých smerov nemôže priamo doraziť.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=8"
+    },
+    {
+      "Id": "physics-g8-02",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Lúč dopadá na rovinné zrkadlo pod uhlom 30° voči kolmici na zrkadlo. Aký je uhol odrazu voči kolmici?",
+      "Options": [
+        "15°",
+        "60°",
+        "90°",
+        "30°"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Pri odraze od rovinného zrkadla sú uhly dopadu a odrazu rovnaké. Merajú sa od kolmice k povrchu v mieste dopadu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=8"
+    },
+    {
+      "Id": "physics-g8-03",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-physics",
+      "Prompt": "Ponoríš šikmo ceruzku do priehľadnej nádoby s vodou. Prečo pri pohľade zboku vyzerá nalomená?",
+      "Options": [
+        "Voda zmenší všetky predmety pod hladinou na polovicu.",
+        "Svetlo z ponorenej časti zmení smer na rozhraní vody a vzduchu.",
+        "Na hladine sa svetlo vždy úplne odrazí späť pod vodu.",
+        "Ceruzka sa pri styku s vodou ohne a po vybratí vyrovná."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Pri šikmom prechode medzi vodou a vzduchom nastáva lom. Oko predpokladá priamy smer lúčov, preto sa ponorená časť javí posunutá.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=8"
+    },
+    {
+      "Id": "physics-g8-04",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-physics",
+      "Prompt": "Na debnu pôsobí vodorovne 12 N doprava a 7 N doľava. Aká je výsledná sila v tomto smere?",
+      "Options": [
+        "19 N doprava",
+        "5 N doľava",
+        "5 N doprava",
+        "19 N doľava"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Sily pôsobia pozdĺž jednej priamky proti sebe. Od 12 N odčítame 7 N a smer určí väčšia sila. Výsledok je 5 N doprava.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=9"
+    },
+    {
+      "Id": "physics-g8-05",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Pri posunutí vozíka o 4 m ťaháš v smere pohybu stálou silou 25 N. Akú prácu vykoná tvoja ťahová sila?",
+      "Options": [
+        "100 J",
+        "29 J",
+        "21 J",
+        "6,25 J"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Práca stálej sily v smere pohybu je súčinom sily a dráhy. Výsledok je 25 N × 4 m = 100 J.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=9"
+    },
+    {
+      "Id": "physics-g8-06",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "school-physics",
+      "Prompt": "Motor A vykoná prácu 360 J za 12 s. Motor B vykoná 300 J za 6 s. Ktorý má vyšší priemerný výkon?",
+      "Options": [
+        "Motor A. Má výkon 50 W.",
+        "Majú rovnaký výkon 30 W.",
+        "Motor A. Má výkon 30 W a B má výkon 20 W.",
+        "Motor B. Má výkon 50 W."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Výkon určíš ako prácu za čas. Motor A má výkon 360 ÷ 12 = 30 W. Motor B má výkon 300 ÷ 6 = 50 W.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=10"
+    },
+    {
+      "Id": "physics-g9-01",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-physics",
+      "Prompt": "K severnému pólu tyčového magnetu priblížiš južný pól druhého magnetu. Čo pozoruješ?",
+      "Options": [
+        "Póly sa odpudzujú.",
+        "Póly sa priťahujú.",
+        "Magnety prestanú pôsobiť na kompas.",
+        "Póly sa začnú striedavo priťahovať a odpudzovať."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Opačné magnetické póly sa priťahujú. Odpudzujú sa dva severné alebo dva južné póly.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=10"
+    },
+    {
+      "Id": "physics-g9-02",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Plastová tyč po trení priťahuje ľahké kúsky neutrálneho papiera. Ako je to možné?",
+      "Options": [
+        "Papier sa zmenil na magnet.",
+        "Všetky kúsky papiera mali už predtým záporný náboj.",
+        "Náboj v papieri sa mierne preskupí a bližšia časť je priťahovaná silnejšie.",
+        "Trenie vytvorilo prúd len vo vzduchu a ten priťahuje každý papier."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Nabitá tyč ovplyvní rozloženie náboja v papieri. Bližšie k nej sú elektrické účinky silnejšie, takže môže pritiahnuť aj celkovo neutrálny papier.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=10"
+    },
+    {
+      "Id": "physics-g9-03",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-physics",
+      "Prompt": "Tyčový magnet rozdelíš v myšlienkovom pokuse na dve polovice. Čo dostaneš?",
+      "Options": [
+        "Dva magnety, každý so severným aj južným pólom.",
+        "Dve polovice, z ktorých každá má iba severný pól.",
+        "Severný pól v jednej polovici a samostatný južný pól v druhej.",
+        "Dva kúsky bez magnetických pólov."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Rozdelením tyčového magnetu vzniknú dva menšie magnety. Pri mieste rozdelenia sa objavia nové póly a každá polovica má oba druhy pólov.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=10"
+    },
+    {
+      "Id": "physics-g9-04",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-physics",
+      "Prompt": "V meranom obvode chceš zistiť napätie na žiarovke. Ako pripojíš voltmeter?",
+      "Options": [
+        "Sériovo medzi batériu a vypínač.",
+        "Sériovo namiesto žiarovky.",
+        "Paralelne k obom pólom batérie bez ohľadu na zapojenie žiarovky.",
+        "Paralelne medzi dva vývody žiarovky."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Voltmeter porovnáva elektrický potenciál dvoch miest. Na meranie napätia priamo na žiarovke sa pripojí naprieč jej dvoma vývodmi.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=11"
+    },
+    {
+      "Id": "physics-g9-05",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Na rezistore s odporom 20 Ω je napätie 6 V. Aký prúd ním preteká?",
+      "Options": [
+        "0,3 A",
+        "3,3 A",
+        "120 A",
+        "26 A"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Podľa Ohmovho zákona je I = U ÷ R. Po dosadení I = 6 V ÷ 20 Ω = 0,3 A.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=11"
+    },
+    {
+      "Id": "physics-g9-06",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 4,
+      "SectionId": "school-physics",
+      "Prompt": "Dve žiarovky sú pripojené paralelne na jeden zdroj. Vlákno jednej sa pretrhne. Čo sa stane v ideálnom obvode so stálym napätím zdroja?",
+      "Options": [
+        "Druhá zhasne, pretože prúd tečie postupne cez obe žiarovky.",
+        "Druhá je ďalej napájaná a odber prúdu zo zdroja klesne.",
+        "Druhá je ďalej napájaná a prúd zo zdroja sa zdvojnásobí.",
+        "Zdroj napája obe žiarovky ako predtým."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Každá paralelná vetva má vlastnú vodivú cestu. Prerušenou vetvou prúd netečie, druhá zostáva pripojená. Celkový prúd zo zdroja sa zníži.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=12"
+    }
+  ],
+  "Lessons": [
+    {
+      "Id": "lesson-physics-g7-01",
+      "Grade": 7,
+      "Subject": 7,
+      "Title": "Teplota a zmeny skupenstva",
+      "Explanation": "Teplota vyjadruje, ako je teleso teplé alebo studené. Na bežnej stupnici ju zapisujeme v stupňoch Celzia (°C). Pri ohrievaní môžu látky meniť skupenstvo. Ľad sa pri topení mení na kvapalnú vodu, a pri opačnom deji voda tuhne.\n\nKvapalina sa vyparuje z povrchu pri rôznych teplotách. Pri vare sa para tvorí aj vo vnútri kvapaliny. Pri ochladení môže vodná para kondenzovať a vytvárať kvapky. Na rýchlosť vyparovania vplýva teplota, veľkosť odkrytého povrchu aj prúdenie vzduchu.",
+      "WorkedExample": "V simulácii ohrievaš čistý ľad od −5 °C. Teplota najskôr stúpa. Pri 0 °C zostáva istý čas približne rovnaká, aj keď kúrenie pokračuje a množstvo ľadu klesá. Po roztopení posledného kúska stúpa teplota kvapaliny. V grafe predstavuje vodorovný úsek topenie.",
+      "Takeaway": "Pri topení čistého ľadu pri bežnom tlaku zostáva teplota približne 0 °C, kým je prítomný ľad aj kvapalná voda.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=6"
+    },
+    {
+      "Id": "lesson-physics-g7-02",
+      "Grade": 7,
+      "Subject": 7,
+      "Title": "Teplo putuje medzi telesami",
+      "Explanation": "Keď sa dotýkajú telesá s rôznymi teplotami, teplo sa prenáša z teplejšieho na chladnejšie. V kove sa prenáša najmä vedením. Vo vode a vo vzduchu ho môže prenášať prúdenie. Slnko zohrieva povrch Zeme žiarením.\n\nNa zmenu teploty o ΔT potrebuje teleso teplo Q = m × c × ΔT. Hmotnosť označujeme m a mernú tepelnú kapacitu c. Pri vode je c približne 4,2 kJ/(kg·°C). Väčšia hmotnosť vody potrebuje na rovnaké ohriatie viac tepla. Pri miešaní bez strát teplo odovzdané teplejšou vodou prijme chladnejšia.",
+      "WorkedExample": "Jeden liter vody má hmotnosť asi 1 kg. Pri ohriatí z 18 °C na 25 °C stúpne teplota o 7 °C. Ak teplo unikajúce do okolia zanedbáme, samotná voda prijme približne 1 × 4,2 × 7 = 29,4 kJ.",
+      "Takeaway": "Teplota a prijaté teplo opisujú rôzne veličiny. Rovnaký nárast teploty veľkej nádoby vody si vyžiada viac energie ako nárast teploty šálky.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=7"
+    },
+    {
+      "Id": "lesson-physics-g8-01",
+      "Grade": 8,
+      "Subject": 7,
+      "Title": "Svetlo, tieň, odraz a lom",
+      "Explanation": "V rovnomernom priehľadnom prostredí sa svetlo šíri priamo. Nepriehľadná prekážka vytvorí tieň. Na hladkom zrkadle sa lúč odrazí tak, že uhol dopadu sa rovná uhlu odrazu. Oba uhly meriame od kolmice k povrchu v mieste dopadu.\n\nPri šikmom prechode medzi dvoma priehľadnými prostrediami sa svetlo môže lámať, teda meniť smer. Medzi rôznymi prostrediami sa mení jeho rýchlosť. Lom vysvetľuje zdanlivý posun predmetov pod hladinou a využívajú ho aj šošovky.",
+      "WorkedExample": "V simulácii dopadá lúč na zrkadlo pod uhlom 25° voči jeho ploche. Kolmica je otočená o 90° od plochy, preto uhol dopadu dosahuje 65°. Odrazený lúč s kolmicou zviera rovnako 65° na opačnej strane.",
+      "Takeaway": "Uhol dopadu a odrazu kresli od kolmice. Pri lome sleduj zmenu smeru na rozhraní dvoch prostredí.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=8"
+    },
+    {
+      "Id": "lesson-physics-g8-02",
+      "Grade": 8,
+      "Subject": 7,
+      "Title": "Sila, práca a výkon",
+      "Explanation": "Sila môže meniť pohyb alebo tvar telesa. Má veľkosť, smer a pôsobisko. Ak na debnu pôsobia dve sily po jednej priamke opačnými smermi, ich veľkosti odčítame. Výsledná sila má smer väčšej sily. Ak sú veľkosti rovnaké, výsledok je nulový.\n\nStála sila F v smere pohybu vykoná na dráhe s prácu W = F × s. Prácu meriame v jouloch (J). Priemerný výkon P = W ÷ t udáva, koľko práce sa vykonalo za jednotku času. Jeden watt (W) je jeden joule za sekundu.",
+      "WorkedExample": "Vozík pritiahneš stálou ťažnou silou 40 N v smere pohybu o 3 m za 5 s. Tvoja sila vykoná 40 × 3 = 120 J práce. Priemerný výkon bol 120 ÷ 5 = 24 W.",
+      "Takeaway": "Pri práci sleduj silu v smere pohybu a dráhu. Priemerný výkon rastie, ak vykonáš rovnakú prácu za kratší čas.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=9"
+    },
+    {
+      "Id": "lesson-physics-g9-01",
+      "Grade": 9,
+      "Subject": 7,
+      "Title": "Magnety, kompas a elektrický náboj",
+      "Explanation": "Magnet má severný a južný pól. Opačné póly sa priťahujú, rovnaké sa odpudzujú. Kompasová strelka je magnet a otáča sa podľa okolitého magnetického poľa. Blízky tyčový magnet môže jej smer zmeniť.\n\nPri trení dvoch vhodných materiálov sa môžu elektróny presunúť z jedného telesa na druhé. Teleso, ktoré získa elektróny, má záporný výsledný náboj. Nabitý predmet môže pritiahnuť aj neutrálny predmet, pretože v ňom ovplyvní rozloženie náboja.",
+      "WorkedExample": "V simulácii priblížiš nabitý balón k neutrálnemu papieriku. Náboj v papieri sa trochu preskupí. Na strane bližšie k balónu je priťahovanie silnejšie ako odpudzovanie na vzdialenejšej strane. Papierik sa pohne smerom k balónu, hoci má pred dotykom stále celkový náboj nula.",
+      "Takeaway": "Magnetický pól a znamienko elektrického náboja patria k rôznym javom. Na skúmanie magnetického poľa použi pozorovanie kompasu.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=10"
+    },
+    {
+      "Id": "lesson-physics-g9-02",
+      "Grade": 9,
+      "Subject": 7,
+      "Title": "Elektrický obvod, meranie a Ohmov zákon",
+      "Explanation": "Elektrický obvod tvorí zdroj napätia a vodivá cesta. Prúd tečie pri uzatvorenej ceste cez spotrebič. Prúd I meriame ampérmetrom v sérii, napätie U voltmetrom paralelne k meranej súčiastke. Pri rezistore, ktorého odpor R je stály, platí I = U ÷ R.\n\nV sérii tečie prvkami rovnaký prúd, pretože tvoria jednu cestu. Paralelné vetvy sú pripojené medzi dve rovnaké miesta, preto majú rovnaké napätie a ich prúdy sa pri zdroji sčítajú. Prerušením jednej paralelnej vetvy zostávajú ostatné vetvy pripojené.",
+      "WorkedExample": "V simulácii napája zdroj 6 V dva rezistory 30 Ω zapojené paralelne. Každým tečie 6 ÷ 30 = 0,2 A a celkový prúd zdroja je 0,4 A. Po rozpojení jednej vetvy tečie zostávajúcou 0,2 A a celkový prúd klesne na 0,2 A.",
+      "Takeaway": "Ampérmeter patrí do prúdovej cesty. Voltmeter pripoj medzi body, medzi ktorými meriaš napätie.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/fyzika_nsv_2014-12-03.pdf#page=11"
+    }
+  ]
+}

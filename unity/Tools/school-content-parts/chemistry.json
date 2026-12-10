@@ -1,0 +1,427 @@
+{
+  "Section": {
+    "Id": "school-chemistry",
+    "Subject": 6,
+    "Name": "Chémia",
+    "Description": "V laboratóriu oddeľuješ zmesi, čítaš chemické vzorce a skúmaš, prečo sa látky menia.",
+    "UnlockLevel": 1
+  },
+  "Questions": [
+    {
+      "Id": "chemistry-g7-01",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-chemistry",
+      "Prompt": "V ktorom pohári je rôznorodá zmes?",
+      "Options": [
+        "Destilovaná voda",
+        "Voda s úplne rozpustenou soľou",
+        "Voda s viditeľnými zrnkami piesku",
+        "Voda s úplne rozpusteným cukrom"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Zrnká piesku vidíme oddelene od vody. Rozpustená soľ a cukor tvoria pri týchto podmienkach rovnorodé zmesi.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g7-02",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorým postupom možno získať zvlášť piesok a soľ zo zmesi piesku so slanou vodou?",
+      "Options": [
+        "Najprv filtrácia, potom kryštalizácia soli z filtrátu",
+        "Najprv kryštalizácia, potom precedenie suchej soli",
+        "Stačí filtrácia cez papier",
+        "Po usadení treba ponechať iba piesok"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Filter zachytí piesok a prepustí roztok. Po odparení časti vody môže z roztoku kryštalizovať soľ.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g7-03",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "V 180 g vody je rozpustených 20 g soli. Aký je hmotnostný podiel soli v percentách?",
+      "Options": [
+        "9 %",
+        "11,1 %",
+        "20 %",
+        "10 %"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Roztok má 180 g + 20 g = 200 g. Podiel soli je 20 / 200 = 0,10, teda 10 % hmotnosti.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g7-04",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-chemistry",
+      "Prompt": "Do 150 g roztoku s 15 g soli prilejeme 150 g čistej vody. Koľko hmotnostných percent soli má nový roztok?",
+      "Options": [
+        "2,5 %",
+        "5 %",
+        "10 %",
+        "15 %"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Soli zostane 15 g a nový roztok váži 300 g. Hmotnostný zlomok je 15 / 300 = 0,05, teda 5 %.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g7-05",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorý z dejov je chemická zmena?",
+      "Options": [
+        "Topenie ľadovej kocky",
+        "Rozdrvenie kriedy",
+        "Hrdzavenie oceľového klinca",
+        "Odparovanie vody z mláky"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Pri hrdzavení vznikajú z pôvodných látok nové zlúčeniny železa. Pri topení, drvení či odparovaní sa chemické zloženie pôvodnej látky takto nemení.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g7-06",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Uzavretá nádoba s reaktantmi má 280 g. Pri reakcii v nej vzniká plyn, ktorý neunikne. Koľko váži obsah spolu s nádobou po reakcii?",
+      "Options": [
+        "280 g",
+        "Menej ako 280 g, lebo vznikol plyn",
+        "Viac ako 280 g, lebo plyn zabral priestor",
+        "Hmotnosť sa určí až po vypustení plynu"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Plyn má hmotnosť a zostáva vo vnútri. V uzavretej sústave sa súčet hmotností nezmení.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g8-01",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Atóm sodíka má 11 protónov a je neutrálny. Čo vznikne, keď odovzdá jeden elektrón?",
+      "Options": [
+        "Ión Na⁻ s 10 elektrónmi",
+        "Ión Na⁺ s 10 elektrónmi",
+        "Neutrálny sodík s 12 elektrónmi",
+        "Atóm iného prvku s 10 protónmi"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Protónov ostane 11, po odovzdaní elektrónu zostane 10 elektrónov. Prevažuje jeden kladný náboj.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g8-02",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorý vzorec označuje molekulu z atómov iba jedného prvku?",
+      "Options": [
+        "H₂O",
+        "CO₂",
+        "NH₃",
+        "O₂"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Vzorec O₂ obsahuje iba značku O. Molekula kyslíka má dva atómy kyslíka.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g8-03",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "V čom sa líšia molekuly CO a CO₂?",
+      "Options": [
+        "V CO₂ je na atóm uhlíka o jeden atóm kyslíka viac.",
+        "CO₂ má dva atómy uhlíka a jeden atóm kyslíka.",
+        "CO obsahuje uhlík, CO₂ už uhlík neobsahuje.",
+        "Vzorce sa líšia iba zápisom, zloženie je rovnaké."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Dolný index 2 sa viaže na O, preto molekula CO₂ obsahuje dva atómy kyslíka. V CO je jeden.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g8-04",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Sodík a draslík majú v periodickej tabuľke podobné vlastnosti. Čo vidíme na ich pozíciách?",
+      "Options": [
+        "Majú rovnaké protónové číslo.",
+        "Sú v tom istom riadku tabuľky.",
+        "Sú v rovnakom stĺpci medzi alkalickými kovmi.",
+        "Oba sú v skupine halogénov."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Sodík a draslík sú v rôznych riadkoch prvého stĺpca, patria medzi alkalické kovy.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g8-05",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-chemistry",
+      "Prompt": "Vzorka A má pH 5, vzorka B pH 9. Ktoré tvrdenie platí?",
+      "Options": [
+        "Obe vzorky sú kyslé.",
+        "A je kyslá a B je zásaditá.",
+        "A je zásaditá a B je kyslá.",
+        "Obe vzorky sú neutrálne."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Hodnota 5 leží pod 7, preto je A kyslá. Hodnota 9 leží nad 7, preto je B zásaditá.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g8-06",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-chemistry",
+      "Prompt": "V rovnici HCl + NaOH → NaCl + H₂O urči produkty neutralizácie.",
+      "Options": [
+        "Iba chlorid sodný",
+        "Hydroxid sodný a voda",
+        "Kyselina chlorovodíková a hydroxid sodný",
+        "Chlorid sodný a voda"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Produkty čítame napravo od šípky. NaCl je chlorid sodný a H₂O je voda.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g9-01",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorá zlúčenina je uhľovodík?",
+      "Options": [
+        "C₂H₅OH",
+        "CO₂",
+        "CH₄",
+        "CH₃COOH"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Metán CH₄ obsahuje iba uhlík a vodík. Zvyšné vzorce obsahujú aj kyslík.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g9-02",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktoré tvrdenie platí o eténe CH₂=CH₂?",
+      "Options": [
+        "Medzi uhlíkmi je dvojitá väzba.",
+        "Medzi uhlíkmi je trojitá väzba.",
+        "Medzi uhlíkmi je iba jednoduchá väzba.",
+        "V jeho molekule je iba jeden uhlík."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Znak = medzi dvoma skupinami CH₂ označuje dvojitú väzbu.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g9-03",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-chemistry",
+      "Prompt": "Dva atómy uhlíka spája trojitá väzba. Koľko atómov vodíka treba spolu doplniť, aby mal každý uhlík štyri väzby?",
+      "Options": [
+        "0",
+        "4",
+        "6",
+        "2"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Trojitá väzba zaberá na každom uhlíku tri väzby. Každý doplnený vodík pridá poslednú väzbu, preto treba dva vodíky.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g9-04",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorá zmena vysvetľuje, prečo je etanol C₂H₅OH derivátom etánu C₂H₆?",
+      "Options": [
+        "Stratil jeden z dvoch uhlíkov.",
+        "Jeden atóm vodíka nahradila skupina –OH.",
+        "Dva atómy uhlíka sú teraz spojené trojitou väzbou.",
+        "Etanol vznikol spojením mnohých molekúl etánu do polyméru."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Etanol má rovnaký dvojuhlíkový základ. Namiesto jedného z jeho vodíkov má skupinu –OH.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g9-05",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorý dej opisuje prípravu polyetylénu z eténu?",
+      "Options": [
+        "Rozdelenie každej molekuly eténu na uhlík a vodík",
+        "Zmiešanie eténu so vzduchom bez chemickej reakcie",
+        "Spojenie mnohých molekúl eténu do dlhého reťazca",
+        "Rozpustenie eténu vo vode a zmrazenie roztoku"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Pri polymerizácii sa stavebné jednotky odvodené z eténu chemicky spájajú. Tvoria reťazce polyetylénu.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "chemistry-g9-06",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktoré látky rastlina spotrebúva ako reaktanty pri fotosyntéze?",
+      "Options": [
+        "Vodu a oxid uhličitý",
+        "Glukózu a kyslík",
+        "Vodu a glukózu",
+        "Kyslík a oxid uhličitý"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Voda a oxid uhličitý sú východiskové látky. Svetlo dodáva energiu a vzniká glukóza a kyslík.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    }
+  ],
+  "Lessons": [
+    {
+      "Id": "lesson-chemistry-g7-01",
+      "Grade": 7,
+      "Subject": 6,
+      "Title": "Čo sa dá oddeliť zo zmesi?",
+      "Explanation": "V piesočnatej vode vieme rozlíšiť zrnká a vodu. Ide o rôznorodú zmes. Soľný roztok je rovnorodá zmes, lebo rozpustenú soľ od vody nevidíme oddelenú. Voda je v ňom rozpúšťadlo a soľ rozpustená látka. Keď sa pri danej teplote ďalšia soľ už nerozpúšťa, roztok je nasýtený.\n\nMetódu oddeľovania vyberáme podľa vlastností zložiek. Zrnká piesku môže zachytiť filter. Rozpustená soľ prejde filtrom spolu s vodou. Po odparení časti vody môže soľ začať kryštalizovať. Pri destilácii sa kvapalina odparí a para sa následne ochladí, aby sme získali kvapalný destilát.",
+      "WorkedExample": "Na stole je zmes vody, piesku a rozpustenej soli.\n1. Filter zachytí piesok. Cez filter pretečie slaná voda.\n2. Keď z roztoku ubudne časť vody odparovaním, môže sa začať tvoriť tuhá soľ.\nKontrola výsledku: na filtri je piesok, kryštáliky soli vznikajú z prefiltrovaného roztoku.",
+      "Takeaway": "Filter zachytáva nerozpustené častice. Pri rozpustenej látke uvažuj o odparovaní a kryštalizácii.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g7-02",
+      "Grade": 7,
+      "Subject": 6,
+      "Title": "Koľko soli je v roztoku?",
+      "Explanation": "Pri príprave roztoku sčítame hmotnosť rozpustenej látky a rozpúšťadla. Hmotnostný zlomok w hovorí, aký diel hmotnosti celého roztoku pripadá na sledovanú zložku. Vypočítame ho ako hmotnosť zložky delenú hmotnosťou roztoku. Pred delením musia byť obe hmotnosti v rovnakých jednotkách.\n\nZlomok 0,08 znamená 8 % hmotnosti. Úlohu môžeme riešiť aj odzadu. Keď poznáme zlomok a hmotnosť celého roztoku, hmotnosť rozpustenej látky získame násobením. Po pridaní čistej vody zostáva v nádobe rovnaké množstvo soli, no jej hmotnostný zlomok klesne.",
+      "WorkedExample": "Máme pripraviť 250 g roztoku s 8 % soli.\n1. Preveď percentá na zlomok: 8 % = 0,08.\n2. Soľ má hmotnosť 0,08 × 250 g = 20 g.\n3. Na vodu zostáva 250 g − 20 g = 230 g.\nKontrola: 20 g + 230 g = 250 g.",
+      "Takeaway": "V menovateli je hmotnosť celého roztoku vrátane rozpustenej látky.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g7-03",
+      "Grade": 7,
+      "Subject": 6,
+      "Title": "Čo sa deje pri chemickej reakcii?",
+      "Explanation": "Pri chemickej reakcii sa z východiskových látok, reaktantov, tvoria nové látky, produkty. Zmena skupenstva je fyzikálny dej. Pri topení ľadu aj pri jeho tuhnutí máme stále vodu. Keď železo koroduje, vznikajú nové látky a ide o chemický dej.\n\nV uzavretej nádobe, z ktorej nič neuniká a do ktorej nič nepridávame, sa celková hmotnosť počas reakcie nemení. Ak pri reakcii v otvorenej nádobe unikne plyn, váha ukáže pokles hmotnosti obsahu. Pri mnohých reakciách zvýšenie teploty zrýchli reakciu. Pri tuhých látkach môže pomôcť aj väčšia plocha, kde sa reaktanty dotýkajú.",
+      "WorkedExample": "Uzavretá nádoba s náplňou má pred reakciou 360 g. Pri reakcii vznikne plyn, ktorý ostane vo vnútri.\n1. Plyn je súčasťou obsahu nádoby a tiež má hmotnosť.\n2. Celá uzavretá nádoba s náplňou má po reakcii stále 360 g.",
+      "Takeaway": "Pri zmene hmotnosti sa najprv spýtaj, či si odvážil všetky reaktanty a produkty vrátane plynov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g8-01",
+      "Grade": 8,
+      "Subject": 6,
+      "Title": "Atómy, molekuly a ióny",
+      "Explanation": "Jadro atómu obsahuje kladne nabité protóny a neutróny bez elektrického náboja. Okolo jadra sa nachádzajú záporne nabité elektróny. Počet protónov určuje, ku ktorému chemickému prvku atóm patrí. V neutrálnom atóme je elektrónov rovnako veľa ako protónov.\n\nKeď atóm prijme alebo odovzdá elektrón, vznikne ión. Prijatý elektrón dá častici viac záporného náboja. Po odovzdaní elektrónu bude prevažovať kladný náboj protónov. Molekula vzniká spojením atómov. Molekula kyslíka O₂ obsahuje dva atómy toho istého prvku. Molekula vody H₂O obsahuje atómy dvoch prvkov.",
+      "WorkedExample": "Častica má 17 protónov a 18 elektrónov.\n1. Počet protónov 17 označuje chlór, Cl.\n2. Elektrónov je o jeden viac ako protónov.\n3. Výsledný náboj je −1. Značka iónu je Cl⁻.",
+      "Takeaway": "Prvok rozpoznáš podľa počtu protónov. Náboj určí rozdiel medzi počtom protónov a elektrónov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g8-02",
+      "Grade": 8,
+      "Subject": 6,
+      "Title": "Čo prezradí tabuľka a vzorec",
+      "Explanation": "V periodickej tabuľke rastie protónové číslo zľava doprava a pokračuje v ďalšom riadku. V rovnakom stĺpci, skupine, sú prvky, ktorých chemické vlastnosti sa často podobajú. Sodík Na a draslík K patria medzi alkalické kovy. Fluór F a chlór Cl sú halogény.\n\nDolný index vo vzorci molekuly určuje počet atómov prvku, za ktorým stojí. Ak index chýba, platí 1. V CO₂ je jeden atóm uhlíka a dva atómy kyslíka. Pri iónových látkach, napríklad NaCl, vzorec zapisuje najjednoduchší pomer iónov v kryštáli. Chemickú značku a jej veľké alebo malé písmená čítaj pozorne: Co je kobalt, CO je oxid uhoľnatý.",
+      "WorkedExample": "Porovnaj CO a CO₂.\n1. Obidva vzorce majú C a O, preto obsahujú uhlík aj kyslík.\n2. V CO pripadá na atóm uhlíka jeden atóm kyslíka. V CO₂ sú kyslíky dva.\n3. Odlišné zloženie znamená dve rôzne zlúčeniny.",
+      "Takeaway": "Dolný index mení zloženie jednej častice. Veľké a malé písmená menia, ako čítame chemické značky.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g8-03",
+      "Grade": 8,
+      "Subject": 6,
+      "Title": "Kyseliny, zásady a neutralizácia",
+      "Explanation": "Na školskej stupnici pH sú vodné roztoky s hodnotami pod 7 kyslé a s hodnotami nad 7 zásadité. Pri bežných podmienkach je pH približne 7 neutrálne. Nižšie pH znamená kyslejší roztok. Približné pH roztoku určíme pomocou univerzálneho indikátora a farebnej stupnice.\n\nPri reakcii kyseliny s hydroxidom môže vznikať soľ a voda. Tento typ reakcie nazývame neutralizácia. Koľko kyseliny a hydroxidu zreaguje, ukazuje reakčná rovnica. Keď jednej látky pridáme priveľa, prebytok ovplyvní pH výsledného roztoku.",
+      "WorkedExample": "V tabuľke sú pH troch neznámych vzoriek: A má pH 3, B pH 7 a C pH 11.\n1. Vzorka A je kyslá, lebo 3 < 7.\n2. Vzorka B je pri bežných podmienkach neutrálna.\n3. Vzorka C je zásaditá, lebo 11 > 7.",
+      "Takeaway": "Pri neutralizácii sleduj aj množstvá látok. Samotné zmiešanie kyseliny so zásadou nezaručí pH 7.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g9-01",
+      "Grade": 9,
+      "Subject": 6,
+      "Title": "Reťazce uhlíka a uhľovodíky",
+      "Explanation": "Uhlík v bežných organických zlúčeninách vytvára štyri väzby. Atómy uhlíka môžu byť spojené do reťazcov alebo kruhov. Medzi dvoma atómami uhlíka môže byť jednoduchá, dvojitá alebo trojitá väzba. Dvojitú väzbu pri počítaní väzieb jedného uhlíka započítame ako dve, trojitú ako tri.\n\nUhľovodíky majú iba uhlík a vodík. Alkány, napríklad metán a etán, majú medzi uhlíkmi len jednoduché väzby. Etén je alkén a obsahuje dvojitú väzbu. Etín patrí medzi alkíny s trojitou väzbou. Ropa a zemný plyn sú prírodné zmesi, z ktorých získavame rôzne uhľovodíky.",
+      "WorkedExample": "Doplň vodíky k dvom uhlíkom spojeným dvojitou väzbou C=C.\n1. Dvojitá väzba zaberie na každom uhlíku dve zo štyroch väzieb.\n2. Na každý uhlík zostanú dve väzby pre vodíky: CH₂=CH₂.\n3. Vzorec látky je C₂H₄ a názov etén.",
+      "Takeaway": "Pri rozlišovaní etánu, eténu a etínu sa pozri na väzbu medzi dvojicou uhlíkov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g9-02",
+      "Grade": 9,
+      "Subject": 6,
+      "Title": "Deriváty uhľovodíkov a plasty",
+      "Explanation": "Keď je v uhľovodíkovom reťazci atóm vodíka nahradený iným atómom alebo skupinou, vznikne derivát uhľovodíka. V etanole je skupina –OH. Pri zmene skupiny sa menia fyzikálne aj chemické vlastnosti látky. Etanol C₂H₅OH a etán C₂H₆ majú rovnaký počet atómov uhlíka, no etanol sa s vodou dobre mieša a etán je za bežných podmienok plyn s nízkou rozpustnosťou vo vode.\n\nPolymér je látka, ktorej veľké molekuly majú opakujúce sa stavebné jednotky. Polyetylén môže vznikať spájaním mnohých molekúl eténu. Pri reakcii sa z dvojitých väzieb stanú jednoduché a pôvodné molekuly sa spoja do dlhého reťazca. Z polyetylénu sa vyrábajú fólie, obaly aj nádoby.",
+      "WorkedExample": "Skús určiť, ako súvisia etén CH₂=CH₂ a polyetylén (–CH₂–CH₂–)ₙ.\n1. Pri eténe vidíš dvojitú väzbu medzi uhlíkmi.\n2. Vo výslednom reťazci vidíš jednotku –CH₂–CH₂– s jednoduchými väzbami do strán.\n3. Malé n znamená počet opakovaní tejto jednotky v reťazci.",
+      "Takeaway": "Pri derivátoch sleduj, akú skupinu pridáme do molekuly. Pri polyméroch hľadaj opakujúcu sa jednotku.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g9-03",
+      "Grade": 9,
+      "Subject": 6,
+      "Title": "Fotosyntéza a prírodné látky",
+      "Explanation": "Pri fotosyntéze rastliny, riasy a niektoré baktérie využívajú energiu svetla. Rastlina z vody a oxidu uhličitého vytvára sacharidy a uvoľňuje kyslík. V školskom súhrne je sacharidom v rovnici glukóza. Časť cukrov rastlina spotrebuje a časť môže uložiť ako škrob.\n\nSacharidy slúžia okrem iného ako zdroj energie alebo stavebný materiál. Tuky sú zásobou energie a súčasťou bunkových membrán. Bielkoviny majú veľa úloh. Napríklad niektoré bielkoviny, enzýmy, urýchľujú chemické reakcie v tele.",
+      "WorkedExample": "Priraď štítky k opisu fotosyntézy v liste.\n1. Z pôdy rastlina prijíma vodu a z okolitého vzduchu oxid uhličitý.\n2. Slnečné svetlo dodáva energiu na tvorbu cukrov.\n3. Zo vzniknutých látok ostávajú cukry v rastline a kyslík môže prejsť do okolia.",
+      "Takeaway": "Voda a oxid uhličitý vstupujú do fotosyntézy. Sacharidy a kyslík vznikajú.",
+      "SourceUrl": "https://www.minedu.sk/data/att/09f/22083.d33189.pdf"
+    }
+  ]
+}

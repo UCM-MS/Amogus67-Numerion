@@ -1,0 +1,397 @@
+{
+  "Section": {
+    "Id": "school-biology",
+    "Subject": 8,
+    "Name": "Biológia",
+    "Description": "Ľudské telo, fotosyntéza, dedičnosť, horniny a geologické procesy.",
+    "UnlockLevel": 1
+  },
+  "Questions": [
+    {
+      "Id": "biology-g7-01",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Na preteku začnú svaly pracovať intenzívnejšie. Ktorá sústava presúva kyslík z pľúc k svalom?",
+      "Options": [
+        "Tráviaca sústava",
+        "Obehová sústava",
+        "Oporná sústava",
+        "Vylučovacia sústava"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Kyslík prechádza v pľúcach do krvi. Srdce poháňa obeh krvi, ktorá ho prinesie k svalom.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g7-02",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "V ktorej časti dýchacej sústavy prechádza kyslík zo vzduchu do krvi?",
+      "Options": [
+        "V hrtane",
+        "V priedušnici",
+        "V nosovej dutine",
+        "V pľúcnych mechúrikoch"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Mechúriky majú tenkú stenu a obklopujú ich vlásočnice. Cez tieto steny sa vymieňajú plyny medzi vzduchom a krvou.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g7-03",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Pred behom žiak nameral pulz 72, hneď po behu 132 a po odpočinku 78 úderov za minútu. Čo meranie priamo ukazuje?",
+      "Options": [
+        "Po behu sa srdce sťahovalo častejšie a po odpočinku sa pulz priblížil k pôvodnej hodnote.",
+        "Po behu krv obsahovala presne o 60 % viac kyslíka.",
+        "Po odpočinku sa srdce úplne zastavilo.",
+        "Počas behu sa počet pľúcnych mechúrikov zdvojnásobil."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Pulz vyjadruje počet úderov srdca za minútu. Meranie ukazuje zmenu ich frekvencie, obsah kyslíka by si vyžadoval iné meranie.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g7-04",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-biology",
+      "Prompt": "Kde sa väčšina živín z rozloženej potravy vstrebáva do krvi alebo miazgy?",
+      "Options": [
+        "V ústach",
+        "V pažeráku",
+        "V tenkom čreve",
+        "V hrubom čreve"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Tenké črevo má klky, ktoré zväčšujú povrch na vstrebávanie. Podľa typu živiny pokračujú krvou alebo miazgou.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g7-05",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Čo je príklad mechanického spracovania potravy?",
+      "Options": [
+        "Rozklad škrobu pôsobením enzýmu",
+        "Vstrebávanie glukózy do krvi",
+        "Rozklad bielkovín v žalúdku enzýmami",
+        "Rozdrobenie kúsku jablka zubami"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Zuby rozdelia potravu na menšie kúsky. Štiepenie zložitých látok na jednoduchšie súčasti je chemické spracovanie.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g7-06",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Z dvoch papierových modelov čreva má jeden hladkú stenu a druhý rovnako dlhú stenu s veľa záhybmi. Prečo model so záhybmi lepšie vystihuje vstrebávanie?",
+      "Options": [
+        "Záhyby zmenšujú plochu, ktorou môžu živiny prechádzať.",
+        "Záhyby zväčšujú plochu kontaktu obsahu čreva s jeho stenou.",
+        "Záhyby menia všetku potravu na vodu.",
+        "Záhyby posielajú nerozloženú potravu priamo do srdca."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Záhyby a klky poskytujú väčší kontaktný povrch. Tento model ukazuje, prečo sa veľa látok môže vstrebávať na pomerne malej dĺžke čreva.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g8-01",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-biology",
+      "Prompt": "Ktorá časť rastlinnej bunky zachytáva svetelnú energiu na fotosyntézu?",
+      "Options": [
+        "Jadro",
+        "Bunková stena",
+        "Chloroplast",
+        "Vakuola"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Chloroplasty obsahujú chlorofyl. Ten zachytáva časť energie svetla, ktorá sa využíva pri fotosyntéze.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g8-02",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Pri pokuse chceš zistiť vplyv svetla na počet bubliniek z vodnej rastliny. Čo máš medzi dvoma meraniami zmeniť?",
+      "Options": [
+        "Osvetlenie aj druh rastliny",
+        "Osvetlenie aj teplotu vody",
+        "Osvetlenie aj čas merania",
+        "Iba osvetlenie"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Pri porovnaní zmeň jedinú skúmanú podmienku. Rovnaká teplota, čas, druh a veľkosť rastliny znižujú vplyv ďalších príčin.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g8-03",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Zdravý list zostane hodinu v tme. Ktorý proces v jeho živých bunkách pokračuje?",
+      "Options": [
+        "Bunkové dýchanie",
+        "Fotosyntéza využívajúca svetlo",
+        "Zachytávanie svetelnej energie z tmy",
+        "Len tvorba kyslíka fotosyntézou"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Bunky získavajú využiteľnú energiu rozkladom organických látok aj v tme. Fotosyntéza potrebuje svetlo.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g8-04",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "V školskom modeli je A dominantná alela pre fialovú farbu a a recesívna pre bielu. Ktorý jedinec má biele kvety?",
+      "Options": [
+        "AA",
+        "Aa",
+        "aa",
+        "Všetky tri možnosti"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Ak platí úplná dominancia, jediná kópia A stačí na fialovú farbu. Biela farba sa prejaví pri kombinácii aa.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g8-05",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Krížiš hrach Aa s hrachom aa. Aká je podľa modelu pravdepodobnosť potomka aa?",
+      "Options": [
+        "25 %",
+        "50 %",
+        "75 %",
+        "100 %"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Rodič Aa odovzdáva A alebo a s rovnakou pravdepodobnosťou. Rodič aa vždy odovzdá a, takže polovica kombinácií je aa.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g8-06",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Dve geneticky zhodné rastliny pestuješ v odlišnom osvetlení. V tieni jedna vytvorí dlhšiu stonku. Ktorý záver je primeraný?",
+      "Options": [
+        "Rozdiel dokazuje, že jedna rastlina nemá DNA.",
+        "Keď sú rastliny geneticky zhodné, musia mať rovnakú dĺžku.",
+        "Dlhšia stonka sa určite prejaví aj u každého potomka.",
+        "Podmienky prostredia môžu ovplyvniť prejav vlastnosti."
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Dĺžka stonky je vlastnosť ovplyvnená aj prostredím. Samotný rozdiel medzi rastlinami nestačí na tvrdenie o zmene dedičnej informácie.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g9-01",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 1,
+      "SectionId": "school-biology",
+      "Prompt": "Vzorka žuly má viditeľné zrná kremeňa, živcov a sľudy. Ktoré zaradenie je správne?",
+      "Options": [
+        "Žula je hornina zložená z minerálov.",
+        "Žula je jeden minerál zložený z hornín.",
+        "Kremeň je hornina a žula je chemický prvok.",
+        "Kremeň vzniká iba v žule."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Žula je hornina. Kremeň, živce a sľudy sú minerálne zložky, ktoré v nej možno rozpoznať.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g9-02",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Pri skúške tvrdosti kremeň zanechá ryhu v kalcite. Kalcit na čistom kremeni ryhu nezanechá. Ktorý záver je podložený?",
+      "Options": [
+        "Kalcit má vyššiu hustotu než kremeň.",
+        "Kalcit má väčšiu tvrdosť než kremeň.",
+        "Kremeň má väčšiu tvrdosť než kalcit.",
+        "Kremeň aj kalcit majú rovnakú tvrdosť."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Tvrdší minerál môže poškrabať mäkší. Tento pokus porovnáva tvrdosť, hustotu ním neurčíš.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g9-03",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Žeravá tavenina vyteká na povrch a pri chladnutí stuhne. Do ktorej skupiny patrí vzniknutá hornina?",
+      "Options": [
+        "Premenené",
+        "Vyvreté",
+        "Usadené",
+        "Vždy sa vytvorí iba pôda"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Horniny vzniknuté stuhnutím magmy alebo lávy patria medzi vyvreté. Láva je tavenina, ktorá dosiahla povrch.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g9-04",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Voda prenikne do pukliny, zamrzne a postupne ju rozšíri. Ktorý proces to vystihuje?",
+      "Options": [
+        "Usadzovanie",
+        "Chemické zvetrávanie rozpúšťaním",
+        "Tuhnutie magmy",
+        "Mechanické zvetrávanie"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Voda pri mrznutí zväčší objem. Hornina sa mechanicky rozrušuje, pri tomto deji sa jej chemické zloženie nemení.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g9-05",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Potok tečie zo strmého svahu do roviny a spomalí. Čo je najpravdepodobnejšie pri vstupe do roviny?",
+      "Options": [
+        "Všetky kamene sa ihneď rozpustia.",
+        "Časť neseného materiálu sa usadí.",
+        "Nesené kamene sa zmenia na lávu.",
+        "Potok už nebude prenášať žiadne jemné častice."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Pomalší prúd zväčša unesie menej materiálu. Väčšie častice sa môžu usadiť, zatiaľ čo jemné častice pokračujú ďalej.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "biology-g9-06",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Na hornatej ceste vidíš opadané kamene pod skalnou stenou a za zákrutou vrstvu štrku pri potoku. Ktoré vysvetlenie spája oba javy?",
+      "Options": [
+        "Zvetrávanie rozrušuje stenu. Tečúca voda môže odniesť úlomky a pri spomalení ich uložiť.",
+        "Nová láva vyteká z každého potoka a bez chladnutia vytvorí štrk.",
+        "Štrk vzniká len vtedy, keď listy rastlín premenia vodu na kamene.",
+        "Oba javy nutne svedčia o zemetrasení."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Úlomky hornín vznikajú zvetrávaním a môžu sa dostať do prúdu vody. Keď prúd zoslabne, vzniká vrstva usadeného materiálu.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    }
+  ],
+  "Lessons": [
+    {
+      "Id": "lesson-biology-g7-01",
+      "Grade": 7,
+      "Subject": 8,
+      "Title": "Kyslík na ceste k svalom",
+      "Explanation": "Pri nádychu sa hrudník zväčšuje a vzduch prúdi dýchacími cestami do pľúc. Na koncoch ich vetiev sú drobné pľúcne mechúriky. Zo vzduchu v mechúrikoch prechádza kyslík do vlásočníc a oxid uhličitý prechádza z krvi opačným smerom.\n\nČervené krvinky pomocou hemoglobínu prenášajú kyslík. Srdce poháňa krv cez malý obeh medzi srdcom a pľúcami a cez veľký obeh medzi srdcom a telom. Bunky svalov využijú kyslík pri získavaní energie zo živín. Pri veľkej námahe sa zvyčajne zrýchľuje dýchanie aj tep.",
+      "WorkedExample": "Počas pozorovania v triede mal žiak pred krátkym behom 15 úderov srdca za 15 sekúnd. Po behu narátal 30. Počet za minútu odhadne vynásobením číslom 4, teda 60 a 120 úderov. Zaznamenal dvojnásobnú frekvenciu tepu. Bez ďalšieho merania nevie, aký objem krvi sa presunul pri jednom údere.",
+      "Takeaway": "Kyslík prejde do krvi v pľúcach a ku konkrétnemu svalu sa dostane obehom krvi.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g7-02",
+      "Grade": 7,
+      "Subject": 8,
+      "Title": "Čo sa stane so sústom",
+      "Explanation": "Zuby v ústach rozdrvia sústo. Sliny ho zvlhčia a enzým v slinách začne štiepiť škrob. Pažerák posúva sústo do žalúdka, kde sa mieša so žalúdočnou šťavou a začína sa trávenie bielkovín.\n\nV tenkom čreve sa dokončuje rozklad a jednoduchšie látky prechádzajú cez stenu čreva. Klky zväčšujú plochu na vstrebávanie. Živiny odtiaľ putujú krvou alebo miazgou. V hrubom čreve sa vstrebáva zostávajúca voda a formujú sa nestrávené zvyšky.",
+      "WorkedExample": "Zoraď tri zmeny kúsku chleba. Zuby ho najprv rozsekajú na menšie časti. Enzýmy drobia molekuly škrobu na menšie cukry. Glukóza sa potom vstrebáva cez stenu tenkého čreva do krvi. Sústo najprv zmenilo veľkosť, potom zloženie a napokon sa jeho živina presunula na iné miesto.",
+      "Takeaway": "Mechanické spracovanie mení veľkosť kúskov. Trávenie štiepi látky a vstrebávanie ich presúva cez stenu čreva.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g8-01",
+      "Grade": 8,
+      "Subject": 8,
+      "Title": "List cez deň a v noci",
+      "Explanation": "V zelených častiach rastliny zachytáva chlorofyl v chloroplastoch energiu svetla. Rastlina využije vodu a oxid uhličitý na tvorbu cukrov. Pri fotosyntéze sa uvoľňuje kyslík. Cukor môže rastlina využiť pri raste alebo premeniť na zásobné látky.\n\nBunky rastlín aj živočíchov získavajú využiteľnú energiu bunkovým dýchaním. Pri dýchaní s kyslíkom sa štiepi napríklad glukóza a vzniká oxid uhličitý a voda. Fotosyntéza závisí od svetla, kým bunkové dýchanie pokračuje cez deň aj v noci.",
+      "WorkedExample": "V dvoch rovnakých nádobách je rovnaká vodná rastlina. V silnejšom svetle pozoruješ 18 bubliniek za minútu a v slabom 6. Ak zostala rovnaká teplota a ďalšie podmienky, výsledok podporuje súvis medzi osvetlením a množstvom uvoľneného plynu. Počet bubliniek ber iba ako odhad, pretože môžu mať rôznu veľkosť.",
+      "Takeaway": "Pri porovnávaní svetla zmeň len osvetlenie. Rastlina bunkovo dýcha aj v tme.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g8-02",
+      "Grade": 8,
+      "Subject": 8,
+      "Title": "Prečo hrach dedí farbu kvetov",
+      "Explanation": "Gén je úsek DNA spojený s určitou funkciou alebo vlastnosťou. Rôzne verzie toho istého génu označujeme slovom alely. V jednoduchom modeli môže dominantná alela A určovať fialový kvet v kombináciách AA aj Aa, kým kombinácia aa má biely kvet.\n\nKeď vzniká pohlavná bunka, dostane z dvojice len jednu alelu. Pri oplodnení sa alely od dvoch rodičov stretnú. Tento model je vhodný na jednoduché príklady dedenia. V prírode môže jednu vlastnosť ovplyvniť viac génov aj prostredie.",
+      "WorkedExample": "Skríž dva fiktívne jedince hrachu Aa. Od každého rodiča môže potomok dostať A alebo a. Štyri rovnako pravdepodobné spojenia sú AA, Aa, aA a aa. Tri povedú k fialovým kvetom a jedno k bielym. Pravdepodobnosť bielych kvetov pre jedného potomka je 25 %.",
+      "Takeaway": "Schéma kríženia určuje pravdepodobnosť pre každého potomka. Presné počty pri malej skupine sa môžu líšiť.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g9-01",
+      "Grade": 9,
+      "Subject": 8,
+      "Title": "Čítanie hornín",
+      "Explanation": "Minerály majú typické vlastnosti, napríklad tvrdosť, farbu alebo lesk. Hornina je prirodzená zmes zložiek, často viacerých minerálov. V žule možno vidieť napríklad kremeň, živce a sľudy. Pri určovaní vzorky porovnávaj viac vlastností súčasne, pretože podobnú farbu môže mať viac minerálov.\n\nHorniny triedime aj podľa vzniku. Vyvreté vznikajú tuhnutím magmy alebo lávy. Usadené môžu vzniknúť spevnením usadenín. Premenené sa menia pôsobením teploty a tlaku, keď hornina ostáva v pevnom stave. Cez geologický čas sa materiál z jednej skupiny môže stať súčasťou inej.",
+      "WorkedExample": "Pri triedení vzoriek nájdeš v jednej viditeľné zrná viacerých minerálov. Najprv ju zapíšeš ako horninu. Ak majú zrná známu farbu, lesk a tvrdosť kremeňa, ich prítomnosť je indícia. Názov celej horniny overíš podľa ostatných zŕn a podľa ich usporiadania.",
+      "Takeaway": "Pri skúške tvrdosti rozhoduje, ktorá vzorka dokáže do druhej urobiť ryhu. Vzorku pomenuj podľa viacerých znakov.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    },
+    {
+      "Id": "lesson-biology-g9-02",
+      "Grade": 9,
+      "Subject": 8,
+      "Title": "Z pukliny v skale až na dno potoka",
+      "Explanation": "Voda môže preniknúť do puklín v skale. Keď zamrzne, zväčší objem a zatlačí na steny pukliny. Opakované mrznutie môže skalu rozrušiť. Ide o mechanické zvetrávanie. Chemické zvetrávanie mení zloženie minerálov alebo ich rozpúšťa, napríklad keď slabo kyslá voda reaguje s vápencom.\n\nPrúd vody môže úlomky odniesť. Keď prúd spomalí, časť materiálu sa usadí na dne. Pri podobných podmienkach sa väčšie častice často uložia skôr než jemnejšie. Pozorovaním veľkosti a tvarov úlomkov skúmame, ako sa v krajine rozrušujú, prenášajú a ukladajú.",
+      "WorkedExample": "Po daždi pozoruješ pri výstupe potoka na rovinu nános štrku. Nižšie na pokojnom okraji vody je vrstva jemného bahna. Potok pri strate rýchlosti uložil časť hrubého materiálu skôr a jemné častice niesol dlhšie. Na overenie by si porovnal vzorky na viacerých miestach.",
+      "Takeaway": "Zvetrávanie rozrušuje horninu na mieste. Erózia materiál odoberá, prúd ho prenáša a pri usadzovaní sa ukladá.",
+      "SourceUrl": "https://www.minedu.sk/data/att/86f/22085.a44c2f.pdf"
+    }
+  ]
+}

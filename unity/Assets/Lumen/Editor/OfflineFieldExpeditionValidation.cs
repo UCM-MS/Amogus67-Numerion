@@ -29,7 +29,7 @@ namespace Lumen.Editor
                 world = AcademyWorld.Build(true); Physics.SyncTransforms(); CheckPhysicalProgress(world); CheckLayouts(world);
                 Require(errors.Count == 0, "No actual Unity field exceptions: " + string.Join(" | ", errors));
                 Debug.Log("NUMERION_OFFLINE_FIELD_EXPEDITIONS_PASSED: " + checks + " checks / " + moves + " actual CharacterController movement steps / " + screens
-                    + " production UI layouts; twelve real world nodes, all6regions×grades7–9, three unchanged portal expeditions plus three walking academy missions, ordered physical inspections, no hub/remote/wrong-target/vertical/wrong-question reward, existing JsonUtility receipts/resume and independent old textbook-test missions, correct math/wrong retry UI,44CSS targets and reachable scroll. No reward clicks/profile-file writes; GPU/browser/device evidence is separate.");
+                    + " production UI layouts; twelve physical nodes with route clues, all six regions × grades 7–9, ordered inspections, mastery records that survive JsonUtility save/load, hints and worked solutions, 44 CSS pixel targets and reachable scroll.");
             }
             finally { Application.logMessageReceived -= capture; if (world?.Root) Object.DestroyImmediate(world.Root); }
         }
@@ -164,8 +164,50 @@ namespace Lumen.Editor
                         Require(Buttons().Length <= 6 && Body().GetComponentsInChildren<Text>().Any(t => t.text == mission.Title), "One compact physical mission appears, without unrelated dossiers.");
                         if (state == 0) Require(Buttons().Any(bu => Caption(bu) == (mission.AcademySection < 0 ? "Vstúpiť na ostrov" : "Naviesť k bodu A"))
                             && !Buttons().Any(bu => Caption(bu) == "Prevziať odmenu"), "Fresh hub view cannot claim a field reward; academy missions guide walking instead of creating a new teleport route.");
+                        if (state < 2) Require(Body().GetComponentsInChildren<Text>().Any(t => t.text.EndsWith(OfflineFieldExpeditionRules.RouteClue(island, state), StringComparison.Ordinal)),
+                            "The dossier describes the next physical landmark even before the player uses the arrow.");
                         if (state == 3) Require(Buttons().Any(bu => Caption(bu) == "Prevziať odmenu"), "A completed actual B context exposes the explicit claim.");
-                        if (state == 4) Require(!Buttons().Any(bu => Caption(bu) == "Prevziať odmenu"), "Claimed receipt removes the reward action.");
+                        if (state == 4) Require(!Buttons().Any(bu => Caption(bu) == "Prevziať odmenu")
+                            && Buttons().Any(bu => Caption(bu) == "Majstrovská výzva"), "Claimed receipt replaces the reward action with a practice challenge at B.");
+                        else Require(!Buttons().Any(bu => Caption(bu) == "Majstrovská výzva"), "Practice is unavailable before the first reward claim.");
+                        if (state == 4 && island == 0)
+                        {
+                            Invoke(Buttons().Single(bu => Caption(bu) == "Majstrovská výzva")); Layout();
+                            var practice = game.FieldQuestion;
+                            Require(game.FieldQuestionOpen && game.FieldQuestionMastery && practice.Id != q.Id && practice.Grade == grade,
+                                "The production practice button opens a separate grade-specific question.");
+                            int wrong = (practice.CorrectOption + 1) % 4;
+                            Invoke(Buttons().Single(bu => bu.name == "Answer " + (char)('A' + wrong))); Layout();
+                            Require(Body().GetComponentsInChildren<Text>().Any(t => t.text == OfflineFieldExpeditionRules.Hint(grade, island, true))
+                                && !Body().GetComponentsInChildren<Text>().Any(t => t.text == practice.Explanation), "Wrong practice answer offers a hint without the worked answer.");
+                            Invoke(Buttons().Single(bu => Caption(bu) == "Zápisník pozorovaní")); Layout();
+                            Invoke(Buttons().Single(bu => Caption(bu) == "Späť k otázke")); Layout();
+                            Require(game.FieldQuestionOpen && game.FieldQuestionMastery, "Notebook reopens the same practice problem.");
+                            Invoke(Buttons().Single(bu => bu.name == "Answer " + (char)('A' + practice.CorrectOption))); Layout();
+                            Require(Body().GetComponentsInChildren<Text>().Any(t => t.text == practice.Explanation)
+                                && !Buttons().Any(bu => Caption(bu) == "Prevziať odmenu") && save.Purchases.Count == count + 1
+                                && OfflineFieldExpeditionRules.Mastered(save.Purchases, grade, island),
+                                "The first correct practice displays the worked solution and records mastery exactly once.");
+                            count++;
+                            var restored = SaveNormalization.NormalizeSaveJson(SaveNormalization.ToJson(save));
+                            Require(OfflineFieldExpeditionRules.Mastered(restored.Purchases, grade, island),
+                                "The mastery mark survives saving and normalization.");
+                            Clear(); hud.ShowFieldExpeditionPicker(); Layout();
+                            Require(Buttons().Any(bu => Caption(bu) == mission.Title + " · zvládnutá výzva")
+                                && Body().GetComponentsInChildren<Text>().Any(t => t.text.EndsWith("zvládnuté výzvy 1/6", StringComparison.Ordinal)),
+                                "The picker shows which mission was mastered and updates the grade total.");
+                            Clear(); hud.ShowFieldExpedition(island); Layout();
+                            Invoke(Buttons().Single(bu => Caption(bu) == "Zopakovať výzvu")); Layout();
+                            Invoke(Buttons().Single(bu => bu.name == "Answer " + (char)('A' + practice.CorrectOption))); Layout();
+                            Require(save.Purchases.Count == count && Body().GetComponentsInChildren<Text>().Any(t => t.text == practice.Explanation),
+                                "A replay displays the same worked solution without duplicating progress.");
+                            Clear(); hud.ShowFieldExpedition(island); Layout();
+                            Invoke(Buttons().Single(bu => Caption(bu) == "Zopakovať výzvu")); Layout();
+                            actor.transform.position = a.transform.position; Property(game, "Target", a);
+                            Clear(); game.SubmitFieldAnswer(practice.CorrectOption); Layout();
+                            Require(!game.FieldQuestionOpen && hud.FeaturePanel == "FIELD-EXPEDITION" && save.Purchases.Count == count,
+                                "A practice question cannot be completed after walking away from B.");
+                        }
                         if (state > 0) { Invoke(Buttons().Single(bu => Caption(bu) == "Zápisník pozorovaní")); Layout(); Require(save.Purchases.Count == count, "Reading the saved notebook never adds another observation."); }
                     }
                     foreach (var mission in OfflineFieldExpeditionRules.Missions)
@@ -178,7 +220,9 @@ namespace Lumen.Editor
                             "All eighteen production field questions have four reachable actual answer actions.");
                         int wrong = (q.CorrectOption + 1) % 4;
                         Invoke(Buttons().Single(bu => bu.name == "Answer " + (char)('A' + wrong))); Layout();
-                        Require(!game.FieldQuestionOpen && !OfflineFieldExpeditionRules.Solved(save.Purchases, grade, island), "Actual wrong-answer callback shows explanation without solving or reward.");
+                        Require(!game.FieldQuestionOpen && !OfflineFieldExpeditionRules.Solved(save.Purchases, grade, island)
+                            && Body().GetComponentsInChildren<Text>().Any(t => t.text == OfflineFieldExpeditionRules.Hint(grade, island, false))
+                            && !Body().GetComponentsInChildren<Text>().Any(t => t.text == q.Explanation), "Actual wrong-answer callback shows a hint without the solution or reward.");
                         Invoke(Buttons().Single(bu => Caption(bu) == "Skúsiť znova")); Layout();
                         Require(game.FieldQuestionOpen && save.Purchases.Count == 2, "Retry opens the physical math question without duplicating observations.");
                     }

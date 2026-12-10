@@ -76,6 +76,42 @@ namespace Lumen.Editor
                         new OnlinePeer { id = "peer", name = "Web test", pet = "ember", grade = 7, battleId = "busy" } };
                     typeof(OnlineAcademyClient).GetMethod("SetStatus", Private).Invoke(online, new object[] { "Hráči v miestnosti." });
                     Require(!challenges.Last().interactable, "Challenge availability reads the current peer state rather than an old roster object.");
+                    Require(Buttons().Any(b => Caption(b) == "Pulzná aréna s priateľmi"), "The real shared room links to the arena.");
+                    var arena = new OnlineArenaMatch { id = "arena-fixture", status = "lobby", hostId = "self", layoutVersion = 2,
+                        players = new[] { new OnlineArenaPlayer { id = "self", name = "PC test", ready = true },
+                            new OnlineArenaPlayer { id = "peer", name = "Web test" } } };
+                    online.Room.arena = arena;
+                    Clear(); hud.ShowPulseArenaOnline(); Layout();
+                    Require(!Buttons().Single(b => Caption(b) == "Spustiť zápas").interactable &&
+                        Buttons().Any(b => Caption(b) == "Zrušiť pripravenosť"), "The host waits until both players are ready.");
+                    arena.players[1].ready = true;
+                    Clear(); hud.ShowPulseArenaOnline(); Layout();
+                    Require(Buttons().Single(b => Caption(b) == "Spustiť zápas").interactable,
+                        "The host can start once two players are ready.");
+                    arena.status = "finished"; arena.players[1].score = 10; arena.players[0].score = 7;
+                    Clear(); hud.ShowOnlinePulseArenaResults(arena); Layout();
+                    var results = Body().GetComponentsInChildren<Text>().Select(t => t.text).ToArray();
+                    int first = Array.IndexOf(results, "1. Web test · 10 b.");
+                    int second = Array.IndexOf(results, "2. PC test · ty · 7 b.");
+                    Require(first >= 0 && second > first, "Arena results order the real server scores and mark the local player.");
+                    arena.status = "lobby"; arena.mode = 1; arena.map = 1;
+                    Clear(); hud.ShowPulseArenaOnline(); Layout();
+                    Require(!Buttons().Single(b => Caption(b) == "Spustiť zápas").interactable,
+                        "Two ready players can start FFA but do not fill a team lobby.");
+                    arena.players[1].team = 1;
+                    arena.players = arena.players.Concat(new[] {
+                        new OnlineArenaPlayer { id = "blue", name = "Modrý hráč", team = 0, ready = true },
+                        new OnlineArenaPlayer { id = "amber", name = "Jantárový hráč", team = 1, ready = true }
+                    }).ToArray();
+                    Clear(); hud.ShowPulseArenaOnline(); Layout();
+                    Require(Buttons().Single(b => Caption(b) == "Spustiť zápas").interactable &&
+                        Body().GetComponentsInChildren<Text>().Any(t => t.text == "Prílivová stanica · Tímový 2 na 2"),
+                        "Exactly four ready players can launch the chosen team map.");
+                    arena.status = "finished"; arena.winnerTeam = 0; arena.teamScoreA = 3; arena.teamScoreB = 1;
+                    Clear(); hud.ShowOnlinePulseArenaResults(arena); Layout();
+                    results = Body().GetComponentsInChildren<Text>().Select(t => t.text).ToArray();
+                    Require(results.Contains("Modrý tím · vyhrané kolá 3") && results.Contains("Jantárový tím · vyhrané kolá 1"),
+                        "Team results show the two actual round totals rather than sorting by individual eliminations.");
                     Require(save.Profile.Progress.XP == 0 && save.Profile.Progress.Coins == 0, "Inspecting the room interface neither sends requests nor grants rewards.");
                     RectTransform Body() => (RectTransform)type.GetProperty("Body").GetValue(fixture);
                     Button[] Buttons() => Body().GetComponentsInChildren<Button>();
@@ -94,7 +130,7 @@ namespace Lumen.Editor
                         }
                     }
                 }
-                Debug.Log("NUMERION_ONLINE_INTERFACE_PASSED: " + checks + " checks / " + pages + " actual room layouts; uppercase join draft, server draft, input object retention across status events, command readiness, complete-code gating, live challenge availability and44CSS targets at4viewports×3scales. No requests, profile writes, GPU or physical-device claim.");
+                Debug.Log("NUMERION_ONLINE_INTERFACE_PASSED: " + checks + " checks / " + pages + " actual room and arena layouts; uppercase join draft, server draft, input object retention across status events, command readiness, complete-code gating, live challenge availability, arena readiness and standings, and44CSS targets at4viewports×3scales. No requests, profile writes, GPU or physical-device claim.");
             }
             finally { ((IDisposable)fixture).Dispose(); }
         }

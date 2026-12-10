@@ -3,13 +3,11 @@ import path from 'node:path';
 import {randomUUID} from 'node:crypto';
 
 // Opt-in companion for the real Unity RoomChatSmokeCheck. No stored profile or credentials are read.
-const CANONICAL='https://numerion.example.invalid';
-const options=new Map(),flags=new Set();
+const options=new Map();
 for(let i=2;i<process.argv.length;i++){
   const key=process.argv[i];
-  if(key==='--owner-production'){flags.add(key);continue;}
   if(!['--native-output','--origin','--timeout','--output'].includes(key)||!process.argv[i+1]||process.argv[i+1].startsWith('--'))
-    throw new Error('Use --native-output, --origin, optional --timeout/--output, and --owner-production for the owned public Site.');
+    throw new Error('Use --native-output and --origin, with optional --timeout and --output.');
   if(options.has(key))throw new Error('Specify each option once.');
   options.set(key,process.argv[++i]);
 }
@@ -26,8 +24,7 @@ if(!options.has('--origin'))throw new Error('Select the exact native --origin.')
 const origin=new URL(options.get('--origin'));
 if(origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash)throw new Error('Use an origin without credentials, path, query, or fragment.');
 const loopback=['localhost','127.0.0.1','[::1]'].includes(origin.hostname)&&['http:','https:'].includes(origin.protocol);
-if(!loopback&&!(origin.origin===CANONICAL&&flags.has('--owner-production')))
-  throw new Error('Use loopback, or the owned canonical Site with --owner-production.');
+if(!loopback)throw new Error('Use a loopback HTTP(S) origin.');
 const rawTimeout=options.get('--timeout')||'180';
 if(!/^\d+$/.test(rawTimeout))throw new Error('Timeout must be an integer from 30 to 240 seconds.');
 const timeout=Number(rawTimeout);

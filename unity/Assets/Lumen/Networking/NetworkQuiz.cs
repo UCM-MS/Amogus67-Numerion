@@ -1,4 +1,5 @@
 using System;
+using Lumen.Content;
 using Lumen.Core;
 using Unity.Collections;
 using Unity.Netcode;
@@ -60,7 +61,7 @@ namespace Lumen.Networking
         {
             if (!IsServer) return;
             serverLearningProfile = new PlayerProfile();
-            serverLearning = new LearningService(ContentCatalog.CreateDefault());
+            serverLearning = new LearningService(UnityCurriculum.Current.Catalog);
         }
 
         /// <summary>Age cohort is used privately on the authority; it is not a public NetworkVariable.</summary>
@@ -82,7 +83,7 @@ namespace Lumen.Networking
             double now = Time.realtimeSinceStartupAsDouble;
             if (now - lastQuizRequest < .5) return;
             lastQuizRequest = now;
-            if (!Enum.IsDefined(typeof(Subject), subject) || !Enum.IsDefined(typeof(AgeBand), ageBand) || grade < 7 || grade > 9)
+            if (!CurriculumLabels.IsMathTopic((Subject)subject) || !Enum.IsDefined(typeof(AgeBand), ageBand) || grade < 7 || grade > 9)
             { QuizErrorRpc("Neplatná sekcia alebo ročník. Vyber 7., 8. alebo 9. ročník ZŠ."); return; }
             serverLearningProfile.DisplayName = DisplayName;
             serverLearningProfile.AgeBand = (AgeBand)ageBand;

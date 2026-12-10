@@ -1,7 +1,12 @@
 // Room-scoped, short-lived communication. The caller authenticates and checks live membership.
 export const CHAT_TTL_MS = 10 * 60 * 1000;
 export const CHAT_BODY_LIMIT = 4096;
-export const CHAT_EMOTES = Object.freeze(['wave', 'cheer', 'heart', 'laugh', 'think', 'gg', 'clap', 'salute', 'point', 'dance']);
+export const CHAT_EMOTES = Object.freeze([
+  'wave', 'cheer', 'heart', 'laugh', 'think', 'gg', 'clap', 'salute', 'point', 'dance',
+  'shuffle', 'moonwalk', 'robot', 'spin', 'highfive', 'bow',
+  'victory', 'drumroll', 'starlight', 'orbit',
+  'copper-step', 'portal-groove', 'field-flute', 'star-sketch',
+]);
 const HISTORY_LIMIT = 50, SEND_INTERVAL_MS = 1000, WINDOW_MS = 60000, WINDOW_LIMIT = 12;
 const PRIVATE_CODE = /\b(?:Bearer\s+)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{64}\b/i;
 

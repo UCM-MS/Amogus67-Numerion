@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Lumen.Core;
 using Lumen.Runtime;
 using UnityEditor;
@@ -81,7 +82,7 @@ namespace Lumen.Editor
             var complete = RoundTrip(saved); SaveNormalization.Normalize(complete);
             Require(complete.PracticeBattle?.Complete == true, "Completed battle remains a real saved battle.");
 
-            var catalog = ContentCatalog.CreateDefault(); var tests = new StudyTestService(catalog);
+            var catalog = Lumen.Content.UnityCurriculum.Current.Catalog; var tests = new StudyTestService(catalog);
             var test = tests.CreateTest(new PlayerProfile { Grade = 7 }, Subject.Mathematics, 77, 6);
             var question = tests.CurrentQuestion(test);
             Require(tests.Submit(test, question.Id, question.CorrectOption).Accepted, "Study fixture has one answered question.");
@@ -90,6 +91,7 @@ namespace Lumen.Editor
             Require(tests.CurrentQuestion(studying.ActiveStudyTest) != null, "Restored study can continue.");
             studying.ActiveStudyTest.QuestionIds[0] = "missing-question"; SaveNormalization.Normalize(studying);
             Require(studying.ActiveStudyTest == null, "Study with unknown question is rejected.");
+            CheckDailyCoins(catalog);
 
             var room = RoundTrip(new OnlineRoom { code = "ABC123", players = Array.Empty<OnlinePeer>(), battle = null });
             room = SaveNormalization.NormalizeOnlineRoom(room);
@@ -105,6 +107,33 @@ namespace Lumen.Editor
             Require(SaveNormalization.NormalizeOnlineRoom(RoundTrip(new OnlineRoom())) == null, "Phantom room is absent.");
             Require(SaveNormalization.NormalizeOnlineBattle(RoundTrip(new OnlineBattle())) == null, "Phantom battle is absent.");
             Debug.Log("LUMEN_PERSISTENCE_VALIDATION_PASSED: " + checks + " actual Unity JsonUtility checks.");
+        }
+
+        private static void CheckDailyCoins(ContentCatalog catalog)
+        {
+            var day = new DateTime(2026, 11, 7, 23, 59, 0, DateTimeKind.Utc);
+            var profile = new PlayerProfile { Grade = 7 };
+            var learning = new LearningService(catalog);
+            string focus = "daily.2026-11-07.focus", five = "daily.2026-11-07.five";
+            Require(!learning.ClaimQuest(profile, focus, day).Claimed, "Daily coins require eligible answers.");
+            for (int i = 0; i < 5; i++)
+            {
+                var question = learning.BeginQuestion(profile, Subject.Mathematics, day);
+                var result = learning.SubmitAnswer(profile, question.Id, question.CorrectOption, day);
+                Require(result.Accepted && result.Correct && !result.Practice, "Daily fixture solves a new question.");
+            }
+            int before = profile.Progress.Coins, xp = profile.Progress.XP;
+            Require(learning.ClaimQuest(profile, focus, day).Coins == 25
+                && learning.ClaimQuest(profile, five, day).Coins == 45, "Each new daily goal pays its advertised coin reward.");
+            var restored = SaveNormalization.NormalizeSaveJson(SaveNormalization.ToJson(new GameSave { Profile = profile })).Profile;
+            restored.Grade = 9;
+            Require(restored.Progress.Coins == before + 70 && restored.Progress.XP == xp
+                && !learning.ClaimQuest(restored, focus, day).Claimed && !learning.ClaimQuest(restored, five, day).Claimed,
+                "Daily rewards persist, do not add XP and cannot be claimed again by reloading or changing grade.");
+            var tomorrow = day.AddMinutes(1);
+            Require(learning.GetQuests(restored, tomorrow).Where(q => q.Id.StartsWith("daily.", StringComparison.Ordinal))
+                .All(q => q.Current == 0 && !q.Claimed), "UTC midnight resets the displayed daily goals.");
+            Require(!learning.ClaimQuest(restored, five, tomorrow).Claimed, "An expired day's receipt cannot claim today's reward.");
         }
 
         private static T RoundTrip<T>(T value) => JsonUtility.FromJson<T>(JsonUtility.ToJson(value));
