@@ -24,6 +24,8 @@ namespace Lumen.World
         public const int MaximumTriangles = 12500;
         public const float StoneRepeatsPerMetre = .25f;
         public const float GrassRepeatsPerMetre = .18f;
+        internal static readonly Vector3 SurveyCourtCenter = new Vector3(-10.2f, 0, 4.15f);
+        internal static bool HasSurveyCourt(int section) => section == 1 || section == 3 || section == 4;
 
         public static SurveyorCraftResources Attach(Transform academy)
         {
@@ -93,21 +95,20 @@ namespace Lumen.World
             {
                 Vector3 direction = section.normalized, across = Vector3.Cross(Vector3.up, direction);
                 AcademyMapGeometry.BridgeEndpoints(section, out var bridgeStart, out var bridgeEnd);
-                // Flush inlays share the existing walkable surface; raised rails retain all responsibility for safety.
+                // Bridge borders and ticks are separated from the 3 cm render deck and 5.8 cm enamel arrows.
                 for (int side = -1; side <= 1; side += 2)
                 {
                     Strip(edges, direction * 11.8f + across * (side * 2.32f), direction * 19.3f + across * (side * 2.32f), .17f, .064f);
-                    Strip(edges, bridgeStart + across * (side * 2.38f), bridgeEnd + across * (side * 2.38f), .16f, .014f);
-                    Strip(inlay, bridgeStart + across * (side * 2.16f), bridgeEnd + across * (side * 2.16f), .025f, .019f);
+                    Strip(edges, bridgeStart + across * (side * 2.48f), bridgeEnd + across * (side * 2.48f), .11f, .047f);
                 }
                 float length = Vector3.Distance(bridgeStart, bridgeEnd);
                 for (float at = 1.1f; at < length - .6f; at += 1.55f)
                 {
                     Vector3 center = bridgeStart + direction * at;
-                    Strip(joints, center - across * 2.2f, center + across * 2.2f, .018f, .016f);
+                    Strip(joints, center - across * 2.2f, center + across * 2.2f, .018f, .041f);
                     // Tiny ruler graduations make bridge length perceptible while keeping the middle quiet.
                     for (int side = -1; side <= 1; side += 2)
-                        Strip(inlay, center + across * (side * 1.9f), center + across * (side * 2.12f), .025f, .021f);
+                        Strip(inlay, center + across * (side * 1.9f), center + across * (side * 2.12f), .025f, .051f);
                 }
             }
             RingStrip(edges, Vector3.zero, 11.42f, 11.59f, .072f, 96);
@@ -140,7 +141,8 @@ namespace Lumen.World
                 for (int i = 0; i < 8; i++)
                 {
                     float a = i * Mathf.PI / 4, b = (i + 1) * Mathf.PI / 4;
-                    Strip(inlay, badge, badge + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * .64f, .026f, .076f);
+                    Strip(inlay, badge + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * .055f,
+                        badge + new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a)) * .64f, .021f, .086f);
                     if (i < 3) Sector(inlay, badge, .61f, a + .035f, b - .035f, .076f);
                 }
             }
@@ -168,6 +170,48 @@ namespace Lumen.World
                 Strip(inlay, badge + new Vector3(-.48f, 0, -.34f), badge + new Vector3(.48f, 0, -.34f), .04f, .076f);
                 Strip(inlay, badge + new Vector3(-.48f, 0, -.34f), badge + new Vector3(-.48f, 0, .44f), .04f, .076f);
                 Strip(inlay, badge + new Vector3(-.4f, 0, -.24f), badge + new Vector3(.42f, 0, .39f), .045f, .076f);
+            }
+
+            if (HasSurveyCourt(section))
+                DepartmentSurveyCourt(edges, joints, inlay, section);
+        }
+
+        private static void DepartmentSurveyCourt(CampusMeshDraft edges, CampusMeshDraft joints, CampusMeshDraft inlay, int section)
+        {
+            // Three walk-through garden courts beyond the pavilion paving, away from the field displays and bridge ramps.
+            Vector3 center = SurveyCourtCenter;
+            RingStrip(edges, center, 1.13f, 1.3f, .049f, 40);
+            RingStrip(joints, center, .94f, 1.12f, .030f, 40);
+            RingStrip(inlay, center, .88f, .92f, .038f, 40);
+
+            if (section == 1)
+            {
+                // A quartered dial with three filled quadrants: 75 percent.
+                for (int quarter = 0; quarter < 3; quarter++)
+                    Sector(inlay, center, .72f, quarter * Mathf.PI * .5f + .045f,
+                        (quarter + 1) * Mathf.PI * .5f - .045f, .042f);
+            }
+            else if (section == 3)
+            {
+                Vector3 a = center + new Vector3(-.55f, 0, -.47f);
+                Vector3 b = center + new Vector3(-.55f, 0, .51f);
+                Vector3 c = center + new Vector3(.69f, 0, -.47f);
+                Strip(inlay, a, b, .07f, .043f);
+                Strip(inlay, a, c, .07f, .047f);
+                Strip(inlay, b, c, .07f, .051f);
+                Vector3 elbow = a + new Vector3(.22f, 0, .22f);
+                Strip(inlay, a + Vector3.forward * .22f, elbow, .038f, .044f);
+                Strip(inlay, elbow, a + Vector3.right * .22f, .038f, .049f);
+            }
+            else
+            {
+                // A tiny inlaid chart, proportioned like the lesson's bar plots.
+                for (int bar = 0; bar < 4; bar++)
+                {
+                    Vector3 foot = center + new Vector3((bar - 1.5f) * .31f, 0, -.41f);
+                    Strip(inlay, foot, foot + Vector3.forward * (.39f + bar * .15f), .19f, .043f);
+                }
+                Strip(inlay, center + new Vector3(-.67f, 0, -.49f), center + new Vector3(.67f, 0, -.49f), .043f, .05f);
             }
         }
 

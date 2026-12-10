@@ -20,7 +20,7 @@ namespace Lumen.World
         private Quaternion worldRotation;
         private float floorY,clock,remaining,idleDelay,actionCooldown,jumpCooldown,retry,motionRetry,lastStepSpeed,lastTurnRate,travelSpeed;
         private int style,idleIndex;
-        private bool initialized,hasFloor,follow=true,wasAway;
+        private bool initialized,hasFloor,follow=true,wasAway,residentPet;
         public CompanionActivity Activity { get; private set; }=CompanionActivity.Looking;
         public CompanionPose Pose => motion?motion.Pose:CompanionPose.Idle;
         public bool Following => follow;
@@ -35,11 +35,11 @@ namespace Lumen.World
             :Activity==CompanionActivity.Greeting?"Víta ťa":Activity==CompanionActivity.Stretching?"Naťahuje sa"
             :Activity==CompanionActivity.Returning?"Vracia sa k tebe":Activity==CompanionActivity.Following?"Ide s tebou":"Sleduje ťa";
 
-        public void Initialize(Transform worldOwner,CompanionModelMotion presentation)
+        public void Initialize(Transform worldOwner,CompanionModelMotion presentation,bool resident = false)
         {
-            owner=worldOwner;motion=presentation;style=motion?motion.Style:1;
+            owner=worldOwner;motion=presentation;style=motion?motion.Style:1;residentPet=resident;
             if(motion)motion.ExternalDriver=true;
-            clock=style*.41f;idleIndex=style%6;remaining=0;idleDelay=1.2f;actionCooldown=jumpCooldown=0;follow=true;
+            clock=style*.41f;idleIndex=residentPet?0:style%6;remaining=0;idleDelay=1.2f;actionCooldown=jumpCooldown=0;follow=true;
             initialized=owner&&motion;hasFloor=false;retry=travelSpeed=0;wasAway=false;
             if(!initialized)return;
             CacheOwnerRoot();lastOwner=owner.position;worldRotation=owner.rotation;
@@ -82,7 +82,8 @@ namespace Lumen.World
             lastStepSpeed=lastTurnRate=0;
             motionRetry=Mathf.Max(0,motionRetry-dt);
             Vector3 ownerDelta=owner.position-lastOwner;lastOwner=owner.position;
-            bool ownerMoving=new Vector2(ownerDelta.x,ownerDelta.z).sqrMagnitude>.000025f;
+            float movementThreshold=residentPet ? .30f*dt : .005f;
+            bool ownerMoving=new Vector2(ownerDelta.x,ownerDelta.z).sqrMagnitude>movementThreshold*movementThreshold;
             float distance=FlatDistance(worldPosition,owner.position);
             if(!hasFloor||ownerDelta.sqrMagnitude>36||distance>MaximumOwnerDistance||Mathf.Abs(worldPosition.y-owner.position.y)>5)
             {
@@ -136,10 +137,15 @@ namespace Lumen.World
             int choice=idleIndex++%8;
             if(choice==0)
             {
-                float angle=(style*57+idleIndex*73)*Mathf.Deg2Rad,radius=1.15f+(style%3)*.3f;
-                Vector3 target=owner.position+new Vector3(Mathf.Cos(angle)*radius,0,Mathf.Sin(angle)*radius);
-                if(TryFloor(target,floorY,false,out var floor)&&ClearAt(floor))
-                { goal=floor;Activity=CompanionActivity.Exploring;remaining=2.4f;return; }
+                float radius=1.15f+(style%3)*.3f;
+                int directions=residentPet ? 6 : 1;
+                for(int attempt=0;attempt<directions;attempt++)
+                {
+                    float angle=(style*57+idleIndex*73+attempt*60)*Mathf.Deg2Rad;
+                    Vector3 target=owner.position+new Vector3(Mathf.Cos(angle)*radius,0,Mathf.Sin(angle)*radius);
+                    if(!TryFloor(target,floorY,false,out var floor)||!ClearAt(floor))continue;
+                    goal=floor;Activity=CompanionActivity.Exploring;remaining=2.4f;return;
+                }
                 choice=1;
             }
             Activity=choice==1?CompanionActivity.Sniffing:choice==2?CompanionActivity.Looking:choice==3?CompanionActivity.Sitting
@@ -198,7 +204,8 @@ namespace Lumen.World
                 Vector3 at=owner.position+owner.rotation*offset;
                 if(!TryFloor(at,owner.position.y,true,out var floor)||!ClearAt(floor))continue;
                 floorY=floor.y;worldPosition=floor+Vector3.up*RootHeight(style);worldRotation=owner.rotation;
-                hasFloor=true;lastOwner=owner.position;goal=worldPosition;travelSpeed=0;Activity=CompanionActivity.Curious;remaining=.8f;idleDelay=1.2f;
+                hasFloor=true;lastOwner=owner.position;goal=worldPosition;travelSpeed=0;Activity=CompanionActivity.Curious;remaining=.8f;
+                idleDelay=residentPet ? .4f+(style%3)*.2f : 1.2f;
                 if(motion.VisualRig)motion.VisualRig.gameObject.SetActive(true);WritePose();return;
             }
             hasFloor=false;travelSpeed=0;if(motion.VisualRig)motion.VisualRig.gameObject.SetActive(false);
@@ -222,7 +229,17 @@ namespace Lumen.World
             :state==CompanionActivity.Sitting||state==CompanionActivity.Waiting?CompanionPose.Sit:state==CompanionActivity.Resting?CompanionPose.Rest
             :state==CompanionActivity.Greeting?CompanionPose.Greet:state==CompanionActivity.Stretching?CompanionPose.Stretch
             :state==CompanionActivity.Curious?CompanionPose.Curious:state==CompanionActivity.Affection?CompanionPose.Affection:state==CompanionActivity.Jumping?CompanionPose.Jump:CompanionPose.Look;
-        public static float RootHeight(int species)=>species==1?.50f:species==3?.62f:species==4?.43f:species==7?.38f:species==8?.78f:.47f;
+        public static float RootHeight(int species) => species switch
+        {
+            1 => .50f,
+            3 => .62f,
+            4 => .43f,
+            7 => .38f,
+            8 => .78f,
+            11 => .38f,
+            12 or 13 or 14 => .39f,
+            _ => .47f
+        };
         private static bool Finite(Vector3 value)=>float.IsFinite(value.x)&&float.IsFinite(value.y)&&float.IsFinite(value.z);
         private static float FlatDistance(Vector3 a,Vector3 b){a.y=b.y=0;return Vector3.Distance(a,b);}
         private bool Own(Collider item)=>item&&ignoreRoot&&(item.transform==ignoreRoot||item.transform.IsChildOf(ignoreRoot));

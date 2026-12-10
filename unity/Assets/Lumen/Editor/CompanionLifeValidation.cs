@@ -27,7 +27,7 @@ namespace Lumen.Editor
                 var wall=new GameObject("Actual companion test wall",typeof(BoxCollider));wall.transform.SetParent(fixture.transform,false);
                 wall.transform.position=new Vector3(1001.7f,.7f,1099.35f);wall.GetComponent<BoxCollider>().size=new Vector3(.4f,1.4f,4);
                 wall.SetActive(false);Physics.SyncTransforms();
-                for(int style=1;style<=10;style++)
+                for(int style=1;style<=CompanionModels.MaximumVisualId;style++)
                 {
                     avatar=AvatarFactory.Create("Companion validation "+style,new AvatarAppearance{Pet=style,Backpack=0});
                     avatar.transform.SetParent(fixture.transform,false);avatar.transform.position=world.SpawnPosition;
@@ -128,15 +128,33 @@ namespace Lumen.Editor
                             "The complete grounded footprint stays back from an actual island/floor edge.");
                     }
                     ValidateBattleRig(motion,style);
+                    if(style>10)ValidateFrontierEquipment(fixture.transform,style);
                     avatar.ConfigureCompanionWorld(false);
                     Require(avatar.CompanionBehaviour==null&&!motion.ExternalDriver&&motion.VisualRig.gameObject.activeSelf,
                         "Returning to presentation-only mode releases the brain and restores a visible static rig.");
                     Object.DestroyImmediate(avatar.gameObject);avatar=null;
                 }
-                Debug.Log("NUMERION_COMPANION_LIFE_PASSED: "+checks+" checks; all ten original species, varied idle states, reward-free pet/play/wait/follow, actual bridge/floor/edge/wall probes, owner jump/portal recovery, missing-floor hiding, finite/freeze guards, bounded model rigs and shared battle presentation poses. Cosmetic local behaviour, no GPU or network synchronization claim.");
+                Debug.Log("NUMERION_COMPANION_LIFE_PASSED: "+checks+" checks; all "+CompanionModels.MaximumVisualId+" species, varied idle states, reward-free pet/play/wait/follow, actual bridge/floor/edge/wall probes, owner jump/portal recovery, missing-floor hiding, finite/freeze guards, fitted frontier equipment and shared battle presentation poses.");
             }
             finally
             { WorldAnimation.Frozen=frozen;if(avatar)Object.DestroyImmediate(avatar.gameObject);if(fixture)Object.DestroyImmediate(fixture);if(world?.Root)Object.DestroyImmediate(world.Root); }
+        }
+
+        private static void ValidateFrontierEquipment(Transform parent,int style)
+        {
+            for(int gear=1;gear<=2;gear++)
+            {
+                var pet=CompanionModels.Build(parent,style,new Color(.36f,.71f,.70f),gear);
+                try
+                {
+                    var motion=pet.GetComponent<CompanionModelMotion>();
+                    string attachment=gear==1?"Companion expedition scarf":"Companion earned crown";
+                    var fitted=pet.GetComponentsInChildren<Transform>().SingleOrDefault(item=>item.name==attachment);
+                    Require(motion.Style==style&&fitted&&fitted.GetComponentsInChildren<MeshRenderer>().Length>=3,
+                        "Frontier species "+style+" keeps its distinct rig and fitted gear "+gear+".");
+                }
+                finally { Object.DestroyImmediate(pet.gameObject); }
+            }
         }
 
         private static void ValidateBattleRig(CompanionModelMotion motion,int style)

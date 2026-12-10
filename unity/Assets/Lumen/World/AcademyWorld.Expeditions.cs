@@ -17,12 +17,13 @@ namespace Lumen.World
         };
         public static readonly string[] ExpeditionIds = { "fraction-tide", "geometry-ruins", "algebra-observatory" };
         public static readonly string[] ExpeditionNames = { "Príliv zlomkov", "Geometrické ruiny", "Observatórium rovníc" };
+        internal static Color ExpeditionAccent(int index) => SectionAccent(index == 1 ? 3 : index);
 
         private sealed partial class Builder
         {
             private static Mesh expeditionWedge, expeditionBird;
-            private readonly Color tideBlue = new Color(.34f, .48f, .53f);
-            private readonly Color agedCopper = new Color(.61f, .43f, .27f);
+            private readonly Color tideBlue = new Color(.28f, .57f, .65f);
+            private readonly Color agedCopper = new Color(.70f, .47f, .29f);
 
             private void ExpeditionPortalHub()
             {
@@ -32,7 +33,7 @@ namespace Lumen.World
                 {
                     Vector3 p = new Vector3((i - 1) * 3.1f, 0, -.7f);
                     ExpeditionNode("expedition-portal-" + i, "math", ExpeditionNames[i], hub, p, 1.5f);
-                    if (!headless) ExpeditionPortal(hub, p, CampusAccents[i], 0.74f, (i + 1).ToString());
+                    ExpeditionPortal(hub, p, ExpeditionAccent(i), 0.74f, (i + 1).ToString());
                 }
                 if (headless) return;
                 WorldLabels.Create(hub, "EXPEDÍCIE", new Vector3(0, 3.65f, -.7f), 4f, cream);
@@ -47,8 +48,8 @@ namespace Lumen.World
                 for (int i = 0; i < 3; i++)
                 {
                     var island = MathGroup("Expedition / " + ExpeditionIds[i], root, ExpeditionCenters[i]);
-                    Disc("Expedition walkable limestone island", island, Vector3.zero, 11, 1.3f,
-                        i == 0 ? new Color(.51f, .53f, .43f) : i == 1 ? new Color(.51f, .49f, .40f) : new Color(.31f, .39f, .37f), true);
+                    Disc("Expedition walkable limestone island", island, Vector3.zero, AcademyMapGeometry.ExpeditionRadius, 1.3f,
+                        Color.Lerp(new Color(.48f, .49f, .43f), ExpeditionAccent(i), .28f), true);
                     float facing = i == 2 ? -1 : 1;
                     // Keep the return gateway beside arrival, outside the camera-to-player sight line.
                     Vector3 returnPoint = new Vector3(5, 0, -6 * facing);
@@ -56,27 +57,20 @@ namespace Lumen.World
                     string subject = i == 0 ? "math" : i == 1 ? "history" : "nature";
                     ExpeditionNode("expedition-lesson-" + i, subject, "Učebnica: " + ExpeditionNames[i], island, new Vector3(-4 * facing, 0, 0), 2.35f);
                     ExpeditionNode("expedition-test-" + i, subject, "Tematický test · 6 otázok", island, new Vector3(4 * facing, 0, 0), 2.35f);
-                    ExpeditionTerminal(island, new Vector3(-4 * facing, 0, 0), "UČEBNICA", CampusAccents[i]);
-                    ExpeditionTerminal(island, new Vector3(4 * facing, 0, 0), "6 OTÁZOK", brass);
+                    ExpeditionTerminal(island, new Vector3(-4 * facing, 0, 0), "UČEBNICA", ExpeditionAccent(i));
+                    ExpeditionTerminal(island, new Vector3(4 * facing, 0, 0), "TEMATICKÝ TEST", brass);
                     ExpeditionLandmarkPhysics(island, i);
                     ExpeditionFieldPoints(island, i);
+                    ExpeditionPortal(island, returnPoint, brass, .9f, "AKADÉMIA");
+                    ExpeditionShoulderRocks(island);
                     // Ground colliders and interactive nodes above are identical on headless hosts.
                     if (headless) continue;
-                    Cone("Expedition fractured limestone cliff", island, new Vector3(0, -.4f, 0), 10.8f, 7.3f, 5.2f, stone);
-                    Cone("Expedition suspended mineral keel", island, new Vector3(0, -5.5f, 0), 7.4f, 1.1f, 7.1f, Color.Lerp(stone, ink, .25f));
-                    ExpeditionPortal(island, returnPoint, brass, .9f, "AKADÉMIA");
-                    ExpeditionGroundRoute(island, facing);
+                    IslandStonework(island, AcademyMapGeometry.ExpeditionRadius, ExpeditionAccent(i));
+                    ExpeditionGroundRoute(island, i, facing);
                     ExpeditionRegionPlaque(island, i, facing);
                     if (i == 0) FractionTideLandmark(island);
                     else if (i == 1) GeometryRuinLandmark(island);
                     else AlgebraObservatoryLandmark(island);
-                    for (int rock = 0; rock < 6; rock++)
-                    {
-                        float a = (rock * 51 + 24) * Mathf.Deg2Rad;
-                        var boulder = Shape("Island shoulder weathered rock", PrimitiveType.Cube, island,
-                            new Vector3(Mathf.Cos(a) * 9.5f, .15f, Mathf.Sin(a) * 9.5f), new Vector3(1.4f, .9f, 1.1f), stone, false);
-                        boulder.transform.localRotation = Quaternion.Euler(12, rock * 37, 8);
-                    }
                     // No custom per-prop scripts or realtime lights: static geometry is combined once.
                     PolishPrebatchGeometry(island);
                     var staticGeometry = new List<GameObject>();
@@ -88,6 +82,7 @@ namespace Lumen.World
                         }
                     // Billboards must remain outside static batches so camera-facing labels can rotate.
                     StaticBatchingUtility.Combine(staticGeometry.ToArray(), island.gameObject);
+                    BuildExpeditionVista(island, i);
                 }
                 if (!headless) LivelyNumerionEnvironment();
             }
@@ -143,41 +138,56 @@ namespace Lumen.World
 
             private void ExpeditionPortal(Transform parent, Vector3 position, Color accent, float scale, string label)
             {
-                if (headless) return;
                 var arch = MathGroup("Working expedition portal / " + label, parent, position);
                 arch.localScale = Vector3.one * scale;
-                // Two slim piers leave the opening completely walkable; no invisible blocking plane.
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    Shape("Portal limestone pier", PrimitiveType.Cube, arch, new Vector3(side * 1.05f, 1.5f, 0), new Vector3(.36f, 3, .55f), cream, false);
-                    Shape("Portal brass track", PrimitiveType.Cube, arch, new Vector3(side * .83f, 1.5f, .30f), new Vector3(.05f, 2.6f, .04f), brass, false, .45f, .65f);
+                    Shape("Portal limestone pier", PrimitiveType.Cube, arch, new Vector3(side * 1.05f, 1.5f, 0), new Vector3(.36f, 3, .55f), cream, true);
+                    if (!headless)
+                        Shape("Portal brass track", PrimitiveType.Cube, arch, new Vector3(side * .83f, 1.5f, .30f), new Vector3(.05f, 2.6f, .04f), brass, false, .45f, .65f);
                 }
-                Shape("Portal lintel", PrimitiveType.Cube, arch, new Vector3(0, 3.02f, 0), new Vector3(2.5f, .36f, .65f), cream, false);
+                Shape("Portal lintel", PrimitiveType.Cube, arch, new Vector3(0, 3.02f, 0), new Vector3(2.5f, .36f, .65f), cream, true);
+                if (headless) return;
                 Torus("Portal inner field rim", arch, new Vector3(0, 1.65f, 0), 1.04f, .045f, accent, new Vector3(90, 0, 0));
                 Disc("Portal arrival medallion", arch, new Vector3(0, .055f, 0), 1.15f, .035f, ink, false);
                 Shape("Portal warm locator", PrimitiveType.Sphere, arch, new Vector3(0, 3.03f, .37f), Vector3.one * .17f, brass, false, .15f, .65f, .35f);
                 ExpeditionSign(arch, label, new Vector3(0, 3.55f, .1f), label.Length > 2 ? .65f : .9f);
             }
 
-            private void ExpeditionGroundRoute(Transform island, float facing)
+            private void ExpeditionShoulderRocks(Transform island)
             {
-                // Warm, low-contrast floor arrows lead from the arrival point to the teaching stations.
+                for (int rock = 0; rock < 6; rock++)
+                {
+                    float angle = (rock * 51 + 24) * Mathf.Deg2Rad;
+                    var boulder = Shape("Island shoulder weathered rock", PrimitiveType.Cube, island,
+                        new Vector3(Mathf.Cos(angle) * 9.5f, .15f, Mathf.Sin(angle) * 9.5f), new Vector3(1.4f, .9f, 1.1f), stone, true);
+                    boulder.transform.localRotation = Quaternion.Euler(12, rock * 37, 8);
+                }
+            }
+
+            private void ExpeditionGroundRoute(Transform island, int index, float facing)
+            {
+                Color accent = ExpeditionAccent(index);
+                Vector3 inward = Vector3.forward * facing;
+                ArrivalPost(island, "Expedition / Arrival guide", new Vector3(-2.7f * facing, 0, -3.8f * facing),
+                    inward, ExpeditionNames[index].ToUpperInvariant(), "Vľavo učebnica  ·  Vpravo test", accent, 3.85f);
+
+                BuildExpeditionArrivalCraft(island, index, facing);
                 for (int i = 0; i < 5; i++)
                 {
                     float z = (-5.8f + i * 1.3f) * facing;
-                    Shape("Expedition route paving", PrimitiveType.Cube, island, new Vector3(0, .025f, z), new Vector3(2.1f, .025f, .92f), path, false);
                     if (i % 2 == 0)
-                        for (int side = -1; side <= 1; side += 2)
-                        {
-                            var arrow = Shape("Ground direction chevron", PrimitiveType.Cube, island,
-                                new Vector3(side * .14f, .047f, z), new Vector3(.06f, .018f, .4f), brass, false);
-                            arrow.transform.localRotation = Quaternion.Euler(0, side * 42 * facing, 0);
-                        }
+                        ArrivalArrow(island, "Field trail direction arrow", new Vector3(0, .048f, z), inward, accent);
                 }
                 for (int side = -1; side <= 1; side += 2)
+                {
                     Shape("Teaching station branch paving", PrimitiveType.Cube, island, new Vector3(side * 2.3f, .03f, 0), new Vector3(3.4f, .025f, 1.8f), path, false);
+                    ArrivalArrow(island, "Study desk direction arrow", new Vector3(side * 2.2f, .065f, 0),
+                        Vector3.right * side, side * facing < 0 ? accent : brass);
+                }
                 Shape("Return gateway side approach", PrimitiveType.Cube, island,
                     new Vector3(2.55f, .03f, -6 * facing), new Vector3(4.3f, .025f, 1.15f), path, false);
+                ArrivalArrow(island, "Return portal direction arrow", new Vector3(2.2f, .060f, -6 * facing), Vector3.right, brass);
             }
 
             private void ExpeditionTerminal(Transform parent, Vector3 position, string label, Color accent)
@@ -350,7 +360,7 @@ namespace Lumen.World
         {
             item.localPosition = new Vector3(Mathf.Cos(seed) * radius, height, Mathf.Sin(seed) * radius);
             item.localRotation = Quaternion.Euler(0, -seed * Mathf.Rad2Deg, 0);
-            birds.Add(new Element { Item = item, Radius = radius, Height = height, Phase = seed });
+            birds.Add(new Element { Item = item, Rest = item.localScale, Radius = radius, Height = height, Phase = seed });
         }
         private void Update()
         {
@@ -382,6 +392,8 @@ namespace Lumen.World
                 float a = phase * .055f + e.Phase;
                 e.Item.localPosition = new Vector3(Mathf.Cos(a) * e.Radius, e.Height + Mathf.Sin(phase * .3f + e.Phase) * .45f, Mathf.Sin(a) * e.Radius);
                 e.Item.localRotation = Quaternion.Euler(Mathf.Sin(phase * 2 + e.Phase) * 5, -a * Mathf.Rad2Deg, -Mathf.Cos(a) * 12);
+                float wingSpread = 1 - (.5f + .5f * Mathf.Sin(phase * 5 + e.Phase)) * (.09f + .09f * Mathf.Sin(phase * .4f + e.Phase));
+                e.Item.localScale = new Vector3(e.Rest.x * wingSpread, e.Rest.y, e.Rest.z);
             }
         }
     }

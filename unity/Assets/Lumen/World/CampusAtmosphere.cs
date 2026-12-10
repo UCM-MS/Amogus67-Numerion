@@ -6,10 +6,10 @@ using UnityEngine.Rendering;
 namespace Lumen.World
 {
     /// <summary>Original cloud layers, cliff vegetation and bounded water/leaf motion; physics stays unchanged.</summary>
-    public sealed class CampusAtmosphere : MonoBehaviour
+    public sealed partial class CampusAtmosphere : MonoBehaviour
     {
-        public const int MaximumRenderers=8;
-        private readonly List<Mesh> owned=new List<Mesh>(8);
+        public const int MaximumRenderers=14;
+        private readonly List<Mesh> owned=new List<Mesh>(MaximumRenderers);
         private Mesh fallingWater,leaves;
         private Vector3[] waterVertices,waterNormals,leafVertices,leafNormals;
         private MeshRenderer waterRenderer,leafRenderer;
@@ -64,62 +64,38 @@ namespace Lumen.World
                     foliage.Leaf(at,new Vector3(radial.x*.52f,.20f,radial.z*.52f),.16f);
                 }
             }
-            Render("Cliff gardens / layered foliage",foliage.ToMesh("trailing cliff gardens"),new Color(.25f,.38f,.27f));
-            Render("Cliff gardens / ochre seed heads",gold.ToMesh("gold meadow heads"),new Color(.80f,.66f,.38f));
+            Render("Cliff gardens / layered foliage",foliage.ToMesh("trailing cliff gardens"),new Color(.27f,.46f,.32f));
+            Render("Cliff gardens / ochre seed heads",gold.ToMesh("gold meadow heads"),new Color(.88f,.67f,.30f));
             Render("Cliff gardens / fine stems",stems.ToMesh("fine meadow stems"),new Color(.37f,.42f,.26f));
-            clouds=new GameObject("Drifting high cloud layers").transform;clouds.SetParent(transform,false);
-            var cloudTop=new CampusMeshDraft();var cloudShade=new CampusMeshDraft();
-            var topNormals=new List<Vector3>();var shadeNormals=new List<Vector3>();
-            for(int i=0;i<14;i++)
-            {
-                float a=(i*360f/14+12)*Mathf.Deg2Rad;float r=105+(i%3)*21;
-                Vector3 p=new Vector3(Mathf.Sin(a)*r,18+(i%4)*2.3f,Mathf.Cos(a)*r);
-                Ellipsoid(cloudShade,p-new Vector3(0,.7f,0),new Vector3(8.5f,1.8f,4.2f),shadeNormals);
-                for(int puff=0;puff<3;puff++)
-                    Ellipsoid(cloudTop,p+new Vector3((puff-1)*4.8f,puff==1?1.6f:Mathf.Sin(i)*.35f,0),
-                        puff==1?new Vector3(6,5,4.8f):new Vector3(5.5f,3.2f+i%2*.4f,4.2f),topNormals);
-            }
-            var topMesh=cloudTop.ToMesh("sculpted high cloud crowns");topMesh.normals=topNormals.ToArray();
-            var shadeMesh=cloudShade.ToMesh("layered cloud undersides");shadeMesh.normals=shadeNormals.ToArray();
-            Render("Sky / warm cloud crowns",topMesh,new Color(.94f,.93f,.87f),clouds);
-            Render("Sky / blue-grey cloud undersides",shadeMesh,new Color(.78f,.82f,.81f),clouds);
-            var horizon=new CampusMeshDraft();
-            for(int i=0;i<3;i++)
-            {
-                float a=(i*120+22)*Mathf.Deg2Rad;Vector3 p=new Vector3(Mathf.Sin(a)*154,-11,Mathf.Cos(a)*154);
-                Ellipsoid(horizon,p,new Vector3(16,4,11));
-                horizon.Rock(p+Vector3.down*5,new Vector3(10,7,8),a);
-                for(int root=0;root<4;root++)
-                    horizon.Rock(p+new Vector3((root-1.5f)*5,-6-root%2*2,Mathf.Sin(root)*4),new Vector3(2.3f,6,2.5f),a+root);
-            }
-            Render("Horizon / weathered archive island shelves",horizon.ToMesh("distant floating archive strata"),new Color(.37f,.49f,.52f));
+            CreateSky();
+            CreateLagoon();
             fallingWater=Dynamic("Waterfall highlights",6*9*12,out waterVertices,out waterNormals);
             leaves=Dynamic("Drifting garden leaves",18*12,out leafVertices,out leafNormals);
             waterRenderer=Render("Moving falling water / six cliffs",fallingWater,new Color(.76f,.87f,.83f));
             leafRenderer=Render("Sunlit leaves / courtyard",leaves,new Color(.74f,.62f,.34f));
             DrawMotion();
         }
-        private static void Ellipsoid(CampusMeshDraft mesh,Vector3 center,Vector3 size,List<Vector3> smoothNormals=null)
+        private static void Ellipsoid(CampusMeshDraft mesh,Vector3 center,Vector3 size,float yaw)
         {
             const int rings=5,slices=10;
+            Quaternion rotation=Quaternion.Euler(0,yaw,0);
             Vector3 Point(int r,int s)
-            {float a=r*Mathf.PI/rings,b=s*Mathf.PI*2/slices;return center+Vector3.Scale(new Vector3(Mathf.Sin(a)*Mathf.Cos(b),Mathf.Cos(a),Mathf.Sin(a)*Mathf.Sin(b)),size);}
-            Vector3 Normal(Vector3 point)
-            {Vector3 d=point-center;return new Vector3(d.x/(size.x*size.x),d.y/(size.y*size.y),d.z/(size.z*size.z)).normalized;}
-            void Face(Vector3 a,Vector3 b,Vector3 c)
-            {mesh.Triangle(a,b,c);if(smoothNormals!=null){smoothNormals.Add(Normal(a));smoothNormals.Add(Normal(b));smoothNormals.Add(Normal(c));}}
+            {float a=r*Mathf.PI/rings,b=s*Mathf.PI*2/slices;return center+rotation*Vector3.Scale(new Vector3(Mathf.Sin(a)*Mathf.Cos(b),Mathf.Cos(a),Mathf.Sin(a)*Mathf.Sin(b)),size);}
             for(int r=0;r<rings;r++)for(int s=0;s<slices;s++)
             {
-                if(r>0)Face(Point(r,s),Point(r,s+1),Point(r+1,s));
-                if(r<rings-1)Face(Point(r,s+1),Point(r+1,s+1),Point(r+1,s));
+                if(r>0)mesh.Triangle(Point(r,s),Point(r,s+1),Point(r+1,s));
+                if(r<rings-1)mesh.Triangle(Point(r,s+1),Point(r+1,s+1),Point(r+1,s));
             }
         }
-        private MeshRenderer Render(string name,Mesh mesh,Color color,Transform parent=null)
+        private MeshRenderer Render(string name,Mesh mesh,Color color,Transform parent=null,Material material=null)
         {
             owned.Add(mesh);var item=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));item.transform.SetParent(parent?parent:transform,false);
             item.GetComponent<MeshFilter>().sharedMesh=mesh;var renderer=item.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial=LumenMaterials.Get("atmosphere-"+name,color,0,.28f);
+            renderer.sharedMaterial=material?material:LumenMaterials.Get("atmosphere-"+name,color,0,.28f);
             renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
+#if !UNITY_WEBGL
+            if(material)renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.Off;
+#endif
             renderer.lightProbeUsage=LightProbeUsage.Off;renderer.reflectionProbeUsage=ReflectionProbeUsage.Off;return renderer;
         }
         private static Mesh Dynamic(string name,int count,out Vector3[] vertices,out Vector3[] normals)
@@ -140,7 +116,8 @@ namespace Lumen.World
             bool near=!cameraPosition.HasValue||(cameraPosition.Value-transform.position).sqrMagnitude<150*150;
             waterRenderer.enabled=near;
             leafRenderer.enabled=!cameraPosition.HasValue||(cameraPosition.Value-transform.position).sqrMagnitude<48*48;
-            clouds.localRotation=Quaternion.Euler(0,Mathf.Sin(clock*Mathf.PI/300)*2.3f,0);
+            MoveSky(clock*Mathf.PI/300);
+            MoveLagoon(near);
             if(!near||clock<nextMesh&&nextMesh-clock<.2f)return;
             nextMesh=clock+.05f;DrawMotion();
         }
@@ -185,6 +162,9 @@ namespace Lumen.World
         {
             foreach(var mesh in owned)if(mesh){if(Application.isPlaying)Destroy(mesh);else DestroyImmediate(mesh);}
             owned.Clear();fallingWater=leaves=null;waterVertices=waterNormals=leafVertices=leafNormals=null;
+            ReleaseLagoon();
+            if(skyMaterial){if(Application.isPlaying)Destroy(skyMaterial);else DestroyImmediate(skyMaterial);}
+            skyMaterial=null;skyProperties=null;
         }
         private void OnDestroy()=>Release();
     }
