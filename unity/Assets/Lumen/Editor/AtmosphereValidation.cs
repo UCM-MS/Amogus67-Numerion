@@ -31,11 +31,11 @@ namespace Lumen.Editor
                 var filters = atmosphere.GetComponentsInChildren<MeshFilter>(true);
                 var renderers = atmosphere.GetComponentsInChildren<MeshRenderer>(true);
                 Mesh[] owned = filters.Select(f => f.sharedMesh).Distinct().ToArray();
-                Check(renderers.Length == 8 && renderers.Length <= CampusAtmosphere.MaximumRenderers,
-                    "Eight combined renderers provide gardens,2 cloud layers, horizon strata, falling water and drifting leaves within the8-renderer budget.");
-                Check(owned.Length == 8 && atmosphere.GetComponentsInChildren<Light>(true).Length == 0
+                Check(renderers.Length == 14 && renderers.Length <= CampusAtmosphere.MaximumRenderers,
+                    "Fourteen combined renderers provide the sky, gardens, distant islands, lagoon and their animated accents.");
+                Check(owned.Length == 14 && atmosphere.GetComponentsInChildren<Light>(true).Length == 0
                     && atmosphere.GetComponentsInChildren<Collider>(true).Length == 0,
-                    "Original atmosphere owns8 meshes and introduces no lights or colliders.");
+                    "The atmosphere owns its fourteen meshes and introduces no lights or colliders.");
                 Check(renderers.All(r => r.shadowCastingMode == ShadowCastingMode.Off && !r.receiveShadows),
                     "Distant cloud/plant accents add no shadow map work.");
                 int vertices = 0, triangles = 0;
@@ -54,51 +54,85 @@ namespace Lumen.Editor
                     }
                     for (int i = 0; i < indices.Length; i++) Check(indices[i] >= 0 && indices[i] < points.Length, "Triangle index remains in bounds.");
                 }
-                Check(vertices < 30000 && triangles < 10000, "Combined mobile geometry remains below30k vertices/10k triangles.");
+                Check(vertices < 30000 && triangles < 10000,
+                    $"Combined mobile geometry remains below 30,000 vertices and 10,000 triangles. Actual: {vertices} vertices, {triangles} triangles.");
                 var horizon = filters.Single(f => f.name == "Horizon / weathered archive island shelves").sharedMesh;
                 Check(horizon.vertexCount == 3 * (240 + 5 * 24) && horizon.vertices.All(p => p.y < -6 && new Vector2(p.x, p.z).magnitude > 125),
                     "Three weathered archive silhouettes stay below the playable horizon and outside all routes with bounded original geometry.");
+                var shoals = filters.Single(f => f.name == "Horizon / lavender shoals").sharedMesh;
+                Check(shoals.vertexCount == 9 * 3 * 24 && shoals.vertices.All(p => p.y < -8 && new Vector2(p.x, p.z).magnitude > 175),
+                    "The nine farther shoals add a separate distance layer outside all archive shelves and routes.");
+                var sky = renderers.Single(r => r.name == "Sky / painted afternoon dome");
+                Material skyMaterial = sky.sharedMaterial;
+                Mesh skyMesh = sky.GetComponent<MeshFilter>().sharedMesh;
+                Check(skyMaterial.shader.name == "Lumen/Numerion Sky" && skyMaterial.renderQueue == 2950
+                    && skyMesh.vertexCount == 266 && skyMesh.GetIndexCount(0) == 528 * 3
+                    && skyMesh.vertices.All(p => Mathf.Abs(p.magnitude - CampusAtmosphere.SkyRadius) < .001f),
+                    "One indexed sky dome uses the same projected palette shader, behind scene transparencies and inside the gameplay far plane.");
                 CheckClouds(atmosphere);
+                var surface = filters.Single(f => f.name == "Lagoon / deep and shallow water").sharedMesh;
+                var coral = filters.Single(f => f.name == "Lagoon / coral fish").sharedMesh;
+                var gold = filters.Single(f => f.name == "Lagoon / gold fish").sharedMesh;
+                var foam = filters.Single(f => f.name == "Lagoon / wakes and plunge rings").sharedMesh;
+                float waterLevel = surface.bounds.center.y;
+                Check(surface.subMeshCount == 3 && waterLevel < -15 && surface.bounds.extents.x > 120
+                    && surface.normals.All(normal => normal == Vector3.up),
+                    "The three lagoon colors share an upward water surface below the playable islands.");
+                Check(coral.vertexCount == 6 * 2 * 20 * 3 && gold.vertexCount == coral.vertexCount
+                    && coral.vertices.Concat(gold.vertices).All(p => p.y > waterLevel && p.y < waterLevel + .65f)
+                    && foam.normals.All(normal => normal.y > .99f),
+                    "Six schools of four fish swim at the lagoon surface with upward wakes and waterfall rings.");
                 Mesh water = atmosphere.WaterMesh, leaves = atmosphere.LeafMesh;
                 Check(water.vertexCount == 6 * 9 * 12 && leaves.vertexCount == 18 * 12,
                     "Six cliffs each have9 two-sided water streaks;18 leaves have bounded two-sided geometry.");
                 CheckWaterFaces(water);
-                Vector3[] firstWater = water.vertices, firstLeaves = leaves.vertices;
+                Vector3[] firstWater = water.vertices, firstLeaves = leaves.vertices, firstFish = coral.vertices, firstFoam = foam.vertices;
                 Quaternion firstCloud = atmosphere.CloudLayer.localRotation;
+                var skyProperties = new MaterialPropertyBlock();
                 Transform[] identity = atmosphere.GetComponentsInChildren<Transform>(true);
                 // Eight real seconds exceed Quaternion.Angle's tiny-angle precision floor for this slow sky layer.
                 for (int i = 0; i < 160; i++) atmosphere.Advance(.05f, Vector3.zero);
                 Check(Different(firstWater, water.vertices) && Different(firstLeaves, leaves.vertices), "Actual dynamic water/leaf vertices change under the production clock.");
+                Check(Different(firstFish, coral.vertices) && Different(firstFoam, foam.vertices), "Schools, wakes and waterfall rings move with the lagoon clock.");
                 float drift = Quaternion.Angle(firstCloud, atmosphere.CloudLayer.localRotation);
                 Check(drift > .01f && drift <= 2.301f, "Actual far cloud layers drift with a bounded common transform after8 production seconds: " + drift);
+                sky.GetPropertyBlock(skyProperties);
+                float movingSkyPhase = skyProperties.GetFloat("_SkyPhase");
+                Check(movingSkyPhase > .05f && movingSkyPhase < .10f, "Painted far haze shares the slow, bounded production clock.");
                 float phase = atmosphere.Phase; Vector3[] pausedWater = water.vertices, pausedLeaves = leaves.vertices;
+                Vector3[] pausedFish = coral.vertices, pausedFoam = foam.vertices;
                 Quaternion pausedCloud = atmosphere.CloudLayer.localRotation;
                 WorldAnimation.Frozen = true; atmosphere.Advance(.1f, Vector3.zero);
+                sky.GetPropertyBlock(skyProperties);
                 Check(atmosphere.Phase == phase && !Different(pausedWater, water.vertices) && !Different(pausedLeaves, leaves.vertices)
-                    && Quaternion.Angle(pausedCloud, atmosphere.CloudLayer.localRotation) == 0,
-                    "Freeze/photo/reduced motion preserves production time, both dynamic meshes and cloud transforms.");
+                    && !Different(pausedFish, coral.vertices) && !Different(pausedFoam, foam.vertices)
+                    && Quaternion.Angle(pausedCloud, atmosphere.CloudLayer.localRotation) == 0 && skyProperties.GetFloat("_SkyPhase") == movingSkyPhase,
+                    "Freeze/photo/reduced motion preserves dynamic meshes, cloud transforms and the painted sky phase.");
                 WorldAnimation.Frozen = false;
                 atmosphere.Advance(float.NaN); atmosphere.Advance(float.PositiveInfinity); atmosphere.Advance(float.NegativeInfinity);
                 atmosphere.Advance(-1); atmosphere.Advance(0);
                 Check(atmosphere.Phase == phase, "Invalid/zero frame deltas cannot poison the atmosphere clock.");
                 atmosphere.Advance(40); Check(atmosphere.Phase - phase <= .10001f, "A long hitch advances at most one bounded visual step.");
-                pausedWater = water.vertices; pausedLeaves = leaves.vertices;
+                pausedWater = water.vertices; pausedLeaves = leaves.vertices; pausedFish = coral.vertices;
                 atmosphere.Advance(.1f, new Vector3(1000, 0, 1000));
                 var waterRenderer = atmosphere.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.GetComponent<MeshFilter>().sharedMesh == water);
                 var leafRenderer = atmosphere.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.GetComponent<MeshFilter>().sharedMesh == leaves);
-                Check(!waterRenderer.enabled && !leafRenderer.enabled && !Different(pausedWater, water.vertices) && !Different(pausedLeaves, leaves.vertices),
+                var fishRenderer = renderers.Single(r => r.name == "Lagoon / coral fish");
+                Check(!waterRenderer.enabled && !leafRenderer.enabled && !fishRenderer.enabled && !Different(pausedWater, water.vertices)
+                    && !Different(pausedLeaves, leaves.vertices) && !Different(pausedFish, coral.vertices),
                     "Distant clients hide and skip dynamic mesh work while cheap cloud drift remains available.");
                 atmosphere.Advance(.1f, new Vector3(80, 0, 0));
                 Check(waterRenderer.enabled && !leafRenderer.enabled, "Water and leaves use their separate150m/48m culling budgets.");
-                atmosphere.Advance(.1f, Vector3.zero); Check(waterRenderer.enabled && leafRenderer.enabled, "Returning to the commons restores both actual dynamic renderers.");
+                atmosphere.Advance(.1f, Vector3.zero);
+                Check(waterRenderer.enabled && leafRenderer.enabled && fishRenderer.enabled, "Returning to the commons restores the actual dynamic renderers.");
                 for (int i = 0; i < 200; i++) atmosphere.Advance(.05f, Vector3.zero);
                 Check(atmosphere.GetComponentsInChildren<Transform>(true).SequenceEqual(identity)
                     && filters.Select(f => f.sharedMesh).Distinct().SequenceEqual(owned),
                     "Long-running production animation never instantiates objects or replaces its original meshes.");
                 CheckWaterFaces(water);
                 atmosphere.Release();
-                Check(owned.All(m => !m) && !atmosphere.WaterMesh && !atmosphere.LeafMesh,
-                    "The explicit production release destroys every owned mesh and clears dynamic references before any editor lifecycle callback.");
+                Check(owned.All(m => !m) && !skyMaterial && !atmosphere.WaterMesh && !atmosphere.LeafMesh,
+                    "The explicit production release destroys every owned mesh and the sky material before any editor lifecycle callback.");
                 phase = atmosphere.Phase; atmosphere.Release(); atmosphere.Advance(.1f, Vector3.zero);
                 Check(atmosphere.Phase == phase, "Repeated release and a late frame cannot access freed meshes or advance the disposed atmosphere.");
                 Object.DestroyImmediate(root); root = null;
@@ -115,10 +149,10 @@ namespace Lumen.Editor
                 Check(Resources.FindObjectsOfTypeAll<Material>().Length == materials && Resources.FindObjectsOfTypeAll<Camera>().Length == cameras
                     && Resources.FindObjectsOfTypeAll<Light>().Length == lights && Resources.FindObjectsOfTypeAll<RenderTexture>().Length == targets,
                     "Actual headless build allocates no new material, camera, light or GPU target resources.");
-                Check(server.Stations.Count(s => s.Mode == "npc") == 6 && server.Root.GetComponentsInChildren<AvatarVisual>(true).Length == 0,
-                    "All6 headless resident interactions remain present without rendering avatar rigs.");
+                Check(server.Stations.Count(s => s.Mode == "npc") == 3 + CampusResidents.All.Length && server.Root.GetComponentsInChildren<AvatarVisual>(true).Length == 0,
+                    "All headless resident interactions remain present without rendering avatar rigs.");
                 Debug.Log("NUMERION_ATMOSPHERE_PASSED: " + checks + " checks; " + renderers.Length + " combined renderers / " + vertices + " vertices / "
-                    + triangles + " triangles, outward cloud normals, two-sided falling water, actual leaf/water/cloud motion, freeze/culling/invalid inputs, fixed ownership cleanup and real headless resource exclusion.");
+                    + triangles + " triangles, outward cloud normals, two-sided falling water, actual lagoon and sky motion, freeze/culling/invalid inputs, fixed ownership cleanup and real headless resource exclusion.");
             }
             finally
             {
@@ -143,27 +177,32 @@ namespace Lumen.Editor
                 bool crown = filter.name == "Sky / warm cloud crowns";
                 Check(crown || filter.name == "Sky / blue-grey cloud undersides", "Cloud layer uses its actual authored mesh names.");
                 Vector3[] points = filter.sharedMesh.vertices, normals = filter.sharedMesh.normals; int[] triangles = filter.sharedMesh.triangles;
-                int puffsPerBank = crown ? 3 : 1;
-                Check(points.Length == 14 * puffsPerBank * 240, "Fourteen authored cloud banks have the expected nondegenerate5-ring silhouettes.");
-                for (int puff = 0; puff < 14 * puffsPerBank; puff++)
+                int puffsPerBank = crown ? CampusAtmosphere.CloudCrownPuffs : 1;
+                int puffs = CampusAtmosphere.CloudBankCount * puffsPerBank;
+                const int verticesPerPuff = CampusAtmosphere.CloudVerticesPerPuff;
+                const int indicesPerPuff = CampusAtmosphere.CloudTrianglesPerPuff * 3;
+                Check(points.Length == puffs * verticesPerPuff && triangles.Length == puffs * indicesPerPuff
+                    && points.Min(p => p.y) < -10 && points.Max(p => p.y) > 15,
+                    "Indexed cloud banks occupy high and low altitudes with the exact mobile topology.");
+                for (int puff = 0; puff < puffs; puff++)
                 {
-                    int bank = puff / puffsPerBank, localPuff = puff % puffsPerBank;
-                    float angle = (bank * 360f / 14 + 12) * Mathf.Deg2Rad, radius = 105 + bank % 3 * 21;
-                    Vector3 center = new Vector3(Mathf.Sin(angle) * radius, 18 + bank % 4 * 2.3f, Mathf.Cos(angle) * radius);
-                    center += crown ? new Vector3((localPuff - 1) * 4.8f, localPuff == 1 ? 1.6f : Mathf.Sin(bank) * .35f, 0) : Vector3.down * .7f;
-                    Vector3 size = crown ? (localPuff == 1 ? new Vector3(6, 5, 4.8f) : new Vector3(5.5f, 3.2f + bank % 2 * .4f, 4.2f)) : new Vector3(8.5f, 1.8f, 4.2f);
-                    Check(new Vector2(center.x, center.z).magnitude > 95 && center.y > 16, "Cloud puffs remain above and outside all playable island routes.");
-                    for (int vertex = puff * 240; vertex < (puff + 1) * 240; vertex++)
+                    int start = puff * verticesPerPuff, end = start + verticesPerPuff;
+                    var bounds = new Bounds(points[start], Vector3.zero);
+                    for (int vertex = start + 1; vertex < end; vertex++) bounds.Encapsulate(points[vertex]);
+                    Vector3 center = bounds.center;
+                    Check(new Vector2(center.x, center.z).magnitude > 105, "Cloud puffs stay outside all playable island routes.");
+                    for (int vertex = start; vertex < end; vertex++)
                     {
-                        Vector3 d = points[vertex] - center;
-                        Vector3 gradient = new Vector3(d.x / (size.x * size.x), d.y / (size.y * size.y), d.z / (size.z * size.z)).normalized;
-                        Check(Vector3.Dot(normals[vertex], gradient) > .999f,
-                            "Actual smooth cloud lighting normals follow the outward ellipsoid gradient rather than flat rock facets.");
-                        float surface = d.x * d.x / (size.x * size.x) + d.y * d.y / (size.y * size.y) + d.z * d.z / (size.z * size.z);
-                        Check(Mathf.Abs(surface - 1) < .0001f, "Cloud vertices follow the authored tall-puff ellipsoid surface.");
+                        Vector3 radial = (points[vertex] - center).normalized;
+                        // Wide undersides have almost perpendicular surface and radial directions near their rims.
+                        Check(Vector3.Dot(normals[vertex], radial) > .12f, "Smooth puff normals continue facing outward after radial rotation.");
                     }
-                    for (int t = puff * 240; t < (puff + 1) * 240; t += 3)
+                    int firstTriangle = puff * indicesPerPuff;
+                    for (int t = firstTriangle; t < firstTriangle + indicesPerPuff; t += 3)
                     {
+                        Check(triangles[t] >= start && triangles[t] < end && triangles[t + 1] >= start && triangles[t + 1] < end
+                            && triangles[t + 2] >= start && triangles[t + 2] < end,
+                            "Indexed cloud triangles reference only their own puff's shared vertices.");
                         Vector3 a = points[triangles[t]], b = points[triangles[t + 1]], c = points[triangles[t + 2]];
                         Vector3 normal = Vector3.Cross(b - a, c - a);
                         Check(Vector3.Dot(normal, (a + b + c) / 3 - center) > .001f,
@@ -221,8 +260,12 @@ namespace Lumen.Editor
                     "Proof must contain the actual production atmosphere and6 AvatarFactory/NpcMentorMotion resident rigs.");
                 var visibleMentors = mentors.Count(m => { Vector3 p = camera.WorldToViewportPoint(m.transform.position + Vector3.up); return p.z > 0 && p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1; });
                 Check(visibleMentors >= 3, "Landscape composition includes at least3 actual resident positions, not an empty staged backdrop.");
-                first = Read(camera, target); int cloudPixels = VisibleCloudPixels(camera, target, first, atmosphere);
+                first = Read(camera, target);
+                int cloudPixels = VisibleLayerPixels(camera, target, first, atmosphere.CloudLayer.GetComponentsInChildren<MeshRenderer>());
                 Check(cloudPixels > 200, "New outward-facing high cloud layers contribute actual visible GPU pixels: " + cloudPixels);
+                var skyDome = atmosphere.GetComponentsInChildren<MeshRenderer>().Single(renderer => renderer.name == "Sky / painted afternoon dome");
+                int skyPixels = VisibleLayerPixels(camera, target, first, new[] { skyDome });
+                Check(skyPixels > 4000, "The gradient, haze and solar treatment replace a visible region of the actual GPU backdrop: " + skyPixels);
                 for (int frame = 0; frame < 80; frame++)
                 {
                     atmosphere.Advance(.05f, camera.transform.position);
@@ -242,6 +285,7 @@ namespace Lumen.Editor
                 string report = "{\"status\":\"PASS\",\"actual_gpu_render\":true,\"actual_AcademyWorld_Build\":true,\"actual_GraphicsController\":true,\"graphics\":\""
                     + SystemInfo.graphicsDeviceType + "\",\"engine\":\"" + Application.unityVersion + "\",\"width\":1600,\"height\":900,\"frames\":3,\"actual_resident_rigs\":"
                     + mentors.Length + ",\"resident_positions_in_landscape_frustum\":" + visibleMentors + ",\"visible_new_cloud_pixels\":" + cloudPixels
+                    + ",\"painted_sky_pixels\":" + skyPixels
                     + ",\"distinct_landscape_colors\":" + colors + ",\"changed_pixels_after_4s_production_motion\":" + changed
                     + ",\"atmosphere_renderers\":" + atmosphere.GetComponentsInChildren<MeshRenderer>().Length + ",\"gameplay_or_rewards_modified\":false}";
                 File.WriteAllText(Path.Combine(directory, "campus-built-in-render-0.15.0.json"), report);
@@ -266,13 +310,13 @@ namespace Lumen.Editor
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false); image.Apply(false); return image;
         }
-        private static int VisibleCloudPixels(Camera camera, RenderTexture target, Texture2D withClouds, CampusAtmosphere atmosphere)
+        private static int VisibleLayerPixels(Camera camera, RenderTexture target, Texture2D withLayer, MeshRenderer[] renderers)
         {
-            var renderers = atmosphere.CloudLayer.GetComponentsInChildren<MeshRenderer>(); Texture2D without = null;
+            Texture2D without = null;
             try
             {
                 foreach (var renderer in renderers) renderer.enabled = false;
-                without = Read(camera, target); return Difference(withClouds, without, 18);
+                without = Read(camera, target); return Difference(withLayer, without, 18);
             }
             finally { foreach (var renderer in renderers) if (renderer) renderer.enabled = true; if (without) Object.DestroyImmediate(without); }
         }

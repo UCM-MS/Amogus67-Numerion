@@ -16,57 +16,22 @@ namespace Lumen.World
                 hall.SetParent(root, false);
                 hall.localPosition = new Vector3(0, 0, -13.4f);
 
-                // Two tall piers frame an open walk-through arch. The southern bridge remains clear.
+                // Keep the walk-through and its original collision footprint.
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float x = side * 3.4f;
-                    Shape("Observatory foundation", PrimitiveType.Cube, hall, new Vector3(x, 0.22f, 0), new Vector3(2.1f, 0.44f, 3.6f), ink, true);
-                    Shape("Observatory stone column", PrimitiveType.Cube, hall, new Vector3(x, 3.5f, 0), new Vector3(1.65f, 7, 2.8f), cream, true);
-                    Shape("Observatory inset", PrimitiveType.Cube, hall, new Vector3(x, 3.8f, 1.43f), new Vector3(0.82f, 4.6f, 0.08f), teal, false);
-                    Shape("Observatory window", PrimitiveType.Cube, hall, new Vector3(x, 4.3f, 1.49f), new Vector3(0.5f, 2.5f, 0.055f), new Color(0.69f, 0.89f, 0.81f), false, 0.45f, 0.85f);
-                    Shape("Observatory gold sill", PrimitiveType.Cube, hall, new Vector3(x, 2.8f, 1.55f), new Vector3(1, 0.14f, 0.25f), brass, false, 0.55f, 0.7f);
-                    Shape("Observatory capital", PrimitiveType.Cube, hall, new Vector3(x, 7.1f, 0), new Vector3(2.1f, 0.42f, 3.4f), path, true);
+                    ExpeditionSolidBox(hall, "Observatory foundation", new Vector3(x, .22f, 0), new Vector3(2.1f, .44f, 3.6f));
+                    ExpeditionSolidBox(hall, "Observatory stone column", new Vector3(x, 3.5f, 0), new Vector3(1.65f, 7, 2.8f));
+                    ExpeditionSolidBox(hall, "Observatory capital", new Vector3(x, 7.1f, 0), new Vector3(2.1f, .42f, 3.4f));
                 }
-                Shape("Observatory stone lintel", PrimitiveType.Cube, hall, new Vector3(0, 7.15f, 0), new Vector3(8.8f, 1.1f, 3.25f), cream, true);
-                Shape("Observatory teal frieze", PrimitiveType.Cube, hall, new Vector3(0, 7.65f, 1.69f), new Vector3(8.3f, 0.34f, 0.18f), teal, false);
-                Shape("Observatory upper drum", PrimitiveType.Cylinder, hall, new Vector3(0, 9.15f, 0), new Vector3(7.5f, 1.2f, 5.4f), cream, false);
+                ExpeditionSolidBox(hall, "Observatory stone lintel", new Vector3(0, 7.15f, 0), new Vector3(8.8f, 1.1f, 3.25f));
+                ObservatoryTerraces();
                 if (headless) return;
 
-                Shape("Observatory glazed dome", PrimitiveType.Sphere, hall, new Vector3(0, 10.15f, 0), new Vector3(8.2f, 5.3f, 6.4f), teal, false, 0.4f, 0.78f);
-                Torus("Observatory dome base", hall, new Vector3(0, 9.9f, 0), 4.05f, 0.12f, brass, Vector3.zero);
-                for (int rib = 0; rib < 4; rib++)
-                    Torus("Dome brass meridian", hall, new Vector3(0, 10.1f, 0), 3.35f, 0.055f, brass, new Vector3(90, rib * 45, 0));
-                Shape("Observatory finial", PrimitiveType.Cylinder, hall, new Vector3(0, 13.3f, 0), new Vector3(0.18f, 0.8f, 0.18f), brass, false, 0.65f, 0.7f);
-                Shape("North star", PrimitiveType.Sphere, hall, new Vector3(0, 14.25f, 0), Vector3.one * 0.65f, brass, false, 0.5f, 0.8f);
-
-                // A legible facade sign, with a contrasting field instead of floating text in the sky.
-                Shape("Academy nameplate", PrimitiveType.Cube, hall, new Vector3(0, 6.65f, 1.76f), new Vector3(6.8f, 1.04f, 0.13f), ink, false);
-                WorldLabels.Create(hall, "N U M E R I O N", new Vector3(0, 6.77f, 1.85f), 4.8f, cream, false);
-                WorldLabels.Create(hall, "AKADÉMIA OBJAVOV", new Vector3(0, 6.38f, 1.86f), 1.55f, new Color(0.84f, 0.86f, 0.7f), false);
-
-                Torus("Astronomical clock bezel", hall, new Vector3(0, 9.2f, 3.45f), 1.18f, 0.09f, brass, new Vector3(90, 0, 0));
-                var face = Shape("Astronomical clock face", PrimitiveType.Cylinder, hall, new Vector3(0, 9.2f, 3.42f), new Vector3(2.3f, 0.06f, 2.3f), ink, false);
-                face.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                for (int hour = 0; hour < 12; hour++)
-                {
-                    float a = hour * Mathf.PI / 6;
-                    var tick = Shape("Clock hour", PrimitiveType.Cube, hall, new Vector3(Mathf.Sin(a) * 0.94f, 9.2f + Mathf.Cos(a) * 0.94f, 3.51f), new Vector3(0.055f, 0.16f, 0.035f), brass, false);
-                    tick.transform.localRotation = Quaternion.Euler(0, 0, -hour * 30);
-                }
-                var hand = Shape("Clock minute hand", PrimitiveType.Cube, hall, new Vector3(0.22f, 9.48f, 3.55f), new Vector3(0.06f, 0.8f, 0.045f), cream, false);
-                hand.transform.localRotation = Quaternion.Euler(0, 0, -38);
-                var hourHand = Shape("Clock hour hand", PrimitiveType.Cube, hall, new Vector3(-0.2f, 9.22f, 3.56f), new Vector3(0.5f, 0.09f, 0.05f), cream, false);
-                hourHand.transform.localRotation = Quaternion.Euler(0, 0, 12);
-                Shape("Clock pivot", PrimitiveType.Sphere, hall, new Vector3(0, 9.2f, 3.58f), Vector3.one * 0.14f, brass, false, 0.6f, 0.75f);
-
-                // Facade books and banners make this a place for learning rather than an empty monument.
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    for (int book = 0; book < 5; book++)
-                        Shape("Facade library volume", PrimitiveType.Cube, hall, new Vector3(side * 3.4f + (book - 2) * 0.18f, 1.2f + (book % 2) * 0.1f, 1.5f), new Vector3(0.13f, 0.7f + (book % 3) * 0.13f, 0.27f), CampusAccents[(book + 1) % 6], false);
-                    Banner(hall, new Vector3(side * 5.1f, 0, 0.9f), side < 0 ? CampusAccents[0] : teal);
-                }
-                Torus("Gateway arch gold inner curve", hall, new Vector3(0, 4.95f, 1.65f), 2.5f, 0.11f, brass, new Vector3(90, 0, 0));
+                BuildObservatoryFacade(hall);
+                ObservatoryInstrument(hall);
+                ObservatorySunburstArch(hall);
+                MeridianStandards(hall);
             }
 
             private void CommonsGardens()
@@ -80,12 +45,8 @@ namespace Lumen.World
                         Vector3 direction = SectionPositions[i].normalized;
                         var paving = Shape("Academy radial stone path", PrimitiveType.Cube, root, direction * 15.5f + Vector3.up * 0.025f, new Vector3(4.9f, 0.035f, 9), path, false);
                         paving.transform.rotation = Quaternion.LookRotation(direction);
-                        for (int side = -1; side <= 1; side += 2)
-                        {
-                            Vector3 cross = Vector3.Cross(Vector3.up, direction) * side;
-                            Lantern(root, direction * 17.4f + cross * 3.3f);
-                        }
                     }
+                    MeridianCourt();
                     for (int i = 0; i < 8; i++)
                     {
                         float a = (i * 45 + 22.5f) * Mathf.Deg2Rad;
@@ -147,9 +108,9 @@ namespace Lumen.World
                 Planter(studio, new Vector3(-3.15f, 0, -1.7f), 0.85f, CampusAccents[0]);
             }
 
-            private void PavilionArchitecture(Transform group, int index, Color accent)
+            private void PavilionArchitecture(Transform group, Color accent)
             {
-                Color roof = Color.Lerp(ink, teal, .48f + index * .055f);
+                Color frieze = Color.Lerp(ink, accent, .25f);
                 for (int side = -1; side <= 1; side += 2)
                     for (int depth = 0; depth < 2; depth++)
                     {
@@ -160,16 +121,11 @@ namespace Lumen.World
                     }
                 Shape("Pavilion roof stone edge", PrimitiveType.Cube, group, new Vector3(0, 5.05f, -1.4f), new Vector3(11, 0.45f, 8.6f), cream, true);
                 if (headless) return;
-                Shape("Pavilion colored roof", PrimitiveType.Cube, group, new Vector3(0, 5.4f, -1.4f), new Vector3(10.5f, 0.28f, 8.15f), roof, false);
-                Shape("Pavilion subject frieze", PrimitiveType.Cube, group, new Vector3(0, 5.93f, 2.55f), new Vector3(10.2f, 0.95f, 0.22f), roof, false);
-                Shape("Pavilion gold cornice", PrimitiveType.Cube, group, new Vector3(0, 6.45f, 2.55f), new Vector3(10.4f, 0.12f, 0.3f), brass, false, 0.45f, 0.65f);
-                // Individual skylight crowns distinguish the six departments at a distance.
-                Shape("Pavilion skylight drum", PrimitiveType.Cylinder, group, new Vector3(0, 5.8f, -1.5f), new Vector3(3.4f, 0.35f, 3.4f), cream, false);
-                Cone("Department skylight crown", group, new Vector3(0, 8.6f, -1.5f), 0.12f, 2.2f, 2.4f, roof);
-                Shape("Department golden finial", PrimitiveType.Sphere, group, new Vector3(0, 8.75f, -1.5f), Vector3.one * 0.32f, brass, false, 0.65f, 0.75f);
+                Shape("Pavilion subject frieze", PrimitiveType.Cube, group, new Vector3(0, 5.8f, 3.04f), new Vector3(10.2f, 1.04f, 0.22f), frieze, false);
+                Shape("Pavilion gold cornice", PrimitiveType.Cube, group, new Vector3(0, 6.33f, 3.04f), new Vector3(10.4f, 0.12f, 0.3f), brass, false, 0.45f, 0.65f);
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    Banner(group, new Vector3(side * 6.1f, 0, 0), Color.Lerp(teal, accent, .15f));
+                    Banner(group, new Vector3(side * 6.1f, 0, 0), accent);
                     Lantern(group, new Vector3(side * 5.6f, 0, 5.2f));
                 }
             }
@@ -211,17 +167,41 @@ namespace Lumen.World
                 }
             }
 
+            private void LibraryLectern(Transform station)
+            {
+                var desk = MathGroup("Library / reading surface", station, new Vector3(0, 1.32f, 0));
+                desk.localRotation = Quaternion.Euler(16, 0, 0);
+                Shape("Library lectern top", PrimitiveType.Cube, desk, Vector3.zero, new Vector3(1.10f, .15f, .76f), teal, false);
+                Shape("Library open book cover", PrimitiveType.Cube, desk, new Vector3(0, .095f, .07f), new Vector3(.96f, .05f, .52f), CampusAccents[0], false);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var leaf = MathGroup("Library / open book leaf", desk, new Vector3(side * .225f, .149f, .07f));
+                    leaf.localRotation = Quaternion.Euler(0, 0, side * 7);
+                    Shape("Library page block", PrimitiveType.Cube, leaf, Vector3.zero, new Vector3(.43f, .06f, .46f), cream, false);
+                    Shape("Library page heading", PrimitiveType.Cube, leaf, new Vector3(-.06f, .033f, -.114f), new Vector3(.22f, .006f, .026f), ink, false);
+                    Shape("Library page print", PrimitiveType.Cube, leaf, new Vector3(0, .034f, .025f), new Vector3(.32f, .006f, .018f), stone, false);
+                }
+                Shape("Library bookmark ribbon", PrimitiveType.Cube, desk, new Vector3(0, .143f, .185f), new Vector3(.048f, .024f, .33f), brass, false);
+                Shape("Library sign support", PrimitiveType.Cube, station, new Vector3(0, 1.90f, -.30f), new Vector3(.11f, 1.15f, .10f), trunk, false);
+                Shape("Library sign board", PrimitiveType.Cube, station, new Vector3(0, 2.42f, -.30f), new Vector3(1.55f, .40f, .12f), ink, false);
+                WorldLabels.Create(station, "KNIŽNICA", new Vector3(0, 2.42f, -.23f), 2.2f, cream, false);
+            }
+
             private void CampusWayfinding()
             {
                 if (headless) return;
-                var sign = new GameObject("Commons / Campus directory").transform;
-                sign.SetParent(root, false);
-                sign.localPosition = new Vector3(4, 0, 9.3f);
-                Shape("Directory wooden post", PrimitiveType.Cylinder, sign, new Vector3(0, 1.3f, 0), new Vector3(0.16f, 1.3f, 0.16f), trunk, false);
-                for (int row = 0; row < 3; row++)
+                var accent = CampusAccents[1];
+                ArrivalPost(root, "Commons / Campus directory", new Vector3(7.2f, 0, 9.4f), Vector3.back,
+                    "KNIŽNICA", "Sleduj zlaté šípky", accent, 2.44f);
+
+                // Use the existing camera-safe spawn-to-library route for the permanent ceramic markers.
+                var markers = MathGroup("Commons / Library direction inlays", root, Vector3.zero);
+                Vector3[] route = CampusPlacementPlan.CommonsRoutes[1];
+                for (int point = 1; point < route.Length; point++)
                 {
-                    Shape("Directory board", PrimitiveType.Cube, sign, new Vector3(0, 2.5f - row * 0.43f, 0), new Vector3(3.7f, 0.37f, 0.16f), row == 0 ? teal : ink, false);
-                    WorldLabels.Create(sign, row == 0 ? "NUMERION / MAPA AKADÉMIE" : row == 1 ? "ZÁHRADA SPOLOČNÍKOV  →" : "←  PORTÁLY EXPEDÍCIÍ", new Vector3(0, 2.5f - row * 0.43f, 0.095f), .95f, cream, false);
+                    Vector3 leg = route[point] - route[point - 1];
+                    Vector3 position = Vector3.Lerp(route[point - 1], route[point], .63f) + Vector3.up * .054f;
+                    ArrivalArrow(markers, "Library direction arrow", position, leg, accent);
                 }
             }
 
