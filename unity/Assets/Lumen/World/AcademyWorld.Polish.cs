@@ -80,10 +80,10 @@ namespace Lumen.World
                         if (filter) filter.sharedMesh = polishChamfer;
                         renderer.sharedMaterial = darkStone;
                     }
-                    else if (name == "Pavilion colored roof" || name == "Patinated pavilion roof"
+                    else if (name == "Patinated pavilion roof"
                         || name == "Observatory glazed dome" || name == "Tide archive roof")
                         renderer.sharedMaterial = patina;
-                    else if (name == "Pavilion subject frieze" || name == "Observatory inset")
+                    else if (name == "Observatory inset")
                         renderer.sharedMaterial = darkStone;
                     else if (name == "Observatory window")
                         renderer.sharedMaterial = LumenMaterials.Get("numerion-polish-oxidised-glazing", new Color(.29f,.43f,.44f), .26f, .78f);
@@ -104,16 +104,6 @@ namespace Lumen.World
                     for (int bar = -1; bar <= 1; bar += 2)
                         PolishMesh("Glazing cross transom", hall, new Vector3(side*3.4f,4.3f+bar*.62f,1.55f), new Vector3(.52f,.035f,.055f), polishCube, copper);
                 }
-                // A recognisable telescope silhouette, mounted high on the existing observatory dome.
-                var instrument = MathGroup("Roof telescope assembly", hall, new Vector3(0,11.1f,2.35f));
-                instrument.localRotation = Quaternion.Euler(-18,0,0);
-                PolishMesh("Telescope shadow saddle", instrument, new Vector3(0,-.37f,-.55f), new Vector3(.75f,.38f,.85f), polishChamfer, slate);
-                var tube = Shape("Telescope copper optical barrel", PrimitiveType.Cylinder, instrument, Vector3.zero, new Vector3(.68f,1.55f,.68f), agedCopper, false, .4f, .55f);
-                tube.transform.localRotation = Quaternion.Euler(90,0,0);
-                tube.GetComponent<MeshRenderer>().sharedMaterial = copper;
-                var lens = Shape("Telescope dark objective", PrimitiveType.Cylinder, instrument, new Vector3(0,0,1.56f), new Vector3(.55f,.04f,.55f), ink, false);
-                lens.transform.localRotation = Quaternion.Euler(90,0,0);
-                lens.GetComponent<MeshRenderer>().sharedMaterial = slate;
             }
 
             private void PolishExpeditionDetails(Transform parent, Material copper, Material slate)

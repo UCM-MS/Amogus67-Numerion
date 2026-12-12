@@ -76,7 +76,12 @@ namespace Lumen.World
                 // authoritative multiplayer movement. Both hit volume and interaction follow the actor.
                 var capsule = holder.gameObject.AddComponent<CapsuleCollider>();
                 capsule.center = new Vector3(0,.94f,0); capsule.radius=.30f; capsule.height=1.78f; capsule.isTrigger=true;
-                if (!headless) holder.gameObject.AddComponent<NpcMentorMotion>().Initialize(holder.GetComponent<AvatarVisual>(),id);
+                if (!headless)
+                {
+                    var mentor = holder.gameObject.AddComponent<NpcMentorMotion>();
+                    mentor.Initialize(holder.GetComponent<AvatarVisual>(), id);
+                    holder.gameObject.AddComponent<ResidentCompanion>().Initialize(mentor);
+                }
             }
 
             private void FractionWheel(Transform fixedArt, Transform moving, Transform caption, MathExhibitMotion motion)

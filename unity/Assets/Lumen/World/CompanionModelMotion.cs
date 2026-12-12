@@ -27,6 +27,7 @@ namespace Lumen.World
         public int AnimatedPartCount => parts.Count + limbs.Count+(mouth?1:0)+(chest?1:0);
         public CompanionPose Pose => lastPose;
         public Transform VisualRig => rig;
+        public Transform HeadRig => head;
         public float LocomotionBlend => strideBlend;
         public float PresentationSpeed => smoothSpeed;
         public float AttentionYaw => gazeYaw;
@@ -73,10 +74,22 @@ namespace Lumen.World
 
         public void Configure(int style, Transform visual)
         {
-            Style=Mathf.Clamp(style,1,10);rig=visual;
+            Style=Mathf.Clamp(style,1,CompanionModels.MaximumVisualId);rig=visual;
             restPosition=rig.localPosition;restRotation=rig.localRotation;restScale=rig.localScale;
             head=MakeHeadRig(visual,Style);if(head){headRotation=head.localRotation;headPosition=head.localPosition;}
-            string chestName=Style==1?"Fox oval body":Style==3?"Owl round body":Style==4?"Slime rounded body":Style==5?"Dragon body":Style==10?"Rabbit pear body":null;
+            string chestName = Style switch
+            {
+                1 => "Fox oval body",
+                3 => "Owl round body",
+                4 => "Slime rounded body",
+                5 => "Dragon body",
+                10 => "Rabbit pear body",
+                11 => "Machor breathing body",
+                12 => "Kvapka breathing body",
+                13 => "Iskrovec breathing body",
+                14 => "Krysolit breathing body",
+                _ => null
+            };
             chest=chestName!=null?visual.Find(chestName):null;
             if(chest)chestScale=chest.localScale;
             limbs.Clear();
@@ -101,7 +114,16 @@ namespace Lumen.World
             if(style==4||style==8)return null;
             if(style==7)return visual.Find("Turtle head pivot");
             var pivot=new GameObject("Expressive companion head").transform;pivot.SetParent(visual,false);
-            pivot.localPosition=style==2?new Vector3(0,.28f,.15f):style==9?new Vector3(0,.05f,.39f):new Vector3(0,.24f,.26f);
+            pivot.localPosition = style switch
+            {
+                2 => new Vector3(0, .28f, .15f),
+                9 => new Vector3(0, .05f, .39f),
+                11 => new Vector3(0, .19f, .25f),
+                12 => new Vector3(0, .10f, .28f),
+                13 => new Vector3(0, .11f, .24f),
+                14 => new Vector3(0, .16f, .27f),
+                _ => new Vector3(0, .24f, .26f)
+            };
             // Snapshot the original children once: all facial pieces travel with the same head.
             var children=new List<Transform>();foreach(Transform child in visual)if(child!=pivot)children.Add(child);
             foreach(var child in children)
@@ -109,7 +131,7 @@ namespace Lumen.World
                 string name=child.name;
                 bool face=name.StartsWith("Companion eye")||name.Contains("head")||name.Contains("muzzle")||name.Contains("snout")||name.Contains("nose")
                     ||name.Contains("nostril")||name.Contains("cheek")||name.Contains("whisker")||name.Contains("visor")||name.Contains("brow")||name.Contains("mouth")
-                    ||name.Contains("antenna")||name.Contains("signal orb")||name.Contains(" ear")||name.Contains("horn")||name.Contains("mandible")||name.Contains("crown")
+                    ||name.Contains("antenna")||name.Contains("signal orb")||name.Contains(" ear")||name.Contains("horn")||name.Contains("mandible")
                     ||name.StartsWith("Owl facial")||name.StartsWith("Owl pupil")||name.StartsWith("Owl eye")||name=="Owl beak";
                 if(face)child.SetParent(pivot,true);
             }
@@ -179,7 +201,11 @@ namespace Lumen.World
                 else if(Style==7){yaw=Mathf.Sin(trick*3)*17;roll=Mathf.Sin(trick*3)*4;bob+=hop*.025f;}
                 else if(Style==8){roll=Mathf.Sin(trick*2.8f)*22;x=Mathf.Sin(trick*2.2f)*.10f;bob+=.06f+hop*.07f;}
                 else if(Style==9){pitch=-6;roll=Mathf.Sin(trick*5)*7;bob+=hop*.055f;}
-                else {bob+=(hop+Hop(trick,1.35f,.65f))*.23f;pitch=-8;}
+                else if(Style==10){bob+=(hop+Hop(trick,1.35f,.65f))*.23f;pitch=-8;}
+                else if(Style==11){bob+=hop*.13f;pitch=-12*hop;roll=Mathf.Sin(trick*4f)*4;}
+                else if(Style==12){bob+=hop*.11f;roll=Mathf.Sin(trick*5f)*11;z=Mathf.Sin(trick*3f)*.075f;}
+                else if(Style==13){bob+=(hop+Hop(trick,1.12f,.48f))*.14f;yaw=Mathf.Sin(trick*6f)*22;}
+                else {bob+=hop*.14f;pitch=-6;roll=Mathf.Sin(trick*3f)*9;}
             }
             float welcome=Mathf.Sin(Mathf.PI*Mathf.Clamp01(poseClock/1.6f));
             float extension=stretch?Mathf.Sin(Mathf.PI*Mathf.Clamp01(poseClock/2.1f)):0;
@@ -221,7 +247,11 @@ namespace Lumen.World
                 else if(Style==7){pitch=-3*swing+2*brace;yaw=3*swing;lower=0;z=.025f*swing;}
                 else if(Style==8){pitch=-9*swing;roll=11*swing-7*impact;z=.11f*swing;}
                 else if(Style==9){pitch=7*swing+3*brace;lower=-.015f*brace;z=.045f*swing;}
-                else {pitch=-8*swing+5*brace;bob+=.09f*swing;z=.09f*swing;}
+                else if(Style==10){pitch=-8*swing+5*brace;bob+=.09f*swing;z=.09f*swing;}
+                else if(Style==11){pitch=17*swing+4*brace;lower=-.055f*brace;z=.11f*swing;}
+                else if(Style==12){pitch=-9*swing+4*brace;roll=8*swing;bob+=.07f*swing;z=.095f*swing;}
+                else if(Style==13){pitch=13*swing;roll=6*swing;bob+=.037f*swing;z=.14f*swing;}
+                else {pitch=10*swing+8*brace;lower=-.032f*brace;z=.08f*swing;}
                 z-=impact*(RigidBody?.055f:.10f);pitch+=impact*(RigidBody?-4:-9);
                 if(Style!=1&&Style!=8)roll-=impact*(RigidBody?4:9);
                 if(RigidBody)squash=1;

@@ -86,7 +86,7 @@ namespace Lumen.World
         {
             NpcMentorMotion.CopyActive(roster);
             for(int i=speakers.Count-1;i>=0;i--)if(!speakers[i].Mentor || !roster.Contains(speakers[i].Mentor))speakers.RemoveAt(i);
-            for(int i=0;i<roster.Count && speakers.Count<8;i++)
+            for(int i=0;i<roster.Count;i++)
             {
                 var mentor=roster[i];bool found=false;
                 for(int j=0;j<speakers.Count;j++)if(speakers[j].Mentor==mentor){found=true;break;}

@@ -25,8 +25,8 @@ namespace Lumen.World
         public const int MaximumNewRenderers = 52;
         public const int MaximumMovingPieces = 64;
         public const string RootName = "Numerion / living campus";
-        private static readonly Color Foliage = new Color(.26f, .37f, .24f);
-        private static readonly Color Flowers = new Color(.83f, .71f, .43f);
+        private static readonly Color Foliage = new Color(.24f, .55f, .37f);
+        private static readonly Color Flowers = new Color(.92f, .49f, .56f);
         private static readonly Color Soil = new Color(.27f, .27f, .22f);
         private static readonly Color Border = new Color(.58f, .58f, .48f);
 
@@ -47,12 +47,20 @@ namespace Lumen.World
                 int beds = area == 0 ? 6 : 2;
                 for (int bed = 0; bed < beds; bed++)
                 {
+                    if (area == 0 && AcademyWorld.IsTideCourtBed(bed)) continue;
                     Vector3 position = BedCenter(area, bed);
                     int seed = area * 97 + bed * 13;
                     AddBed(leaves, petals, soil, stones, position, seed, light ? 9 : 14, area);
                 }
-                Color leafTint = area % 3 == 0 ? Foliage : area % 3 == 1 ? new Color(.32f, .40f, .27f) : new Color(.24f, .38f, .32f);
-                Color flowerTint = area == 4 ? new Color(.81f, .79f, .63f) : area == 2 ? new Color(.73f, .47f, .32f) : Flowers;
+                if (area > 0)
+                {
+                    int flowersPerShoulder = light ? 6 : 10;
+                    bool hasSurveyCourt = SurveyorCampusCraft.HasSurveyCourt(area - 1);
+                    AddShoreWildflowers(leaves, petals, area - 1, hasSurveyCourt ? flowersPerShoulder / 2 : flowersPerShoulder);
+                    if (hasSurveyCourt) AddSurveyCourtFlowers(leaves, petals, flowersPerShoulder);
+                }
+                Color leafTint = area % 3 == 0 ? Foliage : area % 3 == 1 ? new Color(.43f, .62f, .29f) : new Color(.22f, .52f, .45f);
+                Color flowerTint = area == 0 ? Flowers : Color.Lerp(AcademyWorld.SectionAccent(area - 1), new Color(1, .92f, .78f), .20f);
                 CreateMesh("Waxy leaves and bent meadow grasses", island, leaves, LumenMaterials.Get("campus-leaves-" + area % 3, leafTint, 0, .28f), motion);
                 CreateMesh("Five-petal botanical flowers", island, petals, LumenMaterials.Get("campus-flower-" + ColorUtility.ToHtmlStringRGB(flowerTint), flowerTint, 0, .32f), motion);
                 CreateMesh("Irregular shaded soil and mineral grit", island, soil, LumenMaterials.GetSurface("stone", Soil, 1, 0, .18f), motion);
@@ -147,6 +155,28 @@ namespace Lumen.World
             }
         }
 
+        private static void AddShoreWildflowers(CampusMeshDraft leaves, CampusMeshDraft petals, int section, int count)
+        {
+            Vector3 inward = -AcademyWorld.SectionPositions[section].normalized;
+            Vector3 across = Vector3.Cross(Vector3.up, inward);
+            // Low planting sits outside both the flagstone path and the paired exhibits.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Vector3 center = inward * 13.85f + across * (side * 6.5f) + Vector3.up * .024f;
+                for (int flower = 0; flower < count; flower++)
+                {
+                    float angle = flower * 2.4f + section * .73f + side;
+                    float radius = Mathf.Sqrt((flower + .5f) / count);
+                    Vector3 offset = across * (Mathf.Cos(angle) * .65f) + inward * (Mathf.Sin(angle) * .42f);
+                    Vector3 stem = center + offset * radius;
+                    float height = .18f + (flower + section) % 4 * .065f;
+                    leaves.Stem(stem, height, .01f);
+                    leaves.Leaf(stem + Vector3.up * height * .3f, across * (.15f * Mathf.Sin(angle)) + Vector3.up * .12f, .045f);
+                    petals.Flower(stem + Vector3.up * height, .065f + flower % 2 * .02f, angle);
+                }
+            }
+        }
+
         private static void AddApproachCraft(Transform island, CampusAmbientMotion motion, int area)
         {
             var inset = new CampusMeshDraft();
@@ -177,47 +207,71 @@ namespace Lumen.World
                 LumenMaterials.GetSurface("stone", new Color(.53f, .53f, .45f), 1, 0, .31f), motion);
         }
 
+        private static void AddSurveyCourtFlowers(CampusMeshDraft leaves, CampusMeshDraft petals, int count)
+        {
+            for (int flower = 0; flower < count; flower++)
+            {
+                // Plant the outside shoulder of the mosaic and leave its approach open.
+                float angle = Mathf.Lerp(-.85f, .85f, (float)flower / (count - 1));
+                Vector3 direction = new Vector3(-Mathf.Cos(angle), 0, Mathf.Sin(angle));
+                Vector3 stem = SurveyorCampusCraft.SurveyCourtCenter + direction * (1.46f + flower % 2 * .17f);
+                float height = .28f + flower % 3 * .09f;
+                leaves.Stem(stem, height, .011f);
+                leaves.Leaf(stem + Vector3.up * (height * .42f), direction * .16f + Vector3.up * .12f, .05f);
+                petals.Flower(stem + Vector3.up * height, .076f + flower % 2 * .018f, flower * 2.4f);
+            }
+        }
+
         private static void AddFountain(Transform parent, CampusAmbientMotion motion)
         {
+            Vector3 basin = AcademyWorld.FountainPosition;
             var water = new CampusMeshDraft();
-            // Existing basin top is y=.39; the thin animated surface sits just above it.
+            // This animated surface is the only lower water layer. Leave room for its full wave range.
             const int rings = 7, slices = 40;
+            const float innerRadius = .30f, ringWidth = .292f, waterline = .073f;
             for (int ring = 0; ring < rings; ring++)
                 for (int slice = 0; slice < slices; slice++)
                 {
                     float a = slice * Mathf.PI * 2 / slices, b = (slice + 1) * Mathf.PI * 2 / slices;
-                    float inner = .46f + ring * .245f, outer = inner + .245f;
-                    Vector3 p0 = new Vector3(Mathf.Sin(a) * inner, .402f, -3.5f + Mathf.Cos(a) * inner);
-                    Vector3 p1 = new Vector3(Mathf.Sin(b) * inner, .402f, -3.5f + Mathf.Cos(b) * inner);
-                    Vector3 p2 = new Vector3(Mathf.Sin(b) * outer, .402f, -3.5f + Mathf.Cos(b) * outer);
-                    Vector3 p3 = new Vector3(Mathf.Sin(a) * outer, .402f, -3.5f + Mathf.Cos(a) * outer);
+                    float inner = innerRadius + ring * ringWidth, outer = inner + ringWidth;
+                    Vector3 p0 = basin + new Vector3(Mathf.Sin(a) * inner, waterline, Mathf.Cos(a) * inner);
+                    Vector3 p1 = basin + new Vector3(Mathf.Sin(b) * inner, waterline, Mathf.Cos(b) * inner);
+                    Vector3 p2 = basin + new Vector3(Mathf.Sin(b) * outer, waterline, Mathf.Cos(b) * outer);
+                    Vector3 p3 = basin + new Vector3(Mathf.Sin(a) * outer, waterline, Mathf.Cos(a) * outer);
                     water.Quad(p0, p3, p2, p1);
                 }
             var surface = CreateMesh("Fountain / moving water surface", parent, water,
-                LumenMaterials.Get("campus-fountain-deep-water", new Color(.23f, .47f, .48f), .16f, .88f), motion);
+                LumenMaterials.Get("campus-fountain-deep-water", new Color(.16f, .67f, .73f), .13f, .88f, .045f), motion);
             motion.SetWater(surface.GetComponent<MeshFilter>().sharedMesh, surface.transform);
             var streams = new CampusMeshDraft();
-            for (int spout = 0; spout < 4; spout++)
+            const int spouts = 6, segments = 10;
+            for (int spout = 0; spout < spouts; spout++)
             {
-                float a = spout * Mathf.PI * .5f + .4f;
+                float a = spout * Mathf.PI * 2 / spouts + .44f;
                 Vector3 radial = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
-                Vector3 side = Vector3.Cross(Vector3.up, radial) * .035f;
-                for (int step = 0; step < 10; step++)
+                Vector3 side = Vector3.Cross(Vector3.up, radial);
+                for (int step = 0; step < segments; step++)
                 {
-                    Vector3 p = FountainStream(radial, step / 10f), q = FountainStream(radial, (step + 1) / 10f);
-                    streams.Quad(p - side, q - side, q + side, p + side, true);
+                    float t = step / (float)segments, next = (step + 1) / (float)segments;
+                    Vector3 p = basin + FountainStream(radial, t);
+                    Vector3 q = basin + FountainStream(radial, next);
+                    Vector3 pEdge = side * Mathf.Lerp(.078f, .046f, t);
+                    Vector3 qEdge = side * Mathf.Lerp(.078f, .046f, next);
+                    streams.Quad(p - pEdge, q - qEdge, q + qEdge, p + pEdge, true);
                 }
             }
-            CreateMesh("Fountain / four curved overflow ribbons", parent, streams,
-                LumenMaterials.Get("campus-fountain-stream", new Color(.53f, .69f, .66f), .05f, .82f), motion);
+            CreateMesh("Fountain / six curved overflow ribbons", parent, streams,
+                LumenMaterials.Get("campus-fountain-stream", new Color(.36f, .83f, .88f), .05f, .82f, .15f), motion);
             var ringMesh = CampusMeshDraft.RippleMesh();
             for (int i = 0; i < 3; i++)
             {
                 var ring = new GameObject("Fountain / quiet expanding ripple").transform;
-                ring.SetParent(parent, false); ring.localPosition = new Vector3(0, .422f + i * .002f, -3.5f);
+                ring.SetParent(parent, false);
+                ring.localPosition = basin + Vector3.up * (.099f + i * .002f);
                 ring.localScale = Vector3.one * (.75f + i * .57f);
                 ring.gameObject.AddComponent<MeshFilter>().sharedMesh = ringMesh;
-                ring.gameObject.AddComponent<MeshRenderer>().sharedMaterial = LumenMaterials.Get("campus-fountain-foam", new Color(.60f, .73f, .68f), 0, .65f);
+                ring.gameObject.AddComponent<MeshRenderer>().sharedMaterial = LumenMaterials.Get("campus-fountain-foam",
+                    new Color(.57f, .83f, .80f), 0, .65f, .13f);
                 SetRenderer(ring.GetComponent<MeshRenderer>());
                 motion.AddRipple(ring, i * 1.7f);
             }
@@ -225,7 +279,9 @@ namespace Lumen.World
         }
 
         private static Vector3 FountainStream(Vector3 radial, float t)
-        { return new Vector3(0, 1.48f - t * t * 1.065f, -3.5f) + radial * (.84f + t * .56f); }
+        {
+            return Vector3.up * (1.195f + .65f * t - 1.748f * t * t) + radial * (.91f + t * 1.08f);
+        }
 
         private static void BindExistingWind(Transform academy, CampusAmbientMotion motion)
         {
@@ -247,9 +303,12 @@ namespace Lumen.World
                     motion.AddWind(pivot, motion.MovingCount * .53f, 2.5f);
                     motion.AddCloth(item.GetComponent<MeshFilter>(), motion.MovingCount * .71f);
                 }
-                else if (item.name == "Faceted canopy" || item.name == "Canopy highlight")
-                    motion.AddWind(item, item.position.x * .13f + item.position.z * .2f, .75f);
-                else if (item.name == "Still reflective water" || item.name == "Upper fountain water")
+                else if (item.name == "Faceted canopy")
+                {
+                    Transform hinge = item.parent && item.parent.name == "Crown / wind hinge" ? item.parent : item;
+                    motion.AddWind(hinge, hinge.position.x * .13f + hinge.position.z * .2f, 1.15f);
+                }
+                else if (item.name == "Still reflective water")
                     renderer.sharedMaterial = LumenMaterials.Get("campus-fountain-underwater", new Color(.24f, .45f, .45f), .08f, .82f);
             }
         }

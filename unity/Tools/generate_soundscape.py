@@ -25,24 +25,66 @@ def write(name,data):
         out.setnchannels(1 if data.ndim==1 else data.shape[1]);out.setsampwidth(2);out.setframerate(RATE);out.writeframes(pcm.tobytes())
     print(name,len(data)/RATE,'seconds',pcm.nbytes,'PCMbytes','peak',float(np.max(np.abs(data))))
 
-def main():
-    seconds=18;n=seconds*RATE;t=np.arange(n)/RATE
-    gust=.38+.16*np.sin(2*np.pi*t/18)+.08*np.sin(2*np.pi*t/6+.7)
-    left=shaped_noise(seconds,73015,500)*gust*.12+shaped_noise(seconds,73016,3300,500)*(.6+.4*np.sin(2*np.pi*t/9)**2)*.018
-    right=shaped_noise(seconds,73017,470)*gust*.1+left*.3
-    write('meadow-wind',np.column_stack([left,right]))
-    water=shaped_noise(seconds,81215,4200,180)*.105+shaped_noise(seconds,81216,730,45)*.055
-    water*=.82+.08*np.sin(2*np.pi*t/9)+.06*np.sin(2*np.pi*t/3)
-    for at in [1.1,3.3,4.9,7.7,9.2,12.4,14.8,16.3]:
-        local=t-at;mask=(local>=0)&(local<.21);u=local[mask]
-        water[mask]+=.024*np.sin(2*np.pi*(1800*u-2300*u*u))*np.exp(-u*23)*np.sin(np.pi*u/.21)
-    write('fountain-stream',water)
-    birds=np.zeros(n)
-    for at,length,freq,level in [(1.4,.22,2500,.12),(1.78,.17,3100,.08),(6.8,.34,2100,.1),(7.3,.19,2800,.07),(13.4,.26,2650,.1),(13.86,.19,3150,.08)]:
-        local=t-at;mask=(local>=0)&(local<length);u=local[mask];envelope=np.sin(np.pi*u/length)**2
-        phase=2*np.pi*(freq*u+450*u*u/length)+1.1*np.sin(2*np.pi*42*u)
-        birds[mask]+=level*envelope*(np.sin(phase)+.17*np.sin(2*phase))
-    write('garden-birds',birds)
+def environment():
+    seconds = 18
+    t = np.arange(seconds * RATE) / RATE
+    breeze = .50 + .22 * np.sin(2 * np.pi * t / 18) + .12 * np.sin(2 * np.pi * t / 6 + .7)
+    air = shaped_noise(seconds, 73015, 265) * breeze * .077
+    air += shaped_noise(seconds, 73016, 980, 145) * (.022 + breeze * .018)
+    canopy = []
+    for side, seed in enumerate((73017, 73018)):
+        leaves = shaped_noise(seconds, seed, 4000, 1300)
+        rustles = .16 + .7 * np.maximum(0, np.sin(2 * np.pi * t / 9 + side * 1.6)) ** 4
+        rustles *= .65 + .35 * np.sin(2 * np.pi * t * 4 + side) ** 2
+        canopy.append(air + leaves * rustles * .042)
+    write('meadow-wind', np.column_stack(canopy))
+
+    water = shaped_noise(seconds, 81215, 4900, 720) * .056
+    water += shaped_noise(seconds, 81216, 840, 120) * .042
+    water *= .86 + .10 * np.sin(2 * np.pi * t / 9) + .04 * np.sin(2 * np.pi * t / 3)
+    rng = np.random.default_rng(81217)
+    for at in np.cumsum(rng.uniform(.06, .53, 85)):
+        if at > seconds - .2:
+            break
+        length = rng.uniform(.055, .16)
+        local = t - at
+        mask = (local >= 0) & (local < length)
+        u = local[mask]
+        frequency = rng.uniform(530, 1620)
+        phase = 2 * np.pi * frequency * (u - 1.7 * u * u)
+        water[mask] += rng.uniform(.023, .08) * np.sin(phase) * np.sin(np.pi * u / length) * np.exp(-u * 24)
+    write('fountain-stream', water)
+
+    birds = shaped_noise(seconds, 81221, 2800, 1800) * .008
+    phrases = [
+        (1.20, .25, 1970, 560, .14), (1.55, .20, 2620, -180, .11),
+        (2.10, .32, 2310, 260, .08), (5.20, .17, 3140, -410, .10),
+        (5.45, .14, 2860, 270, .09), (7.80, .36, 1850, 710, .13),
+        (8.31, .24, 2360, -330, .09), (12.60, .22, 2460, 370, .10),
+        (12.90, .18, 2860, 450, .11), (13.18, .28, 2320, -320, .12),
+        (15.96, .31, 2000, 470, .11), (16.36, .22, 2460, -210, .08),
+    ]
+    for at, length, frequency, glide, level in phrases:
+        local = t - at
+        mask = (local >= 0) & (local < length)
+        u = local[mask]
+        arch = np.sin(np.pi * u / length) ** 2
+        trill = .67 + .33 * np.sin(2 * np.pi * 24 * u + at) ** 2
+        phase = 2 * np.pi * (frequency * u + glide * u * u / length) + .8 * np.sin(2 * np.pi * 31 * u)
+        birds[mask] += level * arch * trill * (np.sin(phase) + .19 * np.sin(2 * phase))
+    write('garden-birds', birds)
+
+    seconds = 14
+    t = np.arange(seconds * RATE) / RATE
+    fall = shaped_noise(seconds, 81231, 390, 45) * .081
+    fall += shaped_noise(seconds, 81232, 1750, 210) * .054
+    mist = shaped_noise(seconds, 81233, 5900, 1450)
+    fall += mist * (.023 + .021 * np.sin(2 * np.pi * t / 3.5) ** 4)
+    fall *= .92 + .085 * np.sin(2 * np.pi * t / 7 + .4) + .05 * np.sin(2 * np.pi * t / 2)
+    write('island-cascade', fall)
+
+
+def battle():
     u=np.arange(int(.30*RATE))/RATE
     whoosh=shaped_noise(.30,91815,3800,250)*np.sin(np.pi*u/.30)**1.6*.15
     write('battle-whoosh',whoosh)
@@ -59,4 +101,6 @@ def main():
         heal[mask]+=.08*(np.sin(2*np.pi*f*x)+.2*np.sin(2*np.pi*2*f*x))*np.exp(-x*7)*(1-np.exp(-x*100))
     write('battle-heal',heal)
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    environment()
+    battle()

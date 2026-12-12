@@ -6,32 +6,36 @@ namespace Lumen.World
     /// <summary>Deterministic native academy. The same geometry builds server colliders without render resources.</summary>
     public static partial class AcademyWorld
     {
+        internal static readonly Vector3 FountainPosition = new Vector3(0, .35f, -3.5f);
+        internal const float FountainRadius = 2.6f;
         public static readonly string[] SubjectIds = { "math", "science", "nature", "history", "language", "technology" };
         public static readonly string[] SubjectNames = { "ČÍSLA A ZLOMKY", "PERCENTÁ A POMER", "VÝRAZY A ROVNICE", "GEOMETRIA", "DÁTA A NÁHODA", "MATEMATIKA V PRAXI" };
         public static readonly Vector3[] SectionPositions = {
             new Vector3(0, 0, 48), new Vector3(42, 0, 24), new Vector3(42, 0, -24),
             new Vector3(0, 0, -48), new Vector3(-42, 0, -24), new Vector3(-42, 0, 24)
         };
+        // Keep the physical landmarks and their map symbols in the same colors.
+        private static readonly Color[] CampusAccents = {
+            new Color(.19f,.72f,.76f), new Color(.92f,.62f,.26f), new Color(.65f,.46f,.81f),
+            new Color(.89f,.47f,.39f), new Color(.30f,.70f,.49f), new Color(.39f,.52f,.84f),
+            new Color(.80f,.66f,.37f), new Color(.32f,.35f,.36f)
+        };
 
         public static WorldLayout Build(bool headless = false) => new Builder(headless).Build();
+        internal static Color SectionAccent(int index) => CampusAccents[index];
 
         private sealed partial class Builder
         {
             private readonly bool headless;
             private readonly WorldLayout layout = new WorldLayout();
             private readonly Dictionary<PrimitiveType, Mesh> meshes = new Dictionary<PrimitiveType, Mesh>();
+            private static Mesh raisedDeckVisual;
             private Mesh cylinderCollisionMesh;
-            private readonly Color cream = new Color(.89f, .87f, .79f);
-            private readonly Color path = new Color(.68f, .67f, .59f);
-            private readonly Color stone = new Color(.25f, .31f, .34f);
-            private readonly Color grass = new Color(.30f, .45f, .33f);
+            private readonly Color cream = new Color(.94f, .91f, .83f);
+            private readonly Color path = new Color(.77f, .71f, .61f);
+            private readonly Color stone = new Color(.25f, .29f, .38f);
+            private readonly Color grass = new Color(.32f, .57f, .39f);
             private readonly Color trunk = new Color(.32f, .26f, .21f);
-            // Environment accents are independent of the player's saved outfit palette.
-            private static readonly Color[] CampusAccents = {
-                new Color(.40f,.48f,.55f), new Color(.58f,.62f,.55f), new Color(.68f,.52f,.34f),
-                new Color(.42f,.53f,.40f), new Color(.61f,.49f,.42f), new Color(.37f,.45f,.51f),
-                new Color(.75f,.64f,.40f), new Color(.32f,.35f,.36f)
-            };
             private Transform root;
 
             public Builder(bool headless) { this.headless = headless; }
@@ -40,12 +44,13 @@ namespace Lumen.World
             {
                 layout.Root = new GameObject(headless ? "Academy / Server physics" : "NUMERION / Academy of discovery");
                 root = layout.Root.transform;
-                Island("Academy commons", Vector3.zero, 20, grass);
+                Island("Academy commons", Vector3.zero, AcademyMapGeometry.CommonsRadius, grass);
                 Disc("Central plaza", root, new Vector3(0, 0.04f, 0), 12, 0.12f, path, true);
                 Disc("Compass medallion", root, new Vector3(0, 0.18f, 0), 3.6f, 0.16f, cream, true);
-                CompassRose();
-                Fountain(new Vector3(0, 0.35f, -3.5f));
+                CampusMosaics();
+                Fountain(FountainPosition);
                 HubKiosks();
+                AcademyEmoteShop();
                 Station("pet-arena", "math", "arena", "Aréna spoločníkov", new Vector3(9, 0, -1), CampusAccents[0]);
                 Station("study-library", "math", "study", "Matematická knižnica", new Vector3(-10, 0, -2), CampusAccents[1]);
                 Station("artifact-workshop", "math", "artifacts", "Dielňa artefaktov", new Vector3(3, 0, -9), new Color(.9f, .67f, .31f));
@@ -53,14 +58,17 @@ namespace Lumen.World
                 MathDiscoveryGarden();
                 AcademyLandmark();
                 CommonsGardens();
+                AddCampusGardens();
                 AcademyRestGarden();
                 CampusWayfinding();
+                AcademyChronicle();
+                SchoolCampusDirectory();
 
                 for (int i = 0; i < SectionPositions.Length; i++)
                 {
                     Vector3 position = SectionPositions[i];
                     Color accent = CampusAccents[i];
-                    Island(SubjectNames[i], position, 16.5f, Color.Lerp(grass, accent, 0.18f));
+                    Island(SubjectNames[i], position, AcademyMapGeometry.SectionRadius, Color.Lerp(grass, accent, 0.18f));
                     Bridge(Vector3.zero, position, accent, i);
                     BuildSection(i, position, accent);
                     Station("section-" + SubjectIds[i], SubjectIds[i], "quiz", "Preskúmať: " + SubjectNames[i], position + new Vector3(-3.4f, 0, 4), accent);
@@ -75,13 +83,18 @@ namespace Lumen.World
 
                 Parkour();
                 ExpeditionArchipelago();
+                CompanionIsle();
                 AcademyFieldMissions();
                 foreach (var plot in CampusPlacementPlan.Trees) Tree(plot.Position, plot.Scale, plot.Style);
                 foreach (var plot in CampusPlacementPlan.CommonsBenches) Bench(plot.Position, plot.Yaw);
+                IslandAtmospheres();
                 if (!headless)
                 {
-                    DistantScenery();
                     AcademyAtmosphere();
+                    AddObservatoryHarborBackdrop(layout.Root);
+                    AstralHarbor();
+                    AddTideCourts();
+                    StellarArrival();
                     AcademyPolish();
                     AcademySurveyorCraft();
                     AcademyLivingCampus();
@@ -98,44 +111,32 @@ namespace Lumen.World
                 island.transform.SetParent(root, false);
                 island.transform.localPosition = center;
                 Disc("Meadow", island.transform, Vector3.zero, radius, 1.4f, tint, true);
-                if (headless) return;
-                Cone("Weathered cliff", island.transform, new Vector3(0, -1.35f, 0), radius * 0.98f, radius * 0.7f, 6.5f, stone);
-                Cone("Floating foundation", island.transform, new Vector3(0, -7.5f, 0), radius * 0.71f, radius * 0.24f, 8, Color.Lerp(stone, new Color(0.61f, 0.58f, 0.67f), 0.3f));
-                for (int i = 0; i < 9; i++)
-                {
-                    float a = i * Mathf.PI * 2 / 9;
-                    var rock = Shape("Cliff facets", PrimitiveType.Cube, island.transform, new Vector3(Mathf.Cos(a) * radius * 0.84f, -3, Mathf.Sin(a) * radius * 0.84f), new Vector3(3.3f, 4.7f, 4), Color.Lerp(stone, tint, 0.1f), false);
-                    rock.transform.localRotation = Quaternion.Euler(14, -a * Mathf.Rad2Deg, 8);
-                }
+                if (!headless) IslandStonework(island.transform, radius, tint);
             }
 
             private void Bridge(Vector3 from, Vector3 to, Color accent, int index)
             {
-                Vector3 direction = (to - from).normalized;
-                float distance = Vector3.Distance(from, to);
-                float bridgeLength = distance - 20 - 16.5f + 2;
-                Vector3 midpoint = from + direction * ((20 + distance - 16.5f) * 0.5f);
+                AcademyMapGeometry.BridgeEndpoints(to - from, out Vector3 start, out Vector3 end);
+                Vector3 direction = (end - start).normalized;
+                float bridgeLength = Vector3.Distance(start, end);
+                Vector3 midpoint = from + (start + end) * .5f;
                 float angle = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
                 var group = new GameObject("Learning bridge " + index);
                 group.transform.SetParent(root, false);
                 group.transform.position = midpoint;
                 group.transform.rotation = Quaternion.Euler(0, angle, 0);
-                Shape("Walkable stone causeway", PrimitiveType.Cube, group.transform, new Vector3(0, -0.24f, 0), new Vector3(5.4f, 0.48f, bridgeLength), path, true);
+                var deck = Shape("Walkable stone causeway", PrimitiveType.Cube, group.transform, new Vector3(0, -0.24f, 0), new Vector3(AcademyMapGeometry.BridgeWidth, 0.48f, bridgeLength), path, true);
+                SeparateDeckFromMeadow(deck);
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    Shape("Bridge safety rail", PrimitiveType.Cube, group.transform, new Vector3(side * 2.8f, 0.65f, 0), new Vector3(0.24f, 1.3f, bridgeLength - 1), cream, true);
+                    float edge = side * (AcademyMapGeometry.BridgeWidth * .5f + .1f);
+                    Shape("Bridge safety rail", PrimitiveType.Cube, group.transform, new Vector3(edge, 0.65f, 0), new Vector3(0.24f, 1.3f, bridgeLength - 1), cream, true);
+                    for (int post = -1; post <= 1; post++)
+                        Shape("Bridge pier", PrimitiveType.Cube, group.transform, new Vector3(edge, 0.9f, post * bridgeLength * 0.42f), new Vector3(0.6f, 1.8f, 0.6f), cream, true);
                     if (!headless)
-                    {
-                        Shape("Rail trim", PrimitiveType.Cube, group.transform, new Vector3(side * 2.8f, 1.33f, 0), new Vector3(0.34f, 0.15f, bridgeLength - 1), accent, false);
-                        for (int post = -1; post <= 1; post++)
-                            Shape("Bridge pier", PrimitiveType.Cube, group.transform, new Vector3(side * 2.8f, 0.9f, post * bridgeLength * 0.42f), new Vector3(0.6f, 1.8f, 0.6f), cream, false);
-                    }
+                        Shape("Rail trim", PrimitiveType.Cube, group.transform, new Vector3(edge, 1.33f, 0), new Vector3(0.34f, 0.15f, bridgeLength - 1), accent, false);
                 }
-                if (!headless)
-                {
-                    for (int paving = 0; paving < 4; paving++)
-                        Shape("Path inlay", PrimitiveType.Cube, group.transform, new Vector3(0, 0.015f, (paving - 1.5f) * bridgeLength * 0.24f), new Vector3(0.7f, 0.025f, 1.8f), accent, false);
-                }
+                if (!headless) BridgeStonework(group.transform, bridgeLength, accent);
             }
 
             private void HubKiosks()
@@ -143,6 +144,7 @@ namespace Lumen.World
                 ExpeditionPortalHub();
                 Station("companion-garden", "nature", "pets", "Záhrada spoločníkov", new Vector3(7, 0, -7), CampusAccents[3]);
                 Station("style-studio", "language", "customize", "Tvoj objaviteľ", new Vector3(-7, 0, 7), CampusAccents[4]);
+                Station("target-range", "technology", "target-range", "Pulzná aréna", new Vector3(7.5f, 0, 11), new Color(.29f, .76f, .83f));
             }
 
             private void BuildSection(int index, Vector3 center, Color accent)
@@ -152,13 +154,14 @@ namespace Lumen.World
                 group.transform.localPosition = center;
                 Disc("Learning plaza", group.transform, new Vector3(0, 0.04f, 0), 9.5f, 0.12f, path, true);
                 // Open arcades are approachable from every bridge; no wall hides the subject exhibit.
-                PavilionArchitecture(group.transform, index, accent);
+                PavilionArchitecture(group.transform, accent);
                 Shape("Exhibit plinth", PrimitiveType.Cylinder, group.transform, new Vector3(0, 0.65f, -1.2f), new Vector3(2.8f, 0.65f, 2.8f), cream, true);
                 foreach (Vector3 offset in CampusPlacementPlan.SectionBenchOffsets) Bench(center + offset, 180);
+                SchoolDistrict(group.transform, index, accent);
                 if (headless) return;
-                WorldLabels.Create(group.transform, SubjectNames[index], new Vector3(0, 6.35f, 2.2f), 2.4f, cream);
-                WorldLabels.Create(group.transform, "UČEBNICA  ·  CVIČENIE  ·  TEST", new Vector3(0, 0.85f, 7.5f), 0.55f, stone);
                 SubjectGarden(group.transform, index, accent);
+                SubjectFacadeCrest(group.transform, index, accent);
+                SubjectExhibit(group.transform, index, accent);
             }
 
             private void Station(string id, string subject, string mode, string prompt, Vector3 position, Color accent)
@@ -171,10 +174,17 @@ namespace Lumen.World
                 layout.Stations.Add(component);
                 Shape("Kiosk pedestal", PrimitiveType.Cube, station.transform, new Vector3(0, 0.6f, 0), new Vector3(1.1f, 1.2f, 0.8f), cream, true);
                 if (headless) return;
-                var screen = Shape("Interactive crystal", PrimitiveType.Cube, station.transform, new Vector3(0, 1.5f, 0), new Vector3(1.3f, 0.9f, 0.12f), accent, false, 0.25f, 0.7f, 0.15f);
-                screen.transform.localRotation = Quaternion.Euler(15, 0, 0);
-                WorldLabels.Create(station.transform, mode == "challenge" ? "VÝZVA" : mode == "quiz" ? "OBJAV" : prompt, new Vector3(0, 2.35f, 0), 0.5f, stone);
-                Disc("Interaction marker", station.transform, new Vector3(0, 0.025f, 1.25f), 0.65f, 0.02f, accent, false);
+                bool library = id == "study-library";
+                if (library)
+                    LibraryLectern(station.transform);
+                else
+                {
+                    var screen = Shape("Interactive crystal", PrimitiveType.Cube, station.transform, new Vector3(0, 1.5f, 0), new Vector3(1.3f, 0.9f, 0.12f), accent, false, 0.25f, 0.7f, 0.15f);
+                    screen.transform.localRotation = Quaternion.Euler(15, 0, 0);
+                    WorldLabels.Create(station.transform, mode == "challenge" ? "VÝZVA" : mode == "quiz" ? "OBJAV" : prompt, new Vector3(0, 2.35f, 0), 0.5f, stone);
+                }
+                // All markers clear the 4 cm plaza; this keeps their edge whole on the plaza-to-grass seam.
+                Disc("Interaction marker", station.transform, new Vector3(0, .069f, 1.25f), 0.65f, 0.02f, accent, false);
             }
 
             private void Collectible(string id, Vector3 position, bool beacon, int seed, Color tint)
@@ -213,46 +223,45 @@ namespace Lumen.World
                 // A narrow connecting ledge provides a consistent start above the void.
                 var approach = Shape("Course approach", PrimitiveType.Cube, root, new Vector3(17, -0.2f, 18), new Vector3(3.2f, 0.4f, 10), path, true);
                 approach.transform.rotation = Quaternion.Euler(0, 36.87f, 0);
+                SeparateDeckFromMeadow(approach);
                 if (!headless) WorldLabels.Create(root, "NEBESKÁ DRÁHA", new Vector3(23, 6, 29), 1.1f, cream);
+            }
+
+            private void SeparateDeckFromMeadow(GameObject deck)
+            {
+                if (headless) return;
+                var filter = deck.GetComponent<MeshFilter>();
+                if (!raisedDeckVisual)
+                {
+                    raisedDeckVisual = Object.Instantiate(filter.sharedMesh);
+                    raisedDeckVisual.name = "Numerion / overlap-safe deck";
+                    Vector3[] vertices = raisedDeckVisual.vertices;
+                    // The solid footprint still overlaps each island at Y=0 for a seamless walk.
+                    // Only the visual deck moves up (2.5–3 cm), so two surfaces no longer share depth.
+                    for (int i = 0; i < vertices.Length; i++) vertices[i].y += .0625f;
+                    raisedDeckVisual.vertices = vertices;
+                    raisedDeckVisual.RecalculateBounds();
+                }
+                filter.sharedMesh = raisedDeckVisual;
             }
 
             private void Fountain(Vector3 position)
             {
-                Disc("Fountain basin", root, position, 2.6f, 0.35f, cream, true);
+                Disc("Fountain basin", root, position, FountainRadius, 0.35f, cream, true);
                 Shape("Fountain stone pedestal", PrimitiveType.Cylinder, root, position + Vector3.up * 0.5f, new Vector3(0.65f, 0.5f, 0.65f), cream, true);
                 Disc("Upper fountain bowl", root, position + Vector3.up * 1.1f, 1, 0.18f, cream, true);
                 if (headless) return;
-                Disc("Still reflective water", root, position + Vector3.up * 0.04f, 2.25f, 0.03f, new Color(0.28f, 0.73f, 0.79f), false, 0.55f, 0.97f);
-                Torus("Fountain limestone rim", root, position + Vector3.up * 0.12f, 2.48f, 0.16f, cream, Vector3.zero);
-                Disc("Upper fountain water", root, position + Vector3.up * 1.12f, 0.86f, 0.025f, new Color(0.28f, 0.73f, 0.79f), false, 0.4f, 0.92f);
-                Shape("Lumen heart", PrimitiveType.Sphere, root, position + Vector3.up * 1.5f, Vector3.one * 0.9f, CampusAccents[0], false, 0.3f, 0.85f, 0.4f);
-                Ring(root, position + Vector3.up * 1.5f, 1.15f, CampusAccents[6], new Vector3(75, 20, 0));
-            }
-
-            private void CompassRose()
-            {
-                if (headless) return;
-                for (int i = 0; i < 6; i++)
-                {
-                    float angle = i * 60 * Mathf.Deg2Rad;
-                    var tile = Shape("Compass ray", PrimitiveType.Cube, root, new Vector3(Mathf.Sin(angle) * 2, 0.19f, Mathf.Cos(angle) * 2), new Vector3(0.24f, 0.02f, 1.9f), CampusAccents[i], false);
-                    tile.transform.localRotation = Quaternion.Euler(0, i * 60, 0);
-                }
+                Disc("Astrolabe upper pool", root, position + Vector3.up * 1.164f, .93f, .025f,
+                    new Color(.19f, .68f, .73f), false, .16f, .9f);
+                DressPlazaMonument(position);
             }
 
             private void Tree(Vector3 position, float scale, int style)
             {
                 var group = new GameObject("Wind garden / Tree");
                 group.transform.SetParent(root, false); group.transform.position = position; group.transform.localScale = Vector3.one * scale;
-                Shape("Tree trunk", PrimitiveType.Cylinder, group.transform, new Vector3(0, 1.1f, 0), new Vector3(0.55f, 1.1f, 0.55f), trunk, true);
-                if (headless) return;
-                Color foliage = style % 3 == 0 ? new Color(.27f,.39f,.27f) : style % 3 == 1 ? new Color(.37f,.46f,.30f) : new Color(.45f,.48f,.30f);
-                var crown = Shape("Faceted canopy", PrimitiveType.Sphere, group.transform, new Vector3(0, 3.2f, 0), new Vector3(3.2f, 3.5f, 3.1f), foliage, false);
-                crown.GetComponent<MeshFilter>().sharedMesh = CraftedCanopy();
-                ExplorerCameraOccluder.Attach(crown);
-                var shoulder = Shape("Canopy highlight", PrimitiveType.Sphere, group.transform, new Vector3(.85f, 3.0f, .3f), new Vector3(2.1f, 2.4f, 2.2f), Color.Lerp(foliage, cream, .16f), false);
-                shoulder.GetComponent<MeshFilter>().sharedMesh = CraftedCanopy(); shoulder.transform.localRotation = Quaternion.Euler(0, style * 37 + 21, -8);
-                ExplorerCameraOccluder.Attach(shoulder);
+                var trunkObject = Shape("Tree trunk", PrimitiveType.Cylinder, group.transform, TreeTrunkCenter, TreeTrunkScale, trunk, true);
+                if (!headless) BuildTreeArt(group.transform, trunkObject, LumenMaterials.Wrap(style, TreeFoliage.Length), position);
             }
 
             private void Bench(Vector3 position, float yaw)
@@ -267,19 +276,6 @@ namespace Lumen.World
             {
                 if (headless) return;
                 Torus("Orbit ring", parent, center, radius, 0.045f, tint, rotation);
-            }
-
-            private void DistantScenery()
-            {
-                Disc("Cloud sea", root, new Vector3(0, -23, 0), 360, 0.1f, new Color(0.57f, 0.77f, 0.86f), false, 0, 0.9f);
-                for (int i = 0; i < 10; i++)
-                {
-                    float a = i * 2.39996f;
-                    Vector3 p = new Vector3(Mathf.Cos(a) * (95 + i * 8), -14 - i % 3 * 3, Mathf.Sin(a) * (95 + i * 8));
-                    Cone("Distant floating isle", root, p, 10 + i % 3 * 4, 1, 18, new Color(0.61f, 0.7f, 0.77f));
-                    for (int cloud = 0; cloud < 3; cloud++)
-                        Shape("Cloudbank", PrimitiveType.Sphere, root, p + new Vector3(cloud * 8 - 8, 5, 0), new Vector3(24, 5, 13), cream, false);
-                }
             }
 
             private GameObject Shape(string name, PrimitiveType primitive, Transform parent, Vector3 position, Vector3 scale, Color tint, bool solid, float metal = 0, float smoothness = 0.4f, float glow = 0)
@@ -353,18 +349,31 @@ namespace Lumen.World
 
             private static Mesh CylinderMesh(float topRadius, float bottomRadius, float height, int sides = 32)
             {
-                var vertices = new Vector3[(sides + 1) * 2 + 2];
+                int topStart = (sides + 1) * 2;
+                int bottomStart = topStart + sides;
+                int topCenter = bottomStart + sides;
+                int bottomCenter = topCenter + 1;
+                var vertices = new Vector3[bottomCenter + 1];
                 var triangles = new int[sides * 12];
                 var uv = new Vector2[vertices.Length];
+                float sideHeight = height / (2 * Mathf.Max(topRadius, bottomRadius));
                 for (int i = 0; i <= sides; i++)
                 {
-                    float angle = i * Mathf.PI * 2 / sides;
-                    vertices[i * 2] = new Vector3(Mathf.Cos(angle) * topRadius, 0, Mathf.Sin(angle) * topRadius);
-                    vertices[i * 2 + 1] = new Vector3(Mathf.Cos(angle) * bottomRadius, -height, Mathf.Sin(angle) * bottomRadius);
-                    uv[i * 2] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * 0.5f + Vector2.one * 0.5f;
-                    uv[i * 2 + 1] = uv[i * 2];
+                    float angle = (i % sides) * Mathf.PI * 2 / sides;
+                    Vector2 radial = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                    var top = new Vector3(radial.x * topRadius, 0, radial.y * topRadius);
+                    var bottom = new Vector3(radial.x * bottomRadius, -height, radial.y * bottomRadius);
+                    vertices[i * 2] = top;
+                    vertices[i * 2 + 1] = bottom;
+                    // Caps and walls keep independent normals and UVs. The old cap UVs collapsed each wall face to a line.
+                    float u = Mathf.PI * i / sides;
+                    uv[i * 2] = new Vector2(u, sideHeight);
+                    uv[i * 2 + 1] = new Vector2(u, 0);
+                    if (i == sides) continue;
+                    vertices[topStart + i] = top;
+                    vertices[bottomStart + i] = bottom;
+                    uv[topStart + i] = uv[bottomStart + i] = radial * .5f + Vector2.one * .5f;
                 }
-                int topCenter = vertices.Length - 2, bottomCenter = vertices.Length - 1;
                 vertices[topCenter] = Vector3.zero; vertices[bottomCenter] = Vector3.down * height;
                 uv[topCenter] = uv[bottomCenter] = Vector2.one * 0.5f;
                 for (int i = 0; i < sides; i++)
@@ -372,8 +381,9 @@ namespace Lumen.World
                     int a = i * 2, b = a + 1, c = a + 2, d = a + 3, t = i * 12;
                     triangles[t] = a; triangles[t + 1] = c; triangles[t + 2] = b;
                     triangles[t + 3] = c; triangles[t + 4] = d; triangles[t + 5] = b;
-                    triangles[t + 6] = topCenter; triangles[t + 7] = c; triangles[t + 8] = a;
-                    triangles[t + 9] = bottomCenter; triangles[t + 10] = b; triangles[t + 11] = d;
+                    int next = (i + 1) % sides;
+                    triangles[t + 6] = topCenter; triangles[t + 7] = topStart + next; triangles[t + 8] = topStart + i;
+                    triangles[t + 9] = bottomCenter; triangles[t + 10] = bottomStart + i; triangles[t + 11] = bottomStart + next;
                 }
                 var mesh = new Mesh { name = "Lumen deterministic island mesh", vertices = vertices, triangles = triangles, uv = uv };
                 mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();

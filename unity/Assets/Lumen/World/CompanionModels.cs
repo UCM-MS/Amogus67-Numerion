@@ -2,20 +2,26 @@ using UnityEngine;
 
 namespace Lumen.World
 {
-    /// <summary>Ten original, code-native companion silhouettes shared by desktop and WebGL.</summary>
-    public static class CompanionModels
+    /// <summary>Original companion silhouettes shared by desktop and WebGL.</summary>
+    public static partial class CompanionModels
     {
+        public const int MaximumVisualId = 14;
+
         private static Mesh crystalMesh;
         private static readonly Color Ink = new Color(.10f, .16f, .25f);
         private static readonly Color Cream = new Color(1f, .96f, .83f);
         private static readonly Color Gold = new Color(1f, .77f, .25f);
         private static readonly Color Cyan = new Color(.22f, .93f, .98f);
-        private static readonly string[] Names = { "", "Iskra", "Volt", "Astra", "Zlomko", "Percenta", "Rovnik", "Geora", "Prizma", "Datax", "Ratio" };
+        private static readonly string[] Names =
+        {
+            "", "Iskra", "Volt", "Astra", "Zlomko", "Percenta", "Rovnik", "Geora", "Prizma", "Datax", "Ratio",
+            "Machor", "Kvapka", "Iskrovec", "Krysolit"
+        };
 
         public static Transform Build(Transform parent, int style, Color accent, int gear = 0)
         {
             if (style <= 0) return null;
-            style = Mathf.Clamp(style, 1, 10);
+            style = Mathf.Clamp(style, 1, MaximumVisualId);
             var root = new GameObject("Companion / " + Names[style]).transform;
             root.SetParent(parent, false);
             var motion = root.gameObject.AddComponent<CompanionModelMotion>();
@@ -32,12 +38,18 @@ namespace Lumen.World
                 case 8: Manta(visual, motion); break;
                 case 9: Beetle(visual, motion); break;
                 case 10: Rabbit(visual, motion); break;
+                case 11: Machor(visual, motion); break;
+                case 12: Kvapka(visual, motion); break;
+                case 13: Iskrovec(visual, motion); break;
+                case 14: Krysolit(visual, motion); break;
             }
             CraftDetails(visual,style);
             SignatureDetails(visual,motion,style);
             CompanionCraftDetails.Add(visual,style);
-            Gear(visual, style, accent, Mathf.Clamp(gear, 0, 2));
+            if (style < 11 && style != 1 && style != 4)
+                AddRegionalPolish(visual, motion, style, accent);
             motion.Configure(style,visual);
+            BuildGear(visual, motion, style, accent, Mathf.Clamp(gear, 0, 2));
             return root;
         }
 
@@ -46,9 +58,6 @@ namespace Lumen.World
             // Authored silhouettes and articulated secondary parts; every mesh/material remains shared.
             if(style==1)
             {
-                for(int i=0;i<3;i++)D("Fox layered neck ruff",r,(i-1)*.12f,.02f,.31f,.18f,.22f,.10f,Cream).localRotation=Quaternion.Euler(0,0,(i-1)*18);
-                var tail=r.Find("Fox tail pivot");var tip=tail?tail.Find("Fox cream tail tip"):null;
-                if(tip){var bend=Pivot("Fox tail tip bend",tail,0,.10f,-.43f);tip.SetParent(bend,true);motion.Sway(bend,Vector3.up,12,2.2f,1.1f);}
                 for(int side=-1;side<=1;side+=2)P("Fox expressive brow",PrimitiveType.Cube,r,side*.14f,.34f,.50f,.12f,.024f,.022f,new Color(.58f,.27f,.17f)).localRotation=Quaternion.Euler(0,0,side*9);
             }
             if(style==2)
@@ -85,11 +94,7 @@ namespace Lumen.World
             }
             if(style==4)
             {
-                var crown=Pivot("Slime soft crest sway",r,-.18f,.19f,-.04f);
-                P("Slime small gel crest",PrimitiveType.Sphere,crown,0,.06f,0,.18f,.19f,.17f,new Color(.48f,.93f,.70f),.08f);
-                P("Slime tiny gel crest",PrimitiveType.Sphere,crown,-.10f,.025f,0,.10f,.12f,.11f,new Color(.72f,1,.83f),.08f);
-                motion.Sway(crown,Vector3.forward,12,2.2f,.8f);
-                for(int side=-1;side<=1;side+=2)P("Slime rosy cheek",PrimitiveType.Sphere,r,side*.25f,-.11f,.29f,.10f,.06f,.022f,new Color(.98f,.69f,.50f));
+                for(int side=-1;side<=1;side+=2)P("Slime rosy cheek",PrimitiveType.Sphere,r,side*.25f,-.12f,.29f,.10f,.06f,.028f,new Color(.98f,.69f,.50f));
             }
             if(style==5)
             {
@@ -170,7 +175,6 @@ namespace Lumen.World
             // Few shared-geometry details sharpen the species silhouettes without new textures or lights.
             for(int side=-1;side<=1;side+=2)
             {
-                if(style==1)D("Fox cheek tuft",r,side*.27f,.15f,.39f,.17f,.12f,.15f,Cream);
                 if(style==2)for(int vent=0;vent<2;vent++)P("Robot side ventilation",PrimitiveType.Cube,r,side*.274f,-.02f+vent*.08f,-.02f,.015f,.025f,.22f,Ink);
                 if(style==3)P("Owl chest feather edging",PrimitiveType.Capsule,r,side*.12f,-.16f,.32f,.055f,.10f,.025f,new Color(.83f,.76f,.58f)).localRotation=Quaternion.Euler(0,0,side*20);
                 if(style==5)P("Dragon nostril",PrimitiveType.Sphere,r,side*.09f,.29f,.672f,.037f,.025f,.018f,Ink);
@@ -179,33 +183,24 @@ namespace Lumen.World
                 if(style==9)D("Beetle curved mandible",r,side*.12f,-.04f,.57f,.08f,.10f,.17f,Gold);
                 if(style==10)P("Rabbit whisker",PrimitiveType.Cube,r,side*.18f,.17f,.435f,.17f,.012f,.018f,Cream).localRotation=Quaternion.Euler(0,0,side*8);
             }
-            if(style==4)P("Slime second soft glint",PrimitiveType.Sphere,r,-.16f,.06f,.30f,.06f,.12f,.024f,new Color(.74f,1,.85f));
             if(style==8){D("Manta pale underside",r,0,-.10f,.07f,.43f,.12f,.62f,Cream);for(int line=0;line<3;line++)P("Manta gill line",PrimitiveType.Cube,r,0,-.17f,.05f+line*.09f,.17f,.012f,.016f,new Color(.26f,.43f,.56f));}
             if(style==9)P("Beetle shell centre seam",PrimitiveType.Cube,r,0,.268f,-.10f,.018f,.018f,.48f,Ink);
         }
 
         private static void Fox(Transform r, CompanionModelMotion motion)
         {
-            Color fur = new Color(.96f, .49f, .24f), shadow = new Color(.67f, .30f, .20f);
+            Color fur = new Color(.91f, .40f, .16f), shadow = new Color(.41f, .15f, .14f);
             P("Fox oval body", PrimitiveType.Sphere, r, 0, -.02f, -.04f, .56f, .52f, .74f, fur);
-            P("Fox cream bib", PrimitiveType.Sphere, r, 0, -.04f, .25f, .38f, .39f, .15f, Cream);
             P("Fox head", PrimitiveType.Sphere, r, 0, .22f, .27f, .64f, .48f, .49f, fur);
             P("Fox muzzle", PrimitiveType.Sphere, r, 0, .10f, .48f, .38f, .20f, .22f, Cream);
             P("Fox nose", PrimitiveType.Sphere, r, 0, .16f, .60f, .08f, .07f, .07f, Ink);
             Eyes(r, .14f, .28f, .505f, .080f, Ink);
             for (int s = -1; s <= 1; s += 2)
             {
-                var ear = D("Fox pointed ear", r, s * .23f, .52f, .23f, .21f, .38f, .16f, fur);
-                ear.localRotation = Quaternion.Euler(0, 0, -s * 12);
-                D("Fox ear lining", ear, 0, .03f, .33f, .58f, .66f, .16f, Cream);
-                motion.Sway(ear, Vector3.forward, 4, 1.3f, s);
                 for (int fore = -1; fore <= 1; fore += 2)
                     P("Fox dark paw", PrimitiveType.Capsule, r, s * .18f, -.30f, fore * .21f, .15f, .18f, .18f, shadow);
             }
-            var tail = Pivot("Fox tail pivot", r, 0, .0f, -.34f);
-            P("Fox fluffy tail", PrimitiveType.Sphere, tail, 0, .10f, -.25f, .31f, .36f, .65f, fur);
-            P("Fox cream tail tip", PrimitiveType.Sphere, tail, 0, .16f, -.51f, .25f, .27f, .26f, Cream);
-            motion.Sway(tail, Vector3.up, 18, 1.7f, 0);
+            SculptFox(r, motion, fur);
             P("Explorer pouch", PrimitiveType.Cube, r, .29f, -.03f, -.10f, .12f, .26f, .28f, new Color(.19f, .51f, .48f));
             Plus(r, .355f, -.02f, -.09f, .12f, Gold, true);
         }
@@ -256,22 +251,8 @@ namespace Lumen.World
 
         private static void Slime(Transform r, CompanionModelMotion motion)
         {
-            Color mint = new Color(.25f, .84f, .65f), pale = new Color(.62f, 1f, .81f);
-            P("Slime rounded body", PrimitiveType.Sphere, r, 0, -.10f, 0, .78f, .60f, .72f, mint, .10f);
-            for (int i = 0; i < 5; i++)
-            {
-                float a = i * Mathf.PI * 2 / 5;
-                P("Slime puddle lobe", PrimitiveType.Sphere, r, Mathf.Cos(a) * .27f, -.34f, Mathf.Sin(a) * .25f, .31f, .13f, .29f, mint, .10f);
-            }
+            SculptSlime(r, motion);
             Eyes(r, .16f, -.02f, .326f, .09f, Ink);
-            P("Fraction bar", PrimitiveType.Cube, r, -.23f, .17f, .22f, .22f, .025f, .035f, Cream);
-            P("Fraction numerator", PrimitiveType.Sphere, r, -.23f, .24f, .22f, .055f, .055f, .04f, Cream);
-            for (int s = -1; s <= 1; s += 2) P("Fraction denominator", PrimitiveType.Sphere, r, -.23f + s * .05f, .10f, .22f, .047f, .047f, .04f, Cream);
-            var gem = Pivot("Slime crystal pivot", r, .06f, .27f, -.07f);
-            D("Slime upper crystal", gem, 0, .11f, 0, .20f, .31f, .19f, pale);
-            D("Slime satellite crystal", gem, .16f, 0, -.06f, .11f, .18f, .11f, Gold);
-            motion.Sway(gem, Vector3.forward, 9, 1.5f, 0);
-            P("Slime shiny spot", PrimitiveType.Sphere, r, .23f, .05f, .27f, .12f, .20f, .035f, pale, .05f);
         }
 
         private static void Dragon(Transform r, CompanionModelMotion motion)
@@ -415,23 +396,6 @@ namespace Lumen.World
             for (int dot = -1; dot <= 1; dot += 2) P("Rabbit ratio dots", PrimitiveType.Sphere, r, 0, -.10f + dot * .055f, .246f, .05f, .05f, .025f, Gold);
             P("Rabbit cartographer pack", PrimitiveType.Cube, r, 0, .06f, -.34f, .40f, .32f, .17f, new Color(.32f, .42f, .54f));
             D("Rabbit map compass", r, 0, .10f, -.44f, .18f, .20f, .05f, Gold);
-        }
-
-        private static void Gear(Transform root, int style, Color accent, int gear)
-        {
-            float neck = style == 4 ? -.05f : style == 7 ? -.10f : .07f;
-            if (gear == 1)
-            {
-                P("Companion expedition scarf", PrimitiveType.Cube, root, 0, neck, .22f, .59f, .10f, .41f, accent);
-                P("Companion scarf pennant", PrimitiveType.Cube, root, .22f, neck - .15f, .40f, .13f, .30f, .055f, accent);
-            }
-            else if (gear == 2)
-            {
-                float height = style == 2 ? .53f : style == 4 ? .35f : style == 7 ? .36f : style == 8 ? .44f : style == 10 ? .56f : .50f;
-                P("Companion earned crown", PrimitiveType.Cylinder, root, 0, height, .18f, .43f, .035f, .35f, Gold, .7f);
-                for (int tooth = -1; tooth <= 1; tooth++)
-                    D("Companion crown jewel", root, tooth * .14f, height + .10f, .28f, .08f, .20f, .07f, Gold);
-            }
         }
 
         private static void Eyes(Transform parent, float spacing, float y, float z, float size, Color color, float glow = 0)

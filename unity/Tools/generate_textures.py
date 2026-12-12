@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 
-def generate(size=4096):
+def generate(size=4096, surface=None):
     root = Path(__file__).resolve().parents[1] / 'Assets/Lumen/Resources/Textures'
     root.mkdir(parents=True, exist_ok=True)
     axis = np.arange(size, dtype=np.float32) / size
@@ -26,18 +26,33 @@ def generate(size=4096):
         'metal': ([170, 190, 198], .018, .08, .92, .67),
     }
     for name, (base, strength, variation, metallic, smoothness) in surfaces.items():
+        if surface is not None and name != surface:
+            continue
+        stone_color = None
         if name == 'wood':
             height = .5 + .25*np.sin(tau*(18*x+.22*np.sin(tau*3*y))) + .07*grain
         elif name == 'metal':
             height = .5 + .03*np.sin(tau*1400*y) + .01*grain + .015*broad
         elif name == 'stone':
-            joints = np.minimum(np.abs(np.sin(tau*4*x)), np.abs(np.sin(tau*4*y)))
-            height = .5 + .14*broad + .08*grain - .25*np.exp(-joints*120)
+            # Staggered cut limestone. An even number of courses keeps both axes tileable.
+            courses = y * 8
+            rows = np.floor(courses)
+            shifted = x * 6 + .5 * (rows % 2)
+            columns = np.floor(shifted)
+            block_x = shifted - columns
+            block_y = courses - rows
+            edge = np.minimum(np.minimum(block_x, 1 - block_x), np.minimum(block_y, 1 - block_y))
+            joints = np.exp(-edge * 92)
+            tone = np.sin(tau * ((columns % 6) * .371 + rows * .619))
+            veins = np.sin(tau * (2*x + 11*y + .16*broad))
+            height = .54 + .075*broad + .055*grain + .025*veins - .28*joints
+            stone_color = .037*tone + .026*broad + .017*veins - .17*joints
         else:
             height = .5 + .15*broad + .12*grain + .06*np.sin(tau*(731*x+13*y))
         height = np.broadcast_to(height, (size, size)).astype(np.float32)
+        color_variation = stone_color if stone_color is not None else variation * (height - .5)
         albedo = np.clip(np.asarray(base, dtype=np.float32)[None, None, :] *
-                         (1 + variation*(height[..., None]-.5)), 0, 255).astype(np.uint8)
+                         (1 + color_variation[..., None]), 0, 255).astype(np.uint8)
         Image.fromarray(albedo).save(root / f'{name}-albedo.png', compress_level=6)
         del albedo
         dx = (np.roll(height, 1, 1) - np.roll(height, -1, 1)) * strength * 32
@@ -60,4 +75,6 @@ def generate(size=4096):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--size', type=int, default=4096, choices=[1024, 2048, 4096])
-    generate(parser.parse_args().size)
+    parser.add_argument('--surface', choices=['grass', 'stone', 'wood', 'metal'])
+    args = parser.parse_args()
+    generate(args.size, args.surface)

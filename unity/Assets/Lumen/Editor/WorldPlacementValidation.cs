@@ -36,6 +36,7 @@ namespace Lumen.Editor
             try
             {
                 Require(world.Root.GetComponentsInChildren<Renderer>(true).Length == 0, "Headless campus must stay render-free.");
+                CheckLibrary(world);
                 trees = ProductionTrees();
                 Physics.SyncTransforms();
                 var crowns = trees.GetComponentsInChildren<MeshRenderer>().Where(r => r.name == "Faceted canopy" || r.name == "Canopy highlight").ToArray();
@@ -93,6 +94,174 @@ namespace Lumen.Editor
                     + CampusPlacementPlan.Trees.Length + " canonical perimeter trees; no station or portal relocation.");
             }
             finally { if (actor) UnityEngine.Object.DestroyImmediate(actor); if (trees) UnityEngine.Object.DestroyImmediate(trees); Physics.SyncTransforms(); }
+        }
+
+        private static void CheckLibrary(WorldLayout world)
+        {
+            var station = world.Stations.Single(s => s.Id == "study-library");
+            Vector3 approach = station.transform.position + Vector3.forward * 2.25f;
+            Require(station.Mode == "study" && world.NearestStation(approach) == station,
+                "The real library approach must resolve to the shared study interaction.");
+            var mapPlace = AcademyMapPlaces.ForCategory(world, 2).Single(p => p.Id == station.Id);
+            Require(mapPlace.Position == station.transform.position, "The library map destination matches its lectern.");
+            var fixture = new GameObject("Placement / isolated production library");
+            try
+            {
+                Type builder = typeof(AcademyWorld).GetNestedType("Builder", BindingFlags.NonPublic);
+                var instance = Activator.CreateInstance(builder, new object[] {false});
+                var fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                builder.GetField("root", fields).SetValue(instance, fixture.transform);
+                builder.GetMethod("Station", fields).Invoke(instance, new object[] {
+                    station.Id, station.Subject, station.Mode, station.Prompt, station.transform.position, Color.white
+                });
+                var shown = fixture.GetComponentInChildren<InteractiveStation>();
+                Require(shown.GetComponentsInChildren<MeshFilter>().Count(mesh => mesh.name == "Library page block") == 2
+                    && shown.GetComponentsInChildren<TextMesh>().Any(label => label.text == "KNIŽNICA"),
+                    "The production study station contains an open book and a library nameplate.");
+                Require(shown.GetComponentsInChildren<MeshRenderer>().Length <= 14 && !shown.GetComponentInChildren<Light>(),
+                    "The lectern uses a bounded static mesh budget with no lights.");
+                Physics.SyncTransforms();
+                var actual = shown.GetComponentsInChildren<BoxCollider>().Single();
+                var authoritative = station.GetComponentsInChildren<BoxCollider>().Single();
+                Require(actual.bounds == authoritative.bounds && shown.GetComponentsInChildren<Collider>().Length == 1,
+                    "The rendered library retains the existing authoritative pedestal as its sole collider.");
+                var marker = shown.transform.Find("Interaction marker");
+                Require(marker && Physics.Raycast(approach + Vector3.up * 2, Vector3.down, out var floor, 4, ~0, QueryTriggerInteraction.Ignore)
+                    && marker.position.y > floor.point.y, "The library ground marker is above the real plaza paving.");
+                CheckArrivalGuides(world, fixture.transform, builder, instance, fields);
+                CheckMeridianCourt(world, fixture.transform, builder, instance, fields);
+                CheckObservatoryPromenade(world, fixture.transform, builder, instance, fields);
+                CheckDistrictSilhouettes(fixture.transform, builder, instance, fields);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(fixture); Physics.SyncTransforms(); }
+        }
+
+        private static void CheckMeridianCourt(WorldLayout world, Transform fixture, Type builder, object instance, BindingFlags fields)
+        {
+            const string courtName = "Commons / Meridian Court";
+            Require(!world.Root.transform.Cast<Transform>().Any(child => child.name == courtName),
+                "The headless world does not allocate court art.");
+            builder.GetMethod("MeridianCourt", fields).Invoke(instance, Array.Empty<object>());
+            Transform court = fixture.Cast<Transform>().FirstOrDefault(child => child.name == courtName);
+            Require(court && court.childCount == 11 && !court.GetComponentInChildren<Collider>() && !court.GetComponentInChildren<Light>(),
+                "Plaza inlays and twelve lanterns share eleven renderers with no new collision or lights.");
+            Transform ceramic = court.Find("Jade promenade and compass ceramic");
+            Require(ceramic && ceramic.GetComponent<MeshFilter>().sharedMesh.normals.All(normal => normal.y > .98f),
+                "The glazed floor rings face up and stay visible from the walking camera.");
+
+            Transform hall = new GameObject("Placement / Observatory facade").transform;
+            hall.SetParent(fixture, false);
+            builder.GetMethod("MeridianStandards", fields).Invoke(instance, new object[] { hall });
+            Require(hall.childCount == 2 && hall.GetComponentsInChildren<MeshRenderer>().Length == 6 &&
+                hall.GetComponents<MathExhibitMotion>().Length == 1 && !hall.GetComponentInChildren<Collider>(),
+                "Two paired standards share one animation driver and remain outside movement physics.");
+            Require(hall.GetChild(0).localPosition.x < -3 && hall.GetChild(1).localPosition.x > 3
+                && hall.GetChild(0).localPosition.y > 5 && hall.GetChild(1).localPosition.y > 5,
+                "The standards frame the entrance above the walking lane.");
+        }
+
+        private static void CheckDistrictSilhouettes(Transform fixture, Type builder, object instance, BindingFlags fields)
+        {
+            var addRoof = builder.GetMethod("SchoolDistrict", fields);
+            var addRelief = builder.GetMethod("SubjectFacadeCrest", fields);
+            for (int index = 0; index < AcademyWorld.SectionPositions.Length; index++)
+            {
+                Transform installment = new GameObject("Placement / district silhouette " + index).transform;
+                installment.SetParent(fixture, false);
+                addRoof.Invoke(instance, new object[] { installment, index, Color.white });
+                addRelief.Invoke(instance, new object[] { installment, index, Color.white });
+                var roof = installment.GetChild(0).GetComponentsInChildren<MeshRenderer>();
+                var crest = installment.GetChild(2).GetComponentsInChildren<MeshRenderer>();
+                Require(roof.Length == 3 && crest.Length == 3 && roof.Max(render => render.bounds.max.z) < crest.Min(render => render.bounds.min.z),
+                    "The math relief sits on the facade outside the school's roof silhouette for district " + index + ".");
+            }
+        }
+
+        private static void CheckObservatoryPromenade(WorldLayout world, Transform fixture, Type builder, object instance, BindingFlags fields)
+        {
+            const string name = "Commons / Observatory terraces";
+            Transform server = world.Root.transform.Cast<Transform>().Single(child => child.name == name);
+            builder.GetMethod("ObservatoryTerraces", fields).Invoke(instance, Array.Empty<object>());
+            Transform terraces = fixture.Cast<Transform>().Single(child => child.name == name);
+            Require(terraces.childCount == 2 && terraces.GetComponentsInChildren<MeshRenderer>().Length == 11
+                && terraces.GetComponentsInChildren<MathExhibitMotion>().Length == 1 && !terraces.GetComponentInChildren<Light>(),
+                "Solar and garden terraces share a bounded, separately shaded composition and one animation clock.");
+            Require(server.GetComponentsInChildren<MeshRenderer>().Length == 0, "Only the rear safety rails exist on a headless terrace.");
+            Physics.SyncTransforms();
+            for (int index = 0; index < terraces.childCount; index++)
+            {
+                Transform terrace = terraces.GetChild(index);
+                var visibleRail = terrace.GetComponentsInChildren<BoxCollider>().Single();
+                var sharedRail = server.GetChild(index).GetComponentsInChildren<BoxCollider>().Single();
+                Require(visibleRail.bounds == sharedRail.bounds, "Both sides share precisely the same parapet collision.");
+                Bounds footprint = terrace.GetComponentsInChildren<MeshRenderer>().First().bounds;
+                foreach (var renderer in terrace.GetComponentsInChildren<MeshRenderer>()) footprint.Encapsulate(renderer.bounds);
+                Require(footprint.min.x > AcademyMapGeometry.BridgeWidth * .5f + 1f ||
+                    footprint.max.x < -AcademyMapGeometry.BridgeWidth * .5f - 1f,
+                    "Both terraces leave the southern approach and its sightline unobstructed.");
+                foreach (float x in new[] { footprint.min.x, footprint.max.x })
+                foreach (float z in new[] { footprint.min.z, footprint.max.z })
+                    Require(new Vector2(x, z).magnitude < AcademyMapGeometry.CommonsRadius - .4f,
+                        "Every terrace mesh retains at least 0.4 m of backing shore.");
+                foreach (var tree in CampusPlacementPlan.Trees.Where(tree => tree.Position.magnitude < AcademyMapGeometry.CommonsRadius))
+                {
+                    float x = Mathf.Clamp(tree.Position.x, footprint.min.x, footprint.max.x);
+                    float z = Mathf.Clamp(tree.Position.z, footprint.min.z, footprint.max.z);
+                    Require(new Vector2(x - tree.Position.x, z - tree.Position.z).magnitude > tree.CrownRadius + .15f,
+                        "Terrace silhouette and planting keep independent clearances.");
+                }
+            }
+
+            Transform hall = new GameObject("Placement / Observatory arch").transform;
+            hall.SetParent(fixture, false);
+            builder.GetMethod("ObservatorySunburstArch", fields).Invoke(instance, new object[] { hall });
+            var arch = hall.GetComponentsInChildren<MeshRenderer>();
+            Require(arch.Length == 4 && !hall.GetComponentInChildren<Collider>() && !hall.GetComponentInChildren<Light>(),
+                "The assembled sunrise crest adds four shared meshes outside authoritative collision.");
+            Require(arch.Max(renderer => renderer.bounds.max.y) < 6.13f
+                && arch.Min(renderer => renderer.bounds.min.z) > 1.4f,
+                "Arch finishes stay beneath the nameplate and in front of the piers.");
+        }
+
+        private static void CheckArrivalGuides(WorldLayout world, Transform fixture, Type builder, object instance, BindingFlags fields)
+        {
+            builder.GetMethod("CampusWayfinding", fields).Invoke(instance, Array.Empty<object>());
+            var directory = fixture.Cast<Transform>().SingleOrDefault(child => child.name == "Commons / Campus directory");
+            var arrows = fixture.Cast<Transform>().SingleOrDefault(child => child.name == "Commons / Library direction inlays");
+            Vector3[] route = CampusPlacementPlan.CommonsRoutes[1];
+            Require(directory && arrows && arrows.childCount == route.Length - 1,
+                "The arrival sign leads to the real library along every segment of the walking route.");
+            Require(Vector3.Dot(directory.forward, world.SpawnPosition - directory.position) < 0
+                && !directory.GetComponentInChildren<Collider>(), "The commons sign faces the arrival and leaves the player path clear.");
+            for (int i = 0; i < arrows.childCount; i++)
+            {
+                var arrow = arrows.GetChild(i);
+                Vector3 direction = (route[i + 1] - route[i]).normalized;
+                Require(Vector3.Dot(arrow.forward, direction) > .999f && !arrow.GetComponent<Collider>()
+                    && arrow.GetComponent<MeshFilter>().sharedMesh.normals.All(normal => normal.y > .98f),
+                    "Every library arrow lies face up and points along its walking segment.");
+                Require(Physics.Raycast(arrow.position + Vector3.up, Vector3.down, out var ground, 2)
+                    && arrow.position.y > ground.point.y && arrow.position.y < ground.point.y + .05f,
+                    "Library arrows clear the real plaza ground by less than five centimeters.");
+            }
+
+            var buildRoute = builder.GetMethod("ExpeditionGroundRoute", fields);
+            for (int index = 0; index < AcademyWorld.ExpeditionNames.Length; index++)
+            {
+                var island = new GameObject("Expedition guide " + index).transform;
+                island.SetParent(fixture);
+                island.position = AcademyWorld.ExpeditionCenters[index];
+                buildRoute.Invoke(instance, new object[] {island, index, index == 2 ? -1f : 1f});
+                var sign = island.Cast<Transform>().SingleOrDefault(child => child.name == "Expedition / Arrival guide");
+                var fallbackRoute = island.Find("Return portal direction arrow");
+                var exit = world.Stations.Single(station => station.Id == "expedition-return-" + index);
+                Require(sign && sign.GetComponentsInChildren<TextMesh>().Any(label =>
+                    label.text == AcademyWorld.ExpeditionNames[index].ToUpperInvariant())
+                    && Vector3.Dot(sign.forward, AcademyWorld.ExpeditionAnchors[index] - sign.position) < 0,
+                    "Each expedition faces its actual arrival and names the same destination as its portal.");
+                Require(fallbackRoute && Vector3.Dot(fallbackRoute.forward, (exit.transform.position - fallbackRoute.position).normalized) > .98f
+                    && !island.GetComponentInChildren<Collider>(), "The expedition route points to the real exit and never blocks travel.");
+            }
         }
 
         private static GameObject ProductionTrees()
