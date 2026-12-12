@@ -116,9 +116,11 @@ Od Prasknutej brány vedie príbeh cez šesť kapitol. Súboje sa vedia vrátiť
 
 Mimo príbehu si hráč v atlase sleduje, ktoré zo 14 druhov spoločníkov už našiel. S kamarátmi môže vyraziť do Divočiny, na motokárové preteky alebo do Pulznej arény, kde sa zápas dvoch dvojíc hrá na štyri víťazné kolá.
 
-- **Ivan** rozšíril učivo a pravidlá príbehových súbojov, chytania divokých spoločníkov a odomykania odmien.
-- **Peter** prepojil scény s online miestnosťami a pripravil editory otázok, učebníc a testov aj nástroj na hodnotenie žiakov.
-- **Aleksandra** rozpracovala prostredia Divočiny a vzhľad spoločníkov. Pripravila aj odlišné zvuky pre trhovisko, prístav či kryštálovú oblasť.
-- **Alexander** spracoval rozhranie kroniky, atlas spoločníkov a listovanie v učebniciach. Na mape a v herných ponukách sprístupnil nové aktivity vrátane pretekov a Pulznej arény.
+- **[Ivan](https://github.com/UCM-MS/Amogus67-Numerion/commit/abd1e2530cbbb1f93712a8e1f5d46c138a743c73)** rozšíril učivo a pravidlá príbehových súbojov, chytania divokých spoločníkov a odomykania odmien.
+- **[Peter](https://github.com/UCM-MS/Amogus67-Numerion/pull/12)** prepojil scény s online miestnosťami a pripravil editory otázok, učebníc a testov aj nástroj na hodnotenie žiakov.
+- **[Aleksandra](https://github.com/UCM-MS/Amogus67-Numerion/pull/14)** rozpracovala prostredia Divočiny a vzhľad spoločníkov. Pripravila aj odlišné zvuky pre trhovisko, prístav či kryštálovú oblasť.
+- **[Alexander](https://github.com/UCM-MS/Amogus67-Numerion/pull/13)** spracoval rozhranie kroniky, atlas spoločníkov a listovanie v učebniciach. Na mape a v herných ponukách sprístupnil nové aktivity vrátane pretekov a Pulznej arény.
 
-Rozpis 0.54.0 zahŕňa celú tímovú verziu. Do hlavnej vetvy sa z nej v revízii [abd1e25](https://github.com/UCM-MS/Amogus67-Numerion/commit/abd1e2530cbbb1f93712a8e1f5d46c138a743c73) dostali Ivanove pravidlá a učivo. Konkrétne verzie zdrojov a návod na ich spustenie sú v hlavnej príručke. [Spustenie zo zdrojov](README.md#spustenie-zo-zdrojov) · [História commitov tímu](https://github.com/UCM-MS/Amogus67-Numerion/commits/main/)
+[Zdrojové súbory 0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/6efd79636f617fb228f7d79f02804a03efc21b7a) · [Spustenie zo zdrojov](README.md#spustenie-zo-zdrojov) · [História commitov tímu](https://github.com/UCM-MS/Amogus67-Numerion/commits/main/)
+
+V [priebežnej verzii](https://github.com/UCM-MS/Amogus67-Numerion/tree/5fb3cb2723b96b289f6e6862f3d69c630d07b1a6) ešte bežali nové pravidlá so scénou z [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/8a459e84abd757865879074e158da9fe650dc39a). Po spojení všetkých štyroch častí prechádza aj kontrola offline trénerov a hru možno zostaviť priamo z vetvy `main`.

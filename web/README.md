@@ -1,16 +1,16 @@
 # Numerion v prehliadači
 
-Po [zostavení webovej verzie](../README.md#zostavenie-pre-windows-a-web) sa na hlavnej adrese servera otvorí Numerion v Unity. Používa rovnakých 144 úloh pre 7. až 9. ročník, 18 kapitol a desať spoločníkov ako Windows verzia. Obe verzie sa môžu pridať do rovnakej miestnosti. [Spustenie servera a pripojenie hráčov](UNITY-ONLINE-LOCAL.md)
+Po [zostavení webovej verzie](../README.md#zostavenie-pre-prehliadač) spusti z koreňového priečinka repozitára `.\unity\Tools\Start-Lumen.ps1 -Mode Web`. Hra sa otvorí na `http://127.0.0.1:4174/`. V prehliadači aj na Windows beží Numerion 0.54.0. Na spoločnú hru potrebujete rovnaký server a šesťznakový kód miestnosti. [Spustenie servera a pripojenie hráčov](UNITY-ONLINE-LOCAL.md)
 
 ## Unity Web
 
-Od verzie 0.15 sa akadémia rozšírila na šesť pohyblivých NPC s vlastným účelom a rozhovormi. Nela pomáha s petmi, Klára s učebnicami a Viktor s výpravami; všetci sú aj na mape. Desať druhov petov má výraznejšie siluety, druhové triky, sekundárne pohyby a gait podľa skutočnej rýchlosti. Súboj pridáva strely, zásahy, ochranné kruhy a obnovu zo skutočne prijatých výsledkov; pevné zásobníky nemenia pravidlá ani odmeny. Mäkké oblaky, previsnuté rastliny, listy a tečúce vodopády dopĺňa pôvodný priestorový zvuk vetra, fontány a vtákov. Mobil má šesť hlavných ciest menu, ovládanie pre ľavákov, voliteľný prepínateľný beh a samostatnú hlasitosť prostredia.
+V knižnici nájdeš 36 kapitol a 216 otázok z matematiky. Chémia, fyzika, biológia, geografia a dejepis pridávajú ďalších 34 kapitol a 91 otázok. Ročník mení ponuku učiva. Klávesom **K** otvoríš učebnicu, cez **M** si pozrieš mapu. V atlase môžeš sledovať, ktoré zo 14 druhov spoločníkov si už objavil.
 
-Dotykové ovládanie je spoločné pre PC a web: samostatný pohyb, kamera, skok, interakcia a podržaný beh. Webový prepínač dotyku je v hornom paneli. Rozloženia rešpektujú logickú veľkosť displeja, bezpečné okraje a otvorené okná. Výsledky automatizovaných kontrol nepredstavujú test na fyzickom telefóne.
+V ponuke **Zobrazenie** zapneš dotykové ovládanie. Ľavým palcom sa pohybuješ, potiahnutím po voľnej ploche otáčaš kameru. V nastaveniach si môžeš zvoliť rozloženie pre ľavákov a prepínanie behu. [Prvé kroky v akadémii](../README.md#prvé-kroky) · [Hra s priateľmi](../README.md#hra-s-priateľmi)
 
-Webová distribúcia generuje dátový manifest, tri alebo viac častí podľa skutočnej veľkosti zostavy a `numerion-release.json`. `node scripts/verify-unity-release.mjs` porovná zdrojové a zostavené dáta vrátane každej časti aj runtime súborov; pri chýbajúcej alebo starej zostave odmietne publikovanie.
+`Build-Web.ps1` obnoví oba vstupné súbory HTML, rozdelí dáta hry na časti a zapíše `web/public/numerion-release.json`. V ňom si overíš číslo zostavenej verzie. Ak už máš aj web zostavený v `web/dist/client`, spusti v priečinku `web` príkaz `node scripts/verify-unity-release.mjs`. Ten porovná verziu, poradie a kontrolné súčty dátových častí aj súbory Unity s predlohami v `public`.
 
-Aktuálne kontroly, obmedzenia a odovzdávanie pre tím sú v dokumentácii Unity projektu. Historický popis pôvodnej hry je v [docs/OG_README_ARCHIVE.md](docs/OG_README_ARCHIVE.md).
+[Technické poznámky k Unity Web](../unity/docs/WEB.md) · [Pôvodná webová akadémia](docs/OG_README_ARCHIVE.md)
 
 ## Klasická webová akadémia
 

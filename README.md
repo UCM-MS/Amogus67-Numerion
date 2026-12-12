@@ -128,7 +128,9 @@ Pri oprave preklepu zachovaj ID otázky. Ak meníš správnu odpoveď alebo pora
 
 ## Spustenie zo zdrojov
 
-Ak máš hotový Windows build, rozbaľ celý priečinok a spusti `LumenAcademy.exe`. Na hranie tejto zostavy stačí Windows. Ak chceš otvoriť projekt v editore alebo si zostaviť vlastnú kópiu, začni klonovaním.
+Pre Unity použi vetvu `main` alebo si otvor [presnú revíziu 0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/6efd79636f617fb228f7d79f02804a03efc21b7a) a vyber **Code > Download ZIP**. Automatické archívy **Source code** pri vydaní `v0.54.0` obsahujú iba README. Ak si chceš rovno zahrať, v časti [Assets](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0) vyber balík pre svoj systém.
+
+Ak používaš Git, otvor PowerShell a spusti nasledujúce príkazy.
 
 ```powershell
 git clone https://github.com/UCM-MS/Amogus67-Numerion.git
@@ -136,7 +138,7 @@ cd Amogus67-Numerion
 Get-Content .\unity\ProjectSettings\ProjectVersion.txt
 ```
 
-**Ktorý editor použiť?** V Unity Hube nainštaluj presnú verziu z riadka `m_EditorVersion` vo svojom klone. [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt) patrí ku konkrétnemu projektu. Príručka hry opisuje tímovú verziu 0.54.0 (6000.6.8f1). V [revízii školského projektu](https://github.com/UCM-MS/Amogus67-Numerion/tree/5fb3cb2723b96b289f6e6862f3d69c630d07b1a6) sa nové pravidlá a učivo spájajú so scénou a rozhraním 0.19.0 (6000.6.6f1). Pri offline tréneroch v tejto kombinácii vyber jednu zo šiestich matematických tém.
+Pre **Numerion 0.54.0** z vetvy `main` nainštaluj cez Unity Hub **Unity 6000.6.8f1**. Pri staršom vydaní sa riaď riadkom `m_EditorVersion` v súbore [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt) z príslušnej revízie.
 
 | Čo chceš urobiť | Čo potrebuješ |
 | --- | --- |
@@ -152,22 +154,20 @@ Get-Content .\unity\ProjectSettings\ProjectVersion.txt
 
 ### Zostavenie pre Windows
 
-Pre hrateľnú aplikáciu na Windows použi [spoločnú verziu 0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/8a459e84abd757865879074e158da9fe650dc39a) a Unity **6000.6.6f1**. V PowerShelli v koreňovom priečinku klonu vytvor vedľa neho priečinok s touto verziou. Zostavovací skript pripraví akadémiu, overí jej pravidlá a vytvorí aplikáciu.
+V PowerShelli spusti z koreňového priečinka repozitára tieto dva príkazy. Prvý pripraví scénu akadémie, spustí kontroly a zostaví aplikáciu. Druhý otvorí hru.
 
 ```powershell
-git worktree add --detach ../Numerion-0.19.0 8a459e8
-cd ../Numerion-0.19.0
 .\unity\Tools\Build-Unity.ps1 -Action Build
 .\unity\Builds\Windows\LumenAcademy.exe
 ```
 
-Pri ďalšom zostavení otvor PowerShell v už vytvorenom priečinku `Numerion-0.19.0` a spusti posledné dva príkazy. V priebežnej školskej verzii s novým učivom zastaví Windows build kontrola `OfflineTrainerValidation` pri príprave tréningového súboja. Vyššie uvedená revízia obsahuje vzájomne zladené pravidlá aj scénu.
+Ak chceš skontrolovať scénu, pravidlá a rozhranie bez zostavenia aplikácie, spusti `.\unity\Tools\Build-Unity.ps1 -Action Validate`. V súbore `unity/Artifacts/validate.log` hľadaj `LUMEN_VALIDATION_PASSED`. Sieťové testy v editore spustíš cez `.\unity\Tools\Build-Unity.ps1 -Action Test`. Výsledky nájdeš v `unity/Artifacts/editmode-results.xml`.
 
 Na ďalší počítač zabaľ obsah `unity/Builds/Windows` so zachovanou štruktúrou. Vedľa `LumenAcademy.exe` ponechaj `LumenAcademy_Data`, `MonoBleedingEdge`, `D3D12` aj sprievodné DLL. Priečinok s príponou `_BackUpThisFolder_ButDontShipItWithYourGame` je záloha pre vývojára a z hráčskeho ZIP-u ho vynechaj. Úspech skript zaznamená ako `LUMEN_BUILD_SUCCEEDED` v `unity/Artifacts/build.log`. [Zostavovací skript pre Windows](unity/Tools/Build-Unity.ps1)
 
 ### Zostavenie pre prehliadač
 
-Otvor PowerShell v koreňovom priečinku tej verzie, ktorú chceš hrať. Na spoločnú hru s Windows zostavou 0.19.0 použi aj pre web priečinok `Numerion-0.19.0`. Nové učivo z hlavnej vetvy zostavíš v pôvodnom klone `Amogus67-Numerion`.
+V Unity Hube pridaj k editoru 6000.6.8f1 modul **Web Build Support**. Príkazy spusti z toho istého klonu ako pre Windows, aby obaja hráči používali rovnakú verziu hry a učiva.
 
 ```powershell
 .\unity\Tools\Build-Web.ps1
