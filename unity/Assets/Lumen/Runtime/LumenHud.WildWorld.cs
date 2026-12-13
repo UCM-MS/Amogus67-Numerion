@@ -23,7 +23,7 @@ namespace Lumen.Runtime
             }
             CompactButton(body, "Stopy severnej žiary", ShowOriginalWildTrail, Lavender, 17);
             CompactButton(body, "Atlas spoločníkov", ShowWildAtlasFromJournal, Lavender, 17);
-            CompactButton(body, $"Terénne zápisky · {game.WildFieldNotesCollected}/{AcademyWorld.WildFieldSites.Count}", ShowWildFieldJournal, Lavender, 17);
+            CompactButton(body, $"Terénne zápisky · {WildCartography.Title}", ShowWildFieldJournal, Lavender, 17);
             if (game.WildWorldActive) CompactButton(body, "Návrat do akadémie", game.ReturnFromWildWorld, Lavender);
             ApplyViewportLayout(true);
         }
@@ -41,6 +41,12 @@ namespace Lumen.Runtime
             Open("Terénne zápisky", "DIVOČINA");
             FeaturePanel = "WILD-FIELD";
             WildAtlasBack(ShowWildWorld);
+            int grade = game.Profile.Grade;
+            int recorded = WildCartography.Recorded(game.Save.Purchases, grade);
+            CompactLabel(body, $"{WildCartography.Title} · {recorded}/{WildCartography.ChartSize}", 21, Brass);
+            CompactLabel(body, recorded == WildCartography.ChartSize
+                ? "Mapa meraní je hotová. Kartografický vak nájdeš v šatníku."
+                : "Nájdi tri stanovištia a doplň ich merania. Za celú mapu získaš kartografický vak.", 17, Ink);
             foreach (var note in AcademyWorld.WildFieldSites)
             {
                 bool discovered = game.HasWildFieldNote(note);
@@ -49,20 +55,19 @@ namespace Lumen.Runtime
                 CompactLabel(card, note.Title, 19, Ink);
                 CompactLabel(card, note.Region, 15, Muted);
                 if (discovered)
-                    CompactButton(card, "Prečítať zápis", () => ShowWildFieldNote(note, false), Lavender, 17);
+                {
+                    var survey = WildCartography.Find(note.Id, grade);
+                    bool solved = survey != null && game.Save.Purchases.Contains(survey.Id);
+                    CompactButton(card, solved ? "Prečítať hotový zápis" : "Otvoriť meranie", () => ShowWildFieldNote(note, false), Lavender, 17);
+                }
                 else
                 {
                     CompactLabel(card, note.RouteHint, 16, Ink);
                     CompactButton(card, tracked ? "Zrušiť značku" : "Sledovať zápis", () =>
                     {
+                        if (!tracked) { TrackWildFieldSite(note); return; }
                         ClearWildWaypoint();
-                        if (!tracked)
-                        {
-                            wildFieldPin = note;
-                            wildWaypointProfile = game.Save;
-                        }
-                        if (!tracked && game.WildWorldActive) ShowWildWorldMap();
-                        else ShowWildFieldJournal();
+                        ShowWildFieldJournal();
                     }, Lavender, 17);
                 }
             }
@@ -80,9 +85,80 @@ namespace Lumen.Runtime
             CompactLabel(card, note.Observation, 20, Ink);
             if (first)
                 CompactLabel(body, $"Zápis pridaný · +{WildFieldSite.XP} XP · +{WildFieldSite.Coins} mincí", 16, Brass);
-            CompactButton(body, "Overiť pozorovanie", () => ShowWildFieldCheck(note), Lime, 18);
+            Question survey = WildCartography.Find(note.Id, game.Profile.Grade);
+            if (survey != null)
+            {
+                bool solved = game.Save.Purchases.Contains(survey.Id);
+                CompactButton(body, solved ? "Zopakovať meranie" : "Doplniť meranie do mapy", () => ShowWildMeasurement(note, survey), Lime, 18);
+            }
+            CompactButton(body, "Overiť pozorovanie", () => ShowWildFieldCheck(note), Lavender, 17);
             CompactButton(body, "Terénne zápisky", ShowWildFieldJournal, Lavender, 17);
             if (game.WildWorldActive) CompactButton(body, "Pokračovať v prieskume", CloseModal, Lavender, 17);
+            ApplyViewportLayout(true);
+        }
+
+        private void TrackWildFieldSite(WildFieldSite note)
+        {
+            ClearWildWaypoint();
+            wildFieldPin = note;
+            wildWaypointProfile = game.Save;
+            if (game.WildWorldActive) ShowWildWorldMap();
+            else ShowWildFieldJournal();
+        }
+
+        private void ShowWildMeasurement(WildFieldSite note, Question question)
+        {
+            Open(note.Title, "MERANIE · " + CurriculumLabels.Grade(question.Grade));
+            FeaturePanel = "WILD-FIELD-MEASUREMENT";
+            WildAtlasBack(() => ShowWildFieldNote(note, false));
+            BuildQuestionBlock(body, question, option =>
+            {
+                var outcome = game.SubmitWildCartography(note, question, option);
+                if (outcome == FieldAnswer.Unavailable) { ShowWildFieldJournal(); return; }
+                ShowWildMeasurementResult(note, question, outcome);
+            });
+            ApplyViewportLayout(true);
+        }
+
+        private void ShowWildMeasurementResult(WildFieldSite note, Question question, FieldAnswer outcome)
+        {
+            bool correct = outcome != FieldAnswer.Incorrect;
+            Open(correct ? "Meranie sedí" : "Skontroluj výpočet", note.Title);
+            FeaturePanel = "WILD-FIELD-MEASUREMENT";
+            WildAtlasBack(() => ShowWildFieldNote(note, false));
+            var card = CompactCard(body, correct ? Mint : Cream);
+            CompactLabel(card, StudyNotation(question.Explanation), 19, Ink);
+            if (!correct)
+                CompactButton(body, "Prepočítať", () => ShowWildMeasurement(note, question), Lime, 18);
+            else
+            {
+                int recorded = WildCartography.Recorded(game.Save.Purchases, question.Grade);
+                string reward = outcome == FieldAnswer.Recorded ? $" · +{WildCartography.XP} XP · +{WildCartography.Coins} mincí" : "";
+                CompactLabel(card, $"Mapa meraní · {recorded}/{WildCartography.ChartSize}{reward}", 16, Brass);
+                if (recorded == WildCartography.ChartSize)
+                {
+                    CompactLabel(card, "Mapa je úplná. Kartografický vak máš v šatníku.", 18, Ink);
+                    if (WardrobeCatalog.GetSlot(game.Profile.Appearance.Accessory, WardrobeSlot.Back) != WildCartography.Satchel)
+                        CompactButton(body, "Nasadiť kartografický vak", () =>
+                        {
+                            if (game.EquipAcademyWardrobe(WildCartography.Satchel)) ShowWildFieldJournal();
+                        }, Lime, 17);
+                }
+                else
+                {
+                    foreach (var next in AcademyWorld.WildFieldSites)
+                    {
+                        var nextQuestion = WildCartography.Find(next.Id, question.Grade);
+                        if (nextQuestion == null || game.Save.Purchases.Contains(nextQuestion.Id)) continue;
+                        if (game.HasWildFieldNote(next))
+                            CompactButton(body, "Otvoriť meranie · " + next.Title, () => ShowWildMeasurement(next, nextQuestion), Lime, 17);
+                        else
+                            CompactButton(body, "Sledovať · " + next.Title, () => TrackWildFieldSite(next), Lime, 17);
+                        break;
+                    }
+                }
+            }
+            CompactButton(body, "Terénne zápisky", ShowWildFieldJournal, Lavender, 17);
             ApplyViewportLayout(true);
         }
 

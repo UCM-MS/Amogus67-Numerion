@@ -34,6 +34,7 @@ namespace Lumen.Runtime
             if (!navigationHud || game == null) return;
             bool wilderness = game.WildWorldActive;
             bool tutorialRoute = !wilderness && OwnsTutorialWaypoint();
+            bool journeyRoute = !wilderness && OwnsFirstJourneyWaypoint();
             WildAtlasEntry? atlasPin = wilderness ? WildAtlasPin : null;
             WildFieldSite fieldPin = wilderness ? WildFieldPin : null;
             Vector3? activeDestination = wilderness ? fieldPin?.Position ?? atlasPin?.Position ?? game.WildExpeditionDestination : mapDestination;
@@ -42,7 +43,7 @@ namespace Lumen.Runtime
                 && !(game.VR != null && game.VR.OwnsCamera);
             if (!visible) { navigationHud.gameObject.SetActive(false); return; }
             Vector3 player = game.PlayerPosition, destination = activeDestination.Value;
-            if (!wilderness && AcademyNavigation.Distance(player, destination) <= 2.1f && Mathf.Abs(player.y - destination.y) < 3f)
+            if (!wilderness && !journeyRoute && AcademyNavigation.Distance(player, destination) <= 2.1f && Mathf.Abs(player.y - destination.y) < 3f)
             {
                 ClearMapDestination(); navigationHud.gameObject.SetActive(false);
                 if (!tutorialRoute) game.Notify("Dorazil si k vybranému cieľu.");
@@ -50,8 +51,9 @@ namespace Lumen.Runtime
             }
             // Keep guidance visible when an unrelated kiosk is nearby. At the destination,
             // the interaction prompt takes over; otherwise the two cards occupy separate rows.
-            bool otherInteraction = game.Target != null && (targetCard.activeSelf || tutorialRoute);
-            if (otherInteraction && AcademyNavigation.Distance(game.Target.transform.position, destination) < game.Target.InteractionRadius + .5f)
+            bool otherInteraction = game.Target != null && (targetCard.activeSelf || tutorialRoute || journeyRoute);
+            if (otherInteraction && (journeyRoute ? game.Target.Id == firstJourneyStationId
+                : AcademyNavigation.Distance(game.Target.transform.position, destination) < game.Target.InteractionRadius + .5f))
             { navigationHud.gameObject.SetActive(false); return; }
             navigationHud.gameObject.SetActive(true);
             bool touch=TouchInterface;float unit=1/interfaceScale;

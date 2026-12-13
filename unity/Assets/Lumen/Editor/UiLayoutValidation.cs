@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Lumen.Content;
 using Lumen.Core;
 using Lumen.Runtime;
 using UnityEditor;
@@ -38,7 +39,7 @@ namespace Lumen.Editor
                 Font regular=Resources.Load<Font>("Fonts/BarlowSemiCondensed-Regular")??Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 Font strong=Resources.Load<Font>("Fonts/BarlowSemiCondensed-SemiBold")??regular;
                 Set(hud,"font",regular);Set(hud,"strongFont",strong);Set(hud,"headingFont",strong);
-                var catalog=ContentCatalog.CreateDefault();
+                var catalog=UnityCurriculum.LoadResources().Catalog;
                 var owner=new GameObject("Inactive curriculum fixture");
                 owner.SetActive(false);
                 owner.transform.SetParent(root.transform,false);
@@ -58,7 +59,7 @@ namespace Lumen.Editor
                         BuildStudyFixture(hud,game,content,question,5);
                         AssertFits(hud,content,viewport,1,"study "+question.Id,true,false);
                         content=Open(hud,"Kolo 5 · Duel hráčov","ARÉNA / 9. ROČNÍK");
-                        Call(hud,"BuildBattleFrame",content,battle,0,"VYRIEŠ ÚLOHU");
+                        Call(hud,"BuildBattleFrame",content,battle,0,"VYRIEŠ ÚLOHU",false);
                         Call(hud,"BuildBattleQuestionContent",content,question,"Matematický útok",NoAnswer);
                         var footer=(RectTransform)Call(hud,"CSSRow",content,0f,false);
                         Call(hud,"CompactButton",footer,"Pomoc",NoAction,Color.gray,17);
@@ -66,7 +67,7 @@ namespace Lumen.Editor
                         AssertFits(hud,content,viewport,1,"battle "+question.Id,true,true);
                     }
                     var actions=Open(hud,"Kolo 5 · Tréning","ARÉNA / 9. ROČNÍK");
-                    Call(hud,"BuildBattleFrame",actions,battle,0,"VYBER ŤAH");
+                    Call(hud,"BuildBattleFrame",actions,battle,0,"VYBER ŤAH",false);
                     Call(hud,"BuildBattleActions",actions,battle,0,(Action<PetBattleActionKind,int>)((kind,slot)=>{}));
                     Call(hud,"CompactButton",actions,"Ťahy a priebeh",NoAction,Color.gray,17);
                     AssertFits(hud,actions,viewport,1,"battle actions",false,true);

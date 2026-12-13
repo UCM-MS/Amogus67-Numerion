@@ -1,4 +1,5 @@
 using System;
+using Lumen.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,15 +17,15 @@ namespace Lumen.Runtime
             var choices = new[]
             {
                 (Tab:"Výpravy", Heading:"Matematické výpravy", Description:"Preskúmaj Príliv zlomkov, Geometrické ruiny alebo Observatórium rovníc. Na ostrove nájdeš terénnu úlohu, učebnicu aj test.",
-                    Action:"Vybrať výpravu", Open:(Action)ShowExpeditions, Accent:new Color(.40f,.74f,.70f)),
+                    Action:"Vybrať výpravu", Open:(Action)ShowExpeditions, Station:"expedition-portal-0", Accent:new Color(.40f,.74f,.70f)),
                 (Tab:"Divočina", Heading:"Divočina", Description:"Hľadaj divokých spoločníkov, skús ich získať a preskúmaj ostrovy aj s priateľmi.",
-                    Action:"Otvoriť Divočinu", Open:(Action)ShowWildWorld, Accent:new Color(.53f,.77f,.42f)),
+                    Action:"Otvoriť Divočinu", Open:(Action)ShowWildWorld, Station:AcademyWorld.WildGateStationId, Accent:new Color(.53f,.77f,.42f)),
                 (Tab:"Preteky", Heading:"Preteky oblakmi", Description:"Vyber si trať a motokáru. Hraj proti jazdcom z akadémie alebo vytvor preteky s priateľmi.",
-                    Action:"Vybrať trať", Open:(Action)ShowRaceHub, Accent:new Color(.96f,.67f,.36f)),
+                    Action:"Vybrať trať", Open:(Action)ShowRaceHub, Station:"sky-course", Accent:new Color(.96f,.67f,.36f)),
                 (Tab:"Pulzná aréna", Heading:"Pulzná aréna", Description:"Vyskúšaj 3D zápas proti trénerom alebo hraj s priateľmi v spoločnej miestnosti.",
-                    Action:"Vybrať zápas", Open:(Action)ShowPulseArena, Accent:new Color(.66f,.70f,.95f)),
+                    Action:"Vybrať zápas", Open:(Action)ShowPulseArena, Station:"target-range", Accent:new Color(.66f,.70f,.95f)),
                 (Tab:"Pet duely", Heading:"Ostrov spoločníkov", Description:"Na ostrove čakajú tréneri. V súboji vyberieš ťah a správnym riešením posilníš útok svojho spoločníka.",
-                    Action:"Vstúpiť na ostrov", Open:(Action)game.EnterCompanionIsle, Accent:new Color(.65f,.83f,.55f))
+                    Action:"Vstúpiť na ostrov", Open:(Action)game.EnterCompanionIsle, Station:AcademyWorld.CompanionIslePortalId, Accent:new Color(.65f,.83f,.55f))
             };
             RectTransform row = null;
             for (int i = 0; i < choices.Length; i++)
@@ -41,6 +42,8 @@ namespace Lumen.Runtime
             CompactLabel(detail, choice.Heading, 24, Ink);
             CompactLabel(detail, choice.Description, 17, Muted);
             CompactButton(detail, choice.Action, choice.Open, Lime, 18);
+            if (!game.WildWorldActive && AcademyMapPlaces.FindStation(game.World, choice.Station))
+                CompactButton(detail, "Ukázať cestu", () => GuideToAcademyStation(choice.Station), Lavender, 16);
             ApplyViewportLayout(true);
         }
 

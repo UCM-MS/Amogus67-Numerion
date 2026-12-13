@@ -33,6 +33,8 @@ namespace Lumen.Runtime
         private Text raceTrackText, racePlaceText, racePlaceLabel, raceLapText, raceTimeText, raceGateText, raceSpeedText, raceSpeedUnits;
         private Text raceItemText, raceItemUseText, raceNoticeText, raceCueText, raceCueCaption;
         private RaceItemMark raceItemMark;
+        private RaceTrackPreview raceLiveMap;
+        private RectTransform raceMapDriver;
         private Image[] raceGateMarks, raceSpeedMarks;
         private CanvasGroup raceCueFade, raceItemFade;
         private RectTransform raceItemArt;
@@ -66,6 +68,15 @@ namespace Lumen.Runtime
             raceSpeedUnits = RaceText(raceSpeedPlate, "Unit", 12, RaceFog);
             raceSpeedUnits.text = "km/h";
             raceSpeedMarks = RaceMeter(raceSpeedPlate, "Speed meter", 10);
+
+            var mapNode = new GameObject("Circuit minimap", typeof(RectTransform), typeof(RaceTrackPreview));
+            mapNode.transform.SetParent(raceHud, false);
+            raceLiveMap = mapNode.GetComponent<RaceTrackPreview>();
+            raceLiveMap.raycastTarget = false;
+            var driver = new GameObject("Your kart", typeof(RectTransform), typeof(RaceMapDriver));
+            driver.transform.SetParent(mapNode.transform, false);
+            driver.GetComponent<RaceMapDriver>().raycastTarget = false;
+            raceMapDriver = (RectTransform)driver.transform;
 
             raceItemPlate = RacePlate("Race item", raceHud);
             raceItemFade = raceItemPlate.gameObject.AddComponent<CanvasGroup>();
@@ -167,11 +178,15 @@ namespace Lumen.Runtime
             float speedWidth = thumbLayout ? 79 : 123;
             float belowPause = Mathf.Max(64, (hudMenu.rect.height - hudMenu.anchoredPosition.y) * interfaceScale + 6);
             Vector2 lowerRight = new Vector2(1, 0);
-            Place(raceSpeedPlate, thumbLayout ? RaceTopRight : lowerRight, new Vector2(-12, thumbLayout ? -belowPause : 18),
-                new Vector2(speedWidth, 72));
-            Caption(raceSpeedText, 8, 1, speedWidth - 16, 41, thumbLayout ? 24 : 30, true);
-            Caption(raceSpeedUnits, 8, 41, speedWidth - 16, 16, 12, true);
-            ScaleMeter(raceSpeedMarks, 10, 59, speedWidth - 20, 3);
+            float mapHeight = thumbLayout ? 62 : 98;
+            Place(raceLiveMap.rectTransform, RaceTopRight, new Vector2(-12, -belowPause),
+                new Vector2(thumbLayout ? speedWidth : 138, mapHeight));
+            raceMapDriver.sizeDelta = Vector2.one * (thumbLayout ? 14 : 17) * unit;
+            Place(raceSpeedPlate, thumbLayout ? RaceTopRight : lowerRight,
+                new Vector2(-12, thumbLayout ? -(belowPause + mapHeight) : 18), new Vector2(speedWidth, thumbLayout ? 25 : 72));
+            Caption(raceSpeedText, thumbLayout ? 2 : 8, 1, thumbLayout ? 38 : speedWidth - 16, thumbLayout ? 19 : 41, thumbLayout ? 16 : 30, true);
+            Caption(raceSpeedUnits, thumbLayout ? 36 : 8, thumbLayout ? 3 : 41, thumbLayout ? 35 : speedWidth - 16, 16, 12, true);
+            ScaleMeter(raceSpeedMarks, thumbLayout ? 6 : 10, thumbLayout ? 21 : 59, speedWidth - (thumbLayout ? 12 : 20), 3);
 
             // Thumb controls occupy the bottom corners. The item card lives below race progress on touch.
             float itemWidth = narrow ? Mathf.Min(scoreWidth, 205) : 231;
@@ -218,7 +233,9 @@ namespace Lumen.Runtime
             {
                 racingTrack = track.Index;
                 Put(raceTrackText, track.Name.ToUpperInvariant());
+                raceLiveMap.Configure(track, true);
             }
+            raceLiveMap.SetNextGate(game.RaceNextGate);
             var (place, riders) = game.RaceHudStanding();
             bool timeTrial = riders < 1;
             Put(racePlaceText, timeTrial ? "SÓLO" : place + "/" + riders);
@@ -230,7 +247,7 @@ namespace Lumen.Runtime
             int gates = track.Gates.Length - 1;
             int passed = game.RaceStartSeconds > 0 || game.RaceNextGate == 1 ? 0
                 : game.RaceNextGate == 0 ? gates : game.RaceNextGate - 1;
-            Put(raceGateText, game.RaceNextGate == 0 ? "Cieľová brána" : $"Brány {passed}/{gates}");
+            Put(raceGateText, game.TrialSplit ?? (game.RaceNextGate == 0 ? "Cieľová brána" : $"Brány {passed}/{gates}"));
             for (int i = 0; i < raceGateMarks.Length; i++)
             {
                 var mark = raceGateMarks[i];
@@ -287,6 +304,15 @@ namespace Lumen.Runtime
         private void RefreshRaceHudMotion()
         {
             if (!raceHud || !raceHud.gameObject.activeInHierarchy || !game.RaceActive || ModalOpen) return;
+            if (racingTrack == game.SelectedTrack.Index)
+            {
+                Vector2 at = raceLiveMap.MapPoint(game.PlayerPosition);
+                Rect bounds = raceLiveMap.rectTransform.rect;
+                float inset = raceMapDriver.rect.width * .5f;
+                raceMapDriver.localPosition = new Vector3(Mathf.Clamp(at.x, bounds.xMin + inset, bounds.xMax - inset),
+                    Mathf.Clamp(at.y, bounds.yMin + inset, bounds.yMax - inset), 0);
+                raceMapDriver.localRotation = Quaternion.Euler(0, 0, -game.PlayerYaw);
+            }
             float now = Time.unscaledTime;
             bool reduceMotion = game.Save.Options.ReduceMotion;
             if (raceKph != game.RaceHudSpeed)
@@ -325,8 +351,9 @@ namespace Lumen.Runtime
                 raceCueAt = now;
                 raceCuePlate.gameObject.SetActive(cue != -1);
                 Put(raceCueText, cue > 0 ? cue.ToString() : cue == 0 ? "ŠTART" : cue == -2 ? "NÁVRAT" : "KOLO " + lap);
-                Put(raceCueCaption, cue > 0 ? "Priprav sa" : cue == 0 ? "Preteky sa začali" : cue == -2
-                    ? "Dron ťa vezie k bráne" : lap == game.SelectedTrack.LapCount ? "Záverečné kolo" : "Pokračuj");
+                Put(raceCueCaption, cue > 0 ? game.TrialPursuit ? "Prvé kolo určí tvoje tempo" : "Priprav sa"
+                    : cue == 0 ? "Preteky sa začali" : cue == -2 ? "Dron ťa vezie k bráne"
+                    : game.TrialPursuit ? "Predbehni ducha prvého kola" : lap == game.SelectedTrack.LapCount ? "Záverečné kolo" : "Pokračuj");
                 raceCueText.color = cue == -2 ? RaceWarning : cue == 0 || cue == -3 ? RaceAqua : RaceGold;
                 raceCueText.fontSize = Mathf.RoundToInt((cue > 0 ? 45 : 32) / interfaceScale);
             }
@@ -357,7 +384,11 @@ namespace Lumen.Runtime
                     tab.GetComponent<LumenButtonFocus>()?.MarkActive(raceSetupPage == page);
                     ButtonText(tab).alignment = TextAnchor.MiddleCenter;
                 }
-                if (raceSetupPage == 0) BuildRaceCircuit(track);
+                if (raceSetupPage == 0)
+                {
+                    BuildRaceLicence(CompactCard(body, Cream), false);
+                    BuildRaceCircuit(track);
+                }
                 if (raceSetupPage == 1) BuildRaceGarage(kart);
                 if (raceSetupPage == 2)
                     BuildRaceControls();
@@ -445,8 +476,11 @@ namespace Lumen.Runtime
         private void BuildRaceControls()
         {
             RaceGuideLine("Jazda", RaceControls());
+            RaceGuideLine("Minimapa", "Tyrkysová šípka ukazuje tvoju motokáru, zlatý kosoštvorec ďalšiu bránu. Bodkovaná vetva je skratka.");
+            RaceGuideLine("Jazda na čas", "V prvom kole si vytvoríš vlastnú stopu. V druhom uvidíš svoju prvú jazdu ako tyrkysovú motokáru. Pri každej bráne zistíš svoj náskok alebo stratu.");
             RaceGuideLine("Predmety", RaceItemHelp());
             RaceGuideLine("Rampy", "Nabehni v smere šípky. Tyrkysová turbo rampa pridá zrýchlenie po dopade.");
+            RaceGuideLine("Mimo cesty", "Tráva ťa spomalí. Vráť sa na asfalt a prejdi rozsvietenou bránou. Ak spadneš z ostrova, vyzdvihne ťa dron.");
             RaceGuideLine("Prekážky", "Pred prekážkou uvoľni smer a skoč. Pri pohyblivej prekážke môžeš obísť jej dráhu.");
             CompactButton(body, "Nebeská dráha · skoky", game.StartCourse, Lavender, 16);
         }
@@ -518,7 +552,7 @@ namespace Lumen.Runtime
             var self = game.FindLocalRacePlayer(race);
             CompactLabel(body, track.Name, 25, Chalk);
             CompactLabel(body, lobby ? $"{riders.Length}/8 jazdcov" : finished ? "Výsledky" : "Preteky prebiehajú", 16, Brass);
-            if (self != null && self.finishedAt > 0) BuildRaceMementoCard(track.Index, true);
+            if (self != null && !self.abandoned && self.finishedAt > 0) BuildRaceMementoCard(track.Index, true, race.id);
             int place = 0;
             foreach (var rider in riders.OrderBy(p => p.abandoned ? 2 : p.finishedAt > 0 ? 0 : 1).ThenBy(p => p.timeMs))
             {
@@ -571,6 +605,8 @@ namespace Lumen.Runtime
             var splits = CSSRow(score, 47, true);
             KartMetric(splits, LumenGame.RaceTime(firstLap), "1. kolo");
             KartMetric(splits, LumenGame.RaceTime(seconds - firstLap), "2. kolo");
+            if (podium == null && firstLap > 0)
+                CompactLabel(score, "Oproti prvému kolu · " + LumenGame.FormatTrialGap(seconds - 2 * firstLap), 16, Ink);
             CompactLabel(body, personalBest ? "Nový rekord tejto relácie" : "Rekord tejto relácie · " + LumenGame.RaceTime(game.RaceBest), 17, Purple);
             BuildRaceMementoCard(game.SelectedTrack.Index, true);
             if (podium != null)

@@ -106,12 +106,18 @@ namespace Lumen.Runtime
             var sizing = picture.GetComponent<LayoutElement>();
             sizing.flexibleHeight = 0;
             var mount = (RectTransform)picture.transform;
-            var artwork = new GameObject("Kronika · obraz", typeof(RectTransform), typeof(ChronicleStoryboardGraphic))
+            var artwork = new GameObject("Kronika · obraz", typeof(RectTransform), typeof(CanvasRenderer), typeof(ChronicleStoryboardGraphic))
                 .GetComponent<ChronicleStoryboardGraphic>();
             artwork.rectTransform.SetParent(mount, false);
             Stretch(artwork.rectTransform, Vector2.zero, Vector2.one);
             artwork.raycastTarget = false;
             artwork.FitToViewport(sizing, body, sceneModal.GetComponentInChildren<LumenScrollRect>().viewport);
+            var film = new GameObject("Kronika · 3D záber", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
+            film.rectTransform.SetParent(mount, false);
+            Stretch(film.rectTransform, Vector2.zero, Vector2.one);
+            film.raycastTarget = false;
+            film.enabled = false;
+            var stage = picture.AddComponent<LumenBattlePresentation>();
 
             var caption = CompactCard(body, ScenicCaption);
             var speaker = CompactLabel(caption, "", 18, ScenicSpeaker);
@@ -153,10 +159,56 @@ namespace Lumen.Runtime
                 skip.gameObject.SetActive(index < shots.Length - 1);
                 float available = UiViewportSize.y / interfaceScale;
                 sizing.preferredHeight = Mathf.Clamp(available * .41f, 124, 338);
-                artwork.Show(shot.Setting, index, game.Save.Options?.ReduceMotion == true);
-                if (Application.isPlaying) game.Audio?.PlayChronicleCinematicCue(shot.Cue);
+                artwork.Show(shot.Setting, index, true);
+                stage.ShowChronicleShot(film, shot.Setting, index, game.Save.Options?.ReduceMotion == true);
+                int scene = shot.Setting switch
+                {
+                    ChronicleSetting.Court => 0,
+                    ChronicleSetting.Dome => 1,
+                    ChronicleSetting.Weir => 3,
+                    ChronicleSetting.Mirror => 4,
+                    ChronicleSetting.Signal => 5,
+                    _ => 2
+                };
+                game.Audio?.PresentChronicleCue(scene, shot.Cue switch
+                {
+                    0 => ChronicleEncounterCue.Reveal,
+                    1 => ChronicleEncounterCue.Windup,
+                    _ => ChronicleEncounterCue.Resolve
+                });
                 ApplyViewportLayout(true);
             }
+        }
+
+        private BattleVisualCue PlayChronicleBattleCue(BattleVisualCue cue, int side)
+        {
+            if (!game || game.ActiveStoryChapterIndex < 0
+                || game.StoryBattleState?.Id != battlePresentation.Tracker.BattleId) return cue;
+            int chapter = game.ActiveStoryEncounterScore;
+            if ((cue & BattleVisualCue.Finish) != 0 && game.StoryBattleState.Winner == battlePresentation.ViewerSide)
+            {
+                game.Audio?.PresentChronicleCue(chapter, ChronicleEncounterCue.Resolve);
+                cue &= ~BattleVisualCue.Finish;
+            }
+            if (side == battlePresentation.ViewerSide) return cue;
+            if (chapter == AcademyAudio.AstraScoreIndex && (cue & BattleVisualCue.Switch) != 0)
+            {
+                game.Audio?.PresentChronicleCue(chapter, ChronicleEncounterCue.Reveal);
+                cue &= ~BattleVisualCue.Switch;
+            }
+            else if ((cue & (BattleVisualCue.Switch | BattleVisualCue.ShieldBreak)) != 0)
+                game.Audio?.PresentChronicleCue(chapter, ChronicleEncounterCue.Break);
+            else if ((cue & (BattleVisualCue.Focus | BattleVisualCue.Guard)) != 0)
+            {
+                game.Audio?.PresentChronicleCue(chapter, ChronicleEncounterCue.Windup);
+                cue &= ~(BattleVisualCue.Focus | BattleVisualCue.Guard);
+            }
+            else if ((cue & BattleVisualCue.Strike) != 0)
+            {
+                game.Audio?.PresentChronicleCue(chapter, ChronicleEncounterCue.Strike);
+                cue &= ~BattleVisualCue.Strike;
+            }
+            return cue;
         }
     }
 }

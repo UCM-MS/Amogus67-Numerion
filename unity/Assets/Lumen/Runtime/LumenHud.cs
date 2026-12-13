@@ -148,7 +148,10 @@ namespace Lumen.Runtime
             Put(objective, game.CourseActive
                 ? $"Dráha · {game.CourseSeconds:0.0} s · bod {game.CourseCheckpoint + 1}" : nextObjective);
             int island=game.ActiveExpeditionIndex;
-            if (HasAdventureStoryObjective && !game.CourseActive) Put(objective, game.StoryObjective);
+            var firstJourneyTask = CurrentFirstJourneyTask();
+            if (!game.RaceActive && !game.CourseActive && trackedQuest == null && firstJourneyTask.Station != null)
+                Put(objective, firstJourneyTask.Title);
+            else if (HasAdventureStoryObjective && !game.CourseActive) Put(objective, game.StoryObjective);
             else if(!game.RaceActive && !game.CourseActive && trackedQuest == null && island>=0 && !game.Save.Tutorial.Active)
             {
                 int steps=ExpeditionFieldGuide.Steps(game.Profile,game.Save.Purchases,island);
@@ -182,7 +185,8 @@ namespace Lumen.Runtime
             RefreshTutorialHud();
             if (tutorialCard.activeSelf && hasTarget)
             {
-                if (IsTutorialInteractionTarget(game.Target)) tutorialCard.SetActive(false);
+                if (firstJourneyTask.Station == game.Target.Id || IsTutorialInteractionTarget(game.Target))
+                    tutorialCard.SetActive(false);
                 else targetCard.SetActive(false);
             }
             RefreshNavigation();
@@ -195,12 +199,16 @@ namespace Lumen.Runtime
             if(FeaturePanel=="PET-CARE"&&petCareStatus)Put(petCareStatus,game.CompanionStatus);
         }
 
-        private void TutorialAction() => RunTutorialAction();
+        private void TutorialAction()
+        {
+            if (CurrentFirstJourneyTask().Station != null) GuideCurrentFirstJourney();
+            else RunTutorialAction();
+        }
         public void ToggleMenu()
         {
             if (game.PhotoMode) ExitPhotoMode();
             else if (titleOpen) game.EnterAcademy();
-            else if (ModalOpen && (FeaturePanel is "lesson" or "study-topic" or "study" or ChronicleCinematicPanel) && modalClose) modalClose.onClick.Invoke();
+            else if (ModalOpen && (FeaturePanel is "lesson" or "study-topic" or "study" or "ARTIFACT-DETAIL" or ChronicleCinematicPanel) && modalClose) modalClose.onClick.Invoke();
             else if (ModalOpen) CloseModal();
             else if (game.RaceActive) ShowRacePause();
             else if (game.PulseArenaActive) ShowPulseArenaPause();
@@ -217,13 +225,14 @@ namespace Lumen.Runtime
 
         public void CloseModal()
         {
-            if (FeaturePanel == "PROLOGUE" && game.PrologueActive) { game.EndPrologue(); return; }
+            if (FeaturePanel == "PROLOGUE" && game.PrologueActive) { game.Audio?.StopMira(); game.EndPrologue(); return; }
             if (FeaturePanel == LumenGame.WildBattlePanel) game.CancelWildBattle();
             if (FeaturePanel == LumenGame.StoryBattlePanel) game.EndAcademyStoryBattle();
             if (FeaturePanel == "RACE") game.StopRacePreview();
             if (FeaturePanel == "FIRST-PLAYER" && profileRequired) { ShowTitle(); return; }
             if (profileRequired) { game.Notify("Vyber meno a ročník pre svoju výpravu."); return; }
             if (modal != null && !game.Save.HasCreatedProfile) { ShowTitle(); return; }
+            game?.Audio?.StopMira();
             RememberModalScroll();
             CleanupBattlePresentation();
             CleanupProfilePreview();
@@ -311,12 +320,15 @@ namespace Lumen.Runtime
             var tracked = string.IsNullOrEmpty(trackedQuestId)
                 ? null : ResolveTrackedQuest(game.Learning.GetQuests(game.Profile, DateTime.UtcNow));
             var guide = game.Save.Tutorial;
+            var firstJourneyTask = CurrentFirstJourneyTask();
             if (tracked != null)
             {
                 CompactLabel(parent, QuestProgressLabel(tracked), 17, Chalk);
                 CompactButton(parent, tracked.Complete ? "Prevziať odmenu" : "Pokračovať v úlohe",
                     tracked.Complete ? (Action)ShowQuestJournal : () => StartQuestTracking(tracked), Lime, 19);
             }
+            else if (firstJourneyTask.Station != null)
+                CompactButton(parent, firstJourneyTask.Action, GuideCurrentFirstJourney, Lime, 19);
             else if (guide.Active && !guide.Complete)
                 CompactButton(parent, guide.Step == 0 ? "Idem sa prejsť" : TutorialActionCaption(guide.Step),
                     () => RunTutorialAction(true), Lime, 19);
@@ -570,11 +582,13 @@ namespace Lumen.Runtime
 
         private void ShowLegacyLAN()
         {
-            Open("Hrať spolu", "MULTIPLAYER / SPOLOČNÝ OSTROV");
+            Open("Priamy ostrov", "LOKÁLNA SIEŤ / WINDOWS");
             liveNetwork = Label(body, NetworkSummary(), 28, Purple);
             Label(body, "Stretnite sa na rovnakom ostrove, zbierajte spoločné majáky a riešte otázky overované hostiteľom. Mená a vzhľad postáv sa prenášajú ostatným.", 26, Ink);
             if (game.Session.State != SessionState.Offline)
             {
+                if (game.Session.State == SessionState.Host)
+                    CompactLabel(body, LocalHostInvitation(), 20, Ink);
                 var roster = Card(body, Mint);
                 Label(roster, "Hráči na ostrove", 28, Ink);
                 liveRoster = Label(roster, string.Join("\n", NetworkExplorer.All.Where(e => e != null).Select(e => e.DisplayName + (e.IsOwner ? "  ·  ty" : ""))), 24, Ink);
@@ -583,7 +597,7 @@ namespace Lumen.Runtime
                 ButtonNode(body, "Vrátiť sa na ostrov", CloseModal, Lime);
                 return;
             }
-            var address = Input(body, "IP adresa alebo názov hostiteľa", "127.0.0.1", false, 253);
+            var address = Input(body, "IP adresa hostiteľa", "", false, 45);
             var port = Input(body, "UDP port", NetworkSession.DefaultPort.ToString(), true, 5);
             var error = Label(body, "V lokálnej sieti zadaj IP adresu počítača hostiteľa.", 22, Muted);
             Action<bool> connect = host =>
@@ -593,11 +607,27 @@ namespace Lumen.Runtime
                 bool started = host ? game.Session.StartHost(game.Profile.DisplayName, game.NetworkLook(), parsed)
                     : game.Session.Join(address.text, game.Profile.DisplayName, game.NetworkLook(), parsed);
                 error.text = game.Session.Status;
-                if (started) ShowMultiplayer();
+                if (started) ShowLegacyLAN();
             };
             ButtonNode(body, "Vytvoriť spoločný ostrov", () => connect(true), Lime);
             ButtonNode(body, "Pripojiť sa k hostiteľovi", () => connect(false), Lavender);
-            Label(body, "Priame spojenie používa UDP, predvolene port 7777. Pre prístup cez internet potrebuje hostiteľ dostupnú adresu a povolený príslušný port; automatické vyhľadávanie ani Relay nie sú súčasťou tohto spojenia.", 22, Muted);
+            CompactLabel(body, "Hostiteľ otvorí ostrov. Ostatní na rovnakej Wi-Fi zadajú jeho adresu a rovnaký port. Po odchode hostiteľa sa ostrov zatvorí.", 18, Muted);
+            CompactButton(body, "Späť na miestnosti s kódom", ShowMultiplayer, Cream, 17);
+        }
+
+        private string LocalHostInvitation()
+        {
+            #if !UNITY_WEBGL
+            try
+            {
+                var ips = System.Net.Dns.GetHostAddresses(System.Net.Dns.GetHostName())
+                    .Where(ip => ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !System.Net.IPAddress.IsLoopback(ip))
+                    .Select(ip => ip.ToString()).Distinct().ToArray();
+                if (ips.Length > 0) return "Adresa pre spoluhráča: " + string.Join(" / ", ips) + " · UDP " + game.Session.ListenPort;
+            }
+            catch (System.Net.Sockets.SocketException) { }
+            #endif
+            return "Spoluhráč zadá IPv4 adresu tvojho počítača zo sietí vo Windowse.";
         }
 
         public void ShowGraphics()
@@ -710,6 +740,7 @@ namespace Lumen.Runtime
 
         private void Open(string title, string eyebrow)
         {
+            if (game && !(rebuildingBattleFrame && game.PrologueActive)) game.Audio?.StopMira();
             if (!rebuildingBattleFrame && FeaturePanel == LumenGame.StoryBattlePanel && game.StoryBattleState != null)
                 game.EndAcademyStoryBattle();
             RememberModalScroll();
@@ -807,7 +838,11 @@ namespace Lumen.Runtime
             var button = image.gameObject.AddComponent<Button>(); button.targetGraphic = image;
             var colors = button.colors; colors.highlightedColor = new Color(1.22f,1.22f,1.22f); colors.pressedColor = new Color(.76f,.76f,.76f);
             colors.selectedColor = new Color(1.16f,1.16f,1.16f); colors.disabledColor = new Color(.7f,.7f,.7f,1); colors.fadeDuration = .08f; button.colors = colors;
-            if (action != null) button.onClick.AddListener(() => { game.Audio?.Click(); action(); });
+            if (action != null) button.onClick.AddListener(() =>
+            {
+                if (game.Audio) game.Audio.RunButtonAction(action);
+                else action();
+            });
             var text = Label(image.transform, label, fontSize, background==Lime?ButtonInk:foreground ?? Ink); text.alignment = TextAnchor.MiddleLeft;
             Stretch(text.rectTransform, Vector2.zero, Vector2.one); text.rectTransform.offsetMin = new Vector2(12,6); text.rectTransform.offsetMax = new Vector2(-12,-6);
             var element = image.gameObject.AddComponent<LayoutElement>(); element.minHeight = MinimumTargetSize; element.flexibleWidth = 1;

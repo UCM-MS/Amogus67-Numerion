@@ -24,6 +24,7 @@ namespace Lumen.Runtime
         {
             public Transform Root;
             public CompanionModelMotion Motion;
+            public ChronicleBossRig ChronicleRig;
             public string Species;
             public bool Defeated;
             public MeshRenderer[] Renderers;
@@ -318,16 +319,20 @@ namespace Lumen.Runtime
             Actor actor = actors[side]; if (actor.Root && actor.Species == species) return;
             if (actor.Root) { actor.Root.gameObject.SetActive(false); DestroyOwned(actor.Root.gameObject); }
             var definition = CompanionRules.Find(species);
-            actor.Root = CompanionModels.Build(stage.transform, definition.Visual, side == viewerSide ? new Color(.91f, .67f, .30f) : new Color(.43f, .72f, .79f));
+            actor.ChronicleRig = side != viewerSide ? ChronicleBossRig.Build(stage.transform, chronicleChapter, species, ownedMeshes) : null;
+            actor.Root = actor.ChronicleRig?.Root ?? CompanionModels.Build(stage.transform, definition.Visual,
+                side == viewerSide ? new Color(.91f, .67f, .30f) : new Color(.43f, .72f, .79f));
             float size = side != viewerSide && AcademyPrologue.IsBattle(tracker.BattleId) ? 1.44f : 1f;
-            if (side != viewerSide && chronicleChapter == 2) size = 1.23f;
-            if (side != viewerSide && HasChronicleBossScenery) size = chronicleChapter == SignalChapter ? 1.26f : 1.18f;
+            if (side != viewerSide && chronicleChapter == 2 && actor.ChronicleRig == null) size = 1.23f;
             actor.Root.localScale *= size;
-            actor.Species = species; actor.Motion = actor.Root.GetComponent<CompanionModelMotion>(); actor.Motion.ExternalDriver = true;
+            actor.Species = species;
+            actor.Motion = actor.Root.GetComponent<CompanionModelMotion>();
+            if (actor.Motion) actor.Motion.ExternalDriver = true;
             actor.LastFlash = -1; actor.Positioned = false;
             actor.Flash ??= new MaterialPropertyBlock();
             actor.Renderers = actor.Root.GetComponentsInChildren<MeshRenderer>(); actor.Colors = new Color[actor.Renderers.Length];
-            actor.RestHeight = RestGroundY + (definition.Visual == 8 ? .16f : 0) - size * MinimumRestY(actor.Root, actor.Renderers);
+            actor.RestHeight = RestGroundY + (actor.ChronicleRig == null && definition.Visual == 8 ? .16f : 0)
+                - size * MinimumRestY(actor.Root, actor.Renderers);
             for (int i = 0; i < actor.Renderers.Length; i++)
             {
                 var material = actor.Renderers[i].sharedMaterial;
@@ -359,6 +364,7 @@ namespace Lumen.Runtime
         }
         private void LateUpdate()
         {
+            if (chronicleCutaway) { AdvanceChronicleShot(Time.unscaledDeltaTime); return; }
             if (!stage || !surface || !surface.gameObject.activeInHierarchy)
             { if (arenaCamera) arenaCamera.enabled = false; Advance(Time.unscaledDeltaTime); return; }
             UpdateTarget(); Advance(Time.unscaledDeltaTime);
@@ -416,7 +422,7 @@ namespace Lumen.Runtime
                     float brace = (cue & (BattleVisualCue.Guard | BattleVisualCue.Switch)) == BattleVisualCue.Guard ? 1 - Mathf.SmoothStep(0, 1, (effectClock - .72f) / .18f)
                         : striking && effectClock < BattleVisualTiming.Release ? Mathf.Sin(Mathf.PI * effectClock / BattleVisualTiming.Release) : 0;
                     if ((cue & BattleVisualCue.ShieldBreak) != 0 && contact) brace *= 1 - Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .30f);
-                    actor.Motion.SetBattleIntent(swing, recoil, brace);
+                    if (actor.Motion) actor.Motion.SetBattleIntent(swing, recoil, brace);
                     // The feet plant before a release; HP reactions wait for visual contact.
                     // Rule resolution is already final: this is only a readable illustration of that result.
                     if (actor.Defeated && contact) pose = CompanionPose.Defeat;
@@ -444,9 +450,13 @@ namespace Lumen.Runtime
                         tilt += (left ? -1 : 1) * recoil * 10f;
                     }
                     if (!left && !actor.Defeated) AnimateChronicleBossActor(ref position, ref tilt, swing);
-                    actor.Motion.ApplyPose(deltaTime, pose, 1);
+                    if (actor.ChronicleRig != null)
+                        actor.ChronicleRig.Pose(chronicleClock, swing, recoil, brace, actor.Defeated && contact, false);
+                    else actor.Motion.ApplyPose(deltaTime, pose, 1);
                 }
+                else if (actor.ChronicleRig != null) actor.ChronicleRig.Pose(0, 0, 0, 0, actor.Defeated, true);
                 else actor.Motion.ResetPose();
+                if (prologueArch) ApplyPrologueActorPath(ref position, ref tilt, left, still);
                 actor.Root.localPosition = position; actor.Root.localRotation = Quaternion.Euler(0, left ? -55 : 55, tilt); actor.Positioned = true;
                 float flash = !still && contact && effectClock < .64f && (cue & (BattleVisualCue.Hit | BattleVisualCue.Switch)) == BattleVisualCue.Hit
                     ? Mathf.Sin(Mathf.PI * Mathf.Clamp01((effectClock - BattleVisualTiming.Impact) / .22f)) * .38f : 0;
@@ -484,11 +494,12 @@ namespace Lumen.Runtime
             // The lens changes only across a confirmed impact and follows the existing presentation clock.
             float size = frameSize * (1 - .058f * push);
             Vector3 position = CameraHome + new Vector3(focus, -.03f * push, 0);
-            if (prologueArch && !reducedMotion && !WorldAnimation.Frozen)
+            ShapeChronicleBattleShot(ref position, ref size);
+            if (prologueArch)
             {
-                float reveal = 1 - Mathf.SmoothStep(0, 1, prologueAge / .84f);
-                size *= 1 + .095f * reveal;
-                position.y += .18f * reveal;
+                Vector3 point = new Vector3(0, .74f, 0);
+                ApplyPrologueCamera(ref position, ref size, ref point);
+                arenaCamera.transform.localRotation = Quaternion.LookRotation(point - position);
             }
             if (arenaCamera.orthographicSize != size) arenaCamera.orthographicSize = size;
             if (arenaCamera.transform.localPosition != position) arenaCamera.transform.localPosition = position;
@@ -523,7 +534,7 @@ namespace Lumen.Runtime
             { arenaCamera.enabled = false; return; }
             // Camera geometry also stays correct during headless layout/whole-model visibility checks.
             arenaCamera.aspect = rect.width / rect.height;
-            float minimumFrame = HasChronicleBossScenery ? 1.25f : ArenaVerticalFrame;
+            float minimumFrame = chronicleChapter >= 2 ? 1.30f : ArenaVerticalFrame;
             frameSize = Mathf.Max(minimumFrame, ArenaHorizontalFrame / arenaCamera.aspect);
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) { arenaCamera.enabled = false; return; }
             Canvas canvas = surface.canvas;
@@ -564,6 +575,7 @@ namespace Lumen.Runtime
         }
         public void ReleaseStage()
         {
+            chronicleCutaway = false;
             Array.Clear(pendingSound, 0, pendingSound.Length); Array.Clear(sentSound, 0, sentSound.Length);
             healthBars[0] = healthBars[1] = null;
             HidePreview(); ReleaseTarget();
@@ -575,7 +587,7 @@ namespace Lumen.Runtime
             sceneLights.Clear();
             if (stage) { stage.SetActive(false); DestroyOwned(stage); stage = null; }
             arenaCamera = null;
-            foreach (Actor actor in actors) { actor.Root = null; actor.Motion = null; actor.Species = null; actor.Renderers = null; actor.Colors = null; }
+            foreach (Actor actor in actors) { actor.Root = null; actor.Motion = null; actor.ChronicleRig = null; actor.Species = null; actor.Renderers = null; actor.Colors = null; }
             foreach (Mesh mesh in ownedMeshes) if (mesh) DestroyOwned(mesh); ownedMeshes.Clear();
 #if !UNITY_WEBGL
             if (exposureProfile)

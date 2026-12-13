@@ -17,11 +17,13 @@ namespace Lumen.Runtime
 
         public void ShowSchoolStudy()
         {
-            Open("Predmety", ""); FeaturePanel = "school-study";
+            Open("Knižnica akadémie", ""); FeaturePanel = "school-study";
             int grade = game.Profile.Grade;
             SetModalScrollContext("grade/" + grade);
             CompactLabel(body, CurriculumLabels.Grade(grade), 17, Muted);
             AddStudyGradePicker(grade, ShowSchoolStudy);
+            CompactButton(body, "Hľadať kapitolu", () => ShowLibrarySearch(""), Cream, 17);
+            CompactButton(body, "Učivo od učiteľa", ShowClassroomShelf, Cream, 17);
 
             var test = game.Save.ActiveStudyTest;
             if (test != null && !test.Completed)
@@ -127,8 +129,10 @@ namespace Lumen.Runtime
 
         private void AddSchoolStationRoute(Subject topic)
         {
+            bool mathematics = CurriculumLabels.MathTopics.Contains(topic);
             var station = game.World?.Stations.FirstOrDefault(candidate => candidate && candidate.Mode == "study-subject"
-                && CurriculumLabels.TrySchoolTopic(candidate.Subject, out var location) && location == topic);
+                && (mathematics ? candidate.Subject == "math"
+                    : CurriculumLabels.TrySchoolTopic(candidate.Subject, out var location) && location == topic));
             if (!station) return;
             CompactButton(body, "Ukázať pavilón na mape", () =>
             {

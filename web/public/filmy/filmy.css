@@ -1,0 +1,40 @@
+@font-face{font-family:Barlow;src:url(BarlowSemiCondensed-SemiBold.ttf) format("truetype");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:Cormorant;src:url(CormorantSC-SemiBold.ttf) format("truetype");font-style:normal;font-weight:600;font-display:swap}
+:root{color-scheme:dark;--bg:#111c20;--panel:#18262b;--line:#38494c;--paper:#f4ebd9;--muted:#bac8c5;--amber:#ffd08a;--display:Cormorant,Georgia,serif;--label:Barlow,"Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--paper);font:1rem/1.55 system-ui,sans-serif}
+a{color:inherit}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+.mast,main{width:min(92%,90rem);margin:auto}
+.mast{min-height:4.9rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line)}
+.brand{font:600 2rem/1 var(--display);text-decoration:none;display:flex;gap:.43rem;align-items:center}
+.brand span{color:var(--amber);font:2.15rem/1 Georgia,serif}
+.mast nav{display:flex;align-items:center;gap:1.5rem}
+.mast nav a{font:600 1.08rem/1 var(--label);text-decoration:none;padding:.85rem .1rem}
+.mast nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.mast nav .game{border:1px solid #8d846b;border-radius:.2rem;padding:.78rem 1.15rem;color:var(--amber)}
+main{padding:clamp(1.25rem,3vw,2.6rem) 0 4rem}
+h1,h2,p{margin:0}
+h1{font:600 clamp(2.4rem,4.5vw,4.25rem)/1.02 var(--display);margin:0 0 clamp(1.2rem,2.4vw,2rem)}
+.screening{display:grid;grid-template-columns:minmax(0,2.8fr) minmax(15rem,1fr);gap:clamp(1.6rem,4vw,4.3rem)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#080e12;border-radius:.25rem;box-shadow:0 12px 32px #07101445}
+.credits{display:flex;align-items:center;gap:.8rem;margin:1.25rem 0 .32rem;color:var(--amber);font:600 .9rem/1.5 var(--label);letter-spacing:.1em;text-transform:uppercase}
+.rule{width:2.5rem;height:1px;background:#887858}
+#runtime{font-variant-numeric:tabular-nums;color:var(--muted)}
+#film-title{font:600 clamp(2.2rem,3.6vw,3.4rem)/1.05 var(--display)}
+#synopsis{color:var(--muted);max-width:62ch;margin-top:.6rem}
+.chapters{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:1.2rem;padding-top:.85rem;border-top:1px solid var(--line)}
+.chapters[hidden]{display:none}
+.chapters button{appearance:none;border:0;background:none;padding:.45rem .12rem;color:var(--paper);font:600 1.02rem/1.25 var(--label);cursor:pointer;text-align:left}
+.chapters button span{color:var(--amber);margin-right:.32rem;font-variant-numeric:tabular-nums}
+.chapters button:hover,.films a:hover strong{color:var(--amber)}
+aside h2{font:600 1.2rem/1.2 var(--label);padding-bottom:.8rem}
+.films{border-top:1px solid var(--line)}
+.films a{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:.9rem;padding:1rem .35rem 1rem 0;border-bottom:1px solid var(--line);text-decoration:none}
+.films img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:.18rem;box-shadow:0 0 0 1px #ffffff18}
+.films a[aria-current]{background:var(--panel)}
+.films a[aria-current] img{box-shadow:0 0 0 2px var(--amber)}
+.films small{display:block;color:var(--muted);font:600 .9rem/1.2 var(--label);margin-bottom:.25rem}
+.films strong{font:600 clamp(1.16rem,1.7vw,1.55rem)/1.12 var(--display);display:block}
+@media(max-width:49rem){.screening{grid-template-columns:1fr;gap:1.8rem}.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}.films a{display:flex;flex-direction:column;align-items:stretch;gap:.65rem;border:0;padding:.7rem 0}.films a[aria-current]{background:none}.films img{width:100%}.mast{min-height:4.2rem}}
+@media(max-width:32rem){.mast nav{gap:.7rem}.mast nav a{font-size:1rem}.mast nav .game{padding:.66rem .55rem}.brand{font-size:1.65rem}.brand span{font-size:1.7rem}.films{display:block}.films a{display:grid;grid-template-columns:7rem 1fr;align-items:center;border-bottom:1px solid var(--line)}.films strong{font-size:1.4rem}.chapters{gap:.25rem .8rem}}

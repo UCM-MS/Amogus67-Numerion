@@ -41,8 +41,13 @@ namespace Lumen.Runtime
                 cue &= ~BattleVisualCue.Strike;
                 if (cue == BattleVisualCue.None) return;
             }
+            cue = PlayChronicleBattleCue(cue, side);
+            if (cue == BattleVisualCue.None) return;
             var style = LumenBattleEffects.AttackStyleFor(tracker.ActingSpecies(side));
-            game?.Audio?.PlayBattleCue(cue, side == battlePresentation.ViewerSide ? 0 : 1, style, tracker.HPDelta(side));
+            int opponent = 1 - side;
+            BattleAttackStyle? incoming = (cue & BattleVisualCue.Hit) != 0 && (tracker.Cue(opponent) & BattleVisualCue.Strike) != 0
+                ? LumenBattleEffects.AttackStyleFor(tracker.ActingSpecies(opponent)) : null;
+            game?.Audio?.PlayBattleCue(cue, side == battlePresentation.ViewerSide ? 0 : 1, style, tracker.HPDelta(side), incoming);
         }
 
         private void CleanupBattlePresentation()
@@ -272,18 +277,22 @@ namespace Lumen.Runtime
             bool isWild = FeaturePanel == LumenGame.WildBattlePanel;
             bool isStory = FeaturePanel == LumenGame.StoryBattlePanel;
             if ((!isPrologue && !isWild && !isStory && FeaturePanel != "BATTLE") || !ModalOpen || !game || !battleArenaView || !battlePresentation) return;
+            var prologue = isPrologue ? game.Prologue : null;
+            bool cinematic = prologue != null && prologue.Shot != AcademyPrologueShot.None;
+            if (prologue != null) PresentPrologueShot(prologue);
             Vector2 viewport = UiViewportSize;
             if (battleArenaViewport == viewport && battleArenaSafeArea == layoutSafeArea && Mathf.Approximately(battleArenaScale, interfaceScale)) return;
-            var state = isPrologue ? game.Prologue?.Battle
+            var state = isPrologue ? prologue?.Battle
                 : isWild ? game.WildBattleState
                 : isStory ? game.StoryBattleState : game.BattleState;
             if (!PetBattleRules.IsValidState(state)) return;
             battleArenaViewport = viewport; battleArenaSafeArea = layoutSafeArea; battleArenaScale = interfaceScale;
             bool compactQuestion = battleArenaQuestion && viewport.x > viewport.y && viewport.y < 480;
-            battleTeams.gameObject.SetActive(!compactQuestion);
-            float height = BattleArenaLayout.PreviewCssHeight(viewport.x, viewport.y, battleArenaQuestion);
+            battleTeams.gameObject.SetActive(!compactQuestion && !cinematic);
+            float height = cinematic ? PrologueCinematicHeight(viewport)
+                : BattleArenaLayout.PreviewCssHeight(viewport.x, viewport.y, battleArenaQuestion);
             SetBattlePreviewLayout(height);
-            if (height > 0)
+            if (height > 0 && !cinematic)
             {
                 // Measure the wrapped action labels and team cards at the current width before allocating room to the arena.
                 Canvas.ForceUpdateCanvases();
@@ -323,7 +332,7 @@ namespace Lumen.Runtime
             if (battleFallbackPortrait[side]) battleFallbackPortrait[side].gameObject.SetActive(visible);
         }
 
-        private void BuildBattleFrame(Transform parent,PetBattleState state,int side,string phase)
+        private void BuildBattleFrame(Transform parent, PetBattleState state, int side, string phase, bool cinematic = false)
         {
             string phaseLabel = phase switch
             {
@@ -334,8 +343,9 @@ namespace Lumen.Runtime
                 "OTVORENÁ BRÁNA" => "Otvorená brána",
                 _ => "Vyber ťah"
             };
-            var round = CompactLabel(parent, "Kolo " + state.Round + " · " + phaseLabel, 17, Ink);
-            float arenaHeight = game != null ? BattleArenaLayout.PreviewCssHeight(UiViewportSize.x, UiViewportSize.y, phase == "VYRIEŠ ÚLOHU") : 0;
+            var round = cinematic ? null : CompactLabel(parent, "Kolo " + state.Round + " · " + phaseLabel, 17, Ink);
+            float arenaHeight = game == null ? 0 : cinematic ? PrologueCinematicHeight(UiViewportSize)
+                : BattleArenaLayout.PreviewCssHeight(UiViewportSize.x, UiViewportSize.y, phase == "VYRIEŠ ÚLOHU");
             if (game != null)
             {
                 if (!battlePresentation)
@@ -347,7 +357,7 @@ namespace Lumen.Runtime
                     battlePresentation.RoundPlaybackCompleted+=RefreshBattleAfterPlayback;
                 }
                 battlePresentation.Observe(state, side, game.Save?.Options?.ReduceMotion ?? false);
-                if (phase == "VYBER ŤAH" && battlePresentation.IsPlaybackBusyFor(state.Id))
+                if (round && phase == "VYBER ŤAH" && battlePresentation.IsPlaybackBusyFor(state.Id))
                     Put(round, "Kolo " + state.Round + " · Prebieha ťah");
                 if (arenaHeight <= 0) battlePresentation.HidePreview();
             }
@@ -358,7 +368,7 @@ namespace Lumen.Runtime
             SetHeight(battleArenaView.rectTransform, Mathf.Max(1, arenaHeight) / Mathf.Max(.5f, interfaceScale));
             var outline = arena.AddComponent<Outline>(); outline.effectColor = Frame; outline.effectDistance = new Vector2(1, -1);
             battleLeftNumber = BattleImpactNumber(battleArenaView.transform); battleRightNumber = BattleImpactNumber(battleArenaView.transform);
-            string summary = battleArenaQuestion ? "" : battlePresentation?.Tracker.Summary ?? "";
+            string summary = battleArenaQuestion || cinematic ? "" : battlePresentation?.Tracker.Summary ?? "";
             if (summary.Length > 120) summary = summary.Substring(0, 117) + "…";
             battleArenaSummary = CompactLabel(parent, summary, 14, Muted);
             arena.SetActive(arenaHeight > 0);
@@ -367,6 +377,7 @@ namespace Lumen.Runtime
             BattleTeamCard(battleTeams,state.Teams[side],"Ty",Lavender,arenaHeight <= 0,side);
             var versus=CompactLabel(battleTeams,"VS",13,Muted);versus.alignment=TextAnchor.MiddleCenter;SetWidth(versus.rectTransform,22);
             BattleTeamCard(battleTeams,state.Teams[1-side],"Súper",Mint,arenaHeight <= 0,1-side);
+            battleTeams.gameObject.SetActive(!cinematic);
         }
 
         private Text BattleImpactNumber(Transform parent)

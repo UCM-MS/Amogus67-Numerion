@@ -94,6 +94,9 @@ namespace Lumen.Runtime
             balance.alignment = TextAnchor.MiddleCenter;
             if (!atGallery && !game.WildWorldActive)
                 CenterShopButton(CompactButton(wallet, "Obchod na mape", ShowAcademyShopOnMap, ShopTabs, 15));
+            if (atGallery)
+                CenterShopButton(CompactButton(wallet, "Zvonkohra", ShowMarketChimes, ShopTabs, 15));
+            CenterShopButton(CompactButton(wallet, "Truhlice", ShowArtifactShop, ShopTabs, 15));
 
             Image collectionBanner = null;
             Text collectionTitle = null, collectionStatus = null;

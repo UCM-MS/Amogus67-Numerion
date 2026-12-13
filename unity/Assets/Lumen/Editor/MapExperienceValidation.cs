@@ -46,7 +46,7 @@ namespace Lumen.Editor
                 foreach (int category in new[] { 0, 1, 2 })
                 {
                     var places = AcademyMapPlaces.ForCategory(world, category);
-                    Require(places.Count == (category == 0 ? 12 : category == 1 ? 6 : 12+CampusResidents.All.Length), "All authored named map destinations must remain discoverable.");
+                    Require(places.Count == (category == 0 ? 12 : category == 1 ? 7 : 12+CampusResidents.All.Length), "All authored named map destinations must remain discoverable.");
                     foreach (var place in places)
                     {
                         var station = world.Stations.Single(s => s.Id == place.Id);
@@ -62,7 +62,7 @@ namespace Lumen.Editor
                         for (int sample = 0; sample < 4; sample++)
                         {
                             Vector3 start = Center(source) + Quaternion.Euler(0, sample * 90 + 15, 0) * Vector3.forward * 4;
-                            Vector3 goal = Center(target) + new Vector3(2, 0, -2);
+                            Vector3 goal = Center(target) + new Vector3(3, 0, -2);
                             Require(AcademyMapRoute.Build(world, start, goal, legs), "The route preview must finish its bounded landmark plan.");
                             Require(legs.Count <= AcademyMapRoute.MaximumLegs, "A route preview exceeded its fixed vertex-work budget.");
                             if (legs.Count > 0)
@@ -90,6 +90,13 @@ namespace Lumen.Editor
                                 }
                             }
                         }
+                Vector3 bowl = AcademyWorld.FountainPosition;
+                Require(AcademyMapRoute.Build(world, world.SpawnPosition, bowl, legs) && legs.Count > 0
+                    && AcademyNavigation.Distance(legs[legs.Count - 1].To, AcademyNavigation.ClampToFloor(bowl)) < .001f,
+                    "Selecting the stone bowl should end the route on its accessible apron.");
+                Require(AcademyMapRoute.Build(world, bowl, world.SpawnPosition, legs) && legs.Count > 0
+                    && AcademyNavigation.Distance(legs[0].From, bowl) < .001f,
+                    "A player standing on the fountain should see the line start at their actual position.");
                 Require(!AcademyMapRoute.Build(world, new Vector3(float.NaN, 0, 0), Vector3.zero, legs) && legs.Count == 0,
                     "Invalid positions must not poison a cached route preview.");
                 fixture = new GameObject("Map experience rendered-geometry fixture", typeof(RectTransform), typeof(Canvas));

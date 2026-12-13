@@ -106,7 +106,7 @@ namespace Lumen.Runtime
         public void ShowLesson(Lesson lesson)
             => ShowLessonWithReturn(lesson, null);
 
-        private void ShowLessonWithReturn(Lesson lesson, Action back)
+        private void ShowLessonWithReturn(Lesson lesson, Action back, bool firstJourney = false)
         {
             if (lesson == null) { ShowStudy(); return; }
             game.RecordExpeditionTextbook(lesson);
@@ -117,7 +117,7 @@ namespace Lumen.Runtime
                 game.SetStudyGrade(lesson.Grade);
                 ShowStudyTopic(lesson.Subject);
             }));
-            BuildTextbook(lesson);
+            BuildTextbook(lesson, firstJourney);
             ApplyViewportLayout(true);
         }
 
@@ -136,6 +136,11 @@ namespace Lumen.Runtime
             var lesson = view.Lesson;
             var actions = CSSRow(parent, MinimumTargetSize);
             actions.name = "Chapter study actions";
+            if (view.ClassroomKey != null)
+            {
+                CompactButton(actions, "Test od učiteľa", ShowClassroomTest, Lime, 17);
+                return actions;
+            }
             if (CurriculumLabels.MathTopics.Contains(lesson.Subject))
             {
                 CompactButton(actions, "Precvičiť tému", () =>
@@ -330,6 +335,10 @@ namespace Lumen.Runtime
                     CompactLabel(card, "Tvoja voľba · " + StudyNotation(review.SelectedAnswer), 16, StudyMuted);
                     CompactLabel(card, "Správna odpoveď · " + StudyNotation(review.CorrectAnswer), 18, StudyTeal);
                     CompactLabel(card, StudyNotation(review.Explanation), 18, StudyInk);
+                    var missed = game.StudyCatalogFor(test.Subject).Find(review.QuestionId);
+                    if (missed != null)
+                        CompactButton(card, "Precvičiť túto chybu", () =>
+                            ShowStudyCorrection(missed, test.QuestionIds, ShowStudyResults), Mint, 17);
                 }
             }
             var lesson = FindBookForReview(test.Grade, test.Subject, results.WrongAnswers.FirstOrDefault()?.Prompt);
@@ -337,6 +346,61 @@ namespace Lumen.Runtime
             CompactButton(body, "Vybrať ďalšiu tému", StudyLibraryFor(test.Subject), Cream, 17);
             CompactButton(body, "Späť do sveta", CloseModal, Cream, 17);
             ApplyViewportLayout(true);
+        }
+
+        private void ShowStudyCorrection(Question missed, IEnumerable<string> answeredIds, Action back)
+        {
+            var book = FindBookForReview(missed.Grade, missed.Subject, missed.Prompt);
+            var chapterExercises = book == null ? Array.Empty<LessonBookPage>() : game.LessonPages(book);
+            var excluded = new HashSet<string>(answeredIds, StringComparer.Ordinal) { missed.Id };
+            var catalog = game.StudyCatalogFor(missed.Subject);
+            var pairedPrompts = chapterExercises.Any(page => page.Options.Length > 0 && page.Text == missed.Prompt)
+                ? new HashSet<string>(chapterExercises.Where(page => page.Options.Length > 0).Select(page => page.Text), StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            var followUp = catalog.Questions
+                .Where(q => q.Grade == missed.Grade && q.Subject == missed.Subject && q.Prompt != missed.Prompt && !excluded.Contains(q.Id))
+                .OrderByDescending(q => pairedPrompts.Contains(q.Prompt))
+                .ThenBy(q => Math.Abs(q.Difficulty - missed.Difficulty))
+                .ThenBy(q => q.Id, StringComparer.Ordinal).FirstOrDefault();
+            ShowStep(missed, -1);
+
+            void ShowStep(Question question, int chosen)
+            {
+                bool transfer = question != missed;
+                Open("Precvičenie chyby", "");
+                FeaturePanel = "study-correction";
+                SetModalScrollContext("correction/" + missed.Id + "/" + question.Id);
+                SetStudyBack(back);
+                CompactLabel(body, game.TopicName(missed.Subject) + " · " + CurriculumLabels.Grade(missed.Grade), 16, Muted);
+                CompactLabel(body, transfer ? "Nová úloha z rovnakej témy" : "Vyrieš pôvodnú úlohu ešte raz", 21, Ink);
+                if (chosen < 0)
+                {
+                    BuildQuestionBlock(body, question, i => ShowStep(question, i));
+                }
+                else
+                {
+                    bool correct = chosen == question.CorrectOption;
+                    var explanation = CompactCard(body, StudyPaper);
+                    AddStudyRule(explanation, correct ? StudyTeal : StudyAmber);
+                    CompactLabel(explanation, StudyNotation(question.Prompt), 18, StudyInk);
+                    CompactLabel(explanation, (correct ? "Správne · " : "Tvoja odpoveď · ") + StudyNotation(question.Options[chosen]), 17, StudyInk);
+                    if (!correct)
+                        CompactLabel(explanation, "Správna odpoveď · " + StudyNotation(question.Options[question.CorrectOption]), 17, StudyTeal);
+                    CompactLabel(explanation, StudyNotation(question.Explanation), 17, StudyMuted);
+                    if (!correct)
+                    {
+                        CompactButton(body, "Skúsiť úlohu znova", () => ShowStep(question, -1), Lime, 17);
+                        if (book != null)
+                            CompactButton(body, "Pozrieť postup v učebnici", () =>
+                                ShowLessonWithReturn(book, () => ShowStep(question, -1)), Lavender, 17);
+                    }
+                    else if (!transfer && followUp != null)
+                        CompactButton(body, "Skúsiť novú úlohu", () => ShowStep(followUp, -1), Lime, 17);
+                    else
+                        CompactButton(body, "Späť na rozbor", back, Lime, 17);
+                }
+                ApplyViewportLayout(true);
+            }
         }
 
         private Lesson FindBookForReview(int grade, Subject topic, string prompt)

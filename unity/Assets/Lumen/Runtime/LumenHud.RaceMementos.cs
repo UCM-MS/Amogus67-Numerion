@@ -21,7 +21,18 @@ namespace Lumen.Runtime
             ApplyViewportLayout(true);
         }
 
-        private void BuildRaceMementoCard(int track, bool onlyOwned)
+        private void BuildRaceLicence(RectTransform parent, bool promoted)
+        {
+            var progress = RaceMementos.LicenceProgress(game.Save?.Purchases);
+            string lead = promoted ? "Nový stupeň licencie" : "Jazdecká licencia";
+            CompactLabel(parent, $"{lead} {progress.Level}/{RaceMementos.LicenceMaxLevel} · {RaceMementos.LicenceTitle(progress.Level)}", 18, Ink);
+            string goal = progress.NextTrack >= 0
+                ? "Dokonči okruh bez pečate, napr. " + RaceTracks.Get(progress.NextTrack).Name + "."
+                : "Máš pečate zo všetkých štyroch okruhov.";
+            CompactLabel(parent, goal, 16, Muted);
+        }
+
+        private void BuildRaceMementoCard(int track, bool onlyOwned, string onlineId = null)
         {
             if (game.Save?.Purchases == null) return;
             int motif = RaceMementos.Find(game.Save.Purchases, track);
@@ -39,11 +50,13 @@ namespace Lumen.Runtime
             SetWidth(symbol.rectTransform, 42);
             if (motif >= 0) DrawRaceMementoMark(symbol.rectTransform, motif);
             var text = TextColumn(row);
-            string title = (onlyOwned && game.JustAwardedRaceMemento(track) ? "Nová pečať · " : "") + RaceTracks.Get(track).Name;
+            bool promoted = onlyOwned && game.JustAwardedRaceMemento(track, onlineId);
+            string title = (promoted ? "Nová pečať · " : "") + RaceTracks.Get(track).Name;
             CompactLabel(text, title, 19, Ink);
             CompactLabel(text, motif < 0 ? "Získaš po prvom dojazde" : RaceMementos.MotifName(motif), 15, Muted);
             if (onlyOwned)
             {
+                if (promoted) BuildRaceLicence(card, true);
                 var album = CompactButton(card, "Pečate okruhov", ShowRaceMementos, PaperHighlight, 16);
                 ButtonText(album).alignment = TextAnchor.MiddleCenter;
             }

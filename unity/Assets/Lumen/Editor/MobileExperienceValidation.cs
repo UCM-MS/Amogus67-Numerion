@@ -81,7 +81,7 @@ namespace Lumen.Editor
                         Clear(hud);Call(hud,"ShowSettingsSection",2);Refresh(hud);CheckPage(hud,scale,"game settings "+view);
                         Clear(hud);hud.ShowPetCare();Refresh(hud);CheckPage(hud,scale,"care "+view);
                         Clear(hud);Call(hud,"Open","Tematická výzva","MATEMATIKA");Call(hud,"BuildStudyQuestionContent",Body(hud),question,UiLayoutValidation.StudyScreenFixture(question,5),(Action<int>)(_=>{}),(Action)(()=>{}),(Action)(()=>{}));Refresh(hud);CheckPage(hud,scale,"question "+view);
-                        Clear(hud);Call(hud,"Open","Kolo1 · tréning","ARÉNA");Call(hud,"BuildBattleFrame",Body(hud),battle,0,"VYRIEŠ ÚLOHU");Call(hud,"BuildBattleQuestionContent",Body(hud),question,"Matematický útok",(Action<int>)(_=>{}));Refresh(hud);CheckPage(hud,scale,"battle question "+view);
+                        Clear(hud);Call(hud,"Open","Kolo1 · tréning","ARÉNA");Call(hud,"BuildBattleFrame",Body(hud),battle,0,"VYRIEŠ ÚLOHU",false);Call(hud,"BuildBattleQuestionContent",Body(hud),question,"Matematický útok",(Action<int>)(_=>{}));Refresh(hud);CheckPage(hud,scale,"battle question "+view);
                     }
                 var failures=new List<Exception>();
                 try{CheckSettingsTap(hud,root,touch,events,save);}catch(Exception error){failures.Add(error);}

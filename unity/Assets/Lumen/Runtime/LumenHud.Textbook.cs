@@ -32,6 +32,8 @@ namespace Lumen.Runtime
             public LumenScrollRect Scroll;
             public Text Number;
             public UnityEngine.UI.Button Previous, IndexButton, Next;
+            public Action JourneyAnswered;
+            public string ClassroomKey;
             public Font TitleFont;
             public BookLeaf Current, Turning;
             public int Index;
@@ -46,6 +48,8 @@ namespace Lumen.Runtime
             public RectTransform Content;
             public Text Feedback;
             public UnityEngine.UI.Button[] Choices;
+            public UnityEngine.UI.Button Retry;
+            public AudioSource ExampleVoice;
         }
 
         private string BookPreference(string key)
@@ -69,7 +73,7 @@ namespace Lumen.Runtime
         private int RestoreBookPosition(BookView view)
         {
             if (!Application.isPlaying) return 0;
-            string cursor = PlayerPrefs.GetString(BookPreference("chapter-" + view.Lesson.Id));
+            string cursor = PlayerPrefs.GetString(BookPreference("chapter-" + view.ClassroomKey + view.Lesson.Id));
             int separator = cursor.LastIndexOf('\n');
             if (separator < 0 || !int.TryParse(cursor.Substring(separator + 1), out int remaining)) return 0;
 
@@ -91,24 +95,27 @@ namespace Lumen.Runtime
             int ordinal = 0;
             for (int i = 0; i < view.Index; i++)
                 if (view.Pages[i].Label == section) ordinal++;
-            PlayerPrefs.SetString(BookPreference("chapter-" + view.Lesson.Id), section + "\n" + ordinal);
-            PlayerPrefs.SetString(BookPreference("grade-" + view.Lesson.Grade), view.Lesson.Id);
+            PlayerPrefs.SetString(BookPreference("chapter-" + view.ClassroomKey + view.Lesson.Id), section + "\n" + ordinal);
+            if (view.ClassroomKey == null)
+                PlayerPrefs.SetString(BookPreference("grade-" + view.Lesson.Grade), view.Lesson.Id);
             PlayerPrefs.Save();
         }
 
-        private void BuildTextbook(Lesson lesson)
+        private void BuildTextbook(Lesson lesson, bool firstJourney, LessonBookPage[] classroomPages = null)
         {
-            var pages = game.LessonPages(lesson);
+            var pages = classroomPages ?? game.LessonPages(lesson);
             if (pages == null || pages.Length == 0)
             {
                 CompactLabel(body, "Táto kapitola zatiaľ nemá strany.", 18, Muted);
                 return;
             }
 
+            game.Audio?.OpenBook();
             var view = new BookView
             {
                 Lesson = lesson,
                 Pages = pages,
+                ClassroomKey = classroomPages == null ? null : "class-" + classBook.Fingerprint + "-",
                 Choices = new int[pages.Length],
                 Scroll = body.GetComponentInParent<LumenScrollRect>(),
                 TitleFont = Resources.Load<Font>("Fonts/CormorantSC-SemiBold") ?? headingFont,
@@ -147,6 +154,7 @@ namespace Lumen.Runtime
             view.Contents = BuildBookContents(view);
             view.Contents.gameObject.SetActive(false);
             view.StudyActions = BuildBookStudyActions(view, body);
+            if (firstJourney && game.FirstJourneyNeedsLibrary) AddJourneyBookAction(view);
 
             // The pager is outside the scroll view, so it stays reachable on short screens.
             var pager = CSSRow(modalPanel, MinimumTargetSize, true);
@@ -169,10 +177,31 @@ namespace Lumen.Runtime
             RememberBookPosition(view);
 
             var input = view.Deck.gameObject.AddComponent<LumenBookGestures>();
-            input.Configure(view.Scroll, canvas, direction =>
+            input.Configure(view.Scroll, canvas, direction => TurnBookPage(view, direction), width => LayoutBook(view, width));
+        }
+
+        private void AddJourneyBookAction(BookView view)
+        {
+            int check = Array.FindIndex(view.Pages, page => page.Options != null && page.Options.Length > 0);
+            bool reviewed = false;
+            var action = CompactButton(modalPanel, check >= 0 ? "Ukázať otázku v učebnici" : "Prečítal som kapitolu", () =>
             {
-                if (TurnBookPage(view, direction)) game.Audio?.Click();
-            }, width => LayoutBook(view, width));
+                if (reviewed) GuideCurrentFirstJourney();
+                else if (check < 0) view.JourneyAnswered?.Invoke();
+                else
+                {
+                    if (view.Turning != null) return;
+                    if (view.Contents.gameObject.activeSelf) ShowBookContents(view, false);
+                    if (!GoToBookPage(view, check)) ScrollBook(view, 1);
+                }
+            }, Lime, 17);
+            view.JourneyAnswered = () =>
+            {
+                if (!game.RecordFirstJourneyLibraryReviewed()) return;
+                reviewed = true;
+                Put(ButtonText(action), "Cesta do obchodu");
+                view.JourneyAnswered = null;
+            };
         }
 
         private RectTransform BuildBookContents(BookView view)
@@ -236,6 +265,9 @@ namespace Lumen.Runtime
             var heading = CompactLabel(content, StudyNotation(page.Title), 30, BookInk);
             heading.font = ChooseFont(heading.text, view.TitleFont);
             Rule(content, BookRule);
+            if (view.ClassroomKey == null && view.Lesson.Id == "lesson-g7-s0" &&
+                page.Label == "Riešený príklad" && page.Text.StartsWith("1/3 + 1/6\n", StringComparison.Ordinal))
+                BuildSixthsExample(view, leaf);
             if (!string.IsNullOrWhiteSpace(page.Text))
             {
                 var text = CompactLabel(content, StudyNotation(page.Text), 22, BookInk);
@@ -259,10 +291,72 @@ namespace Lumen.Runtime
                     leaf.Choices[option] = button;
                 }
                 leaf.Feedback = CompactLabel(content, "", 19, BookInk);
+                leaf.Retry = CompactButton(content, "Skúsiť úlohu znova", () =>
+                {
+                    if (view.Current != leaf || view.Turning != null) return;
+                    view.Choices[leaf.Index] = -1;
+                    UpdateBookAnswer(view, leaf);
+                    LayoutBook(view, view.Deck.rectTransform.rect.width);
+                    leaf.Choices[0].Select();
+                }, new Color(.88f, .91f, .855f), 17);
+                ButtonText(leaf.Retry).color = BookInk;
                 UpdateBookAnswer(view, leaf);
             }
             PlaceBookLeaf(view, leaf);
             return leaf;
+        }
+
+        private static readonly string[] SixthsCaptions = {
+            "1. Celok rozdelíme na šesť rovnakých dielov.",
+            "2. Jedna tretina zaberá dva diely: 1/3 = 2/6.",
+            "3. Pridáme jeden diel: 2/6 + 1/6 = 3/6 = 1/2."
+        };
+
+        private static readonly string[] SixthsVoices = {
+            "Audio/lesson-sixths-one", "Audio/lesson-sixths-two", "Audio/lesson-sixths-three"
+        };
+
+        private void BuildSixthsExample(BookView view, BookLeaf leaf)
+        {
+            int step = 0;
+            var strip = BookLayer("Six equal parts", leaf.Content, BookInk).rectTransform;
+            SetHeight(strip, 34);
+            var pieces = new Image[6];
+            var empty = new Color(.87f, .85f, .77f);
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                pieces[i] = BookLayer("Sixth " + (i + 1), strip, empty);
+                InsetBookLayer(pieces[i].rectTransform, i / 6f, (i + 1) / 6f, new Vector2(1, 2), new Vector2(-1, -2));
+            }
+            var caption = CompactLabel(leaf.Content, SixthsCaptions[0], 18, BookInk);
+            var controls = CSSRow(leaf.Content, MinimumTargetSize);
+            var voice = strip.gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+            voice.spatialBlend = 0;
+            leaf.ExampleVoice = voice;
+            Button advance = null;
+            advance = CompactButton(controls, "Ďalší krok", () =>
+            {
+                if (view.Current != leaf || view.Turning != null) return;
+                voice.Stop();
+                step = (step + 1) % SixthsCaptions.Length;
+                game.Audio?.IllustrateSixths(step);
+                for (int i = 0; i < pieces.Length; i++)
+                {
+                    var tint = empty;
+                    if (step >= 1 && i < 2) tint = BookCover;
+                    if (step == 2 && i == 2) tint = BookRule;
+                    pieces[i].color = tint;
+                }
+                Put(caption, SixthsCaptions[step]);
+                Put(ButtonText(advance), step == 2 ? "Od začiatku" : "Ďalší krok");
+                LayoutBook(view, view.Deck.rectTransform.rect.width);
+            }, Lavender, 17);
+            CompactButton(controls, "Vypočuť krok", () =>
+            {
+                if (view.Current != leaf || view.Turning != null) return;
+                game.Audio?.ReadBookStep(voice, SixthsVoices[step]);
+            }, Cream, 17);
         }
 
         private void AnswerBookPage(BookView view, BookLeaf leaf, int choice)
@@ -272,9 +366,12 @@ namespace Lumen.Runtime
             UpdateBookAnswer(view, leaf);
             LayoutBook(view, view.Deck.rectTransform.rect.width);
             RevealBookFeedback(view, leaf.Feedback.rectTransform);
+            bool correct = choice == view.Pages[leaf.Index].CorrectOption;
+            game.Audio?.Answer(correct);
+            if (correct) view.JourneyAnswered?.Invoke();
             var events = EventSystem.current;
             if (events && events.currentSelectedGameObject == leaf.Choices[choice].gameObject)
-                (view.Next.interactable ? view.Next : view.IndexButton).Select();
+                (correct ? (view.Next.interactable ? view.Next : view.IndexButton) : leaf.Retry).Select();
         }
 
         private void UpdateBookAnswer(BookView view, BookLeaf leaf)
@@ -284,12 +381,13 @@ namespace Lumen.Runtime
             int answer = view.Choices[leaf.Index];
             bool answered = answer >= 0;
             leaf.Feedback.gameObject.SetActive(answered);
-            if (!answered) return;
             bool correct = answer == page.CorrectOption;
+            leaf.Retry.gameObject.SetActive(answered && !correct);
             for (int i = 0; i < leaf.Choices.Length; i++)
             {
                 var choice = leaf.Choices[i];
-                if (i == page.CorrectOption || i == answer)
+                choice.interactable = !answered;
+                if (answered && (i == page.CorrectOption || i == answer))
                 {
                     string indicator = i == page.CorrectOption ? "✓" : "×";
                     Put(ButtonText(choice), indicator + "  " + (char)('A' + i) + "   " + StudyNotation(page.Options[i]));
@@ -297,8 +395,13 @@ namespace Lumen.Runtime
                         ? new Color(.79f, .89f, .77f)
                         : new Color(.95f, .81f, .74f);
                 }
-                choice.interactable = false;
+                else if (!answered)
+                {
+                    Put(ButtonText(choice), ((char)('A' + i)) + "   " + StudyNotation(page.Options[i]));
+                    choice.GetComponent<Image>().color = new Color(.88f, .91f, .855f);
+                }
             }
+            if (!answered) return;
             string result = correct ? "Správne." : "Správna možnosť je " + (char)('A' + page.CorrectOption) + ".";
             if (!string.IsNullOrWhiteSpace(page.Answer)) result += "\n" + StudyNotation(page.Answer);
             Put(leaf.Feedback, result);
@@ -313,7 +416,9 @@ namespace Lumen.Runtime
                 next == view.Index || next < 0 || next >= view.Pages.Length) return false;
 
             var previous = view.Current;
+            if (previous.ExampleVoice) previous.ExampleVoice.Stop();
             int direction = next > view.Index ? 1 : -1;
+            game.Audio?.TurnBookPage(direction);
             view.Index = next;
             view.Current = BuildBookLeaf(view, next);
             view.Current.Paper.transform.SetSiblingIndex(previous.Paper.transform.GetSiblingIndex());

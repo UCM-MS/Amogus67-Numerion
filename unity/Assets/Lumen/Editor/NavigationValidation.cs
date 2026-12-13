@@ -31,8 +31,9 @@ namespace Lumen.Editor
                     Require(AcademyNavigation.OnFloor(result), "A map click must not select the empty sky.");
                     Require(result.y == 0 && float.IsFinite(result.x) && float.IsFinite(result.z), "A map waypoint must be finite and flat.");
                 }
-            Require(AcademyNavigation.ClampToFloor(new Vector3(float.NaN, 0, 0)) == Vector3.zero, "Invalid map coordinates must fail closed.");
-            Require(AcademyNavigation.ClampToFloor(new Vector3(0, 0, float.PositiveInfinity)) == Vector3.zero, "Infinite map coordinates must fail closed.");
+            Vector3 centralWaypoint = AcademyNavigation.ClampToFloor(Vector3.zero);
+            Require(AcademyNavigation.ClampToFloor(new Vector3(float.NaN, 0, 0)) == centralWaypoint, "Invalid map coordinates must fall back to the commons.");
+            Require(AcademyNavigation.ClampToFloor(new Vector3(0, 0, float.PositiveInfinity)) == centralWaypoint, "Infinite map coordinates must fall back to the commons.");
             for (int i = 0; i < 3; i++)
                 foreach (bool returning in new[] {false, true})
                 {
@@ -68,11 +69,29 @@ namespace Lumen.Editor
             north.y = 0;
             Vector3 south = AcademyNavigation.InnerLanding(3);
             Physics.SyncTransforms();
+            var basin = world.Root.transform.Find("Fountain basin").GetComponent<MeshCollider>();
+            var medallion = world.Root.transform.Find("Compass medallion").GetComponent<MeshCollider>();
+            var plaza = world.Root.transform.Find("Central plaza");
+            Require(AcademyNavigation.Distance(basin.bounds.center, plaza.position) < .001f &&
+                    AcademyNavigation.Distance(basin.bounds.center, medallion.bounds.center) < .001f &&
+                    Mathf.Abs(basin.bounds.min.y - medallion.bounds.max.y) < .001f,
+                "The fountain must sit exactly on the compass at the centre of the six causeways.");
+            float rim = basin.bounds.extents.x;
+            foreach (Vector3 direction in AcademyWorld.SectionPositions)
+            {
+                Vector3 waypoint = AcademyNavigation.ClampToFloor(direction.normalized);
+                Require(Vector3.Dot(waypoint, direction.normalized) > rim + .3f &&
+                        !Physics.CheckCapsule(waypoint + Vector3.up * .55f, waypoint + Vector3.up * 1.5f, .3f, ~0, QueryTriggerInteraction.Ignore),
+                    "A map click on the bowl must select a free viewing spot on the same side.");
+            }
             Require(PlazaObstruction(north, south, out var hit) && hit.collider.name == "Fountain basin",
                 "The direct southern route must reproduce the real fountain obstruction.");
 
             var legs = new List<AcademyMapRoute.Leg>();
-            foreach (var (start, goal) in new[] { (north, south), (south, north) })
+            var crossings = new List<(Vector3, Vector3)> { (north, south), (south, north) };
+            foreach (Vector3 gate in AcademyWorld.SectionPositions)
+                crossings.Add((gate.normalized * 5, -gate.normalized * 5));
+            foreach (var (start, goal) in crossings)
             {
                 Require(AcademyNavigation.Next(world, start, goal).Caption == "Obíď fontánu", "The live arrow should offer the fountain bypass.");
                 Require(AcademyMapRoute.Build(world, start, goal, legs) && legs.Count >= 2, "The map should draw the same bypass.");

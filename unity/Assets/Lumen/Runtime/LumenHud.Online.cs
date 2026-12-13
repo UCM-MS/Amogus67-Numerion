@@ -51,6 +51,9 @@ namespace Lumen.Runtime
         public void ShowMultiplayer()
         {
             if (!game.Save.HasCreatedProfile) { ShowProfile(true); return; }
+            #if !UNITY_WEBGL
+            if (game.Session != null && game.Connected && !game.SharedConnected) { ShowLegacyLAN(); return; }
+            #endif
             onlineCommandControls.Clear();
             Open("Hrať spolu", "MIESTNOSTI / PC + WEB");
             FeaturePanel = "ONLINE"; ObserveOnlineStatus();
@@ -77,6 +80,13 @@ namespace Lumen.Runtime
                 }, Mint);
                 TrackOnlineCommand(joinButton, () => roomJoinDraft.Length == 6 && !online.IdentityNeedsRecovery);
 
+                #if !UNITY_WEBGL
+                CompactButton(body, "Priamy ostrov cez LAN · Windows", ShowLegacyLAN, Lavender, 17);
+                #endif
+                CompactButton(body, "Spoločná Wi-Fi · PC a prehliadače", () =>
+                    Application.OpenURL(online.BaseUrl.TrimEnd('/') + "/lan.html"), Cream, 17);
+
+                #if !UNITY_WEBGL || UNITY_EDITOR
                 var server = Card(body, Cream);
                 Label(server, "Server spoločného sveta", 26, Ink);
                 CompactLabel(server, "V aplikácii nastav rovnakú adresu ako v prehliadači. Každý server má vlastný postup.", 16, Muted);
@@ -84,6 +94,7 @@ namespace Lumen.Runtime
                 var address = Input(server, "Adresa servera", serverAddressDraft, false, 220);
                 address.onValueChanged.AddListener(value => serverAddressDraft = value);
                 TrackOnlineCommand(CompactButton(server, "Použiť túto adresu", () => { online.ConfigureOrigin(address.text); ShowMultiplayer(); }, Lavender, 17));
+                #endif
             }
             else
             {

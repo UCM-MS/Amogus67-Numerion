@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spoločná Wi-Fi | Numerion</title>
+<style>
+*{box-sizing:border-box}html{background:#f4efdf;color:#1d3838;font:17px/1.55 system-ui,sans-serif}body{margin:0}main,nav{width:min(100% - 2rem,54rem);margin:auto}nav{padding:1.15rem 0;border-bottom:1px solid #d6cdb6}a{color:#175c57}main{padding:clamp(2rem,8vw,5rem) 0}h1,h2{font-family:Georgia,serif;line-height:1.12;margin:.3rem 0 .7rem}h1{font-size:clamp(2.8rem,7vw,4.4rem)}h2{font-size:1.8rem}section{border-top:1px solid #d6cdb6;padding-top:1.2rem;margin-top:2rem}label{display:block;font-weight:650;margin:.8rem 0 .3rem}input,button,.action{font:inherit;border-radius:6px;padding:.65rem .9rem;min-height:44px}input{width:min(100%,22rem);border:1px solid #748881;color:inherit;background:#fffcf3}.action,button{display:inline-block;background:#23534c;color:white;border:0;text-decoration:none;font-weight:600;cursor:pointer}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #b97028;outline-offset:2px}#status{color:#8b3022}p{max-width:62ch}li{padding:.18rem 0}@media(max-width:500px){input{width:100%;margin-bottom:.5rem}}
+</style>
+<nav><a href="/">← Späť do akadémie</a></nav>
+<main><h1>Spoločná Wi-Fi</h1><p>Jeden počítač vedie miestnosť. Spolužiaci môžu vstúpiť z prehliadača, tabletu aj z aplikácie pre Windows.</p>
+<section><h2>Pripojiť sa k hostiteľovi</h2><p>Pripoj sa k rovnakej sieti a otvor adresu z hostiteľovho okna. V hre vyber <strong>Hrať spolu</strong> a napíš šesťznakový kód miestnosti.</p>
+<form id="join"><label for="address">Adresa počítača hostiteľa</label><input id="address" placeholder="192.168.1.25:4174" required autocapitalize="off" spellcheck="false"> <button>Otvoriť hru</button><div id="status" role="alert"></div></form></section>
+<section><h2>Založiť miestnosť</h2><ol><li>Na hostiteľskom počítači potrebuješ <a href="https://nodejs.org/en/download">Node.js 24 alebo novší</a>. Rozbaľ celý balík do priečinka.</li><li>Vo Windowse otvor <strong>Spustit-LAN.cmd</strong>. Pri prvom spustení stiahne približne 75 MB herných súborov. Ďalšie spustenia fungujú aj bez internetu.</li><li>Otvor vypísanú adresu, v hre vyber <strong>Hrať spolu → Vytvoriť miestnosť</strong>. Spolužiakom pošli tú istú adresu a kód. Okno hostiteľa nechaj otvorené.</li></ol>
+<a class="action" href="/numerion-lan.zip" download>Stiahnuť hostiteľa LAN (.zip)</a></section>
+<section><h2>Hodina v školskej sieti</h2><p>Na adrese hostiteľa otvor <code>/ucitel.html</code>, priprav kapitoly a test a stlač <strong>Spustiť hodinu</strong>. Spolužiaci otvoria rovnakú stránku, vyberú <strong>Pre žiaka</strong> a zadajú kód hodiny. V učiteľskej karte uvidíš ich priebeh, výsledky aj otázky, pri ktorých sa pomýlili.</p></section>
+<section><h2>Dve aplikácie pre Windows</h2><p>Obaja hráči môžu použiť aj <strong>Hrať spolu → Priamy ostrov cez LAN</strong>. Jeden vytvorí ostrov a druhý zadá jeho IP adresu a UDP port. Tento režim prepája dva počítače priamo a ponúka spoločný ostrov s majákmi. Pre preteky, divočinu a arénu použite miestnosť s kódom vyššie.</p>
+<details><summary>Keď sa zariadenia nevidia</summary><p>Skontroluj, či sú v rovnakej miestnej sieti. Pri výzve Windows povoľ aplikácii Node komunikáciu v súkromnej sieti. Hosťovské a niektoré školské Wi-Fi oddeľujú zariadenia. Vtedy pomôže správca siete alebo iná spoločná Wi-Fi.</p></details></section></main>
+<script>
+document.querySelector('#join').addEventListener('submit',event=>{
+  event.preventDefault();
+  const raw=document.querySelector('#address').value.trim();
+  try{
+    const url=new URL(raw.includes('://')?raw:'http://'+raw);
+    const octets=url.hostname.split('.').map(Number);
+    const [a,b]=octets;
+    const valid=octets.length===4&&octets.every(o=>Number.isInteger(o)&&o>=0&&o<=255)&&(a===10||a===192&&b===168||a===172&&b>=16&&b<=31);
+    if(!valid||url.protocol!=='http:'||url.username||url.password||url.search||url.hash||url.pathname!=='/')throw Error();
+    if(!url.port)url.port='4174';
+    location.assign(url.href);
+  }catch{document.querySelector('#status').textContent='Zadaj súkromnú IPv4 adresu hostiteľa, napríklad 192.168.1.25:4174.';}
+});
+</script></html>

@@ -27,15 +27,20 @@ namespace Lumen.Runtime
             }
             else if (tutorial.Active && tutorial.Step == 2)
             {
-                BuildNpcDialogueHeader(id, role, "Za mostom ťa čaká prvá výzva. Vyber si spoločníka, ktorý ti pri príklade pomôže s postupom.");
+                BuildNpcDialogueHeader(id, role, MiraDialogue.Partner.Text);
+                game.Audio?.SpeakMira(MiraDialogue.Partner);
                 CompactButton(body, "Vybrať spoločníka", ShowPets, Lime);
                 ApplyViewportLayout(true);
                 return;
             }
             else
             {
-                BuildNpcDialogueHeader(id, role, "Ak nevieš, kam ďalej, ukážem ti ďalší krok.");
-                CompactButton(body, "Sprievodca akadémiou", ShowTutorial, Lime);
+                BuildNpcDialogueHeader(id, role, MiraDialogue.Guide.Text);
+                game.Audio?.SpeakMira(MiraDialogue.Guide);
+                if (tutorial.TalkedToMira && game.FirstJourney != FirstJourneyStage.Complete)
+                    CompactButton(body, game.FirstJourney == FirstJourneyStage.Inactive ? "Začať Mirinu výpravu" : "Pokračovať v Mirinej výprave",
+                        SelectFirstJourney, Lime);
+                else CompactButton(body, "Sprievodca akadémiou", ShowTutorial, Lime);
             }
             CompactButton(body, "Ďalšie možnosti", () => ShowGuideOptions(id, name), Lavender);
             ApplyViewportLayout(true);

@@ -140,7 +140,8 @@ namespace Lumen.Runtime
                 var card = CompactCard(body, Cream);
                 int distance = Mathf.RoundToInt(AcademyNavigation.Distance(game.PlayerPosition, place.Position));
                 var destination = CompactButton(card, place.Title + " · " + distance + " m", () => {
-                    mapDestination = AcademyNavigation.ClampToFloor(selected.Position); mapDestinationName = selected.Title; ShowMap();
+                    SetAcademyWaypoint(selected.Position, selected.Title);
+                    ShowMap();
                 }, Lavender, 16);
                 destination.name = "Map destination " + selected.Id;
                 CompactLabel(card, place.Description, 14, Muted);
@@ -278,7 +279,7 @@ namespace Lumen.Runtime
 
         private void SelectMapDestination(Vector3 world)
         {
-            mapDestinationName = "Orientačný bod";
+            string name = "Orientačný bod";
             float closest = 5f;
             Vector3 requested = world;
             if (game.World != null)
@@ -286,9 +287,32 @@ namespace Lumen.Runtime
                 {
                     if (!station) continue;
                     Vector3 p = station.transform.position; float d = Vector2.Distance(new Vector2(requested.x, requested.z), new Vector2(p.x, p.z));
-                    if (d < closest) { closest = d; world = new Vector3(p.x, 0, p.z); mapDestinationName = station.Prompt; }
+                    if (d < closest) { closest = d; world = new Vector3(p.x, 0, p.z); name = station.Prompt; }
                 }
-            mapDestination = AcademyNavigation.ClampToFloor(world); RefreshMap();
+            SetAcademyWaypoint(world, name);
+            RefreshMap();
+        }
+
+        private void SetAcademyWaypoint(Vector3 position, string name)
+        {
+            mapDestination = AcademyNavigation.ClampToFloor(position);
+            mapDestinationName = name;
+        }
+
+        private bool TrySetAcademyStationWaypoint(string stationId)
+        {
+            if (game.WildWorldActive) return false;
+            var station = AcademyMapPlaces.FindStation(game.World, stationId);
+            if (!station) return false;
+            SetAcademyWaypoint(station.transform.position, station.Prompt);
+            return true;
+        }
+
+        private void GuideToAcademyStation(string stationId)
+        {
+            if (!TrySetAcademyStationWaypoint(stationId)) return;
+            CloseModal();
+            RefreshNavigation();
         }
 
         private void ClearMapDestination() { mapDestination = null; mapDestinationName = null; RefreshMap(); RefreshNavigation(); }
@@ -517,7 +541,12 @@ namespace Lumen.Runtime
         {
             Vector2 p = Point(station.transform.position);
             var chalk = new Color(.88f, .91f, .85f);
-            if (station.Mode == "expedition" && !station.Id.Contains("lesson") && !station.Id.Contains("test")
+            if (station.Id == AcademyWorld.WildGateStationId)
+            {
+                Ring(mesh, p, 4.4f, 1.25f, AcademyWorld.WildGateAccent);
+                Ring(mesh, p, 2.2f, 1f, chalk);
+            }
+            else if (station.Mode == "expedition" && !station.Id.Contains("lesson") && !station.Id.Contains("test")
                 || station.Id == AcademyWorld.CompanionIslePortalId || station.Id == AcademyWorld.CompanionIsleReturnId)
             { Ring(mesh, p, 4.2f, 1.2f, new Color(.96f, .72f, .35f)); Ring(mesh, p, 2.1f, .8f, new Color(.96f, .72f, .35f)); }
             else if (station.Id == AcademyWorld.EmoteShopStationId)

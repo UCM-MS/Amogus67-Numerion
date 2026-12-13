@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#163438">
+  <title>Príprava hodiny | Numerion</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/classroom/editor.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner"><a class="brand" href="/"><span class="seal" aria-hidden="true">N</span>Numerion</a>
+    <nav aria-label="Režim"><a href="#ucitel" id="teacher-link">Pre učiteľa</a><a href="#ziak" id="pupil-link">Pre žiaka</a></nav></div>
+  </header>
+  <main id="editor" hidden>
+    <div class="intro"><div><h1>Príprava hodiny</h1><p>Priprav učebnicu a test. Po spustení hodiny dostaneš kód pre žiakov. <a href="/trailery.html#hodina" target="_blank" rel="noopener">Pozrieť ukážku hodiny (1:12)</a></p></div>
+      <div class="tools"><button id="launch-class" class="primary">Spustiť hodinu</button><button id="preview">Vyskúšať hodinu v hre</button><a id="review-closed" href="#trieda" hidden>Výsledky hodiny</a></div>
+    </div>
+    <div class="filters">
+      <label>Ročník<select id="grade" aria-label="Ročník"></select></label>
+      <label>Téma<select id="topic" aria-label="Téma"></select></label>
+      <span id="saved" role="status"></span>
+    </div>
+    <div class="tabs" role="group" aria-label="Obsah hodiny"><button data-tab="book">Učebnica</button><button data-tab="questions">Otázky</button><button data-tab="test">Test</button></div>
+    <div class="workspace"><aside id="contents"></aside><section id="form" aria-label="Pracovná plocha"></section></div>
+    <section class="offline-tools"><h2>Učivo a výsledky zo súboru</h2>
+      <div class="foot-actions"><button id="open-file">Otvoriť ZIP</button><button id="export">Stiahnuť pre triedu (ZIP)</button><button id="mark">Otvoriť výsledok žiaka</button></div>
+      <div id="offline-result-paste"></div>
+    </section>
+    <section id="review" hidden aria-label="Výsledok testu"></section>
+  </main>
+  <main id="live" hidden>
+    <header class="intro"><div><a href="#ucitel" class="back-link">Späť do editora</a>
+      <h1 id="live-title">Triedna miestnosť</h1><p id="live-subtitle"></p></div>
+      <button id="end-class" class="remove">Ukončiť hodinu</button>
+    </header>
+    <div class="live-layout">
+      <aside class="code-card">
+        <h2>Kód pre žiakov</h2><strong id="room-code"></strong>
+        <p>V časti <b>Pre žiaka</b> zadajte kód a svoju prezývku.</p>
+        <button id="share-class">Kopírovať odkaz pre žiakov</button>
+        <input id="join-address" aria-label="Odkaz pre žiakov" readonly hidden>
+        <p id="room-lifetime"></p>
+      </aside>
+      <div class="live-body">
+        <section class="roll" aria-label="Žiaci v miestnosti">
+          <header><div><h2>Žiaci</h2><p id="roll-summary" role="status">Čakám na prvého žiaka.</p></div>
+            <div class="row"><button id="refresh-class" class="mini">Obnoviť</button>
+              <button id="download-results" class="mini" title="Uložiť zobrazené výsledky ako CSV pre Excel" disabled>Stiahnuť výsledky</button></div></header>
+          <p id="live-error" role="status" hidden></p>
+          <div id="roll-list"></div>
+        </section>
+        <section class="difficulties"><h2>Čo zopakovať s triedou</h2><div id="class-misses"></div></section>
+      </div>
+    </div>
+  </main>
+  <main id="student" hidden>
+    <div class="student-panel">
+      <div class="book-mark" aria-hidden="true">N</div><h1>Hodina od učiteľa</h1>
+      <p>Zadaj kód od učiteľa. V akadémii nájdeš jeho učebnicu aj test.</p>
+      <form id="join-form">
+        <label>Kód hodiny<input id="join-code" required minlength="6" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Kód od učiteľa"></label>
+        <label>Prezývka<input id="join-alias" required maxlength="24" autocomplete="off" placeholder="Pod týmto menom ťa uvidí učiteľ"></label>
+        <button class="primary" id="enter-class">Vstúpiť do hodiny</button>
+        <p id="join-error" role="alert" hidden></p>
+      </form>
+      <details id="offline-entry"><summary>Otvoriť hodinu zo súboru ZIP</summary>
+        <div class="drop" id="drop"><button id="student-file">Vybrať súbor ZIP</button><span>alebo ho pretiahni sem</span></div>
+        <div id="lesson-preview"></div>
+      </details>
+    </div>
+  </main>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <input type="file" id="zip-file" accept=".zip,application/zip" hidden>
+  <input type="file" id="result-file" accept=".json,application/json" hidden>
+  <noscript>Na prípravu a otvorenie hodiny povoľ v prehliadači JavaScript.</noscript>
+  <script type="module" src="/classroom/editor.js"></script>
+</body></html>

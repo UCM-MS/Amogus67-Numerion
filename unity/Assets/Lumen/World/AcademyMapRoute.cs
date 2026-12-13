@@ -32,18 +32,19 @@ namespace Lumen.World
                 Add(places, world, AcademyWorld.CompanionIslePortalId, AcademyWorld.CompanionIsleName, "Portál pri štarte · sólo súboje petov");
                 Add(places, world, "sky-course", "Nebeská dráha", "Vstup do pretekov · výber tratí");
                 Add(places, world, "target-range", "Pulzná aréna", "Tréning a zápasy v aréne");
+                Add(places, world, AcademyWorld.WildGateStationId, AcademyWorld.WildGateName, "Lov spoločníkov a spoločné výpravy v Divočine");
             }
             else
             {
                 Add(places, world, "school-directory", "Mapa predmetov", "Sprievodca študijnými pavilónmi");
-                Add(places, world, AcademyWorld.EmoteShopStationId, AcademyWorld.EmoteShopName, "Galéria gest pri Štúdiu postavy · exkluzívny tanec Orbita");
-                Add(places, world, "study-library", "Matematická knižnica", "Úvodná kapitola a učivo");
+                Add(places, world, AcademyWorld.EmoteShopStationId, AcademyWorld.EmoteShopName, "Západné trhovisko · gestá a truhlice za mince");
+                Add(places, world, "study-library", "Knižnica akadémie", "Všetky predmety, kapitoly a testy pre tvoj ročník");
                 Add(places, world, AcademyWorld.ChronicleStationId, AcademyWorld.ChronicleStationName, "Kronika pri knižnici · príbeh a súboje");
                 Add(places, world, "pet-rest-grove", "Oddychová záhrada", "Tiché miesto a výber spoločníka");
-                Add(places, world, "companion-garden", "Záhrada spoločníkov", "Zbierka, tréning a liahnutie");
+                Add(places, world, AcademyWorld.NurseryStationId, "Liaheň spoločníkov", "Zbierka, tréning a liahnutie");
                 Add(places, world, "pet-arena", "Aréna spoločníkov", "Zostava a tréning pet duelov");
-                Add(places, world, "artifact-workshop", "Dielňa artefaktov", "Výbava za správne riešenia");
-                Add(places, world, "style-studio", "Štúdio postavy", "Tvoja postava v 3D");
+                Add(places, world, "artifact-workshop", "Dielňa artefaktov", "Získané odmeny a výbava tvojho spoločníka");
+                Add(places, world, "style-studio", "Šatník", "Krajčírsky kút pri obchode na západnom trhovisku");
                 Add(places, world, "npc-mira", "Mira · sprievodkyňa", "Prvé kroky a orientácia v akadémii");
                 Add(places, world, "npc-tobi", "Tobi · mentor", "Pomoc s matematickým postupom");
                 Add(places, world, "npc-ema", "Ema · aréna", "Taktika a vysvetlenie súbojov");
@@ -58,11 +59,20 @@ namespace Lumen.World
             }
             return places;
         }
-        private static void Add(List<Place> places, WorldLayout world, string id, string title, string description)
+        internal static InteractiveStation FindStation(WorldLayout world, string id)
         {
+            if (world == null || string.IsNullOrEmpty(id)) return null;
             foreach (var station in world.Stations)
                 if (station && station.Id == id)
-                { places.Add(new Place(id, title, description, station.transform.position)); return; }
+                    return station;
+            return null;
+        }
+
+        private static void Add(List<Place> places, WorldLayout world, string id, string title, string description)
+        {
+            var station = FindStation(world, id);
+            if (station)
+                places.Add(new Place(id, title, description, station.transform.position));
         }
     }
 
@@ -81,7 +91,9 @@ namespace Lumen.World
             if (output == null) return false;
             output.Clear();
             if (!Finite(player) || !Finite(destination)) return false;
-            Vector3 cursor = AcademyNavigation.ClampToFloor(player), goal = AcademyNavigation.ClampToFloor(destination);
+            // A player who jumped onto the basin starts the line at their actual position.
+            Vector3 cursor = AcademyNavigation.OnFloor(player) ? new Vector3(player.x, 0, player.z) : AcademyNavigation.ClampToFloor(player);
+            Vector3 goal = AcademyNavigation.ClampToFloor(destination);
             for (int i = 0; i < MaximumLegs; i++)
             {
                 if (AcademyNavigation.Distance(cursor, goal) < .05f) return true;

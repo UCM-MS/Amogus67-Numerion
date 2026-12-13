@@ -21,6 +21,20 @@ namespace Lumen.Editor
         private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         private static int checks, layouts;
 
+        [MenuItem("Numerion/Validate Prologue Cinematic")]
+        public static void RunPrologue()
+        {
+            checks = 0;
+            bool frozen = WorldAnimation.Frozen;
+            WorldAnimation.Frozen = false;
+            try
+            {
+                CheckPrologueStage();
+                Debug.Log($"NUMERION_PROLOGUE_CINEMATIC_PASSED: {checks} state and real 3D stage checks.");
+            }
+            finally { WorldAnimation.Frozen = frozen; }
+        }
+
         [MenuItem("Numerion/Validate Battle Presentation")]
         public static void Run()
         {
@@ -158,6 +172,7 @@ namespace Lumen.Editor
                 view.rectTransform.sizeDelta = new Vector2(640,256);
                 var presentation = root.AddComponent<LumenBattlePresentation>();
                 var scene = new AcademyPrologue();
+                Require(scene.Shot == AcademyPrologueShot.Awakening && !scene.Battle.Complete, "A fresh profile starts with the Guardian reveal.");
                 presentation.Bind(view, null, null, scene.Battle, 0, false);
                 var stage = presentation.Stage.transform;
                 var west = stage.Find("Left seal shutter");
@@ -170,6 +185,17 @@ namespace Lumen.Editor
                 for (int frame = 0; frame < 20; frame++) presentation.Advance(.05f);
                 Require(presentation.PreviewCamera.orthographicSize < revealedLens,
                     "The optional reveal pulls in from a wider framing.");
+                var feed = typeof(LumenBattlePresentation).GetMethod("SetPrologueCinematicFeed", Private);
+                feed.Invoke(presentation, new object[] { (int)scene.Shot, 0f });
+                presentation.Advance(0);
+                Vector3 firstCamera = presentation.PreviewCamera.transform.localPosition;
+                feed.Invoke(presentation, new object[] { (int)scene.Shot, 1f });
+                presentation.Advance(0);
+                Require(Vector3.Distance(firstCamera, presentation.PreviewCamera.transform.localPosition) > .05f,
+                    "The first authored shot visibly changes the 3D framing.");
+                Require(scene.ContinueOpening() && !scene.ContinueOpening() && scene.Shot == AcademyPrologueShot.None,
+                    "Continuing the cutscene returns control without taking a turn.");
+                feed.Invoke(presentation, new object[] { (int)scene.Shot, 0f });
                 Require(scene.Choose(PetBattleActionKind.Guard), "Guard is a legal opening move.");
                 presentation.Bind(view, null, null, scene.Battle, 0, false);
                 Require(!passage.gameObject.activeSelf && west.localPosition == shut, "The first exchange cannot open the gate.");
@@ -179,6 +205,16 @@ namespace Lumen.Editor
                 for (int frame = 0; frame < 20; frame++) presentation.Advance(.05f);
                 Require(passage.gameObject.activeSelf && !seam.gameObject.activeSelf && west.localPosition.x < shut.x - .2f,
                     "The shutters part and the jade corridor replaces the fracture.");
+                Require(scene.Retreat() && scene.Shot == AcademyPrologueShot.Escape && !scene.Retreat(),
+                    "Every completed passage plays the escape exactly once.");
+                presentation.Bind(view, null, null, scene.Battle, 0, false);
+                feed.Invoke(presentation, new object[] { (int)scene.Shot, 0f });
+                presentation.Advance(0);
+                Vector3 escapeCamera = presentation.PreviewCamera.transform.localPosition;
+                feed.Invoke(presentation, new object[] { (int)scene.Shot, 1f });
+                presentation.Advance(0);
+                Require(Vector3.Distance(escapeCamera, presentation.PreviewCamera.transform.localPosition) > .05f,
+                    "Escape plays a distinct 3D camera move through the open gate.");
 
                 var replay = new AcademyPrologue();
                 Require(replay.Choose(PetBattleActionKind.QuickStrike) && replay.Answer(replay.CompassQuestion.CorrectOption),
@@ -545,7 +581,7 @@ namespace Lumen.Editor
                             var previous = (GameObject)Get(hud, "modal"); if (previous) Object.DestroyImmediate(previous); Set(hud, "modal", null);
                             Set(hud, "layoutPreviewSize", viewport); Set(hud, "interfaceScale", scale); root.GetComponent<RectTransform>().sizeDelta = viewport / scale;
                             Call(hud, "Open", "Kolo2 · Tréningový duel", "ARÉNA / MATEMATIKA"); var body = (RectTransform)Get(hud, "body");
-                            Call(hud, "BuildBattleFrame", body, state, 0, answering ? "VYRIEŠ ÚLOHU" : "VYBER ŤAH");
+                            Call(hud, "BuildBattleFrame", body, state, 0, answering ? "VYRIEŠ ÚLOHU" : "VYBER ŤAH", false);
                             if (answering) Call(hud, "BuildBattleQuestionContent", body, question, "Matematický výpad", (Action<int>)(_ => { }));
                             else Call(hud, "BuildBattleActions", body, state, 0, (Action<PetBattleActionKind, int>)((_, __) => { }));
                             Call(hud, "CompactButton", body, "Ťahy a priebeh", (Action)(() => { }), Color.gray, 17);

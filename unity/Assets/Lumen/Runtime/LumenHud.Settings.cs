@@ -39,6 +39,8 @@ namespace Lumen.Runtime
             var samples = CSSRow(body, MinimumTargetSize, true);
             CompactButton(samples, "Otestovať kroky", () => game.Audio?.PreviewTravelSound(), Lavender, 16);
             CompactButton(samples, "Otestovať odmenu", () => game.Audio?.Answer(true), Lavender, 16);
+            var guide = SettingsToggle("Hovorené rady Miry", !options.MuteMira);
+            guide.onValueChanged.AddListener(v => { options.MuteMira = !v; game.ApplyUserOptions(); });
         }
 
         private void BuildControlSettings(GameOptions options)

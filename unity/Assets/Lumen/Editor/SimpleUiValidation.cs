@@ -22,9 +22,348 @@ namespace Lumen.Editor
         private const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
         private static int checks;
 
+        // This exercises the real disk persistence path with a scratch profile.
+        public static void RunArtifactChest()
+        {
+            if (!Environment.GetCommandLineArgs().Contains("-lumen-profile-directory") ||
+                File.Exists(ProfileStore.SavePath) || File.Exists(ProfileStore.SavePath + ".backup"))
+                throw new InvalidOperationException("Artifact chest validation needs a new -lumen-profile-directory.");
+            checks = 0;
+            using var fixture = new Fixture();
+            fixture.Save.Profile.Grade = 7;
+            fixture.Save.Profile.Progress.Coins = 24;
+            fixture.Save.Profile.Progress.XP = 11;
+            Require(fixture.Save.Purchases.Count == 0, "Legacy profiles start without unread reveal markers.");
+
+            var viewports = new[] { new Vector2(1280, 720), new Vector2(390, 796), new Vector2(844, 342) };
+            for (int i = 0; i < viewports.Length; i++)
+            {
+                string receipt = "question:qa-artifact-reveal-" + i;
+                fixture.Game.GrantArtifact(receipt, Subject.Nature);
+                fixture.Game.GrantArtifact(receipt, Subject.Nature);
+                var reloaded = ProfileStore.Load();
+                Property(fixture.Game, "Save", reloaded);
+                Require(reloaded.Artifacts.DropSequence == i + 1 && reloaded.Artifacts.Items.Count == i + 1 &&
+                    reloaded.Artifacts.Dust == 2 * (i + 1), "A repeated solve does not grant a second reward.");
+                Require(reloaded.Purchases.Count(entry => entry.StartsWith("artifact-reveal:", StringComparison.Ordinal)) == 1,
+                    "An unread reward survives loading without creating another award.");
+                var item = reloaded.Artifacts.Items.Last();
+
+                Vector2 view = viewports[i];
+                fixture.Viewport(view, 1, i != 0);
+                fixture.Clear();
+                fixture.Hud.ShowArtifacts();
+                fixture.Layout();
+                var entry = fixture.Body.GetComponentsInChildren<Button>().Single(button => Caption(button) == "Pozrieť truhlicu");
+                fixture.InvokeNavigation(entry);
+                fixture.Layout();
+                var illustration = fixture.Body.GetComponentsInChildren<MaskableGraphic>()
+                    .Single(graphic => graphic.GetType().Name == "ArtifactChestIllustration");
+                var populate = illustration.GetType().GetMethod("OnPopulateMesh", Private,
+                    null, new[] { typeof(VertexHelper) }, null);
+                using var closedMesh = new VertexHelper();
+                populate.Invoke(illustration, new object[] { closedMesh });
+                Require(closedMesh.currentVertCount > 120 && illustration.rectTransform.rect.width > 120,
+                    "The closed chest art is laid out and fills a stable visible area.");
+
+                var open = fixture.Body.GetComponentsInChildren<Button>().Single(button => Caption(button) == "Otvoriť truhlicu");
+                Require(open.GetComponent<RectTransform>().rect.height >= 43.5f, "Chest opening keeps a 44 px touch target.");
+                reloaded.Options.ReduceMotion = true;
+                open.onClick.Invoke();
+                fixture.Layout();
+                using var openMesh = new VertexHelper();
+                populate.Invoke(illustration, new object[] { openMesh });
+                Require(openMesh.currentVertCount > closedMesh.currentVertCount, "The open chest shows an actual reward symbol.");
+
+                var result = fixture.Body.GetComponentsInChildren<Text>().Single(label => label.text == ArtifactRules.SetName(item.Set));
+                Require(fixture.Body.GetComponentsInChildren<Text>().Any(label =>
+                    label.text == ArtifactRules.RarityName(item.Rarity) + " · " + ArtifactRules.SlotName(item.Slot)),
+                    "The reveal identifies the awarded item's actual rarity and slot.");
+                var scroll = fixture.Body.GetComponentInParent<ScrollRect>();
+                scroll.verticalNormalizedPosition = 0;
+                Canvas.ForceUpdateCanvases();
+                Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, result.rectTransform);
+                Require(bounds.min.y >= scroll.viewport.rect.yMin - 1 && bounds.max.y <= scroll.viewport.rect.yMax + 1,
+                    "The revealed reward can be reached by scrolling on a small viewport.");
+
+                var confirmed = ProfileStore.Load();
+                Require(confirmed.Purchases.All(entry => !entry.StartsWith("artifact-reveal:", StringComparison.Ordinal))
+                    && confirmed.Artifacts.Items.Last().Id == item.Id && confirmed.Artifacts.Dust == 2 * (i + 1),
+                    "Opening consumes only the visual marker and preserves the exact saved outcome.");
+                Require(confirmed.Profile.Progress.Coins == 24 && confirmed.Profile.Progress.XP == 11,
+                    "The chest neither charges nor grants a separate currency reward.");
+                fixture.InvokeNavigation(open);
+                fixture.Layout();
+                Require(fixture.Hud.FeaturePanel == "ARTIFACTS" && fixture.Body.GetComponentsInChildren<Button>()
+                    .All(button => Caption(button) != "Pozrieť truhlicu"), "Returning to the inventory cannot reopen the same item.");
+            }
+            Debug.Log("NUMERION_ARTIFACT_CHEST_PASSED: " + checks
+                + " checks for persistent earned rewards, receipt deduplication, actual UI reveal and scrolling.");
+        }
+
+        public static void RunChestReelPreview()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int output = Array.IndexOf(args, "-numerionUiProofDir");
+            if (output < 0 || output + 1 >= args.Length || !args.Contains("-lumen-profile-directory") ||
+                File.Exists(ProfileStore.SavePath) || File.Exists(ProfileStore.SavePath + ".backup"))
+                throw new InvalidOperationException("Supply -numerionUiProofDir and a fresh -lumen-profile-directory.");
+            if (GraphicsSettings.currentRenderPipeline != null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+                throw new InvalidOperationException("Capture the built-in Web projection with a GPU.");
+            string directory = Directory.CreateDirectory(args[output + 1]).FullName;
+            checks = 0;
+            using var fixture = new Fixture();
+            foreach (var view in new[] { new Vector2(1280, 720), new Vector2(390, 796) })
+            {
+                string prefix = (int)view.x + "x" + (int)view.y + "-chest-";
+                fixture.Viewport(view, 1, view.x < 600);
+                fixture.Game.GrantArtifact("question:preview-" + prefix, Subject.Mathematics);
+                ArtifactItem item = fixture.Save.Artifacts.Items.Last();
+                MaskableGraphic OpenScreen()
+                {
+                    fixture.Clear();
+                    fixture.Hud.ShowArtifacts();
+                    fixture.InvokeNavigation(ExplorerButton(fixture, "Pozrieť truhlicu"));
+                    fixture.Layout();
+                    return fixture.Body.GetComponentsInChildren<MaskableGraphic>()
+                        .Single(graphic => graphic.GetType().Name == "ArtifactChestIllustration");
+                }
+                var art = OpenScreen();
+                Capture(fixture, directory, prefix + "closed.png", view);
+                ExplorerButton(fixture, "Otvoriť truhlicu").onClick.Invoke();
+                fixture.Layout();
+                Require(Get(art, "artifact") == item && fixture.Body.GetComponentsInChildren<Text>().Any(label =>
+                    label.text == ArtifactRules.RarityName(item.Rarity) + " · " + ArtifactRules.SlotName(item.Slot)),
+                    "The reveal uses the exact saved item and its slot.");
+                Capture(fixture, directory, prefix + "final.png", view);
+
+                // BeginOpening settles instantly in EditMode. Sample the actual wheel Update and
+                // crop to the illustration so the already settled modal text stays out of this frame.
+                int completed = 0, ticks = 0;
+                Set(art, "revealComplete", (Action)(() => completed++));
+                Set(art, "reelTick", (Action)(() => ticks++));
+                float duration = (float)art.GetType().GetField("RevealDuration", BindingFlags.Static | BindingFlags.NonPublic).GetRawConstantValue();
+                Set(art, "startedAt", Time.unscaledTime - duration * .45f);
+                Call(art, "Update");
+                Require((float)Get(art, "revealProgress") is > .3f and < .65f && ticks == 1 && completed == 0,
+                    "An intermediate wheel step ticks without settling.");
+                Capture(fixture, directory, prefix + "rolling-art.png", view, art.rectTransform);
+                Call(art, "FinishOpening");
+                Call(art, "FinishOpening");
+                Require(completed == 1 && (float)Get(art, "revealProgress") == 1 && ProfileStore.Load().Artifacts.Items.Last().Id == item.Id,
+                    "Repeated skips complete once and preserve the saved item.");
+
+                // A restored overflow reward records its dust amount in its pending receipt.
+                const int dust = 10;
+                fixture.Save.Artifacts.Dust += dust;
+                fixture.Save.Purchases.Add("artifact-reveal:dust:" + fixture.Save.Artifacts.DropSequence + ":" + dust);
+                int balance = fixture.Save.Artifacts.Dust;
+                art = OpenScreen();
+                ExplorerButton(fixture, "Otvoriť truhlicu").onClick.Invoke();
+                fixture.Layout();
+                Require(Get(art, "artifact") == null && ProfileStore.Load().Artifacts.Dust == balance &&
+                    fixture.Body.GetComponentsInChildren<Text>().Any(label => label.text == "+" + dust + " prachu"),
+                    "The dust emblem and caption match the receipt without crediting it again.");
+                Capture(fixture, directory, prefix + "dust.png", view);
+            }
+            Debug.Log("NUMERION_CHEST_REEL_PREVIEW_PASSED: " + checks + " checks, eight PNGs in " + directory);
+        }
+
+        public static void RunExplorerChest()
+        {
+            if (!Environment.GetCommandLineArgs().Contains("-lumen-profile-directory") ||
+                File.Exists(ProfileStore.SavePath) || File.Exists(ProfileStore.SavePath + ".backup"))
+                throw new InvalidOperationException("Explorer chest validation needs a new -lumen-profile-directory.");
+            checks = 0;
+            var rarities = Enumerable.Range(0, 100).Select(ArtifactRules.ExplorerChestRarity).ToArray();
+            Require(rarities.Count(rarity => rarity == 1) == ArtifactRules.ExplorerChestCommonChance &&
+                rarities.Count(rarity => rarity == 2) == ArtifactRules.ExplorerChestRareChance &&
+                rarities.Count(rarity => rarity == 3) == ArtifactRules.ExplorerChestEpicChance,
+                "Each displayed loot probability matches the actual 100-outcome table.");
+            CheckExplorerChestCore();
+
+            using var fixture = new Fixture();
+            fixture.Viewport(new Vector2(390, 796), 1, true);
+            fixture.Save.Profile.Progress.Coins = ArtifactRules.ExplorerChestCost;
+            fixture.Save.Options.ReduceMotion = true;
+            var player = (GameObject)Get(fixture.Game, "offline");
+            player.transform.position = AcademyWorld.EmoteShopEntrance + Vector3.forward * 15;
+            fixture.Hud.ShowAcademyShop();
+            fixture.Layout();
+            fixture.InvokeNavigation(ExplorerButton(fixture, "Truhlice"));
+            fixture.Layout();
+            var buy = ExplorerButton(fixture, "Kúpiť · 90 mincí");
+            Require(!buy.interactable && ExplorerButton(fixture, "Obchod na mape").interactable,
+                "A distant visitor can preview the box and locate the market, but cannot buy it.");
+            buy.onClick.Invoke();
+            Require(fixture.Save.Profile.Progress.Coins == 90 && fixture.Save.Artifacts.Items.Count == 0,
+                "A disabled remote purchase leaves the save untouched.");
+
+            player.transform.position = AcademyWorld.EmoteShopEntrance;
+            fixture.Clear();
+            fixture.Hud.ShowAcademyShopFromStation();
+            fixture.Layout();
+            fixture.InvokeNavigation(ExplorerButton(fixture, "Truhlice"));
+            fixture.Layout();
+            buy = ExplorerButton(fixture, "Kúpiť · 90 mincí");
+            Require(buy.interactable && ((RectTransform)buy.transform).rect.height >= 43.5f,
+                "The physical market accepts the exact balance and the touch button stays at least 44 CSS pixels.");
+            buy.onClick.Invoke();
+            Require(Caption(buy) == "Potvrdiť nákup · 90 mincí" && fixture.Save.Profile.Progress.Coins == 90,
+                "The visible confirmation shows the full price before charging coins.");
+            ExplorerButton(fixture, "Zrušiť").onClick.Invoke();
+            Require(Caption(buy) == "Kúpiť · 90 mincí" && fixture.Save.Profile.Progress.Coins == 90 &&
+                fixture.Save.Purchases.Count == 0, "Cancel consumes no coins and makes no reward receipt.");
+            buy.onClick.Invoke();
+            fixture.InvokeNavigation(buy);
+            fixture.Layout();
+            Require(ExplorerButton(fixture, "Otvoriť truhlicu").interactable, "The actual confirmation leads to the purchased opening.");
+
+            var saved = ProfileStore.Load();
+            var prize = saved.Artifacts.Items.Single();
+            Require(saved.Profile.Progress.Coins == 0 && saved.Artifacts.Dust == 2 && saved.Artifacts.ClaimedKeys.Count == 1 &&
+                saved.Artifacts.PityEpic == 0 && saved.Artifacts.PityLegendary == 0 &&
+                saved.Purchases.Single() == "artifact-reveal:market:" + prize.Id,
+                "The exact paid award, debit and unopened receipt persist in one save without changing study pity.");
+            Property(fixture.Game, "Save", saved);
+            fixture.Clear();
+            fixture.Hud.ShowArtifacts();
+            fixture.Layout();
+            Require(!fixture.Body.GetComponentsInChildren<Text>().Any(label => label.text.Contains(ArtifactRules.Name(prize))),
+                "The paid item stays hidden in the gear list until its chest is opened.");
+            fixture.InvokeNavigation(ExplorerButton(fixture, "Pozrieť truhlicu"));
+            fixture.Layout();
+            ExplorerButton(fixture, "Otvoriť truhlicu").onClick.Invoke();
+            fixture.Layout();
+            Require(fixture.Body.GetComponentsInChildren<Text>().Any(label => label.text == ArtifactRules.SetName(prize.Set)) &&
+                fixture.Body.GetComponentsInChildren<Text>().Any(label =>
+                    label.text == ArtifactRules.RarityName(prize.Rarity) + " · " + ArtifactRules.SlotName(prize.Slot)),
+                "The reveal displays the purchased item from the original save.");
+            var opened = ProfileStore.Load();
+            Require(opened.Purchases.Count == 0 && opened.Artifacts.Items.Single().Id == prize.Id &&
+                opened.Artifacts.Dust == 2 && opened.Profile.Progress.Coins == 0,
+                "Opening acknowledges one receipt and cannot debit coins or roll a second item.");
+            Debug.Log("NUMERION_EXPLORER_CHEST_PASSED: " + checks + " checks for exact odds, local merchant, confirmation, persistence and reveal.");
+        }
+
+        private static Button ExplorerButton(Fixture fixture, string caption) =>
+            fixture.Body.GetComponentsInChildren<Button>().Single(button => Caption(button) == caption);
+
+        private static void CheckExplorerChestCore()
+        {
+            var inventory = new ArtifactInventory();
+            var progress = new PlayerProgress { Coins = ArtifactRules.ExplorerChestCost - 1 };
+            var receipt = Guid.Parse("d9d31936698242e5bbba78fc6dead0fa");
+            Require(ArtifactRules.BuyExplorerChest(inventory, progress, receipt, out var noPrize) ==
+                ArtifactChestPurchase.InsufficientCoins && noPrize == null && progress.Coins == 89 && inventory.Items.Count == 0,
+                "Insufficient funds leave the purse and gear intact.");
+            progress.Coins = ArtifactRules.ExplorerChestCost * 2;
+            Require(ArtifactRules.BuyExplorerChest(inventory, progress, receipt, out var first) == ArtifactChestPurchase.Success &&
+                first.Item != null && progress.Coins == 90 && inventory.Items.Count == 1,
+                "A successful sale reserves one specific item and debits one price.");
+            Require(ArtifactRules.BuyExplorerChest(inventory, progress, receipt, out var repeated) ==
+                ArtifactChestPurchase.AlreadyBought && repeated == null && progress.Coins == 90 && inventory.Items.Count == 1,
+                "A repeated transaction identifier cannot spend or roll twice.");
+            for (int i = 1; i < ArtifactRules.MaximumItems; i++)
+                inventory.Items.Add(new ArtifactItem { Id = "test-full-" + i, Rarity = 4 });
+            Require(ArtifactRules.BuyExplorerChest(inventory, progress, Guid.NewGuid(), out _) ==
+                ArtifactChestPurchase.InventoryFull && progress.Coins == 90, "The market keeps the purse intact when gear is full.");
+            ArtifactRules.RewardCorrect(inventory, "question:held-explorer-chest", Subject.Mathematics, 7, new[] { first.Item.Id });
+            Require(inventory.Items.Any(item => item.Id == first.Item.Id), "Earning a reward at capacity cannot recycle an unopened paid item.");
+        }
+
         [MenuItem("Numerion/Validate Simple UI")]
+        public static void RunDistrictLibrary()
+        {
+            using var fixture = new Fixture();
+            var entry = new GameObject("Library interaction").AddComponent<InteractiveStation>();
+            entry.transform.SetParent(fixture.Root.transform, false);
+            Property(fixture.Game, "Target", entry);
+            foreach (int grade in new[] { 7, 8, 9 })
+            {
+                fixture.Save.Profile.Grade = grade;
+                fixture.Viewport(new Vector2(390,796), 1, true);
+                entry.Id = "study-library"; entry.Mode = "study";
+                fixture.Game.Interact();
+                Require(fixture.Hud.FeaturePanel == "school-study", "The central lectern opens all school subjects.");
+                var search = fixture.Body.GetComponentsInChildren<Button>().Single(b => Caption(b) == "Hľadať kapitolu");
+                fixture.InvokeNavigation(search);
+                var input = fixture.Body.GetComponentInChildren<InputField>();
+                input.text = "CHEMIA";
+                var matches = fixture.Body.GetComponentsInChildren<Button>();
+                var expected = fixture.Game.LessonsFor(grade, Subject.Chemistry).Select(l => l.Title).ToArray();
+                Require(matches.Length > 0 && matches.Select(Caption).SequenceEqual(expected),
+                    "Searching without accents returns only chemistry books for the selected grade.");
+                fixture.InvokeNavigation(matches[0]);
+                Require(fixture.Hud.FeaturePanel == "lesson", "A search result opens a readable chapter.");
+                fixture.InvokeNavigation((Button)Get(fixture.Hud, "modalClose"));
+                input = fixture.Body.GetComponentInChildren<InputField>();
+                Require(input.text == "CHEMIA", "Closing a chapter restores its catalogue query.");
+                input.text = "xyzzzz";
+                Require(fixture.Body.GetComponentsInChildren<Button>().Length == 0, "An empty result hides earlier matches.");
+                fixture.Clear();
+                entry.Mode = "study-subject";
+                foreach (var slug in AcademyWorld.SchoolSubjectSlugs)
+                {
+                    entry.Subject = slug;
+                    fixture.Game.Interact();
+                    if (slug == "math")
+                        Require(fixture.Hud.FeaturePanel == "study", "The math shelf opens math topics.");
+                    else
+                    {
+                        CurriculumLabels.TrySchoolTopic(slug, out var topic);
+                        var titles = fixture.Body.GetComponentsInChildren<Button>().Select(Caption).ToArray();
+                        Require(fixture.Hud.FeaturePanel == "study-topic" && fixture.Game.LessonsFor(grade,topic).All(book => titles.Contains(book.Title)),
+                            "The district shelf opens its own grade-appropriate chapters: " + slug);
+                    }
+                    fixture.Clear();
+                }
+                entry.Mode = "challenge"; entry.Subject = "physics";
+                var active = fixture.Game.StudyTestsFor(Subject.Physics).CreateTest(fixture.Save.Profile, Subject.Physics, 71, 6);
+                fixture.Save.ActiveStudyTest = active;
+                fixture.Game.Interact();
+                Require(fixture.Hud.FeaturePanel == "study-test" && fixture.Save.ActiveStudyTest == active,
+                    "Returning to a district exam resumes the original set of questions.");
+                fixture.Save.ActiveStudyTest = null;
+                fixture.Clear();
+            }
+            Debug.Log("NUMERION_LIBRARY_VERIFIED: central catalogue, six district shelves and chapter return for grades 7, 8 and 9.");
+        }
+
+        public static void RunRaceLicence()
+        {
+            using var f = new Fixture();
+            f.Viewport(new Vector2(390, 796), 1, true);
+            var actor = (GameObject)Get(f.Game, "offline");
+            Set(f.Game, "offlineController", actor.AddComponent<CharacterController>());
+            bool Has(string text) => f.Body.GetComponentsInChildren<Text>().Any(label => label.text == text);
+            int track = f.Game.SelectedTrack.Index;
+            Require(RaceTracks.Count == RaceMementos.LicenceMaxLevel, "The licence covers the current courses.");
+            f.Hud.ShowRaceHub();
+            f.Layout();
+            Require(Has("Jazdecká licencia 0/4 · Nováčik") &&
+                Has("Dokonči okruh bez pečate, napr. " + RaceTracks.Get(0).Name + "."),
+                "A new driver sees both the licence and a course to try in the actual race menu.");
+            f.Clear();
+            RaceMementos.TryAward(f.Save.Purchases, track, 1);
+            Set(f.Game, "justAwardedRaceMemento", track);
+            f.Hud.ShowRaceResult(100, 48, false);
+            Require(Has("Nový stupeň licencie 1/4 · Jazdec"), "First finish shows the licence promotion.");
+            f.Clear();
+            Set(f.Game, "justAwardedRaceId", "another-race");
+            f.Hud.ShowRaceResult(100, 48, false);
+            Require(!Has("Nový stupeň licencie 1/4 · Jazdec"), "A previous online result cannot promote a solo run.");
+            f.Clear();
+            Set(f.Game, "justAwardedRaceMemento", -1);
+            f.Hud.ShowRaceResult(95, 45, true);
+            Require(!Has("Nový stupeň licencie 1/4 · Jazdec"), "A better repeat finish shows the record without promotion.");
+            Debug.Log("NUMERION_RACE_LICENCE_UI_PASSED");
+        }
+
         public static void Run()
         {
+            RunRaceLicence();
+            RunDistrictLibrary();
             checks=0;var errors=new List<string>();
             Application.LogCallback capture=(message,stack,type)=>{if(type==LogType.Error||type==LogType.Exception||type==LogType.Assert)errors.Add(message);};
             Application.logMessageReceived+=capture;
@@ -144,7 +483,7 @@ namespace Lumen.Editor
                 (Name: "Obchod", Heading: "Obchod akadémie"),
                 (Name: "Spoločníci", Heading: "Spoločníci"),
                 (Name: "Postava", Heading: "Tvoja postava"),
-                (Name: "Učivo", Heading: "Predmety"),
+                (Name: "Učivo", Heading: "Knižnica akadémie"),
                 (Name: "Výbava", Heading: "Artefakty vedomostí")
             };
             int available = wideShortcutStrip ? routes.Length : 4;
@@ -277,6 +616,27 @@ namespace Lumen.Editor
 
             contents.onClick.Invoke();
             int exercise = Array.FindIndex(pages, page => page.Options.Length > 0);
+            if (lesson.Id == "lesson-g7-s0")
+            {
+                int example = Array.FindIndex(pages, page => page.Label == "Riešený príklad" && page.Text.StartsWith("1/3 + 1/6\n"));
+                Require(example >= 0, "The seventh-grade chapter contains the illustrated addition example.");
+                chapterIndex.Find("Textbook section " + example).GetComponent<Button>().onClick.Invoke();
+                f.Layout();
+                var strip = f.Body.GetComponentsInChildren<Image>().Single(image => image.name == "Six equal parts");
+                var pieces = strip.GetComponentsInChildren<Image>().Where(image => image.name.StartsWith("Sixth ")).ToArray();
+                var advance = f.Body.GetComponentsInChildren<Button>().Single(button => Caption(button) == "Ďalší krok");
+                Require(pieces.Length == 6 && pieces.All(piece => piece.color == pieces[5].color), "A whole has six equal unmarked parts.");
+                advance.onClick.Invoke();
+                Require(pieces.Count(piece => piece.color != pieces[5].color) == 2, "One third covers two sixths.");
+                advance.onClick.Invoke();
+                Require(pieces.Count(piece => piece.color != pieces[5].color) == 3 && pieces[2].color != pieces[1].color,
+                    "Adding a sixth shows the third piece in a separate color.");
+                advance.onClick.Invoke();
+                Require(pieces.All(piece => piece.color == pieces[5].color), "The illustration resets without changing the page.");
+                foreach (string suffix in new[] { "one", "two", "three" })
+                    Require(Resources.Load<AudioClip>("Audio/lesson-sixths-" + suffix)?.length > 1, "Recorded Slovak narration is present.");
+                contents.onClick.Invoke();
+            }
             Require(exercise >= 0, "A curriculum chapter has an active exercise.");
             chapterIndex.Find("Textbook section " + exercise).GetComponent<Button>().onClick.Invoke();
             f.Layout();
@@ -284,6 +644,15 @@ namespace Lumen.Editor
                 "Index jumps straight to the chapter's practice.");
             var options = f.Body.GetComponentsInChildren<Button>();
             Require(options.Length == pages[exercise].Options.Length, "Practice shows the exercise options before feedback.");
+            var wrong = (pages[exercise].CorrectOption + 1) % options.Length;
+            options[wrong].onClick.Invoke();
+            f.Layout();
+            Require(options.All(b => !b.interactable), "An incorrect chapter answer exposes feedback.");
+            var retry = f.Body.GetComponentsInChildren<Button>().Single(b => Caption(b) == "Skúsiť úlohu znova");
+            retry.onClick.Invoke();
+            f.Layout();
+            Require(options.All(b => b.interactable) && !retry.gameObject.activeInHierarchy,
+                "A pupil can answer again on the same textbook page.");
             options[pages[exercise].CorrectOption].onClick.Invoke();
             f.Layout();
             Require(!options.Any(button => button.interactable)
@@ -297,6 +666,62 @@ namespace Lumen.Editor
                 "The final page links to practice and the graded test.");
             f.InvokeNavigation((Button)Get(f.Hud, "modalClose"));
             Require(f.Hud.FeaturePanel == "study-topic", "Reader back returns to the subject.");
+        }
+
+        public static void RunStudyCorrection()
+        {
+            using var f = new Fixture();
+            f.Viewport(new Vector2(390, 796), 1, true);
+            void Click(string caption)
+            {
+                f.Layout();
+                f.InvokeNavigation(f.Body.GetComponentsInChildren<Button>().Single(b => Caption(b) == caption));
+            }
+            void Answer(int option)
+            {
+                f.Layout();
+                f.InvokeNavigation(f.Body.GetComponentsInChildren<Button>().Single(b => b.name == "Answer " + (char)('A' + option)));
+            }
+            var editable = LessonAuthoringFile.ReadCurriculum(LessonAuthoringFile.ReadLessons());
+            foreach (var chapter in AcademyStoryRules.Chapters.TakeWhile(item => item != AcademyStoryRules.FirstGuardian))
+                f.Save.Purchases.Add(chapter.Receipt);
+            foreach (var trial in new[] {
+                (7, Subject.Mathematics, "g7-s0-strazcova-nadrz", "Preskúmať vodnú komoru"),
+                (8, Subject.Nature, "g8-s2-vahy-v-brane", "Vyvážiť zámok brány"),
+                (9, Subject.History, "g9-s3-lano-nad-roklinou", "Zamerať lanovku") })
+            {
+                f.Save.Profile.Grade = trial.Item1;
+                var authored = editable.LessonsFor(trial.Item1, trial.Item2).Single(l => l.Id == "lesson-" + trial.Item3);
+                var example = editable.Catalog.Find("math-" + trial.Item3 + "-1");
+                Require(example != null, "The teacher's editable catalog has the guardian field exercise.");
+                f.Clear();
+                Call(f.Hud, "ShowAcademyStoryChapter", AcademyStoryRules.FirstGuardian);
+                Click(trial.Item4);
+                Click("Postup v učebnici");
+                Require(f.Body.GetComponentsInChildren<Text>().Any(label => label.text == authored.Title),
+                    "A guardian clue opens its matching editable book for grade " + trial.Item1);
+                f.InvokeNavigation((Button)Get(f.Hud, "modalClose"));
+                Answer(example.CorrectOption);
+                Require(f.Body.GetComponentsInChildren<Button>().Any(button => Caption(button) == "Stretnúť Strážcu"),
+                    "Solving the field challenge exposes the first guardian encounter.");
+            }
+            f.Clear();
+            f.Save.Profile.Grade = 8;
+            var missed = f.Catalog.Find("math-g8-s2-vahy-v-brane-1");
+            var transfer = f.Catalog.Find("math-g8-s2-vahy-v-brane-2");
+            bool returned = false;
+            Call(f.Hud, "ShowStudyCorrection", missed, new[] { missed.Id }, (Action)(() => returned = true));
+            Answer((missed.CorrectOption + 1) % 4);
+            Click("Skúsiť úlohu znova");
+            Answer(missed.CorrectOption);
+            Click("Skúsiť novú úlohu");
+            Require(f.Body.GetComponentsInChildren<Text>().Any(t => t.name == "Question prompt" && t.text == transfer.Prompt),
+                "Correction offers the other unasked exercise from the same grade and authored chapter.");
+            Answer(transfer.CorrectOption);
+            Click("Späť na rozbor");
+            Require(returned && f.Save.Profile.Progress.XP == 0 && f.Save.Profile.Progress.Coins == 0
+                && f.Save.ActiveStudyTest == null, "Rehearsal returns to its source without changing the score or test.");
+            Debug.Log("NUMERION_STUDY_CORRECTION_PASSED: three teacher-editable guardian trials with book and encounter links, wrong answer, retry, new chapter exercise and return on mobile.");
         }
 
         private static void CheckReachable(Fixture f,float scale,string context)
@@ -318,11 +743,22 @@ namespace Lumen.Editor
             }
         }
 
-        private static void Capture(Fixture f,string directory,string name,Vector2 view)
+        private static void Capture(Fixture f,string directory,string name,Vector2 view,RectTransform crop=null)
         {
             var cameraOwner=new GameObject("Actual UI proof camera");cameraOwner.hideFlags=HideFlags.DontSave;
             var camera=cameraOwner.AddComponent<Camera>();camera.orthographic=true;camera.orthographicSize=view.y*.5f;camera.transform.position=new Vector3(0,0,-10);
             camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.12f,.16f,.17f);camera.nearClipPlane=.1f;camera.farClipPlane=30;
+            if (crop)
+            {
+                f.Layout();
+                var corners = new Vector3[4];
+                crop.GetWorldCorners(corners);
+                Vector3 midpoint = (corners[0] + corners[2]) * .5f;
+                camera.transform.position = new Vector3(midpoint.x, midpoint.y, -10);
+                view = new Vector2(Mathf.Max(1, Mathf.RoundToInt(corners[2].x - corners[0].x)),
+                    Mathf.Max(1, Mathf.RoundToInt(corners[2].y - corners[0].y)));
+                camera.orthographicSize = view.y * .5f;
+            }
             var texture=new RenderTexture((int)view.x,(int)view.y,24,RenderTextureFormat.ARGB32);texture.Create();var previous=RenderTexture.active;
             Texture2D read=null;
             try

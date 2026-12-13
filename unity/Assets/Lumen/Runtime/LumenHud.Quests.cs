@@ -35,6 +35,13 @@ namespace Lumen.Runtime
                 else CompactButton(current, "Ukázať cestu", () => StartQuestTracking(tracked), Lime, 18);
                 CompactButton(current, "Prestať sledovať", () => { StopQuestTracking(); ShowQuestJournal(); }, Lavender, 16);
             }
+            else if (CurrentFirstJourneyTask() is JourneyTask task && task.Station != null)
+                AddFirstJourneySummary(current, task);
+            else if (game.FirstJourney == FirstJourneyStage.Paused)
+            {
+                CompactLabel(current, "Mirina výprava", 24, Ink);
+                CompactButton(current, "Pokračovať v Mirinej výprave", SelectFirstJourney, Lime, 18);
+            }
             else if (!guide.Complete)
             {
                 CompactLabel(current, AcademyTutorial.Titles[guide.Step], 24, Chalk);
@@ -44,6 +51,13 @@ namespace Lumen.Runtime
                     guide.Active = true;
                     RunTutorialAction(true);
                 }, Lime, 18);
+            }
+            else if (AcademyStoryRules.NextChapter(game.Save.Purchases) is AcademyStoryChapter chapter)
+            {
+                CompactLabel(current, chapter.Title, 24, Ink);
+                CompactLabel(current, "Pokračuj v príbehu pri kronike na námestí.", 18, Muted);
+                CompactButton(current, "Cesta ku kronike", () => GuideToAcademyStation(AcademyWorld.ChronicleStationId), Lime, 18);
+                CompactButton(current, "Otvoriť príbeh", ShowAcademyStory, Lavender, 16);
             }
             else
             {

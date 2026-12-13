@@ -10,11 +10,27 @@ namespace Lumen.Runtime
     public sealed partial class LumenHud
     {
         private bool hasAcademyStoryRoute;
+        private bool storyFromFirstJourney;
 
         internal void ShowAcademyStory() => ShowAcademyStoryJournal(null);
 
+        internal void ShowGuidedAcademyChronicle()
+        {
+            var receipts = game.Save.Purchases;
+            var next = AcademyStoryRules.NextChapter(receipts);
+            if (next == null || AcademyStoryRules.IsComplete(AcademyStoryRules.FirstGuardian, receipts))
+            {
+                ShowAcademyStory();
+                return;
+            }
+
+            storyFromFirstJourney = true;
+            ShowAcademyStoryChapter(next);
+        }
+
         private void ShowAcademyStoryJournal(bool? secondAct)
         {
+            storyFromFirstJourney = false;
             game.EndAcademyStoryBattle();
             Open("Príbeh Akadémie", "");
             FeaturePanel = "STORY";
@@ -106,6 +122,15 @@ namespace Lumen.Runtime
             CompactLabel(dialogue, chapter.Speaker, 20, Brass);
             CompactLabel(dialogue, chapter.Intro, 19, Ink);
 
+            if (storyFromFirstJourney)
+            {
+                string goal = chapter == AcademyStoryRules.FirstGuardian
+                    ? "Prvý boss · Poraz Strážcu aj Astru."
+                    : "Príprava na Strážcu · Vyskúšaj si matematické ťahy v súboji.";
+                CompactLabel(body, goal, 18, Ink);
+                CompactLabel(body, "Vyhraj duel a správne vyrieš aspoň " + chapter.MinimumCorrect + " úlohy.", 16, Muted);
+            }
+
             var topic = AcademyStoryRules.ChooseTopic(chapter, game.Profile, game.Catalog);
             if (topic != null)
             {
@@ -119,6 +144,7 @@ namespace Lumen.Runtime
                 else if (!chapter.Boss)
                     CompactLabel(body, "Správna odpoveď aktivuje zvolený ťah.", 17, Ink);
                 CompactButton(body, "Začať súboj", () => StartAcademyStoryEncounter(chapter), Lime, 18);
+                if (chapter == AcademyStoryRules.FirstGuardian) AddGuardianFieldTrial(chapter);
 
                 var party = game.BattleParty();
                 string lead = party.FirstOrDefault() ?? "ember";
@@ -128,7 +154,9 @@ namespace Lumen.Runtime
                     var loan = party.Length == 0 ? CompanionRules.Find(lead)?.Name : "";
                     var helper = CompanionRules.Find(support)?.Name;
                     if (!string.IsNullOrEmpty(helper)) loan = string.IsNullOrEmpty(loan) ? helper : loan + " a " + helper;
-                    CompactLabel(body, "Pomoc Akadémie - " + loan, 16, Muted);
+                    CompactLabel(body, storyFromFirstJourney
+                        ? "Pomoc na tento súboj · " + loan
+                        : "Pomoc Akadémie - " + loan, 16, Muted);
                 }
                 CompactButton(body, "Otvoriť učivo", () => ShowAcademyStoryStudy(chapter, topic.Value), Lavender, 16);
             }
@@ -136,6 +164,51 @@ namespace Lumen.Runtime
                 CompactLabel(body, "Pre zvolený ročník nie sú dostupné matematické úlohy.", 17, Ink);
 
             ApplyViewportLayout(true);
+        }
+
+        private void AddGuardianFieldTrial(AcademyStoryChapter chapter)
+        {
+            var (key, topic, action, scene, response) = game.Profile.Grade switch
+            {
+                7 => ("g7-s0-strazcova-nadrz", Subject.Mathematics, "Preskúmať vodnú komoru",
+                    "Mira podrží ventil. Na stupnici musíš označiť, kam po vypustení klesne voda.",
+                    "Iskra preskočí na suchý schod. Voda zastala presne pri tvojej značke."),
+                8 => ("g8-s2-vahy-v-brane", Subject.Nature, "Vyvážiť zámok brány",
+                    "Dve misky držia zámok v rovnováhe. Zisti hmotnosť schránky, kým Mira pridrží západku.",
+                    "Protizávažie zapadlo. Mira pustí západku a obe misky zostanú v rovnakej výške."),
+                _ => ("g9-s3-lano-nad-roklinou", Subject.History, "Zamerať lanovku",
+                    "Na druhej strane rokliny vidíš vstup k Strážcovi. Mira potrebuje priamu vzdialenosť medzi kotvami.",
+                    "Lano dočiahlo k protiľahlej kotve. Iskra prekĺzne na druhú stranu a počká pri bráne.")
+            };
+            var question = game.StudyCatalogFor(topic).Find("math-" + key + "-1");
+            var book = game.LessonsFor(game.Profile.Grade, topic).FirstOrDefault(item => item.Id == "lesson-" + key);
+            if (question == null || book == null || question.Grade != game.Profile.Grade || question.Subject != topic) return;
+            CompactButton(body, action, () => ShowTrial(-1), Mint, 17);
+
+            void ShowTrial(int chosen)
+            {
+                Open(action, "");
+                FeaturePanel = "STORY-FIELD-TRIAL";
+                SetModalScrollContext("story-trial/" + key);
+                SetStudyBack(() => ShowAcademyStoryChapter(chapter));
+                if (chosen < 0)
+                {
+                    CompactLabel(body, scene, 20, Ink);
+                    BuildQuestionBlock(body, question, ShowTrial);
+                    CompactButton(body, "Postup v učebnici", () => ShowLessonWithReturn(book, () => ShowTrial(-1)), Lavender, 17);
+                }
+                else
+                {
+                    bool correct = chosen == question.CorrectOption;
+                    var result = CompactCard(body, StudyPaper);
+                    AddStudyRule(result, correct ? StudyTeal : StudyAmber);
+                    CompactLabel(result, correct ? response : "Mira ti ukáže, ako výsledok skontrolovať.", 20, StudyInk);
+                    CompactLabel(result, StudyNotation(question.Explanation), 17, StudyMuted);
+                    CompactButton(body, correct ? "Stretnúť Strážcu" : "Skúsiť znova",
+                        correct ? (Action)(() => StartAcademyStoryEncounter(chapter)) : () => ShowTrial(-1), Lime, 18);
+                }
+                ApplyViewportLayout(true);
+            }
         }
 
         private void StartAcademyStoryEncounter(AcademyStoryChapter chapter)
@@ -157,6 +230,9 @@ namespace Lumen.Runtime
             ShowStudyTopic(topic);
             SetStudyBack(() => ShowAcademyStoryChapter(chapter));
         }
+
+        private string announcedStoryBattle;
+        private int announcedStoryRound;
 
         internal void ShowAcademyStoryBattle()
         {
@@ -193,6 +269,13 @@ namespace Lumen.Runtime
                     objective = "Fáza " + (state.Teams[1].Active + 1) + "/" + state.Teams[1].Pets.Length + " · " + objective;
                 var cue = AcademyStoryRules.RoundCue(state);
                 bool callout = !playing && cue.Steps > 0;
+                if (callout && cue.Threat && (announcedStoryBattle != state.Id || announcedStoryRound != state.Round))
+                {
+                    // Match the first visible warning; reopening the same question must not repeat it.
+                    announcedStoryBattle = state.Id;
+                    announcedStoryRound = state.Round;
+                    game.Audio?.PresentChronicleCue(game.ActiveStoryEncounterScore, ChronicleEncounterCue.Windup);
+                }
                 if (callout) objective += " · " + cue.Title;
                 CompactLabel(body, objective, 16, Brass);
                 if (callout) CompactLabel(body, cue.Hint, 15, cue.Threat ? Ink : Muted);
@@ -207,6 +290,7 @@ namespace Lumen.Runtime
 
         private void ShowAcademyStoryBattleOutcome(AcademyStoryChapter chapter, PetBattleState state)
         {
+            game.Audio?.SetChronicleScore(-1, 1f, false);
             var result = CompactCard(body, Cream);
             if (game.StoryBattleCleared)
             {
@@ -239,6 +323,21 @@ namespace Lumen.Runtime
         private void AddAcademyStoryNextAction(Transform parent, AcademyStoryChapter chapter, bool firstClear)
         {
             var next = AcademyStoryRules.NextChapter(game.Save.Purchases);
+            if (storyFromFirstJourney && firstClear)
+            {
+                if (chapter == AcademyStoryRules.FirstGuardian)
+                {
+                    CompactLabel(parent, "Prvá výprava je splnená.", 18, Ink);
+                    CompactButton(parent, "Späť do akadémie", CloseModal, Lime, 18);
+                    return;
+                }
+                if (next != null)
+                {
+                    CompactLabel(parent, "Ďalej · " + next.Title, 18, Ink);
+                    CompactButton(parent, "Pokračovať k ďalšej výzve", () => ShowAcademyStoryChapter(next), Lime, 18);
+                    return;
+                }
+            }
             if (next != null && firstClear)
                 CompactButton(parent, "Ďalšia kapitola", () => ShowAcademyStoryChapter(next), Lime, 18);
             else if (next == null && chapter == AcademyStoryRules.Chapters.Last())
@@ -289,6 +388,10 @@ namespace Lumen.Runtime
                     CompactButton(pageControls, "Nasledujúca", () => ShowPage(index + 1), Lavender, 16).interactable = index < answers.Length - 1;
                 }
                 var lesson = FindBookForReview(grade, topic, answer.Prompt);
+                var missed = !answer.Correct ? game.StudyCatalogFor(topic).Find(answer.QuestionId) : null;
+                if (missed != null)
+                    CompactButton(body, "Precvičiť túto chybu", () =>
+                        ShowStudyCorrection(missed, answers.Select(item => item.QuestionId), () => ShowPage(index)), Mint, 17);
                 if (lesson != null)
                     CompactButton(body, "Učebnica k téme", () => ShowLessonWithReturn(lesson, () => ShowPage(index)), Lavender, 16);
                 if (cleared) AddAcademyStoryNextAction(body, chapter, firstClear);

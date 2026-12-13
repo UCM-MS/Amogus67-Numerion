@@ -97,6 +97,10 @@ namespace Lumen.Runtime
             if (!guide.Complete) tutorialHandoffPending = false;
             else if (tutorialTrackedStep >= 0) tutorialHandoffPending = true;
             bool notice = toastCard && toastCard.activeSelf;
+            bool showTracker = !notice && !titleOpen && !ModalOpen && !game.PhotoMode
+                && !game.RaceActive && !game.CourseActive && !game.PulseArenaActive && !game.WildWorldActive
+                && !(game.VR != null && game.VR.OwnsCamera);
+            if (RefreshFirstJourneyHud(showTracker)) return;
             bool guiding = guide.Active && !guide.Complete && !game.WildWorldActive && string.IsNullOrEmpty(trackedQuestId);
             if (!guiding)
             {
@@ -105,14 +109,12 @@ namespace Lumen.Runtime
             }
             bool handoff = tutorialHandoffPending && string.IsNullOrEmpty(trackedQuestId) && !game.StoryTracked
                 && !mapDestination.HasValue && game.Target == null;
-            bool visible = (guiding || handoff) && !notice && !titleOpen && !ModalOpen && !game.PhotoMode
-                && !game.RaceActive && !game.CourseActive && !game.WildWorldActive
-                && !(game.VR != null && game.VR.OwnsCamera);
+            bool visible = (guiding || handoff) && showTracker;
             tutorialCard.SetActive(visible);
             if (hudQuest) hudQuest.gameObject.SetActive(!visible && !notice);
             if (!guiding)
             {
-                if (visible) PresentTutorialTracker("Úvod je hotový", "Mirin príbeh pokračuje v kronike.", "Čo ďalej?", 1);
+                if (visible) PresentTutorialTracker("Prvý deň v akadémii", "Sleduj stopy výboja ku kronike pri knižnici.", "Čo ďalej?", 1);
                 return;
             }
             int step = Mathf.Clamp(guide.Step, 0, AcademyTutorial.TotalSteps - 1);
@@ -124,8 +126,9 @@ namespace Lumen.Runtime
             // Mira's marker follows her short local walk; another map selection stays untouched.
             if (step == 1 && OwnsTutorialWaypoint()) SetTutorialWaypoint(step);
             if (!visible) return;
-            PresentTutorialTracker($"{step + 1}/{AcademyTutorial.TotalSteps} · {AcademyTutorial.Titles[step]}", TutorialFocusHint(step),
-                step == 0 ? "" : TutorialActionCaption(step), (step == 0 ? guide.Distance / 8f : step) / AcademyTutorial.TotalSteps);
+            int total = game.FirstJourney == FirstJourneyStage.Foundations ? FirstJourneyStepCount : AcademyTutorial.TotalSteps;
+            PresentTutorialTracker($"{step + 1}/{total} · {AcademyTutorial.Titles[step]}", TutorialFocusHint(step),
+                step == 0 ? "" : TutorialActionCaption(step), (step == 0 ? guide.Distance / 8f : step) / total);
         }
 
         private void PresentTutorialTracker(string title, string hint, string action, float progress)
@@ -243,7 +246,7 @@ namespace Lumen.Runtime
                 var entrance = station.transform.position;
                 if (station.Id == LumenGame.TutorialLibraryStation) entrance += Vector3.forward * 2.25f;
                 string label = step == 1 ? "Mira · sprievodkyňa" : station.Id == LumenGame.TutorialLibraryStation
-                    ? "Matematická knižnica" : "Kvíz · Čísla a zlomky";
+                    ? "Knižnica akadémie" : "Kvíz · Čísla a zlomky";
                 AssignTutorialWaypoint(entrance, label);
                 return;
             }
@@ -312,10 +315,13 @@ namespace Lumen.Runtime
 
         internal void ShowTutorialLibrary()
         {
-            Open("Matematická knižnica", "");
+            Open("Knižnica akadémie", "");
             FeaturePanel = "TUTORIAL";
-            CompactLabel(body, "Každá téma má učebnicu s postupmi a priestor na precvičenie. Začni kapitolou pre svoj ročník.", 18, Chalk);
+            CompactLabel(body, game.FirstJourney is FirstJourneyStage.Foundations or FirstJourneyStage.Library
+                ? "Mira ti tu nechala kapitolu pre tvoj ročník. Nájdi v nej otázku a vyskúšaj si postup."
+                : "Každá téma má učebnicu s postupmi a priestor na precvičenie. Začni kapitolou pre svoj ročník.", 18, Chalk);
             CompactButton(body, "Otvoriť prvú kapitolu", OpenTutorialTextbook, Lime, 18);
+            CompactButton(body, "Všetky učebnice", ShowSchoolStudy, Cream, 17);
             ApplyViewportLayout(true);
         }
 
@@ -323,6 +329,12 @@ namespace Lumen.Runtime
         {
             var chapters = game.LessonsFor(game.Profile.Grade, Subject.Mathematics);
             if (chapters.Count == 0) { ShowStudy(); return; }
+            if (game.FirstJourney is FirstJourneyStage.Foundations or FirstJourneyStage.Library)
+            {
+                game.RecordTutorialTextbookOpened();
+                ShowLessonWithReturn(chapters[0], ShowTutorialGuide, firstJourney: true);
+                return;
+            }
             ShowLesson(chapters[0]);
             game.RecordTutorialTextbookOpened();
         }
@@ -331,15 +343,41 @@ namespace Lumen.Runtime
         {
             var guide = game.Save.Tutorial;
             var current = Card(body, Mint);
-            if (guide.Complete)
+            var task = CurrentFirstJourneyTask();
+            if (task.Station != null)
             {
-                Label(current, "Úvod je hotový. Kam ďalej?", 30, Brass);
-                Label(current, "Výboj z Prasknutej brány zanechal stopy aj na ostrove. Pokračuj v Mirinom príbehu v kronike.", 23, Ink);
-                CompactButton(current, "Otvoriť príbeh Akadémie", ShowAcademyStory, Lime, 18);
-                CompactButton(current, "Pokračovať v učive", ShowStudy, Lavender, 17);
-                CompactButton(current, "Preskúmať mapu", ShowMap, Lavender, 17);
-                CompactButton(current, "Vybrať hernú zónu", ShowActivityZones, Lavender, 17);
-                ButtonNode(body, "Zopakovať sprievodcu", game.RestartTutorial, Cream);
+                AddFirstJourneySummary(current, task);
+                CompactButton(current, "Odložiť výpravu", () => { CloseModal(); game.SuspendTutorial(); }, Lavender, 16);
+            }
+            else if (game.FirstJourney == FirstJourneyStage.Paused)
+            {
+                CompactLabel(current, "Mirina výprava", 24, Ink);
+                CompactLabel(current, "Rozrobený krok máš uložený.", 18, Ink);
+                CompactButton(current, "Pokračovať v Mirinej výprave", SelectFirstJourney, Lime, 18);
+            }
+            else if (guide.Complete)
+            {
+                CompactLabel(current, "Stopy výboja", 24, Ink);
+                bool completed = game.FirstJourney == FirstJourneyStage.Complete;
+                CompactLabel(current, completed
+                    ? "Zvládol si učebnicu, obchod, ostrov aj Strážcu prahu. Kronika má ďalšie kapitoly."
+                    : "Mira ťa môže previesť od knižnice až k Strážcovi prahu.", 18, Ink);
+                if (!completed && guide.TalkedToMira)
+                    CompactButton(current, "Začať Mirinu výpravu", SelectFirstJourney, Lime, 18);
+                CompactButton(current, "Cesta ku kronike", () => GuideToAcademyStation(AcademyWorld.ChronicleStationId), Lime, 18);
+                CompactButton(current, "Otvoriť príbeh Akadémie", ShowAcademyStory, Lavender, 17);
+
+                var workshop = CompactCard(body, Cream);
+                CompactLabel(workshop, "Učivo a výbava", 22, Ink);
+                CompactLabel(workshop, "Príklady si prejdeš v knižnici. Správne riešenia ti dajú výbavu pre spoločníka. Herné mince minieš na trhovom dvore.", 17, Muted);
+                var routes = CSSRow(workshop, MinimumTargetSize, true);
+                CompactButton(routes, "Knižnica", () => GuideToAcademyStation(LumenGame.TutorialLibraryStation), Lavender, 16);
+                CompactButton(routes, "Dielňa", () => GuideToAcademyStation("artifact-workshop"), Lavender, 16);
+                CompactButton(routes, "Obchod", () => GuideToAcademyStation(AcademyWorld.EmoteShopStationId), Lavender, 16);
+                var actions = CSSRow(body, MinimumTargetSize, true);
+                CompactButton(actions, "Mapa akadémie", ShowMap, Lavender, 16);
+                CompactButton(actions, "Herné zóny", ShowActivityZones, Lavender, 16);
+                CompactButton(body, "Zopakovať sprievodcu", game.RestartTutorial, Cream, 16);
             }
             else
             {

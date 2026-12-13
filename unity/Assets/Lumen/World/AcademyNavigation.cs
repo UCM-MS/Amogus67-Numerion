@@ -7,10 +7,19 @@ namespace Lumen.World
     {
         private const int FountainCornerCount = 8;
         private const float FountainClearance = AcademyWorld.FountainRadius + .32f;
-        private const float FountainDetourRadius = AcademyWorld.FountainRadius + .6f;
+        // The eight chords stay outside the rim even with the avatar's skin and a turning companion.
+        private const float FountainDetourRadius = AcademyWorld.FountainRadius + .85f;
         private static readonly Vector3 FountainCenter = Flat(AcademyWorld.FountainPosition);
         private static readonly Vector3[] FountainDetour = CreateFountainDetour();
         private static readonly float FountainEdgeLength = Distance(FountainDetour[0], FountainDetour[1]);
+        private static readonly Vector3 RestGroveSeatCenter = AcademyWorld.PetRestGardenPosition + new Vector3(-.8f, 0, -1.4f);
+        private static readonly Vector3[] WildGateApproach =
+        {
+            new Vector3(5, 0, 8),
+            new Vector3(5, 0, 1.5f),
+            new Vector3(10.5f, 0, .15f),
+            new Vector3(11.7f, 0, -2.25f)
+        };
         internal const int CompanionIsleArea = 10;
 
         public readonly struct Step
@@ -49,7 +58,8 @@ namespace Lumen.World
         public static Vector3 ClampToFloor(Vector3 requested)
         {
             requested = Flat(requested);
-            if (!float.IsFinite(requested.x) || !float.IsFinite(requested.z)) return Vector3.zero;
+            if (!float.IsFinite(requested.x) || !float.IsFinite(requested.z))
+                requested = FountainCenter;
             Vector3 best = ClampDisc(requested, Vector3.zero, AcademyMapGeometry.CommonsRadius - .9f);
             float distance = Distance(requested, best);
             for (int i = 0; i < AcademyWorld.SectionPositions.Length; i++)
@@ -62,7 +72,10 @@ namespace Lumen.World
             foreach (Vector3 center in AcademyWorld.ExpeditionCenters)
                 Consider(requested, ClampDisc(requested, center, AcademyMapGeometry.ExpeditionRadius - .9f), ref best, ref distance);
             Consider(requested, ClampDisc(requested, AcademyWorld.CompanionIsleCenter, AcademyWorld.CompanionIsleRadius - .9f), ref best, ref distance);
-            return best;
+            Vector3 outward = best - FountainCenter;
+            if (outward.sqrMagnitude >= FountainClearance * FountainClearance) return best;
+            // A click on the astrolabe marks the viewing spot on that side of its rim.
+            return FountainCenter + (outward.sqrMagnitude > .0001f ? outward.normalized : Vector3.forward) * FountainDetourRadius;
         }
 
         public static Step Next(WorldLayout layout, Vector3 player, Vector3 destination)
@@ -114,9 +127,35 @@ namespace Lumen.World
                 step = new Step(PortalPosition(layout, to - 7, false), "Portál: " + AcademyWorld.ExpeditionNames[to - 7] + " · E", true);
             else if (to == CompanionIsleArea)
                 step = new Step(AcademyWorld.CompanionIsleHubPortal, "Portál: Ostrov spoločníkov · E", true);
-            else step = new Step(destination, "K vybranému cieľu");
+            else step = Distance(destination, AcademyWorld.WildGateEntrance) < .2f
+                ? NextToWildGate(Flat(player), destination)
+                : new Step(destination, "K vybranému cieľu");
             return BypassFountain(Flat(player), step);
         }
+
+        private static Step NextToWildGate(Vector3 player, Vector3 destination)
+        {
+            var entrance = new Step(destination, "K bráne Divočiny");
+            if (WildGateSegmentClear(player, destination)) return entrance;
+
+            // From the arrival lawn, join the surveyed path before passing the arena.
+            Vector3 first = WildGateApproach[0];
+            if (player.x < first.x && player.z > first.z && Distance(player, first) > .8f
+                && WildGateSegmentClear(player, first))
+                return new Step(first, "Chodník k Divočine");
+
+            for (int i = WildGateApproach.Length - 1; i >= 0; i--)
+            {
+                Vector3 bend = WildGateApproach[i];
+                if (Distance(player, bend) > .8f && WildGateSegmentClear(player, bend))
+                    return new Step(bend, "Chodník popri aréne");
+            }
+            return entrance;
+        }
+
+        private static bool WildGateSegmentClear(Vector3 from, Vector3 to) =>
+            Distance(AcademyWorld.DuelCourtCenter, ClosestOnSegment(AcademyWorld.DuelCourtCenter, from, to)) >= AcademyWorld.DuelCourtRadius + .4f
+            && Distance(RestGroveSeatCenter, ClosestOnSegment(RestGroveSeatCenter, from, to)) >= 1.12f;
 
         private static Step BypassFountain(Vector3 player, Step step)
         {

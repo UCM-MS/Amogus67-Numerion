@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c20">
+  <meta name="description" content="Krátke filmy z Numerionu. Hodina matematiky, prvé kroky hráča, príbehový trailer a prvá upútavka s pôvodnou hudbou.">
+  <meta property="og:title" content="Filmy z Numerionu">
+  <meta property="og:description" content="Ako vyzerá hodina v Numerione? Pozrite si triedu, akadémiu aj príbeh Iskry.">
+  <meta property="og:image" content="/filmy/brana.jpg">
+  <title>Filmy z Numerionu</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/filmy/filmy.css">
+  <script src="/filmy/filmy.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="/" aria-label="Numerion – hra"><span aria-hidden="true">✧</span> Numerion</a>
+    <nav aria-label="Vstup do Numerionu"><a href="/ucitel.html#ucitel">Pre učiteľov</a><a class="game" href="/">Hrať Numerion</a></nav>
+  </header>
+  <main>
+    <h1>Filmy z Numerionu</h1>
+    <div class="screening">
+      <article aria-labelledby="film-title">
+        <video id="film" controls playsinline preload="none" poster="/filmy/hodina.jpg" aria-label="Na hodine">
+          <source src="/filmy/na-hodine.mp4" type="video/mp4">
+          <track kind="captions" src="/filmy/hodina.vtt" srclang="sk" label="Slovenčina">
+          <a href="/filmy/na-hodine.mp4">Otvoriť film Na hodine</a>
+        </video>
+        <div class="credits"><span id="genre">Numerion pre učiteľov</span><span class="rule"></span><span id="runtime"></span></div>
+        <h2 id="film-title">Na hodine</h2>
+        <p id="synopsis">Od vlastného testu až po odpovede žiakov. Nazrite na hodinu zlomkov z oboch strán lavice.</p>
+        <nav class="chapters" aria-label="Preskočiť na kapitolu filmu" hidden></nav>
+        <p id="playback-status" role="status" hidden></p>
+      </article>
+      <aside aria-labelledby="list-title">
+        <h2 id="list-title">Výber filmu</h2>
+        <nav class="films" aria-label="Trailery Numerionu">
+          <a href="#hodina" data-film="hodina" aria-current="true"><img src="/filmy/hodina.jpg" alt="" width="480" height="270"><span><small>Pre učiteľov</small><strong>Na hodine</strong></span></a>
+          <a href="#hrac" data-film="hrac"><img src="/filmy/hrac.jpg" alt="" width="480" height="270"><span><small>Pre hráčov</small><strong>Ako sa hrá</strong></span></a>
+          <a href="#brana" data-film="brana"><img src="/filmy/brana.jpg" alt="" width="480" height="270"><span><small>Príbehový trailer</small><strong>Prasknutá brána</strong></span></a>
+          <a href="#povodny" data-film="povodny"><img src="/filmy/prvy.jpg" alt="" width="480" height="270"><span><small>Hudba a efekty bez komentára</small><strong>Prvý trailer s hudbou</strong></span></a>
+        </nav>
+      </aside>
+    </div>
+    <noscript><p>Otvoriť video priamo ako MP4</p><p><a href="/filmy/na-hodine.mp4">Na hodine</a> · <a href="/filmy/ako-sa-hra.mp4">Ako sa hrá</a> · <a href="/trailer.mp4">Prasknutá brána</a> · <a href="/filmy/povodny-trailer.mp4">Prvý trailer s hudbou</a></p></noscript>
+  </main>
+</body>
+</html>

@@ -43,15 +43,28 @@ namespace Lumen.Runtime
             bool a = OfflineFieldExpeditionRules.Observed(journal, grade, island, 0), b = OfflineFieldExpeditionRules.Observed(journal, grade, island, 1);
             bool solved = OfflineFieldExpeditionRules.Solved(journal, grade, island), claimed = OfflineFieldExpeditionRules.Claimed(journal, grade, island);
             bool mastered = OfflineFieldExpeditionRules.Mastered(journal, grade, island);
+            bool firstJourney = island == 0 && game.FirstJourneyNeedsExpedition;
+            bool returning = firstJourney && game.FirstJourneyFirstIslandSolved && game.ActiveExpeditionIndex == island;
             int nextPoint = !a ? 0 : 1;
-            CompactLabel(body, mastered ? "Majstrovská výzva zvládnutá. Pri bode B si ju môžeš zopakovať."
+            CompactLabel(body, returning ? "Výprava hotová. Vráť sa portálom do akadémie."
+                : mastered ? "Majstrovská výzva zvládnutá. Pri bode B si ju môžeš zopakovať."
                 : claimed ? "Odmena uložená. Pri bode B ťa čaká majstrovská výzva."
                 : !a ? "Bod A · " + OfflineFieldExpeditionRules.RouteClue(island, 0)
                 : !b ? "Bod B · " + OfflineFieldExpeditionRules.RouteClue(island, 1)
                 : !solved ? "Pri bode B použi pozorovania zo zápisníka a vyrieš otázku."
                 : "Úlohu si vyriešil. Odmenu prevezmi pri bode B.", 17, Ink);
-            if (mission.AcademySection < 0 && game.ActiveFieldMissionIndex != island)
-                CompactButton(body, "Vstúpiť na ostrov", () => game.StartExpedition(island), Lime);
+            if (returning)
+            {
+                AddFirstJourneyFieldReturn();
+                if (solved && !claimed && game.CanUseFieldPoint(island, 1))
+                    CompactButton(body, "Prevziať odmenu", () => game.ClaimFieldExpeditionReward(island), Lavender);
+            }
+            else if (mission.AcademySection < 0 && game.ActiveFieldMissionIndex != island)
+            {
+                if (firstJourney)
+                    CompactButton(body, "K portálu na ostrov", () => GuideCurrentFirstJourney(), Lime);
+                else CompactButton(body, "Vstúpiť na ostrov", () => game.StartExpedition(island), Lime);
+            }
             else if (claimed && game.CanUseFieldPoint(island, 1))
                 CompactButton(body, mastered ? "Zopakovať výzvu" : "Majstrovská výzva", () => game.BeginFieldMastery(island), Lime);
             else if (!claimed && solved && game.CanUseFieldPoint(island, 1))
@@ -75,7 +88,10 @@ namespace Lumen.Runtime
             { ShowFieldExpedition(island); return; }
             var point = mission.Points[step]; Open("Pozorovanie " + (step == 0 ? "A" : "B"), ""); FeaturePanel = "FIELD-OBSERVATION";
             CompactLabel(body, point.Label, 21, Ink); CompactLabel(body, point.Observation, 18, Ink);
-            if (step == 0)
+            bool solved = OfflineFieldExpeditionRules.Solved(game.Save.Purchases, game.Profile.Grade, island);
+            if (island == 0 && game.FirstJourneyNeedsExpedition && game.FirstJourneyFirstIslandSolved && game.ActiveExpeditionIndex == island)
+                AddFirstJourneyFieldReturn();
+            else if (step == 0)
             {
                 CompactLabel(body, "Bod B · " + OfflineFieldExpeditionRules.RouteClue(island, 1), 16, Muted);
                 CompactButton(body, "Naviesť k bodu B", () => GuideFieldObjective(island, 1), Lime);
@@ -83,7 +99,7 @@ namespace Lumen.Runtime
             else if (OfflineFieldExpeditionRules.Claimed(game.Save.Purchases, game.Profile.Grade, island) && game.CanUseFieldPoint(island, 1))
                 CompactButton(body, OfflineFieldExpeditionRules.Mastered(game.Save.Purchases, game.Profile.Grade, island)
                     ? "Zopakovať výzvu" : "Majstrovská výzva", () => game.BeginFieldMastery(island), Lime);
-            else if (!OfflineFieldExpeditionRules.Solved(game.Save.Purchases, game.Profile.Grade, island))
+            else if (!solved)
                 CompactButton(body, "Vyriešiť terénnu otázku", () => game.BeginFieldQuestion(island), Lime);
             else if (game.CanUseFieldPoint(island, 1) && OfflineFieldExpeditionRules.CanClaim(game.Save.Purchases, game.Profile.Grade, island))
                 CompactButton(body, "Prevziať odmenu", () => game.ClaimFieldExpeditionReward(island), Lime);
@@ -131,17 +147,25 @@ namespace Lumen.Runtime
                 CompactButton(body, "Skúsiť znova", retry, Lime);
                 CompactButton(body, "Zápisník pozorovaní", () => ShowFieldNotebook(island, retry), Lavender);
             }
-            else if (!mastery && game.CanUseFieldPoint(island, 1) && OfflineFieldExpeditionRules.CanClaim(game.Save.Purchases, game.Profile.Grade, island))
+            else if (!mastery)
             {
-                CompactButton(body, "Prevziať odmenu tu", () => game.ClaimFieldExpeditionReward(island), Lime);
-                var guide = CampusResidents.GuideForMission(island);
-                if (guide != null)
-                    CompactButton(body, "Späť za sprievodcom · " + guide.Name, () => GuideBackToResident(guide), Lavender);
+                bool returning = island == 0 && game.FirstJourneyNeedsExpedition && game.ActiveExpeditionIndex == island;
+                if (returning) AddFirstJourneyFieldReturn();
+                if (game.CanUseFieldPoint(island, 1) && OfflineFieldExpeditionRules.CanClaim(game.Save.Purchases, game.Profile.Grade, island))
+                {
+                    CompactButton(body, "Prevziať odmenu tu", () => game.ClaimFieldExpeditionReward(island), returning ? Lavender : Lime);
+                    var guide = CampusResidents.GuideForMission(island);
+                    if (guide != null)
+                        CompactButton(body, "Späť za sprievodcom · " + guide.Name, () => GuideBackToResident(guide), Lavender);
+                }
             }
             CompactButton(body, "Súvisiaca učebnica", () => ShowFieldTextbook(island), Lavender);
             CompactButton(body, "Prehľad terénnej úlohy", () => ShowFieldExpedition(island), Cream);
             ApplyViewportLayout(true);
         }
+
+        private void AddFirstJourneyFieldReturn()
+            => CompactButton(body, "K návratovému portálu", () => GuideCurrentFirstJourney(), Lime);
 
         private void ShowFieldTextbook(int island)
         {
@@ -152,6 +176,11 @@ namespace Lumen.Runtime
         private void GuideFieldObjective(int island, int step)
         {
             var mission = OfflineFieldExpeditionRules.Find(island); if (mission == null || step < 0 || step > 1) return;
+            if (island == 0 && game.FirstJourneyNeedsExpedition)
+            {
+                GuideCurrentFirstJourney();
+                return;
+            }
             string id = mission.AcademySection >= 0 || game.ActiveFieldMissionIndex == island ? mission.Points[step].StationId : "expedition-portal-" + island;
             foreach (var station in game.World.Stations)
             {
