@@ -1,6 +1,6 @@
 {
   "SchemaVersion": 1,
-  "LessonCount": 36,
+  "LessonCount": 42,
   "Lessons": [
     {
       "Id": "lesson-g7-s0",
@@ -361,6 +361,66 @@
       "WorkedExample": "Rozpočet je 96 €. Aspoň 15 € musí ostať na rezervu a doprava stojí 22 €. Jedna výbava stojí 8 €. Koľko výbav sa zmestí do rozpočtu?\nNa výbavu ostáva 96 − 15 − 22 = 59 €.\nZa 7 výbav zaplatíš 56 €, takže s dopravou minieš 78 € a ostane 18 €.\nZa 8 výbav by si s dopravou minul 86 € a ostalo by iba 10 €.\n\nPôvodná cena súpravy je 120 €. Dodávateľ najprv uplatní zľavu 15 %, potom pripočíta 9 € za doručenie. Druhá ponuka stojí 110 € vrátane doručenia. Ktorá je výhodnejšia?\nZľavnený tovar stojí 120 × 0,85 = 102 €.\nPrvá ponuka po pripočítaní doručenia stojí 111 €.\nDruhá je o 1 € lacnejšia.",
       "Takeaway": "O výsledku rozhoduje konečná cena vrátane poplatkov a dohodnutá rezerva.\n\nČastá chyba\nAk rozpočet dovolí 7,4 kusa, osem kusov už prekročí rozpočet. Pri nákupe zásob na pokrytie potreby je smer zaokrúhlenia opačný.",
       "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf#page=36"
+    },
+    {
+      "Id": "lesson-g7-s1-dve-mierky",
+      "Grade": 7,
+      "Subject": 1,
+      "Title": "Tá istá cesta na dvoch mapách",
+      "Explanation": "Na veľkej nástennej mape sa ti cesta medzi knižnicou a prístavom zmestí na dlaň. V zápisníku zaberie len dva centimetre. Obe mapy môžu byť správne. Mierka hovorí, koľkokrát sa pri kreslení zmenšila každá dĺžka. Vzdialenosti porovnávaj v rovnakej jednotke.",
+      "WorkedExample": "Na pláne 1 : 5 000 meria cesta 6 cm. V teréne je to 6 × 5 000 cm = 300 m. Na novom pláne 1 : 10 000 bude tá istá cesta merať 30 000 ÷ 10 000 = 3 cm.",
+      "Takeaway": "Pri prechode medzi mapami najprv zisti skutočnú vzdialenosť. Dvojnásobný menovateľ skráti obrázok tej istej cesty na polovicu.",
+      "SourceUrl": "https://www.usgs.gov/publications/map-scales-1"
+    },
+    {
+      "Id": "lesson-g8-s4-casomiera",
+      "Grade": 8,
+      "Subject": 4,
+      "Title": "Ktorý čas vystihuje kolo?",
+      "Explanation": "Na tabuli pri trati sú všetky časy vrátane zastávky v depe. Priemer využije každý nameraný čas, takže ho dlhá zastávka posunie. Pri mediáne časy najprv usporiadaš od najkratšieho a vyhľadáš prostredný výsledok. Pri párnom počte vezmeš priemer dvoch prostredných.",
+      "WorkedExample": "Päť kôl trvalo 40, 39, 61, 41 a 39 sekúnd. Po zoradení dostaneš 39, 39, 40, 41, 61. Medián je 40 s. Súčet je 220 s, takže priemer je 44 s. Zastávku v depe zachytil najmä priemer.",
+      "Takeaway": "Do záznamu napíš, či uvádzaš priemer alebo medián. Pri odľahlom čase môžu o tej istej jazde vypovedať rozdielne.",
+      "SourceUrl": "https://openstax.org/books/prealgebra-2e/pages/5-key-terms"
+    },
+    {
+      "Id": "lesson-g9-s1-dve-zlavy",
+      "Grade": 9,
+      "Subject": 1,
+      "Title": "Dve zmeny jednej ceny",
+      "Explanation": "Obchodník zľavní mapu a o týždeň upraví jej cenu znovu. Pri každej úprave počíta percentá z ceny platnej tesne pred zmenou. Rovnaký percentuálny nárast a pokles sa preto nemusia navzájom vyrušiť.",
+      "WorkedExample": "Plášť stojí 80 mincí. Po zľave 25 % je cena 60. Ak následne zdražie o 25 %, pripočíta sa 15 mincí zo šesťdesiatich. Konečná cena je 75 mincí.",
+      "Takeaway": "Zapíš cenu po každom kroku. Pri zľave 20 % ju násobíš číslom 0,8 a pri zdražení 20 % číslom 1,2.",
+      "SourceUrl": "https://openstax.org/books/prealgebra/pages/6-5-solve-proportions-and-their-applications"
+    },
+    {
+      "Id": "lesson-g7-s0-strazcova-nadrz",
+      "Grade": 7,
+      "Subject": 0,
+      "Title": "Koľko vody ostane pri bráne?",
+      "Explanation": "Správca otvorí bránu, až keď bude v nádrži dosť vody. Na nádrži sú dieliky po dvanástinách. Skôr ako začneš sčítavať alebo odčítavať, over dve veci. Vzťahujú sa údaje na tú istú nádrž? Meria každý zlomok časť celej nádrže alebo časť vody, ktorá práve zostáva?",
+      "WorkedExample": "V nádrži je 5/6 jej objemu. Na chladenie brány odtečie 1/4 objemu celej nádrže. Dvanástiny majú rovnakú veľkosť: 5/6 = 10/12 a 1/4 = 3/12. Zostáva 7/12 nádrže. Kontrola: po doplnení odtečených 3/12 sa vrátime na 10/12.\n\nAk by odtiekla štvrtina vody, ktorá tam práve je, odtieklo by iba 1/4 × 5/6 = 5/24 nádrže. Rovnaké slovo „štvrtina“ teda môže označovať rôzne množstvá.",
+      "Takeaway": "Zakresli celý objem ako pás rovnakých dielikov. Pri každej zmene si najprv povedz, z čoho počítaš príslušnú časť.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g8-s2-vahy-v-brane",
+      "Grade": 8,
+      "Subject": 2,
+      "Title": "Dve misky Strážcových váh",
+      "Explanation": "Brána má dve rovnako zaťažené misky. Všetky uzavreté schránky majú rovnakú hmotnosť x. Z rovnováhy zostavíš rovnicu. Ak z oboch strán odoberieš rovnaké závažie alebo obe strany rozdelíš na rovnaký nenulový počet častí, rovnováha ostane.",
+      "WorkedExample": "Naľavo sú tri schránky a 4 kg, napravo jedna schránka a 16 kg. Platí 3x + 4 = x + 16. Z oboch misiek zlož jednu schránku: 2x + 4 = 16. Zlož z každej 4 kg: 2x = 12. Jedna schránka váži 6 kg. Kontrola na pôvodných miskách: 3 × 6 + 4 = 22 a 6 + 16 = 22.",
+      "Takeaway": "Napíš rovnicu ešte pred prvou úpravou. Po vyriešení dosaď hmotnosť do oboch pôvodných výrazov a porovnaj výsledky.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+    },
+    {
+      "Id": "lesson-g9-s3-lano-nad-roklinou",
+      "Grade": 9,
+      "Subject": 3,
+      "Title": "Lano ponad roklinu",
+      "Explanation": "Medzi plošinami potrebuješ napnúť lano. Vodorovná vzdialenosť a výškový rozdiel sú na seba kolmé. Spolu s priamou spojnicou tvoria pravouhlý trojuholník. Lano sleduje preponu, teda stranu oproti pravému uhlu.",
+      "WorkedExample": "Kotvy sú v pôdoryse vzdialené 12 m a jedna je o 5 m vyššie. Priama vzdialenosť je odmocnina z (12² + 5²) = odmocnina zo 169 = 13 m. Na každú kotvu treba ďalších 0,5 m, preto si pripravíme 14 m lana. Prídavok na uchytenie patrí až k vypočítanej dĺžke.",
+      "Takeaway": "Rozlíš údaj v pôdoryse od skutočnej vzdialenosti v priestore. Výsledná prepona musí byť dlhšia než každá odvesna. Rezervu pripočítaj v rovnakých jednotkách.",
+      "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
     }
   ]
 }

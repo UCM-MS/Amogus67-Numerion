@@ -4098,5 +4098,221 @@ export default [
     "Explanation": "Prevádzkový rozpočet po rezerve je 125 × 0,88 = 110 €. Jeden zlacnený lístok stojí 12 × 0,80 = 9,60 €. Po zaplatení deviatich lístkov zostane 110 − 86,40 = 23,60 €.",
     "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf",
     "MathProof": "125*(1-0.12)-9*12*(1-0.20)"
+  },
+  {
+    "Id": "math-g7-s1-dve-mierky-1",
+    "Grade": 7,
+    "Subject": 1,
+    "AgeBand": 2,
+    "Difficulty": 2,
+    "SectionId": "section-1",
+    "Prompt": "Na mape 1 : 2 000 meria chodník 4 cm. Aký je dlhý v teréne?",
+    "Options": [
+      "80 m",
+      "8 m",
+      "800 m",
+      "8 000 m"
+    ],
+    "CorrectOption": 0,
+    "Explanation": "4 × 2 000 cm = 8 000 cm. Po vydelení stovkou dostaneme 80 m.",
+    "SourceUrl": "https://www.usgs.gov/publications/map-scales-1"
+  },
+  {
+    "Id": "math-g7-s1-dve-mierky-2",
+    "Grade": 7,
+    "Subject": 1,
+    "AgeBand": 2,
+    "Difficulty": 3,
+    "SectionId": "section-1",
+    "Prompt": "Most je na pláne 1 : 500 dlhý 8 cm. Koľko cm bude merať na pláne 1 : 1 000?",
+    "Options": [
+      "2 cm",
+      "8 cm",
+      "4 cm",
+      "16 cm"
+    ],
+    "CorrectOption": 2,
+    "Explanation": "Nový menovateľ mierky je dvakrát väčší. Tá istá dĺžka na papieri klesne na polovicu.",
+    "SourceUrl": "https://www.usgs.gov/publications/map-scales-1"
+  },
+  {
+    "Id": "math-g8-s4-casomiera-1",
+    "Grade": 8,
+    "Subject": 4,
+    "AgeBand": 2,
+    "Difficulty": 2,
+    "SectionId": "section-4",
+    "Prompt": "Časy troch kôl sú 48 s, 54 s a 42 s. Aký je ich aritmetický priemer?",
+    "Options": [
+      "42 s",
+      "50 s",
+      "54 s",
+      "48 s"
+    ],
+    "CorrectOption": 3,
+    "Explanation": "Súčet troch časov je 144 s. Priemer je 144 ÷ 3 = 48 s.",
+    "SourceUrl": "https://openstax.org/books/prealgebra-2e/pages/5-key-terms"
+  },
+  {
+    "Id": "math-g8-s4-casomiera-2",
+    "Grade": 8,
+    "Subject": 4,
+    "AgeBand": 2,
+    "Difficulty": 3,
+    "SectionId": "section-4",
+    "Prompt": "Aký je medián časov 35 s, 59 s, 39 s a 37 s?",
+    "Options": [
+      "37 s",
+      "38 s",
+      "39 s",
+      "42,5 s"
+    ],
+    "CorrectOption": 1,
+    "Explanation": "Po zoradení dostaneš 35, 37, 39 a 59. Priemer dvoch prostredných je 38.",
+    "SourceUrl": "https://openstax.org/books/prealgebra-2e/pages/5-key-terms"
+  },
+  {
+    "Id": "math-g9-s1-dve-zlavy-1",
+    "Grade": 9,
+    "Subject": 1,
+    "AgeBand": 2,
+    "Difficulty": 2,
+    "SectionId": "section-1",
+    "Prompt": "Vak stojí 100 mincí. Obchodník ho zľavní o 20 % a novú cenu potom zvýši o 20 %. Koľko stojí nakoniec?",
+    "Options": [
+      "100 mincí",
+      "104 mincí",
+      "96 mincí",
+      "80 mincí"
+    ],
+    "CorrectOption": 2,
+    "Explanation": "Po zľave stojí 80. Prirážka je 20 % z 80, teda 16 mincí. Spolu zaplatíš 96.",
+    "SourceUrl": "https://openstax.org/books/prealgebra/pages/6-5-solve-proportions-and-their-applications"
+  },
+  {
+    "Id": "math-g9-s1-dve-zlavy-2",
+    "Grade": 9,
+    "Subject": 1,
+    "AgeBand": 2,
+    "Difficulty": 3,
+    "SectionId": "section-1",
+    "Prompt": "Po dvoch po sebe idúcich zľavách po 10 % zostane z pôvodnej ceny koľko percent?",
+    "Options": [
+      "81 %",
+      "80 %",
+      "90 %",
+      "82 %"
+    ],
+    "CorrectOption": 0,
+    "Explanation": "Po prvej zľave zostane 0,9 pôvodnej ceny. Po druhej je to 0,9 × 0,9 = 0,81.",
+    "SourceUrl": "https://openstax.org/books/prealgebra/pages/6-5-solve-proportions-and-their-applications"
+  },
+  {
+    "Id": "math-g7-s0-strazcova-nadrz-1",
+    "Grade": 7,
+    "Subject": 0,
+    "AgeBand": 2,
+    "Difficulty": 2,
+    "SectionId": "section-0",
+    "Prompt": "Vo vodnej komore sú 3/4 objemu nádrže. Odtečie množstvo zodpovedajúce 1/6 celej nádrže. Aká časť nádrže zostane plná?",
+    "Options": [
+      "7/12",
+      "2/3",
+      "1/2",
+      "5/6"
+    ],
+    "CorrectOption": 0,
+    "Explanation": "3/4 sú 9/12 a 1/6 sú 2/12. Zostane 9/12 − 2/12 = 7/12.",
+    "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+  },
+  {
+    "Id": "math-g7-s0-strazcova-nadrz-2",
+    "Grade": 7,
+    "Subject": 0,
+    "AgeBand": 2,
+    "Difficulty": 3,
+    "SectionId": "section-0",
+    "Prompt": "Nádrž je naplnená do 2/3. Strážca odoberie štvrtinu prítomnej vody. Aká časť celej nádrže ostane naplnená?",
+    "Options": [
+      "5/12",
+      "1/6",
+      "1/2",
+      "3/4"
+    ],
+    "CorrectOption": 2,
+    "Explanation": "V nádrži ostanú tri štvrtiny pôvodnej vody: 3/4 × 2/3 = 1/2 objemu nádrže.",
+    "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+  },
+  {
+    "Id": "math-g8-s2-vahy-v-brane-1",
+    "Grade": 8,
+    "Subject": 2,
+    "AgeBand": 2,
+    "Difficulty": 2,
+    "SectionId": "section-2",
+    "Prompt": "Na jednej miske sú štyri rovnaké schránky a 2 kg, na druhej dve také schránky a 16 kg. Váhy sú v rovnováhe. Koľko váži jedna schránka?",
+    "Options": [
+      "9 kg",
+      "7 kg",
+      "4 kg",
+      "14 kg"
+    ],
+    "CorrectOption": 1,
+    "Explanation": "4x + 2 = 2x + 16. Po odobratí 2x a 2 kg z oboch strán zostane 2x = 14. Preto x = 7 kg.",
+    "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+  },
+  {
+    "Id": "math-g8-s2-vahy-v-brane-2",
+    "Grade": 8,
+    "Subject": 2,
+    "AgeBand": 2,
+    "Difficulty": 3,
+    "SectionId": "section-2",
+    "Prompt": "Na ľavej miske leží päť schránok a na pravej dve rovnaké schránky a 21 kg. Čo zostane po odobratí dvoch schránok z oboch misiek?",
+    "Options": [
+      "3x = 19",
+      "5x = 21",
+      "7x = 21",
+      "3x = 21"
+    ],
+    "CorrectOption": 3,
+    "Explanation": "Naľavo ostávajú tri schránky, napravo už iba 21 kg. Rovnosť teda znie 3x = 21.",
+    "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+  },
+  {
+    "Id": "math-g9-s3-lano-nad-roklinou-1",
+    "Grade": 9,
+    "Subject": 3,
+    "AgeBand": 2,
+    "Difficulty": 2,
+    "SectionId": "section-3",
+    "Prompt": "Kotvy pre lanovku sú vodorovne vzdialené 15 m a výškový rozdiel je 8 m. Aká dlhá je priama napnutá časť lana?",
+    "Options": [
+      "23 m",
+      "17 m",
+      "13 m",
+      "7 m"
+    ],
+    "CorrectOption": 1,
+    "Explanation": "15² + 8² = 225 + 64 = 289. Odmocnina z 289 je 17, takže priama vzdialenosť je 17 m.",
+    "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
+  },
+  {
+    "Id": "math-g9-s3-lano-nad-roklinou-2",
+    "Grade": 9,
+    "Subject": 3,
+    "AgeBand": 2,
+    "Difficulty": 3,
+    "SectionId": "section-3",
+    "Prompt": "Iný úsek má vodorovne 24 m a výškový rozdiel 7 m. Na každé z dvoch uchytení pridaj 0,75 m. Koľko lana máš odmerať?",
+    "Options": [
+      "25 m",
+      "25,75 m",
+      "26,5 m",
+      "32,5 m"
+    ],
+    "CorrectOption": 2,
+    "Explanation": "Priama časť meria odmocninu z (24² + 7²) = 25 m. Dve uchytenia spotrebujú spolu 1,5 m, celkom 26,5 m.",
+    "SourceUrl": "https://www.statpedu.sk/files/articles/dokumenty/inovovany-statny-vzdelavaci-program/matematika_nsv_2014.pdf"
   }
 ];

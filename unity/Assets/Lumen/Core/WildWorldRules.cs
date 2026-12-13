@@ -43,7 +43,7 @@ namespace Lumen.Core
                 new WildEncounter("percenta", Subject.Science, "Jantárová lagúna", "Prejdi severnou lávkou a pri rozcestí sleduj zlaté trstiny doľava."),
                 new WildEncounter("prizma", Subject.History, "Hranolová jaskyňa", "Za severnou lávkou hľadaj napravo žiarivé kamenné rebrá."),
                 new WildEncounter("machor", Subject.Nature, "Machová čistina", "V Hmlistom lese odboč z hlavnej cesty na juh k machovej čistine."),
-                new WildEncounter("kvapka", Subject.Mathematics, "Trstinová zátoka", "Vo Vstupnom háji obíď návratovú bránu zľava. Hľadaj plytkú zátoku južne od Zlomkovho jazierka."),
+                new WildEncounter("kvapka", Subject.Mathematics, "Trstinová zátoka", "Vo Vstupnom háji sleduj mokré stopy k Zlomkovmu jazierku. Tam odboč na úzky chodník smerom na juh k trstine."),
                 new WildEncounter("iskrovec", Subject.Science, "Jantárová hrana", "Na Medených terasách hľadaj jantárové kamene na severovýchodnom okraji."),
                 new WildEncounter("krysolit", Subject.History, "Krištáľové úlomky", "V Krištáľovej kotline zíď od kompasu na juh ku skupine nízkych fialových kryštálov.")
             });

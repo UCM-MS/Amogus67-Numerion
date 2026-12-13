@@ -24,11 +24,17 @@ namespace Lumen.Core
     }
     public sealed class ArtifactDrop { public bool Awarded; public ArtifactItem Item; public int Dust; public string Message = ""; }
     public sealed class ArtifactBonus { public int HP, Attack, SetPieces; public string Description = ""; }
+    public enum ArtifactChestPurchase { Success, Unavailable, AlreadyBought, InsufficientCoins, InventoryFull }
 
-    /// <summary>Original learning-earned loot. No money, purchase currency or paid random draws.</summary>
+    /// <summary>Learning rewards and the academy's optional coin-only equipment chest.</summary>
     public static class ArtifactRules
     {
         public const int MaximumItems = 200;
+        public const int ExplorerChestCost = 90;
+        public const int ExplorerChestCommonChance = 65;
+        public const int ExplorerChestRareChance = 28;
+        public const int ExplorerChestEpicChance = 100 - ExplorerChestCommonChance - ExplorerChestRareChance;
+        private const int RewardDust = 2;
         public static string RarityName(int rarity) => new[] { "", "Bežný", "Vzácny", "Epický", "Legendárny" }[Math.Clamp(rarity, 1, 4)];
         public static string SlotName(ArtifactSlot slot) => new[] { "Talizman", "Čelenka", "Jadro", "Náramok" }[(int)slot];
         public static string StatName(ArtifactStat stat) => new[] { "Vitalita", "Sila", "Ochrana", "Poznanie" }[(int)stat];
@@ -54,27 +60,71 @@ namespace Lumen.Core
                 if (CompanionRules.Find(i.EquippedTo) == null || !slots.Add(i.EquippedTo + ":" + i.Slot)) i.EquippedTo = null;
             }
         }
-        public static ArtifactDrop RewardCorrect(ArtifactInventory inventory, string receipt, Subject topic, int grade)
+        public static ArtifactDrop RewardCorrect(ArtifactInventory inventory, string receipt, Subject topic, int grade,
+            IReadOnlyCollection<string> reservedItems = null)
         {
             Normalize(inventory);
             if (string.IsNullOrWhiteSpace(receipt) || receipt.Length > 200 || inventory.ClaimedKeys.Contains(receipt)) return new ArtifactDrop();
-            inventory.ClaimedKeys.Add(receipt); inventory.DropSequence++; inventory.PityEpic++; inventory.PityLegendary++; inventory.Dust += 2;
+            inventory.ClaimedKeys.Add(receipt); inventory.DropSequence++; inventory.PityEpic++; inventory.PityLegendary++; inventory.Dust += RewardDust;
             uint seed = Hash(receipt + ":" + grade); int roll = (int)(seed % 100);
             int rarity = inventory.PityLegendary >= 40 || roll == 0 ? 4 : inventory.PityEpic >= 12 || roll < 8 ? 3 : roll < 32 ? 2 : 1;
             if (rarity >= 3) inventory.PityEpic = 0; if (rarity == 4) inventory.PityLegendary = 0;
-            var item = new ArtifactItem { Id = "artifact-" + seed.ToString("x8") + "-" + inventory.DropSequence,
-                Set = (Subject)Math.Clamp((int)topic, 0, 5), Slot = (ArtifactSlot)((seed >> 9) % 4), Rarity = rarity,
-                MainStat = (ArtifactStat)((seed >> 13) % 4), MainValue = rarity * 2 };
-            var stats = Enumerable.Range(0, 4).Select(s => (ArtifactStat)s).Where(s => s != item.MainStat).ToArray();
-            item.Substats = Enumerable.Range(0, Math.Min(3, rarity)).Select(s => new ArtifactSubstat { Stat = stats[(s + (int)((seed >> 17) % 3)) % 3], Value = 1 + (int)((seed >> (s * 3)) % (uint)(rarity + 1)) }).ToArray();
+            var item = BuildItem("artifact-" + seed.ToString("x8") + "-" + inventory.DropSequence, topic, seed, rarity);
             if (inventory.Items.Count >= MaximumItems)
             {
-                var scrap = inventory.Items.Where(i => string.IsNullOrEmpty(i.EquippedTo)).OrderBy(i => i.Rarity).ThenBy(i => i.Level).FirstOrDefault();
-                if (scrap == null) { inventory.Dust += rarity * 4; return new ArtifactDrop { Awarded = true, Dust = 2 + rarity * 4, Message = "Plná výbava · odmena sa premenila na prach." }; }
+                var scrap = inventory.Items.Where(i => string.IsNullOrEmpty(i.EquippedTo) && reservedItems?.Contains(i.Id) != true)
+                    .OrderBy(i => i.Rarity).ThenBy(i => i.Level).FirstOrDefault();
+                if (scrap == null) { inventory.Dust += rarity * 4; return new ArtifactDrop { Awarded = true, Dust = RewardDust + rarity * 4, Message = "Plná výbava · odmena sa premenila na prach." }; }
                 inventory.Items.Remove(scrap); inventory.Dust += scrap.Rarity * 4;
             }
+            return AddDrop(inventory, item);
+        }
+
+        public static int ExplorerChestRarity(int roll) => (roll < ExplorerChestCommonChance) ? 1
+            : (roll < ExplorerChestCommonChance + ExplorerChestRareChance) ? 2 : 3;
+
+        public static ArtifactChestPurchase BuyExplorerChest(ArtifactInventory inventory, PlayerProgress progress,
+            Guid transaction, out ArtifactDrop drop)
+        {
+            drop = null;
+            if (inventory == null || progress == null || transaction == Guid.Empty) return ArtifactChestPurchase.Unavailable;
+            string sale = transaction.ToString("N");
+            string receipt = "market-artifact:" + sale;
+            Normalize(inventory);
+            if (inventory.ClaimedKeys.Contains(receipt)) return ArtifactChestPurchase.AlreadyBought;
+            if (progress.Coins < ExplorerChestCost) return ArtifactChestPurchase.InsufficientCoins;
+            if (inventory.Items.Count >= MaximumItems) return ArtifactChestPurchase.InventoryFull;
+
+            var draw = new Random(unchecked((int)Hash(receipt)));
+            int rarity = ExplorerChestRarity(draw.Next(100));
+            var item = BuildItem("artifact-market-" + sale, (Subject)draw.Next(6), Hash(receipt + ":item"), rarity);
+            inventory.ClaimedKeys.Add(receipt);
+            progress.Coins -= ExplorerChestCost;
+            inventory.Dust += RewardDust;
+            drop = AddDrop(inventory, item);
+            return ArtifactChestPurchase.Success;
+        }
+
+        private static ArtifactDrop AddDrop(ArtifactInventory inventory, ArtifactItem item)
+        {
             inventory.Items.Add(item);
-            return new ArtifactDrop { Awarded = true, Item = item, Dust = 2, Message = RarityName(rarity) + " artefakt · " + Name(item) };
+            return new ArtifactDrop { Awarded = true, Item = item, Dust = RewardDust, Message = RarityName(item.Rarity) + " artefakt · " + Name(item) };
+        }
+
+        private static ArtifactItem BuildItem(string id, Subject topic, uint seed, int rarity)
+        {
+            var item = new ArtifactItem
+            {
+                Id = id, Set = (Subject)Math.Clamp((int)topic, 0, 5), Slot = (ArtifactSlot)((seed >> 9) % 4),
+                Rarity = rarity, MainStat = (ArtifactStat)((seed >> 13) % 4), MainValue = rarity * 2
+            };
+            var stats = Enumerable.Range(0, 4).Select(s => (ArtifactStat)s).Where(s => s != item.MainStat).ToArray();
+            item.Substats = Enumerable.Range(0, Math.Min(3, rarity)).Select(s => new ArtifactSubstat
+            {
+                Stat = stats[(s + (int)((seed >> 17) % 3)) % 3],
+                Value = 1 + (int)((seed >> (s * 3)) % (uint)(rarity + 1))
+            }).ToArray();
+            return item;
         }
         public static bool Equip(ArtifactInventory inventory, string itemId, string species, CompanionCollection collection)
         {

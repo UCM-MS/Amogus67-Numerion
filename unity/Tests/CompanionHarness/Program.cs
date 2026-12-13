@@ -59,9 +59,52 @@ internal static class Program
         Check(first.Complete && first.TryClaimCompletionReward() && !first.TryClaimCompletionReward(), "ten action-driven steps finish with one reward");
         ValidateWildTrail(c);
         ValidateWildRoster(c);
+        ValidateCartography();
         CheckArtifacts();
         CheckBattleRound();
-        Console.WriteLine("Companions, tutorial, wilderness, artifacts and battle: " + assertions + " assertions passed.");
+        Console.WriteLine("Companions, tutorial, wilderness, cartography, artifacts and battle: " + assertions + " assertions passed.");
+    }
+
+    private static void ValidateCartography()
+    {
+        string[] sites = { "wind-leaves", "copper-meridian", "tide-crown" };
+        string[,] answers = { { "75 %", "6 m", "5/12 m" }, { "5 m/s", "12,56 m", "30 min" }, { "4 m", "27π m²", "0,6 l" } };
+        var existing = new List<string> { "unrelated-purchase" };
+        var player = new PlayerProfile();
+        for (int grade = 7; grade <= 9; grade++)
+        {
+            player.Grade = grade;
+            Check(WildCartography.Recorded(existing, grade) == 0, "each grade starts with its own empty chart");
+            for (int i = 0; i < sites.Length; i++)
+            {
+                string site = sites[i], discovery = WildCartography.DiscoveryReceipt(site);
+                var question = WildCartography.Find(site, grade);
+                int option = Array.IndexOf(question.Options, answers[grade - 7, i]);
+                Check(option >= 0 && question.CorrectOption == option, "independent result for " + question.Id);
+                if (!existing.Contains(discovery))
+                {
+                    Check(WildCartography.Submit(player, existing, site, question.Id, option) == FieldAnswer.Unavailable,
+                        "an undiscovered landmark cannot be solved from the journal");
+                    existing.Add(discovery);
+                }
+                int xp = player.Progress.XP, coins = player.Progress.Coins;
+                Check(WildCartography.Submit(player, existing, site, WildCartography.Find(site, grade == 7 ? 8 : 7).Id, option) == FieldAnswer.Unavailable,
+                    "a stale question after switching grade cannot grant a stamp");
+                Check(WildCartography.Submit(player, existing, site, question.Id, (option + 1) % 3) == FieldAnswer.Incorrect
+                    && !existing.Contains(question.Id), "a mistake keeps the survey open");
+                Check(WildCartography.Submit(player, existing, site, question.Id, option) == FieldAnswer.Recorded
+                    && WildCartography.Recorded(existing, grade) == i + 1, "the saved survey advances the chart");
+                existing = new List<string>(existing);
+                Check(WildCartography.Submit(player, existing, site, question.Id, option) == FieldAnswer.AlreadyRecorded
+                    && xp + WildCartography.XP == player.Progress.XP && coins + WildCartography.Coins == player.Progress.Coins,
+                    "replaying a recorded survey gives no duplicate rewards");
+                Check(WardrobeCatalog.IsOwned(existing, WildCartography.Satchel) == (grade > 7 || i == 2),
+                    "the full chart unlocks the wearable satchel");
+            }
+        }
+        string satchel = WardrobeCatalog.Find(WildCartography.Satchel).Receipt;
+        Check(existing.Contains("unrelated-purchase") && existing.Count(value => value == satchel) == 1,
+            "old purchases survive and later charts keep one satchel entitlement");
     }
 
     private static void ValidateWildRoster(CompanionCollection legacyCollection)

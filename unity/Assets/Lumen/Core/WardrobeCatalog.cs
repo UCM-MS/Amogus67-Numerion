@@ -29,9 +29,9 @@ namespace Lumen.Core
         public const int CombinedMarker = 1 << 18;
         private static readonly int[][] SlotItems = {
             new[] { 0, 1, 3, 6, 8, 16, 17, 28 },
-            new[] { 0, 4, 9, 18, 19, 29 },
-            new[] { 0, 5, 10, 20, 21, 30 },
-            new[] { 0, 2, 7, 11, 22, 23, 31 },
+            new[] { 0, 4, 9, 18, 19, 29, 34 },
+            new[] { 0, 5, 10, 20, 21, 30, 35 },
+            new[] { 0, 2, 7, 11, 22, 23, 31, 36 },
             new[] { 0, 12, 13, 24, 25, 32 },
             new[] { 0, 14, 15, 26, 27, 33 }
         };
@@ -75,7 +75,10 @@ namespace Lumen.Core
             new WardrobeItem("meridian-coat", "Kabát poludníka", "Jantárové lemy pripomínajú štyri svetlá nad nočným pobrežím.",
                 WardrobeSlot.Jacket, 32, 230, "signal"),
             new WardrobeItem("tidal-boots", "Prílivové čižmy", "Gumené nášľapy sa držia aj na mokrých schodoch pod hrádzou.",
-                WardrobeSlot.Boots, 33, 145, "weir")
+                WardrobeSlot.Boots, 33, 145, "weir"),
+            new WardrobeItem("echo-cuffs", "Náušnice ozveny", "Dve zlaté obrúčky s tyrkysovými kvapkami zo zvonárskej dielne.", WardrobeSlot.Face, 34, 65),
+            new WardrobeItem("tuning-fork", "Ladička na šnúrke", "Vidlicová ladička na tmavej šnúrke s jantárovým korálikom.", WardrobeSlot.Neck, 35, 90),
+            new WardrobeItem("reed-organ", "Píšťalový batoh", "Päť píšťal vyrástlo z jedného kusa orechového dreva. Každá hrá iný tón.", WardrobeSlot.Back, 36, 175)
         });
 
         public static WardrobeItem Find(int accessory)

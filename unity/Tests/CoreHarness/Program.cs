@@ -47,15 +47,26 @@ internal static class Program
     private static void RaceMementoChecks()
     {
         var receipts = new System.Collections.Generic.List<string> { "existing-purchase" };
+        Check(RaceMementos.LicenceProgress(null) == (0, 0) && RaceMementos.LicenceProgress(receipts) == (0, 0),
+            "An older profile or an empty album starts with the first course");
         Check(RaceMementos.Find(receipts, 0) == -1, "A fresh track has no stamp");
         Check(!RaceMementos.TryAward(receipts, -1, 0) && !RaceMementos.TryAward(receipts, 0, 3), "Invalid track or motif cannot award a stamp");
         Check(RaceMementos.TryAward(receipts, 0, 1) && RaceMementos.Find(receipts, 0) == 1, "First valid finish records its motif");
         Check(!RaceMementos.TryAward(receipts, 0, 2) && RaceMementos.Find(receipts, 0) == 1, "Repeat finishes cannot reroll a stamp");
+        Check(RaceMementos.LicenceProgress(receipts) == (1, 1), "Repeating a course does not earn another licence level");
         Check(RaceMementos.TryAward(receipts, 1, 2) && RaceMementos.Find(receipts, 1) == 2, "Each track has an independent stamp");
         var saved = JsonSerializer.Serialize(receipts);
         var restored = JsonSerializer.Deserialize<System.Collections.Generic.List<string>>(saved);
         Check(restored.Contains("existing-purchase") && RaceMementos.Find(restored, 0) == 1
             && RaceMementos.Find(restored, 1) == 2, "Stamps persist through the existing purchase list without changing previous entries");
+        restored.AddRange(new[] {"race-memento.v1:0:2", "race-memento.v1:2:9", "race-memento.v1:18:1"});
+        Check(RaceMementos.LicenceProgress(restored) == (2, 2), "Existing distinct courses alone count after reload");
+        RaceMementos.TryAward(restored, 3, 0);
+        Check(RaceMementos.LicenceProgress(restored) == (3, 2), "Players may finish courses in any order");
+        RaceMementos.TryAward(restored, 2, 1);
+        Check(RaceMementos.LicenceProgress(restored) == (4, -1) &&
+            System.Linq.Enumerable.Range(0, 5).Select(RaceMementos.LicenceTitle).Distinct().Count() == 5,
+            "Each level earns a title and the complete licence has no outstanding course");
     }
 
     private static void AcademyUnlockChecks()

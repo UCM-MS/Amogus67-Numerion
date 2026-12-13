@@ -97,6 +97,9 @@ namespace Lumen.Core
                 Subject.Languages, true, 4, 180, 230, 75, AcademyStoryMechanic.Forecast, "datax")
         });
 
+        public static AcademyStoryChapter FirstGuardian { get; } =
+            Chapters.Single(chapter => chapter.Id == "threshold");
+
         public static bool IsComplete(AcademyStoryChapter chapter, IEnumerable<string> receipts)
             => chapter != null && receipts?.Contains(chapter.Receipt, StringComparer.Ordinal) == true;
 

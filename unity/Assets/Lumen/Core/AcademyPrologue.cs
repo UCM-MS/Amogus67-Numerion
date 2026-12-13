@@ -2,6 +2,13 @@ using System;
 
 namespace Lumen.Core
 {
+    public enum AcademyPrologueShot
+    {
+        None,
+        Awakening,
+        Escape
+    }
+
     public sealed class AcademyPrologue
     {
         private const string BattlePrefix = "academy-prologue:";
@@ -21,6 +28,10 @@ namespace Lumen.Core
         };
         public int AnswerIndex { get; private set; } = -1;
         public PetBattleActionKind? OpeningTactic { get; private set; }
+        private bool openingSeen;
+
+        public AcademyPrologueShot Shot => Battle.Complete ? AcademyPrologueShot.Escape
+            : !openingSeen && Battle.Round == 1 ? AcademyPrologueShot.Awakening : AcademyPrologueShot.None;
 
         public AcademyPrologue()
         {
@@ -36,6 +47,13 @@ namespace Lumen.Core
         }
 
         public static bool IsBattle(string id) => id?.StartsWith(BattlePrefix, StringComparison.Ordinal) == true;
+
+        public bool ContinueOpening()
+        {
+            if (Shot != AcademyPrologueShot.Awakening) return false;
+            openingSeen = true;
+            return true;
+        }
 
         public bool Choose(PetBattleActionKind move)
         {

@@ -1,6 +1,6 @@
 {
   "SchemaVersion": 1,
-  "LessonCount": 34,
+  "LessonCount": 49,
   "Lessons": [
     {
       "Id": "lesson-chemistry-g7-01",
@@ -341,6 +341,156 @@
       "WorkedExample": "V archíve máš fotografiu pochodu a tabuľku volebných výsledkov. Prvá ukáže miesto demonštrácie a pri doplnení o ďalší zdroj jej priebeh. Tabuľka ukáže, kto vo voľbách kandidoval a koľko hlasov získal. Každý prameň odpovedá na inú otázku.",
       "Takeaway": "Pri zmene režimu sleduj občiansky protest aj následné zmeny pravidiel a inštitúcií.",
       "SourceUrl": "https://www.upn.gov.sk/sk/16-17-november-1989---demonstracia-studentov-v-bratislave/"
+    },
+    {
+      "Id": "lesson-chemistry-g7-slane-jazierko",
+      "Grade": 7,
+      "Subject": 6,
+      "Title": "Soľ na brehu jazierka",
+      "Explanation": "V plytkej priehlbine pri pobreží zostala slaná voda. Soľ po rozpustení voľným okom nevidíš, no zostáva vo vode. Keď sa časť vody odparí, množstvo soli sa pritom za týchto podmienok nemení. Klesne množstvo vody, takže roztok je koncentrovanejší.",
+      "WorkedExample": "Hliadka odvážila 100 g slanej vody s 5 g soli. Po odparení vody váži zvyšok 80 g. Ak žiadna soľ z misky neodišla, stále jej je 5 g. Jej podiel vzrástol z 5 % na 6,25 %.",
+      "Takeaway": "Pri odparovaní sleduj osobitne vodu a soľ. Mení sa hmotnosť roztoku aj podiel soli.",
+      "SourceUrl": "https://www.acs.org/middleschoolchemistry/lessonplans/chapter5.html"
+    },
+    {
+      "Id": "lesson-chemistry-g8-znacky-modelov",
+      "Grade": 8,
+      "Subject": 6,
+      "Title": "Ktoré atómy rátaš v modeli?",
+      "Explanation": "V depozitári sú modely vody a oxidu uhličitého. Každý symbol prvku označuje druh atómu. Malé číslo za symbolom určuje jeho počet v jednej častici. Ak pri značke číslo chýba, číta sa jeden. Číslo pred celým vzorcom určuje počet častíc.",
+      "WorkedExample": "V zápise 3 CO₂ predstavujú tri rovnaké molekuly spolu tri atómy uhlíka a šesť atómov kyslíka. V jednej molekule sú tri atómy, vo všetkých troch spolu deväť.",
+      "Takeaway": "Najprv prečítaj jednu molekulu. Až potom vynásob počet každého druhu atómov počtom molekúl.",
+      "SourceUrl": "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/ch6-student-reading.pdf"
+    },
+    {
+      "Id": "lesson-chemistry-g9-materialy",
+      "Grade": 9,
+      "Subject": 6,
+      "Title": "Prečo majú plasty rôzne využitie?",
+      "Explanation": "Ochranný štít na stanovišti musí držať tvar. Obal na mapu sa má zasa ľahko ohýbať. Obe súčiastky môžu byť z polymérov. Tie pozostávajú z veľkých molekúl vytvorených opakovaním stavebných jednotiek. Štruktúra materiálu ovplyvňuje jeho vlastnosti.",
+      "WorkedExample": "Pri výbere obalu porovnáš číru pevnú dosku a ohybnú priesvitnú fóliu rovnakej plochy. Pre skladaciu mapu je dôležitá ohybnosť. Pre pevný priehľadný kryt ukazovateľa sú dôležité tuhosť a priehľadnosť.",
+      "Takeaway": "Najprv pomenuj požiadavku na výrobok, potom vyber vlastnosť, ktorú treba pri materiáli porovnať.",
+      "SourceUrl": "https://edu.rsc.org/lesson-plans/plastics-and-polymers-their-structure-and-properties-16-18-years/121.article"
+    },
+    {
+      "Id": "lesson-physics-g7-ranna-hmla",
+      "Grade": 7,
+      "Subject": 7,
+      "Title": "Kde sa berú kvapôčky na zábradlí?",
+      "Explanation": "Na ráno sa nad vodou drží hmla. Vodná para je plyn, ktorý vo vzduchu voľným okom nevidíme. Keď sa vlhký vzduch dostatočne ochladí, časť pary sa zmení na drobné kvapky. V hmle kvapky zostávajú vo vzduchu. Na chladnom povrchu môžu vytvoriť rosu.",
+      "WorkedExample": "Na vonkajšej strane uzavretej studenej fľaše pribudnú kvapky. Hráč môže utrieť jej povrch dosucha a sledovať, či sa objavia znovu. Vlhkosť dodáva vzduch pri fľaši. Plynné skupenstvo sa mení na kvapalné.",
+      "Takeaway": "Kvapky sú už kvapalná voda. Dej, pri ktorom z vodnej pary vznikajú, sa volá kondenzácia.",
+      "SourceUrl": "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle"
+    },
+    {
+      "Id": "lesson-physics-g8-cesta-do-depa",
+      "Grade": 8,
+      "Subject": 7,
+      "Title": "Čas výpravy aj so zastávkou",
+      "Explanation": "Pri riešení úlohy o pohybe si ujasni, kedy presne spustíš a zastavíš stopky. Priemerná rýchlosť celej jazdy je prejdená dráha delená celkovým časom. Ak čas zahŕňa zastávku, započíta sa aj do výsledku. Úsekové rýchlosti sa nedajú vždy iba sčítať a deliť dvomi.",
+      "WorkedExample": "Vozík prejde 300 m za 60 s a na konci čaká ďalších 15 s. Ak sa meranie skončí až po zastávke, do menovateľa dáš 75 s. Za celú výpravu vyjde 300 m ÷ 75 s = 4 m/s.",
+      "Takeaway": "Skontroluj jednotky a časový úsek otázky. Počas státia dráha nepribúda, čas však plynie ďalej.",
+      "SourceUrl": "https://openstax.org/books/physics/pages/2-2-speed-and-velocity"
+    },
+    {
+      "Id": "lesson-physics-g9-svetlo-majaka",
+      "Grade": 9,
+      "Subject": 7,
+      "Title": "Energetický denník majáka",
+      "Explanation": "Správca zapisuje príkon svietidla vo wattoch a čas svietenia v hodinách. Ich súčin vyjadruje spotrebovanú elektrickú energiu vo watthodinách. Pri výpočte v kilowatthodinách najprv preveď príkon na kilowatty. Platí, že 1 000 W = 1 kW.",
+      "WorkedExample": "Svietidlo s príkonom 120 W svieti päť hodín. Jeho príkon je 0,12 kW. Spotreba je 0,12 × 5 = 0,6 kWh. Dve rovnaké svietidlá pri rovnakom čase spotrebujú dvojnásobok.",
+      "Takeaway": "W a kW opisujú výkon alebo príkon. Wh a kWh sú jednotky energie spotrebovanej za určitý čas.",
+      "SourceUrl": "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php"
+    },
+    {
+      "Id": "lesson-biology-g7-cesta-krvi",
+      "Grade": 7,
+      "Subject": 8,
+      "Title": "Čítanie šípok v krvnom obehu",
+      "Explanation": "V učebnom modeli sleduj smer prúdenia voči srdcu. Tepnami krv odchádza zo srdca, žilami sa doň vracia. Takto ich pomenuješ aj tam, kde sa množstvo kyslíka v krvi líši od toho, čo poznáš z väčšiny telesného obehu.",
+      "WorkedExample": "V príklade tečie krv zo srdca do pľúc, v pľúcach prijme kyslík a vracia sa do srdca. Cieva smerujúca do pľúc je pľúcna tepna. Cievy vedúce späť sú pľúcne žily.",
+      "Takeaway": "Pri rozlišovaní tepny a žily začni smerom šípky. Farba v schéme často znázorňuje množstvo kyslíka.",
+      "SourceUrl": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+    },
+    {
+      "Id": "lesson-biology-g8-potravova-siet",
+      "Grade": 8,
+      "Subject": 8,
+      "Title": "Kto získava energiu pri pobreží?",
+      "Explanation": "Potravová sieť prepája viacero potravových reťazcov. V našej schéme vedie každá šípka od potravy k tomu, kto ju zje. Riasy pomocou svetla tvoria organické látky. Drobné živočíchy získavajú energiu z potravy a môžu sa stať potravou ďalšieho druhu.",
+      "WorkedExample": "V zápisníku je riasa, drobný kôrovec a ryba. Kôrovec požiera riasy, ryba kôrovce. Šípky pre prenos energie preto vedú od riasy ku kôrovcovi a od kôrovca k rybe. Pri ďalšej koristi pridáš do siete ďalšiu vetvu.",
+      "Takeaway": "Pri čítaní si vždy pozri význam šípky v legende. V našom obrázku ukazuje smer prenosu energie potravou.",
+      "SourceUrl": "https://www.noaa.gov/education/resource-collections/marine-life/aquatic-food-webs"
+    },
+    {
+      "Id": "lesson-biology-g9-skalny-zaznam",
+      "Grade": 9,
+      "Subject": 8,
+      "Title": "Kam zapísať stopu vo vrstve?",
+      "Explanation": "Pri pohľade na nezvrásnené a neprevrátené usadené vrstvy vieš určiť poradie ich vzniku. Spodná sa ukladala skôr než tá nad ňou. Ak niektoré vrstvy pretína mladšia výplň pukliny, museli existovať už pred jej vznikom. Ide o relatívne určovanie veku.",
+      "WorkedExample": "V odkryve leží zospodu pieskovec, nad ním ílovec. Puklina s výplňou pretína oba. Najstarší je pieskovec, potom vznikol ílovec a najmladšia z týchto troch udalostí je vyplnenie pukliny.",
+      "Takeaway": "Poradie udalostí nemusí prezradiť ich vek v rokoch. Pre záver sú dôležité poloha a vzájomné pretínanie vrstiev.",
+      "SourceUrl": "https://pubs.usgs.gov/gip/fossils/laws.html"
+    },
+    {
+      "Id": "lesson-geography-g7-svah",
+      "Grade": 7,
+      "Subject": 9,
+      "Title": "Ktorým chodníkom do sedla?",
+      "Explanation": "Vrstevnica spája miesta s rovnakou nadmorskou výškou. Výškový rozdiel medzi susednými vrstevnicami si zistíš z legendy. Pri rovnakom intervale a mierke sa blízke čiary vyskytujú na strmšom svahu. Mapa zároveň ukazuje, koľko výšky treba prekonať.",
+      "WorkedExample": "Prvý chodník stúpa od 300 m na 380 m. Druhý prekoná ten istý rozdiel na väčšej vodorovnej vzdialenosti. Ak oba stúpajú rovnomerne, druhý má miernejší sklon. Na výber bezpečnej trasy by sme potrebovali aj údaje o povrchu.",
+      "Takeaway": "Výškový rozdiel zistíš odčítaním výšok. Strmosť závisí aj od vodorovnej vzdialenosti.",
+      "SourceUrl": "https://www.usgs.gov/ngp-standards-and-specifications/us-topo-map-symbol-guide"
+    },
+    {
+      "Id": "lesson-geography-g8-rozvodie",
+      "Grade": 8,
+      "Subject": 9,
+      "Title": "Na ktorú stranu odtečie dážď?",
+      "Explanation": "Na Slovensku aj na vymyslenom ostrove môže horský chrbát oddeľovať dve povodia. Povodie posudzujeme vzhľadom na zvolené miesto na vodnom toku. Povrchová voda sa z neho zhromažďuje k tomuto miestu. Hranicu dvoch povodí nazývame rozvodie.",
+      "WorkedExample": "Na nákrese steká voda zo západného svahu do potoka A, z východného do potoka B. Hranica povodí vedie po chrbte medzi nimi. Ak sa oba potoky nižšie spoja, ich čiastkové povodia patria do spoločného väčšieho povodia.",
+      "Takeaway": "Pri určovaní povodia si vyznač miesto odtoku a sleduj prítoky proti smeru ich toku.",
+      "SourceUrl": "https://www.usgs.gov/water-science-school/science/watersheds-and-drainage-basins"
+    },
+    {
+      "Id": "lesson-geography-g9-porovnanie-map",
+      "Grade": 9,
+      "Subject": 9,
+      "Title": "Cez záliv na dvoch mapách",
+      "Explanation": "Atlas kontinentov a plán prístavu zobrazujú odlišné podrobnosti. Číselná mierka umožní prepočítať vodorovnú vzdialenosť z mapy. Pri geografickej úlohe najprv označ body a zisti, či meriaš priamu spojnicu, alebo trasu popri členitom brehu.",
+      "WorkedExample": "Na mape 1 : 500 000 sú dva prístavy od seba 3 cm vzdušnou čiarou. Jeden centimeter predstavuje 5 km, preto spojnica meria 15 km. Plavba okolo mysu môže byť dlhšia, aj keď oba prístavy zostávajú na rovnakých miestach.",
+      "Takeaway": "Do výsledku uveď jednotku aj druh vzdialenosti. Priama spojnica a skutočná trasa môžu mať rozdielne dĺžky.",
+      "SourceUrl": "https://www.usgs.gov/publications/map-scales-1"
+    },
+    {
+      "Id": "lesson-history-g7-dielna-pramenov",
+      "Grade": 7,
+      "Subject": 10,
+      "Title": "Čo z pečate a listu naozaj vyčítaš?",
+      "Explanation": "V dielni kronikára dostaneš modelový odpis stredovekého listu. Spýtaj sa, kto písal, komu a na aký účel. Samotný list môže dokladať, že autor o niečo požiadal. O výsledku žiadosti lepšie vypovie odpoveď alebo ďalší dobový záznam.",
+      "WorkedExample": "V našom vymyslenom liste richtár žiada povolenie usporiadať jarmok. Historik si môže zapísať, že mesto o povolenie požiadalo. Na potvrdenie udelenia povolenia bude hľadať panovníkovu odpoveď alebo zápis o prijatom rozhodnutí.",
+      "Takeaway": "Rozlíš tvrdenie, ktoré list priamo dokladá, od toho, na čo treba získať druhý prameň.",
+      "SourceUrl": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-intermediate"
+    },
+    {
+      "Id": "lesson-history-g8-tovarenska-brana",
+      "Grade": 8,
+      "Subject": 10,
+      "Title": "Továreň na fotografii",
+      "Explanation": "Pri historickej fotografii oddeľ pozorovanie od domnienky. Odev alebo označenie budovy môžeš opísať priamo. Dátum, dôvod zhromaždenia či okolnosti fotografovania treba skúmať pomocou popisu a ďalších prameňov. Viditeľná je iba časť udalosti v zábere.",
+      "WorkedExample": "Modelová fotografia zobrazuje pred továrenskou bránou osem ľudí. Na snímke môžeš napočítať osem osôb. Koľko ľudí v ten deň pracovalo vnútri, by však lepšie ukázali dochádzkové záznamy. Fotografia nezachytáva všetkých zamestnancov.",
+      "Takeaway": "Napíš zvlášť, čo vidíš, a čo si vykladáš. Pri výklade si poznač, čím by sa dal overiť.",
+      "SourceUrl": "https://www.archives.gov/education/lessons/worksheets/analyze-a-photograph-intermediate"
+    },
+    {
+      "Id": "lesson-history-g9-dve-svedectva",
+      "Grade": 9,
+      "Subject": 10,
+      "Title": "Dve svedectvá o jednom námestí",
+      "Explanation": "Dvaja ľudia môžu o rovnakej udalosti povedať odlišné veci, pretože stáli inde, prišli v inom čase alebo písali pre iné publikum. Porovnaj, v čom sa výpovede zhodujú, a presne označ sporný údaj. Potom hľadaj nezávislý prameň, ktorý ho dokáže overiť.",
+      "WorkedExample": "V modelovej kronike jeden účastník uvádza na námestí počet zástav o deviatej ráno. Druhý opisuje dav o jedenástej. Ich rozdielne čísla ešte nedokladajú, že jeden klamal. Najprv over čas a miesto oboch pozorovaní.",
+      "Takeaway": "Ku každému tvrdeniu priraď jeho autora, čas a pozorovacie miesto. Záver formuluj len tak presne, ako to dovoľujú doklady.",
+      "SourceUrl": "https://www.archives.gov/education/research/history-in-the-raw.html"
     }
   ]
 }

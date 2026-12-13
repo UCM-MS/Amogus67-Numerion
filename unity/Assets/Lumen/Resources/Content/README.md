@@ -10,6 +10,14 @@ Učebnice a otázky sú samostatné súbory v tomto priečinku. Windows a WebGL 
 | `school-lessons.json`, `school-curriculum.json`, `SchoolStudyTests/` | Kapitoly, otázky a zostavy pre chémiu, fyziku, biológiu, geografiu a dejepis. |
 | `pets.json` | Referenčný export spoločníkov pre sieťové pravidlá. Učivo ho nepotrebuje meniť. |
 
+## Terénne kapitoly v 0.66.0
+
+Knižnica obsahuje 91 kapitol a 349 otázok. V matematike je 42 kapitol a 228 otázok. Zvyšných päť predmetov má spolu 49 kapitol a 121 otázok.
+
+V siedmom ročníku otvor **Čísla a zlomky** a kapitolu **Koľko vody ostane pri bráne?** V prvej úlohe odtečie časť objemu celej nádrže (3/4 − 1/6 = 7/12). V druhej strážca odoberie štvrtinu prítomnej vody, takže v nádrži zostanú tri štvrtiny z 2/3, teda 1/2 objemu. Po úprave kapitoly over, že obe úlohy zostali pri rovnakom ročníku a téme.
+
+Predlohy pre triedu sú v [predlohy.json](../../../../../web/public/classroom/predlohy.json). Každá z 33 predlôh spája tému, kapitoly, banku otázok a výber do testu. V koreňovom priečinku spusti `dotnet run --project unity/Tests/MathHarness/MathHarness.csproj`. Kontrola načíta dáta z tohto priečinka a porovná riešenia terénnych úloh s očakávanými výsledkami.
+
 ## Príprava hodiny
 
 1. V Unity otvor **Numerion → Editor učebníc**. Vyber **Matematika** alebo **Školské predmety**, potom ročník a tému. Uprav existujúcu kapitolu alebo pridaj novú. Vyplň názov, vysvetlenie, vyriešený príklad, zhrnutie a zdroj.

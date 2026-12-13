@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Lumen.Core;
 
 internal static class Program
@@ -182,7 +184,61 @@ internal static class Program
         }
         Check(tests.Results(boundary).Percent == 66 && !tests.Results(boundary).Passed && !tests.ClaimReward(boundaryProfile, boundary).Claimed,
             "four of six remains below the unchanged seventy-percent reward threshold");
-        Console.WriteLine("NUMERION_MATH_HARNESS_PASS: " + checks + " assertions, 216 questions, saved-topic/test compatibility, adaptive grades and anti-replay rewards.");
+        ValidateFieldBooks();
+        Console.WriteLine("NUMERION_MATH_HARNESS_PASS: " + checks + " assertions, core math, field textbooks, saved tests and rewards.");
+    }
+
+    private static void ValidateFieldBooks()
+    {
+        var expected = new (string chapter, string a, string b)[]
+        {
+            ("g7-s0-strazcova-nadrz", "7/12", "1/2"), ("g8-s2-vahy-v-brane", "7 kg", "3x = 21"),
+            ("g9-s3-lano-nad-roklinou", "17 m", "26,5 m"),
+            ("g7-s1-dve-mierky", "80 m", "4 cm"), ("g8-s4-casomiera", "48 s", "38 s"),
+            ("g9-s1-dve-zlavy", "96 mincí", "81 %"), ("chemistry-g7-slane-jazierko", "3 g", "8 %"),
+            ("chemistry-g8-znacky-modelov", "8", "6"), ("chemistry-g9-materialy", "Priehľadnosť a odolnosť proti nárazu", "Veľká molekula s opakujúcimi sa stavebnými jednotkami"),
+            ("physics-g7-ranna-hmla", "Kondenzáciu", "Rozptyľujú v nej svetlo drobné kvapky vody."),
+            ("physics-g8-cesta-do-depa", "3 m/s", "4 m/s"), ("physics-g9-svetlo-majaka", "0,6 kWh", "100 W počas 4 h"),
+            ("biology-g7-cesta-krvi", "Pľúcna žila", "Smer toku krvi vzhľadom na srdce"),
+            ("biology-g8-potravova-siet", "Od kôrovca k rybe", "Producent"), ("biology-g9-skalny-zaznam", "A", "Vznikla po oboch preťatých vrstvách."),
+            ("geography-g7-svah", "80 m", "Na svahu s vrstevnicami bližšie pri sebe"), ("geography-g8-rozvodie", "Rozvodie", "Aj povodie potoka B"),
+            ("geography-g9-porovnanie-map", "10 km", "Nemôže byť kratšia než priama spojnica."),
+            ("history-g7-dielna-pramenov", "Že mesto o výstavbu požiadalo", "Datované rozhodnutie príjemcu o tej istej žiadosti"),
+            ("history-g8-tovarenska-brana", "V zábere pri stroji je jedna osoba.", "Dochádzková kniha tejto továrne pre daný deň"),
+            ("history-g9-dve-svedectva", "Čas a miesto oboch pozorovaní", "Stále vychádzajú z jediného pôvodného svedectva.")
+        };
+        var questions = ReadRows<Question>("curriculum", "Questions");
+        var lessons = ReadRows<Lesson>("lessons", "Lessons");
+        foreach (var (chapter, a, b) in expected)
+        {
+            var lesson = lessons.Single(item => item.Id == "lesson-" + chapter);
+            var pages = LessonBook.Create(lesson, questions, 3);
+            Check(pages[0].Label == "Výklad" && pages.Last().Label == "Zhrnutie" && pages.Any(page => page.Label == "Riešený príklad"),
+                "authored field chapter renders a lesson, example and summary: " + chapter);
+            var exercises = pages.Where(page => page.Options.Length > 0).ToArray();
+            Check(exercises.Length == 2, "two linked exercises for " + chapter);
+            for (int i = 0; i < 2; i++)
+            {
+                string id = (CurriculumLabels.IsMathTopic(lesson.Subject) ? "math-" : "") + chapter + "-" + (i + 1);
+                var question = questions.Single(item => item.Id == id);
+                Check(exercises[i].Text == question.Prompt && exercises[i].Answer == question.Explanation
+                    && exercises[i].Options[exercises[i].CorrectOption] == (i == 0 ? a : b),
+                    "the correct authored question, answer and explanation reach the student: " + id);
+            }
+        }
+    }
+
+    private static T[] ReadRows<T>(string file, string property)
+    {
+        var options = new JsonSerializerOptions { IncludeFields = true };
+        var result = new List<T>();
+        foreach (string prefix in new[] { "", "school-" })
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "Content", prefix + file + ".json");
+            using var document = JsonDocument.Parse(File.ReadAllBytes(path));
+            result.AddRange(JsonSerializer.Deserialize<T[]>(document.RootElement.GetProperty(property).GetRawText(), options));
+        }
+        return result.ToArray();
     }
 
     private static void Complete(StudyTestService tests, StudyTest test, bool correct)

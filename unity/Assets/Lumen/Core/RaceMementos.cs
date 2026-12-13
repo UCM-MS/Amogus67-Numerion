@@ -6,6 +6,28 @@ namespace Lumen.Core
     public static class RaceMementos
     {
         public const int MotifCount = 3;
+        public const int LicenceMaxLevel = 4;
+
+        public static (int Level, int NextTrack) LicenceProgress(ICollection<string> receipts)
+        {
+            int level = 0;
+            int nextTrack = -1;
+            for (int track = 0; track < LicenceMaxLevel; track++)
+            {
+                if (Find(receipts, track) >= 0) level++;
+                else if (nextTrack < 0) nextTrack = track;
+            }
+            return (level, nextTrack);
+        }
+
+        public static string LicenceTitle(int level) => level switch
+        {
+            1 => "Jazdec",
+            2 => "Navigátor",
+            3 => "Pilot",
+            LicenceMaxLevel => "Majster okruhov",
+            _ => "Nováčik"
+        };
 
         public static string MotifName(int motif) => motif switch
         {

@@ -5,7 +5,7 @@
     8,
     9
   ],
-  "QuestionCount": 91,
+  "QuestionCount": 121,
   "Sections": [
     {
       "Id": "school-chemistry",
@@ -1681,6 +1681,546 @@
       "CorrectOption": 0,
       "Explanation": "Fotografia a výpoveď môžu poskytnúť rozdielne pohľady na tú istú udalosť. Ak sa v detailoch rozchádzajú, je dôvod pátrať po ďalšom nezávislom doklade.",
       "SourceUrl": "https://www.upn.gov.sk/sk/16-17-november-1989---demonstracia-studentov-v-bratislave/"
+    },
+    {
+      "Id": "chemistry-g7-slane-jazierko-1",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Miska má 60 g roztoku s 3 g soli. Odparí sa 10 g vody. Koľko gramov soli ostane v miske?",
+      "Options": [
+        "2 g",
+        "10 g",
+        "3 g",
+        "13 g"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Odchádza voda. Pri uvedenom odparovaní zostávajú všetky 3 g soli v miske.",
+      "SourceUrl": "https://www.acs.org/middleschoolchemistry/lessonplans/chapter5.html"
+    },
+    {
+      "Id": "chemistry-g7-slane-jazierko-2",
+      "Grade": 7,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-chemistry",
+      "Prompt": "V 50 g roztoku ostali po odparení 4 g soli. Aký je hmotnostný podiel soli v percentách?",
+      "Options": [
+        "8 %",
+        "4 %",
+        "12,5 %",
+        "46 %"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Hmotnosť soli vydelíme hmotnosťou celého roztoku. 4 ÷ 50 × 100 = 8 %.",
+      "SourceUrl": "https://www.acs.org/middleschoolchemistry/lessonplans/chapter5.html"
+    },
+    {
+      "Id": "chemistry-g8-znacky-modelov-1",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Koľko atómov vodíka je spolu v štyroch molekulách H₂O?",
+      "Options": [
+        "2",
+        "8",
+        "4",
+        "12"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Jedna molekula vody má dva atómy vodíka. Štyri molekuly ich majú 4 × 2 = 8.",
+      "SourceUrl": "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/ch6-student-reading.pdf"
+    },
+    {
+      "Id": "chemistry-g8-znacky-modelov-2",
+      "Grade": 8,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ak model predstavuje 2 CO₂, koľko všetkých atómov na ňom napočítaš?",
+      "Options": [
+        "2",
+        "3",
+        "4",
+        "6"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "V jednej molekule je jeden atóm uhlíka a dva kyslíka. Dve molekuly majú spolu šesť atómov.",
+      "SourceUrl": "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/ch6-student-reading.pdf"
+    },
+    {
+      "Id": "chemistry-g9-materialy-1",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorá dvojica vlastností je najdôležitejšia pre kryt ciferníka, cez ktorý musíš čítať aj pri ľahkom náraze?",
+      "Options": [
+        "Priehľadnosť a odolnosť proti nárazu",
+        "Vôňa a lesk",
+        "Rozpustnosť a krehkosť",
+        "Nepriehľadnosť a farba"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Kryt má prepustiť svetlo, aby bolo vidno číslice, a vydržať náraz bez poškodenia.",
+      "SourceUrl": "https://edu.rsc.org/lesson-plans/plastics-and-polymers-their-structure-and-properties-16-18-years/121.article"
+    },
+    {
+      "Id": "chemistry-g9-materialy-2",
+      "Grade": 9,
+      "Subject": 6,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-chemistry",
+      "Prompt": "Ktorý opis najlepšie vystihuje molekulu polyméru?",
+      "Options": [
+        "Jediný voľný atóm",
+        "Zhluk ľubovoľných zrniek piesku",
+        "Veľká molekula s opakujúcimi sa stavebnými jednotkami",
+        "Akákoľvek číra kvapalina"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Polymér má molekuly zostavené z mnohých opakujúcich sa jednotiek. Vzhľad látky sám o sebe nestačí.",
+      "SourceUrl": "https://edu.rsc.org/lesson-plans/plastics-and-polymers-their-structure-and-properties-16-18-years/121.article"
+    },
+    {
+      "Id": "physics-g7-ranna-hmla-1",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Na chladnom okne vznikla z vodnej pary kvapka. Ktorý dej si pozoroval?",
+      "Options": [
+        "Kondenzáciu",
+        "Topenie",
+        "Tuhnutie",
+        "Var"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Vodná para sa zmenila z plynu na kvapalinu. To je kondenzácia.",
+      "SourceUrl": "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle"
+    },
+    {
+      "Id": "physics-g7-ranna-hmla-2",
+      "Grade": 7,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-physics",
+      "Prompt": "Ktoré tvrdenie správne opisuje vodu vo viditeľnej prízemnej hmle pri teplote nad nulou?",
+      "Options": [
+        "Vidno iba samotnú plynnú vodnú paru.",
+        "Pozostáva len zo zrniek soli.",
+        "Rozptyľujú v nej svetlo drobné kvapky vody.",
+        "Všetka voda je zmrznutá."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Pri týchto podmienkach svetlo rozptyľujú kvapôčky vzniknuté kondenzáciou.",
+      "SourceUrl": "https://www.usgs.gov/water-science-school/science/precipitation-and-water-cycle"
+    },
+    {
+      "Id": "physics-g8-cesta-do-depa-1",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Stopky ukazujú 120 s vrátane prestávky. Vozík prešiel 360 m. Akú priemernú rýchlosť zapíšeš za celý čas?",
+      "Options": [
+        "30 m/s",
+        "0,33 m/s",
+        "240 m/s",
+        "3 m/s"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Delíme celých 360 m celými 120 s. Výsledok je 3 m/s.",
+      "SourceUrl": "https://openstax.org/books/physics/pages/2-2-speed-and-velocity"
+    },
+    {
+      "Id": "physics-g8-cesta-do-depa-2",
+      "Grade": 8,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-physics",
+      "Prompt": "Jeden okruh má 80 m. Za 20 s prebehneš celý okruh a skončíš v štarte. Aká bola priemerná dráhová rýchlosť?",
+      "Options": [
+        "0 m/s",
+        "4 m/s",
+        "20 m/s",
+        "80 m/s"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Počítame prejdenú dráhu, teda 80 m. Návrat do štartu nemení dĺžku trasy. 80 ÷ 20 = 4.",
+      "SourceUrl": "https://openstax.org/books/physics/pages/2-2-speed-and-velocity"
+    },
+    {
+      "Id": "physics-g9-svetlo-majaka-1",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-physics",
+      "Prompt": "Maják používa svetlo s príkonom 200 W počas 3 h. Aká je spotreba?",
+      "Options": [
+        "6 kWh",
+        "60 kWh",
+        "0,6 kWh",
+        "600 kWh"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "200 W je 0,2 kW. Vynásobením tromi hodinami dostaneme 0,6 kWh.",
+      "SourceUrl": "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php"
+    },
+    {
+      "Id": "physics-g9-svetlo-majaka-2",
+      "Grade": 9,
+      "Subject": 7,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-physics",
+      "Prompt": "Ktoré použitie spotrebuje najviac energie?",
+      "Options": [
+        "100 W počas 4 h",
+        "60 W počas 5 h",
+        "150 W počas 2 h",
+        "40 W počas 7 h"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Spotreby sú postupne 400, 300, 300 a 280 Wh. Najväčšia je prvá.",
+      "SourceUrl": "https://www.eia.gov/energyexplained/electricity/measuring-electricity.php"
+    },
+    {
+      "Id": "biology-g7-cesta-krvi-1",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "Na schéme vedie šípka v cieve z pľúc smerom do srdca. Ako nazveš túto cievu?",
+      "Options": [
+        "Pľúcna tepna",
+        "Aorta",
+        "Pľúcna žila",
+        "Priedušnica"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Cieva sa vracia do srdca, preto je to žila. V tomto prípade prichádza z pľúc.",
+      "SourceUrl": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+    },
+    {
+      "Id": "biology-g7-cesta-krvi-2",
+      "Grade": 7,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Ktorý údaj stačí na rozhodnutie, či ide o tepnu alebo žilu?",
+      "Options": [
+        "Smer toku krvi vzhľadom na srdce",
+        "Farba ceruzky v nákrese",
+        "Dĺžka názvu cievy",
+        "Vzdialenosť od povrchu kože"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Tepny krv zo srdca odvádzajú. Žily ju privádzajú naspäť.",
+      "SourceUrl": "https://www.nhlbi.nih.gov/health/heart/blood-flow"
+    },
+    {
+      "Id": "biology-g8-potravova-siet-1",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "V schéme vedie šípka od potravy k živočíchovi, ktorý ju zje. Ryba zjedla kôrovca. Kam patrí šípka?",
+      "Options": [
+        "Od ryby ku kôrovcovi",
+        "Od kôrovca k rybe",
+        "Od ryby k slnku",
+        "Od vody k brehu"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Energia z tela kôrovca prechádza potravou do ryby.",
+      "SourceUrl": "https://www.noaa.gov/education/resource-collections/marine-life/aquatic-food-webs"
+    },
+    {
+      "Id": "biology-g8-potravova-siet-2",
+      "Grade": 8,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Riasa vytvára organické látky za pomoci slnečného svetla. Akú úlohu má v tejto sieti?",
+      "Options": [
+        "Predátor rýb",
+        "Konzument rýb",
+        "Rozkladač rýb",
+        "Producent"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Riasa vyrába organické látky fotosyntézou, čím poskytuje základ potravového reťazca.",
+      "SourceUrl": "https://www.noaa.gov/education/resource-collections/marine-life/aquatic-food-webs"
+    },
+    {
+      "Id": "biology-g9-skalny-zaznam-1",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-biology",
+      "Prompt": "V troch neprevrátených vodorovných usadených vrstvách sa odspodu nachádzajú A, B a C. Ktorá sa uložila prvá?",
+      "Options": [
+        "A",
+        "B",
+        "C",
+        "Všetky sú rovnako staré."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "V neprevrátenej sérii sa spodná vrstva uložila pred vrstvami nad ňou.",
+      "SourceUrl": "https://pubs.usgs.gov/gip/fossils/laws.html"
+    },
+    {
+      "Id": "biology-g9-skalny-zaznam-2",
+      "Grade": 9,
+      "Subject": 8,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-biology",
+      "Prompt": "Puklina pretína dve vrstvy a je vyplnená minerálom. Čo musí platiť o tejto výplni?",
+      "Options": [
+        "Je staršia ako spodná vrstva.",
+        "Určite vznikla v tom istom roku ako horná vrstva.",
+        "Vznikla po oboch preťatých vrstvách.",
+        "Jej vek v rokoch je možné zistiť spočítaním vrstiev."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Materiál mohol vyplniť puklinu až v horninách, ktoré už existovali.",
+      "SourceUrl": "https://pubs.usgs.gov/gip/fossils/laws.html"
+    },
+    {
+      "Id": "geography-g7-svah-1",
+      "Grade": 7,
+      "Subject": 9,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Chodník vedie od miesta 450 m n. m. k sedlu 530 m n. m. Aký výškový rozdiel prekonáš?",
+      "Options": [
+        "80 m",
+        "980 m",
+        "45 m",
+        "530 m"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Rozdiel je 530 − 450 = 80 metrov.",
+      "SourceUrl": "https://www.usgs.gov/ngp-standards-and-specifications/us-topo-map-symbol-guide"
+    },
+    {
+      "Id": "geography-g7-svah-2",
+      "Grade": 7,
+      "Subject": 9,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Na tej istej mape majú svahy rovnaký interval vrstevníc. Na ktorom je väčší sklon?",
+      "Options": [
+        "Na svahu s vrstevnicami ďalej od seba",
+        "Vždy na svahu bližšom k rieke",
+        "Na svahu s vrstevnicami bližšie pri sebe",
+        "Vždy na svahu s kratším názvom"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Rovnakú zmenu výšky dosiahneš na kratšej vodorovnej vzdialenosti.",
+      "SourceUrl": "https://www.usgs.gov/ngp-standards-and-specifications/us-topo-map-symbol-guide"
+    },
+    {
+      "Id": "geography-g8-rozvodie-1",
+      "Grade": 8,
+      "Subject": 9,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Ako sa volá hranica medzi dvoma povodiami?",
+      "Options": [
+        "Prítok",
+        "Ústie",
+        "Riečne koryto",
+        "Rozvodie"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Rozvodie oddeľuje plochy, z ktorých voda povrchovo odteká k rôznym zvoleným tokom alebo miestam.",
+      "SourceUrl": "https://www.usgs.gov/water-science-school/science/watersheds-and-drainage-basins"
+    },
+    {
+      "Id": "geography-g8-rozvodie-2",
+      "Grade": 8,
+      "Subject": 9,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Do potoka A sa vlieva menší potok B. Ktorá plocha patrí do povodia A pod ich sútokom?",
+      "Options": [
+        "Iba voda v koryte A",
+        "Aj povodie potoka B",
+        "Iba svahy pod sútokom",
+        "Výlučne hladina najbližšieho jazera"
+      ],
+      "CorrectOption": 1,
+      "Explanation": "K miestu pod sútokom odteká aj voda zo všetkých prítokov vrátane potoka B.",
+      "SourceUrl": "https://www.usgs.gov/water-science-school/science/watersheds-and-drainage-basins"
+    },
+    {
+      "Id": "geography-g9-porovnanie-map-1",
+      "Grade": 9,
+      "Subject": 9,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-geography",
+      "Prompt": "Na mape 1 : 250 000 meria priama spojnica ostrovov 4 cm. Koľko kilometrov to je?",
+      "Options": [
+        "1 km",
+        "100 km",
+        "10 km",
+        "1 000 km"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "1 cm na tejto mape zodpovedá 2,5 km. Štyri centimetre sú 10 km.",
+      "SourceUrl": "https://www.usgs.gov/publications/map-scales-1"
+    },
+    {
+      "Id": "geography-g9-porovnanie-map-2",
+      "Grade": 9,
+      "Subject": 9,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-geography",
+      "Prompt": "Mapa ukazuje priamu vzdialenosť medzi prístavmi 12 km. Trasa lode obchádza mys. Čo o nej môžeme tvrdiť pri meraní na tej istej rovinnej mape?",
+      "Options": [
+        "Nemôže byť kratšia než priama spojnica.",
+        "Musí merať presne 12 km.",
+        "Musí byť dvakrát taká dlhá.",
+        "Jej dĺžku určí názov prístavu."
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Najkratšia spojnica dvoch bodov v rovine je úsečka. Dĺžku obchádzky treba zmerať zvlášť.",
+      "SourceUrl": "https://www.usgs.gov/publications/map-scales-1"
+    },
+    {
+      "Id": "history-g7-dielna-pramenov-1",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "V modelovom liste mesto žiada o výstavbu mosta. Čo samotný list dokladá najpriamejšie?",
+      "Options": [
+        "Že most už stál",
+        "Že ho dokončili do roka",
+        "Že mesto o výstavbu požiadalo",
+        "Že s výstavbou súhlasili všetci obyvatelia"
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Žiadosť dokladá zámer jej autora. Na realizáciu alebo súhlas obyvateľstva by boli potrebné ďalšie záznamy.",
+      "SourceUrl": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-intermediate"
+    },
+    {
+      "Id": "history-g7-dielna-pramenov-2",
+      "Grade": 7,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "Ktorý prameň najlepšie doplní otázku, či bola žiadosť o jarmok schválená?",
+      "Options": [
+        "Datované rozhodnutie príjemcu o tej istej žiadosti",
+        "Nesúvisiaci plán cudzieho mesta",
+        "Meno iného pisára bez textu",
+        "Obrázok súčasného trhu"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Rozhodnutie o konkrétnej žiadosti priamo vypovedá o výsledku. Overíme dátum, autora a súvislosť.",
+      "SourceUrl": "https://www.archives.gov/education/lessons/worksheets/analyze-a-written-document-intermediate"
+    },
+    {
+      "Id": "history-g8-tovarenska-brana-1",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Na modelovej fotografii je pri stroji jedna osoba. Čo môžeš tvrdiť len na základe toho, čo vidíš?",
+      "Options": [
+        "V továrni pracoval jediný človek.",
+        "V zábere pri stroji je jedna osoba.",
+        "Fotografoval ju majiteľ.",
+        "Všetci pracovali iba jednu hodinu."
+      ],
+      "CorrectOption": 1,
+      "Explanation": "Záber ukazuje scénu pred objektívom. Počet všetkých zamestnancov ani dĺžku zmeny z neho neurčíme.",
+      "SourceUrl": "https://www.archives.gov/education/lessons/worksheets/analyze-a-photograph-intermediate"
+    },
+    {
+      "Id": "history-g8-tovarenska-brana-2",
+      "Grade": 8,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "Ktorý dobový prameň by najlepšie pomohol overiť počet pracovníkov na zmene?",
+      "Options": [
+        "Novodobá kresba brány",
+        "Prázdna strana z inej knihy",
+        "Pohľadnica z iného mesta",
+        "Dochádzková kniha tejto továrne pre daný deň"
+      ],
+      "CorrectOption": 3,
+      "Explanation": "Dochádzka sa viaže na pracovníkov, miesto aj čas skúmanej zmeny.",
+      "SourceUrl": "https://www.archives.gov/education/lessons/worksheets/analyze-a-photograph-intermediate"
+    },
+    {
+      "Id": "history-g9-dve-svedectva-1",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 2,
+      "SectionId": "school-history",
+      "Prompt": "Denník opisuje námestie ráno, fotografia ukazuje to isté miesto popoludní. Počty ľudí sa líšia. Čo skontroluješ ako prvé?",
+      "Options": [
+        "Čas a miesto oboch pozorovaní",
+        "Ktorý prameň má krajšie písmo",
+        "Či majú pramene rovnaký rozmer",
+        "Koľko farieb má fotografia"
+      ],
+      "CorrectOption": 0,
+      "Explanation": "Počet prítomných sa v priebehu dňa mohol zmeniť. Najprv musíme vedieť, čo pramene skutočne porovnávajú.",
+      "SourceUrl": "https://www.archives.gov/education/research/history-in-the-raw.html"
+    },
+    {
+      "Id": "history-g9-dve-svedectva-2",
+      "Grade": 9,
+      "Subject": 10,
+      "AgeBand": 2,
+      "Difficulty": 3,
+      "SectionId": "school-history",
+      "Prompt": "Dve noviny prevzali tú istú správu od jedného autora. Čo to znamená pri overovaní údaja?",
+      "Options": [
+        "Máme dvoch nezávislých očitých svedkov.",
+        "Údaj sa už nedá overiť.",
+        "Stále vychádzajú z jediného pôvodného svedectva.",
+        "Každá kópia automaticky opravuje omyly originálu."
+      ],
+      "CorrectOption": 2,
+      "Explanation": "Dve zverejnenia môžu opakovať tú istú informáciu aj omyl. Pre nezávislé porovnanie hľadáme prameň iného pôvodu.",
+      "SourceUrl": "https://www.archives.gov/education/research/history-in-the-raw.html"
     }
   ]
 }

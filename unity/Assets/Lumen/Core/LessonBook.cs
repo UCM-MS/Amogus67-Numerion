@@ -57,6 +57,15 @@ namespace Lumen.Core
 
         private static (Question first, Question second) CuratedExercises(Lesson lesson, Question[] practice)
         {
+            const string lessonPrefix = "lesson-";
+            if (lesson.Id?.StartsWith(lessonPrefix, StringComparison.Ordinal) == true)
+            {
+                // Authors can attach a pair to a chapter by giving the questions its key plus -1 and -2.
+                string key = (CurriculumLabels.IsMathTopic(lesson.Subject) ? "math-" : "") + lesson.Id.Substring(lessonPrefix.Length);
+                var opener = Array.Find(practice, question => question.Id == key + "-1");
+                var followUp = Array.Find(practice, question => question.Id == key + "-2");
+                if (opener != null && followUp != null) return (opener, followUp);
+            }
             if (CurriculumLabels.IsSchoolTopic(lesson.Subject))
                 return SchoolExercises(lesson, practice);
 
