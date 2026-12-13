@@ -46,6 +46,8 @@ https://github.com/user-attachments/assets/53950e6f-55f2-4dee-8e75-ee33f529ba68
 
 </details>
 
+**Plánovaný obsah** · [Atlas (1:24)](https://numerion-filmy.vezen.chatgpt.site/#atlas) predstavuje osem hier z pripravovanej herne. [Stiahnuť trailer v 1080p pri 60 snímkach za sekundu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Atlas-Planovany-obsah-1080p60.mp4)
+
 ## Prvé kroky
 
 Strážca zablokoval Prasknutú bránu. Kým ju Mira otvára, vyberieš Iskre prvý ťah. Kompas má tri štvrtiny energie a jeden záblesk spotrebuje štvrtinu celej kapacity. Koľko ti ostane? S tou istou bránou sa stretneš aj neskôr, tentoraz s vlastným spoločníkom.
