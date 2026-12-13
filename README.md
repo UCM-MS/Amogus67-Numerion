@@ -10,6 +10,25 @@ Na Windows zvoľ **Extrahovať všetko** a spusti **LumenAcademy.exe**. Webový 
 
 ## Trailer
 
+[Prehrať filmy z Numerionu](https://numerion-filmy.vezen.chatgpt.site/) · [Stiahnuť všetky strihy](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/trailery)
+
+Kliknutím na záber otvoríš film s titulkami a prepínaním dabingu. Odkazy pod ním stiahnu MP4 v 1440p pri 60 snímkach za sekundu. Filmy zachytávajú aj novšiu vývojovú verziu hry.
+
+| **[Jeden ťah](https://numerion-filmy.vezen.chatgpt.site/#tah)** · 2:00 | **[Prvá výprava](https://numerion-filmy.vezen.chatgpt.site/#vyprava)** · 1:36 |
+| --- | --- |
+| [![Iskra na palube pred príchodom vlny](docs/media/tah.jpg)](https://numerion-filmy.vezen.chatgpt.site/#tah) | [![Motokára vychádza na trať v Akadémii](docs/media/vyprava.jpg)](https://numerion-filmy.vezen.chatgpt.site/#vyprava) |
+| Čo má štít spoločné s hladinou rieky? Hlavný trailer sleduje Iskru až k Prílivníkovi. | Tobi ťa prevedie od voľby spoločníka cez knižnicu až na štart pretekov. |
+| [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Jeden-tah-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Jeden-tah-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Prva-vyprava-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Prva-vyprava-Hudba-1440p60.mp4) |
+
+| **[Šesť odpovedí](https://numerion-filmy.vezen.chatgpt.site/#odpovede)** · 1:40 | **[Návrat k bráne](https://numerion-filmy.vezen.chatgpt.site/#navrat)** · 1:00 |
+| --- | --- |
+| [![Klára predstavuje hodinu zlomkov](docs/media/odpovede.jpg)](https://numerion-filmy.vezen.chatgpt.site/#odpovede) | [![Strážca v svetle Prasknutej brány](docs/media/navrat.jpg)](https://numerion-filmy.vezen.chatgpt.site/#navrat) |
+| Klára pripraví triedny test a na jednej chybnej odpovedi ukáže spoločné precvičovanie. | Mira sa vracia k bráne, pri ktorej jej pokazený kompas raz ukázal správne. |
+| [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-Hudba-1440p60.mp4) |
+
+<details>
+<summary>Staršie trailery</summary>
+
 https://github.com/user-attachments/assets/53950e6f-55f2-4dee-8e75-ee33f529ba68
 
 [Pôvodný trailer s hudbou bez komentára (0:32)](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-povodny.mp4)
@@ -20,6 +39,8 @@ https://github.com/user-attachments/assets/53950e6f-55f2-4dee-8e75-ee33f529ba68
 | Prvé stretnutie so Strážcom a matematika pri bráne. | Ako učiteľ pripraví hodinu a čo po pripojení vidí žiak. | Od učebnice cez súboj s Iskrou až na pretekový okruh. |
 
 [Všetky trailery na stiahnutie vrátane pôvodného dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/trailery)
+
+</details>
 
 ## Prvé kroky
 
