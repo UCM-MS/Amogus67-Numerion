@@ -124,3 +124,62 @@ Mimo príbehu si hráč v atlase sleduje, ktoré zo 14 druhov spoločníkov už 
 [Zdrojové súbory 0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/6efd79636f617fb228f7d79f02804a03efc21b7a) · [Spustenie zo zdrojov](README.md#spustenie-zo-zdrojov) · [História commitov tímu](https://github.com/UCM-MS/Amogus67-Numerion/commits/main/)
 
 V [priebežnej verzii](https://github.com/UCM-MS/Amogus67-Numerion/tree/5fb3cb2723b96b289f6e6862f3d69c630d07b1a6) ešte bežali nové pravidlá so scénou z [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/8a459e84abd757865879074e158da9fe650dc39a). Po spojení všetkých štyroch častí prechádza aj kontrola offline trénerov a hru možno zostaviť priamo z vetvy `main`.
+
+## Od dielne po Mirin hlas
+
+Počas novembra 2026 dostala prvá výprava jasnú trasu. Od Prasknutej brány viedla Mira hráča ku knihe, na trh a napokon na ostrov so zlomkami. O niekoľko verzií neskôr už učiteľ mohol poslať vlastnú kapitolu celej triede.
+
+Dátumy patria pôvodným webovým verziám. Kliknutím na číslo otvoríš hrateľné vydanie, v poslednom stĺpci je záber z danej verzie. Triedne funkcie vyžadujú server. Webové ZIP-y v archíve sú určené na sólo hranie.
+
+### Mira a prvá výprava
+
+| Verzia | Dátum | Čo sa zmenilo | Záber |
+| --- | --- | --- | --- |
+| [0.55.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.55.0) | 16. 11. | V dielni artefaktov sa dali spracovať odmeny za úlohy. Pri truhlici už hráč videl, že po otvorení získa výbavu alebo prach na jej vylepšenie. | [Truhlica vedomostí](docs/media/history/0.55.0.webp) |
+| [0.56.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.56.0) | 16. 11. | Mira a Iskra sa pri Prasknutej bráne prvýkrát postavili pred oživeného Strážcu. Scéna dostala vlastný zvuk a možnosť preskočenia. | [Prebudenie Strážcu](docs/media/history/0.56.0.webp) |
+| [0.57.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.57.0) | 16. 11. | Mira začala hráča viesť cez knižnicu, trh a výpravu Príliv zlomkov až k prvému príbehovému súboju. Na trhu mohol pokračovať aj bez mincí. | [Svetlo vo fontáne](docs/media/history/0.57.0.webp) |
+| [0.58.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.58.0) | 17. 11. | Do jednej knižnice sa presťahovalo všetkých šesť predmetov. Knihy sa dajú filtrovať podľa ročníka a hľadať podľa názvu. | [Šesť predmetov](docs/media/history/0.58.0.webp) |
+
+### Truhlice a cesty po hlavnom ostrove
+
+| Verzia | Dátum | Čo sa zmenilo | Záber |
+| --- | --- | --- | --- |
+| [0.59.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.59.0) | 22. 11. | Medzi otvorením truhlice a prevzatím odmeny pribudlo losovanie výbavy. Pri predmete sa zobrazí aj prach. Na úzkej obrazovke sa výsledok zmestí pod truhlicu. | [Otvorená truhlica](docs/media/history/0.59.0.webp) |
+| [0.60.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.60.0) | 22. 11. | Fontána sa stala orientačným bodom na ceste k východnému nádvoriu. Od nej vidno most smerom k dejepisu. | [Námestie zhora](docs/media/history/0.60.0.webp) |
+| [0.60.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.60.1) | 25. 11. | Šatník zakrýval časť trasy. Po presunutí k obchodu opäť vidno šípky, ktoré vedú z námestia k mostu. | [Cesta pred úpravou a po nej](docs/media/history/0.60.1.webp) |
+| [0.61.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.61.0) | 25. 11. | Pri príchode na ostrov hráč vidí za fontánou hodiny a kryštál. Z námestia sa dá rozoznať odbočka na trh aj nástup na mosty. | [Vstup do akadémie](docs/media/history/0.61.0.webp) |
+
+[![Priamy priechod na most pred presunom šatníka a po ňom](docs/media/history/0.60.1.webp)](docs/media/history/0.60.1.webp)
+
+### Od učebnice ku kódu triedy
+
+| Verzia | Dátum | Čo sa zmenilo | Záber |
+| --- | --- | --- | --- |
+| [0.62.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.62.0) | 25. 11. | Učiteľ prvýkrát zostavil kapitolu a vybral otázky do testu v prehliadači. Hru v lokálnej sieti sme vyskúšali v dvoch klientoch. | [Príprava hodiny](docs/media/history/0.62.0.webp) |
+| [0.63.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.63.0) | 26. 11. | Žiaci zadali kód triedy a otvorila sa im pripravená učebnica. V skúšobnej hodine s výsledkom 5/6 sa pri jedinej chybe dalo zistiť, čo žiak vybral a ako mal príklad vyriešiť. | [Meranie na moste](docs/media/history/0.63.0.webp) |
+| [0.63.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.63.1) | 26. 11. | Po odovzdaní testu sa žiak mohol vrátiť priamo k učivu od učiteľa. Nemusel znovu prechádzať celý výber kníh. | [Úloha z triedneho testu](docs/media/history/0.63.1.webp) |
+
+### Kreslenie, preteky a hudba
+
+| Verzia | Dátum | Čo sa zmenilo | Záber |
+| --- | --- | --- | --- |
+| [0.63.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.63.2) | 26. 11. | Pri dôležitom zvuku v popredí sa pozadie na chvíľu stíši a potom sa plynulo vráti na pôvodnú hlasitosť. | [Ovládanie zvuku](docs/media/history/0.63.2.webp) |
+| [0.64.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.64.0) | 26. 11. | V kapitole *Zlomky bez hádania* si žiak vyznačí 1/3 ako 2/6 a pridá 1/6. V pretekoch sa prvá pečiatka z každej trate začala počítať do jazdeckej licencie. | [Tretina na šiestich dielikoch](docs/media/history/0.64.0.webp) |
+| [0.65.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.65.0) | 26. 11. | V knihe pribudol zvuk ťahov pri kreslení. Štúdium, Divočina a aréna získali vlastný hudobný sprievod. V depe sa dá skontrolovať, z ktorých tratí ešte chýbajú pečiatky. | [Výber okruhu](docs/media/history/0.65.0.webp) |
+| [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) | 26. 11. | Na každej zo štyroch tratí pribudne pri nájazde do posledného kola ďalšia hudobná vrstva. V akadémii a jej okolí dostalo 14 miest vlastnú hudbu. | [Začiatok posledného kola](docs/media/history/0.66.0.webp) |
+
+### Čo pribudlo do 0.66.0
+
+Mira sprevádza hráča od Prasknutej brány šestnástimi slovenskými replikami. Osem hudobných tém odlišuje príbehové strety vrátane premeny na Astru. Pri otázke hudba ustúpi a po návrate k súboju nadviaže.
+
+| Knižnica | 0.54.0 | 0.66.0 | Prírastok |
+| --- | ---: | ---: | ---: |
+| Matematika | 36 kapitol, 216 otázok | 42 kapitol, 228 otázok | 6 kapitol, 12 otázok |
+| Chémia, fyzika, biológia, geografia a dejepis | 34 kapitol, 91 otázok | 49 kapitol, 121 otázok | 15 kapitol, 30 otázok |
+| **Spolu** | **70 kapitol, 307 otázok** | **91 kapitol, 349 otázok** | **21 kapitol, 42 otázok** |
+
+V siedmackej kapitole *Koľko vody ostane pri bráne?* záleží na tom, z čoho sa počíta štvrtina. Keď strážca odoberie štvrtinu vody z nádrže naplnenej do dvoch tretín, zostane v nej polovica objemu. Žiak si ten istý rozdiel medzi časťou a celkom precvičí aj pri ďalšom zadaní.
+
+**[Ivan Beneda](https://github.com/UCM-MS/Amogus67-Numerion/commit/6daca7fe71e548cfd8c382130887f45cc07ceda6)** doplnil terénne kapitoly a otázky, 33 predlôh pre triedu, pravidlá kartografickej výpravy a hudobnej úlohy na trhu. Jazdecká licencia sa počíta z rôznych okruhov. Kontroly overujú aj obnovenie priebežného testu a to, že opakované riešenie nepridelí druhú odmenu.
+
+[Stiahnuť 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) · [Katalóg vydaní](docs/vydania.md) · [Zdrojové súbory na samostatnej vetve](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0)

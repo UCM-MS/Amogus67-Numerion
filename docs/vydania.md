@@ -2,19 +2,29 @@
 
 Na stránke vydania otvor **Assets** a vyber balík pre svoj systém. Číslo verzie v tabuľkách vedie priamo na jej vydanie. [Všetky vydania na GitHube](https://github.com/UCM-MS/Amogus67-Numerion/releases)
 
+**Najnovšia hra na stiahnutie** · [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) · Windows x64, Linux x86_64 a WebGL 2
+
+**Zdrojový projekt v Unity** · [0.54.0 v hlavnej vetve](../README.md#spustenie-zo-zdrojov) · [Pravidlá a učivo pre 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0)
+
 ## Ako hrať
 
 | Balík | Spustenie |
 | --- | --- |
-| Windows x64 | Rozbaľ celý ZIP a spusti `LumenAcademy.exe`. Súbor `UnityPlayer.dll` a priečinok `LumenAcademy_Data` nechaj vedľa neho. |
+| Windows x64 | Rozbaľ celý ZIP. Ak obsahuje `Spustit.cmd`, použi ho pre oddelené uloženie postupu. V starších balíkoch spusti `LumenAcademy.exe`. Súbor `UnityPlayer.dll` a priečinok `LumenAcademy_Data` nechaj vedľa neho. |
 | Web | Rozbaľ ZIP. S Pythonom 3.8 alebo novším spusti `Spustit.cmd` na Windows, `sh Spustit.sh` na Linuxe alebo `sh Spustit.command` na Macu. Spúšťač otvorí hru cez miestny server v prehliadači s WebGL 2. Webové archívy sú určené na sólo hranie. |
-| Linux x86_64 | Rozbaľ archív `.tar.gz`, otvor rozbalený adresár a spusti `./Numerion.x86_64`. Pre grafické hranie potrebuješ Vulkan. |
+| Linux x86_64 | Rozbaľ archív `.tar.gz`, otvor rozbalený adresár a spusti `./Spustit.sh` v 0.66.0 alebo `./Numerion.x86_64` v starších vydaniach. Pre grafické hranie potrebuješ Vulkan. |
 | macOS Universal | Rozbaľ ZIP a otvor `Numerion.app` na macOS 12 alebo novšom s podporou Metal. Aplikácia podporuje Intel aj Apple Silicon. Má podpis ad hoc bez notarizácie Apple, takže jej spustenie môže zablokovať Gatekeeper. Na fyzickom Macu sme ju zatiaľ neskúšali. |
+
+### Kde zostane uložený postup
+
+- **Windows** · `Spustit.cmd` v 0.58.0, 0.59.0, 0.60.0 a 0.66.0 ukladá každú verziu samostatne do `%LOCALAPPDATA%\Numerion\Archive\profiles`. Priečinok pre 0.66.0 sa volá `v0-66-0`.
+- **Linux** · `./Spustit.sh` v 0.66.0 ukladá postup do `$XDG_DATA_HOME/Numerion/profiles/v0-66-0`. Ak nemáš nastavený `XDG_DATA_HOME`, platí `~/.local/share/Numerion/profiles/v0-66-0`.
+- **Web** · Postup sa viaže na prehliadač a miestnu adresu. Pri návrate použi rovnaký prehliadač a port. Spúšťače od 0.55.0 po 0.66.0 používajú rôzne porty.
 
 ### Natívne verzie
 
-- **Windows** má dva októbrové prototypy uvedené nižšie a vydania [0.7.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.7.0) · [0.11.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.11.0) · [0.13.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.13.0) · [0.15.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.15.1) · [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) · [0.22.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.22.0) · [0.35.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.35.0) · [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0).
-- **Linux** má natívne zostavy [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) a [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0). V oboch sme na Ubuntu 24.04 vo WSL2 spustili hostiteľa a klienta a overili pohyb, kvíz aj odmeny. Pri natívnych zostavách ešte čaká na skúšku grafický výstup na fyzickej karte s Vulkanom. Webová 0.54.0 na Ubuntu vykreslila hlavnú obrazovku akadémie v prehliadači Chromium.
+- **Windows** má dva októbrové prototypy uvedené nižšie a vydania [0.7.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.7.0) · [0.11.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.11.0) · [0.13.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.13.0) · [0.15.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.15.1) · [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) · [0.22.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.22.0) · [0.35.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.35.0) · [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0) · [0.58.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.58.0) · [0.59.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.59.0) · [0.60.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.60.0) · [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0).
+- **Linux** má natívne zostavy [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) a [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0). V oboch sme na Ubuntu 24.04 vo WSL2 spustili hostiteľa a klienta a overili pohyb, kvíz aj odmeny. Vo verzii [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) sme navyše vo WSL2 overili štart Akadémie, uloženie postupu a vykresľovanie cez softvérový Vulkan. Na vzdialených tabuliach môžu byť grafické chyby. Skúška s hardvérovou akceleráciou na Linuxe a vo VR zatiaľ chýba. Webová 0.54.0 na Ubuntu vykreslila hlavnú obrazovku akadémie v prehliadači Chromium.
 - **macOS** má natívnu zostavu [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0). Na ďalšie verzie môžeš na Macu použiť webový archív.
 
 ## LUMEN a prvá akadémia
@@ -46,7 +56,13 @@ Všetky verzie v tejto tabuľke majú webový balík. V pravom stĺpci sú vybra
 | [0.44.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.44.0) · [0.45.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.45.0) · [0.45.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.45.1) · [0.46.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.46.0) · [0.46.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.46.1) · [0.46.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.46.2) | Profil spája meno a ročník. Tutoriál vedie od fontány k aktivitám. Učivo chémie má vlastné otázky aj výsledok pre učiteľa. |
 | [0.47.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.47.0) · [0.48.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.48.0) · [0.49.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.49.0) · [0.50.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.50.0) · [0.50.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.50.1) | Pretekári vidia jazdu cez rampu. V Hmlistom lese a Kryštálovej kotline sa dajú vystopovať a chytiť divokí spoločníci. |
 | [0.51.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.51.0) · [0.52.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.52.0) · [0.53.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.53.0) · [0.53.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.53.1) · [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0) | Prológ pri Prasknutej bráne a šesť príbehových kapitol. V súbojoch môžu ďalšie úlohy precvičiť učivo, v ktorom hráč zaváhal. |
+| [0.55.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.55.0) · [0.56.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.56.0) · [0.57.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.57.0) · [0.58.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.58.0) | Dielňa artefaktov, prebudenie Strážcu a prvá cesta s Mirou. V knižnici sa dá vyhľadávať v šiestich predmetoch. |
+| [0.59.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.59.0) · [0.60.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.60.0) · [0.60.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.60.1) · [0.61.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.61.0) | Otvorenie truhlice po krokoch. Porovnaj pohľad od fontány k mostu pred presunutím šatníka a po ňom. |
+| [0.62.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.62.0) · [0.63.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.63.0) · [0.63.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.63.1) | V tomto období pribudli učiteľský editor v prehliadači, kód hodiny a návrat z testu k učebnici. Odkazy vedú na sólo hru. Triedna služba vyžaduje samostatný server. |
+| [0.63.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.63.2) · [0.64.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.64.0) · [0.65.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.65.0) · [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) | Vyskúšaj si vyfarbovanie šestín v knihe, získaj jazdeckú licenciu a vypočuj si Miru pri Prasknutej bráne. |
 
 Pri **0.23.0** zostal záber a záznam zo spustenia na Windows. Pri **0.27.0** sa zachoval iba protokol z neúspešného pokusu zachytiť súboj. Pre tieto dve čísla nemáme kompletnú hrateľnú zostavu.
+
+Webové zostavy 0.55.0 až 0.66.0 pochádzajú zo zachovaných vydaní. Zostavy 0.66.0 pre Windows a Linux sme zostavili dodatočne z projektu tej istej verzie. Pri týchto vydaniach obsahujú automatické prílohy **Source code** iba archívny záznam s kontrolnými súčtami.
 
 [História zmien a obrázky z vývoja](../CHANGELOG.md)
