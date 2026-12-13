@@ -16,7 +16,7 @@ Hrateľná 0.66.0 je v **Releases**. Kompletný projekt v `main` je zatiaľ **0.
 
 [Prehrať filmy z Numerionu](https://numerion-filmy.vezen.chatgpt.site/) · [Stiahnuť všetky strihy](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/trailery)
 
-Kliknutím na záber otvoríš film s titulkami a prepínaním dabingu. Odkazy pod ním stiahnu MP4 v 1440p pri 60 snímkach za sekundu. Filmy zachytávajú aj novšiu vývojovú verziu hry.
+Kliknutím na záber otvoríš film so slovenskými titulkami. Pri prvých štyroch filmoch si môžeš zapnúť aj dabing. Ukážky zachytávajú aj novšie vývojové verzie hry.
 
 | **[Jeden ťah](https://numerion-filmy.vezen.chatgpt.site/#tah)** · 2:00 | **[Prvá výprava](https://numerion-filmy.vezen.chatgpt.site/#vyprava)** · 1:36 |
 | --- | --- |
@@ -29,6 +29,24 @@ Kliknutím na záber otvoríš film s titulkami a prepínaním dabingu. Odkazy p
 | [![Klára predstavuje hodinu zlomkov](docs/media/odpovede.jpg)](https://numerion-filmy.vezen.chatgpt.site/#odpovede) | [![Strážca v svetle Prasknutej brány](docs/media/navrat.jpg)](https://numerion-filmy.vezen.chatgpt.site/#navrat) |
 | Klára pripraví triedny test a na jednej chybnej odpovedi ukáže spoločné precvičovanie. | Mira sa vracia k bráne, pri ktorej jej pokazený kompas raz ukázal správne. |
 | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-Hudba-1440p60.mp4) |
+
+<table>
+  <thead>
+    <tr>
+      <th width="50%"><a href="https://numerion-filmy.vezen.chatgpt.site/#atlas">Atlas</a> · 1:24</th>
+      <th width="50%">Plánovaný obsah</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://numerion-filmy.vezen.chatgpt.site/#atlas"><img src="docs/media/atlas.jpg" alt="Lira čelí hliadke na palube Aurigy"></a></td>
+      <td>
+        <p>V Perlovej zátoke hľadáš stratenú raju. O chvíľu už prelietaš bránami nad Aurigou. Atlas spája osem krátkych hier pre jedného hráča.</p>
+        <a href="https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Atlas-Planovany-obsah-1080p60.mp4">Stiahnuť MP4</a> · 1080p · 60 fps · hudba a ruchy
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 <details>
 <summary>Staršie trailery</summary>
@@ -45,8 +63,6 @@ https://github.com/user-attachments/assets/53950e6f-55f2-4dee-8e75-ee33f529ba68
 [Všetky trailery na stiahnutie vrátane pôvodného dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/trailery)
 
 </details>
-
-**Plánovaný obsah** · [Atlas (1:24)](https://numerion-filmy.vezen.chatgpt.site/#atlas) predstavuje osem hier z pripravovanej herne. [Stiahnuť trailer v 1080p pri 60 snímkach za sekundu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Atlas-Planovany-obsah-1080p60.mp4)
 
 ## Prvé kroky
 
