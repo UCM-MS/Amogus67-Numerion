@@ -1,16 +1,32 @@
 # Numerion
 
-**Numerion je dobrodružná hra pre 7. až 9. ročník ZŠ.** Z akadémie na plávajúcich ostrovoch vyrážaš so spoločníkom na výpravy. Zlomky využiješ pri odčítaní hladiny aj proti Prílivníkovi, ktorý pred úderom napĺňa nádrž po štvrtinách. Ak si potrebuješ postup najprv precvičiť, v knižnici ťa čaká výklad, riešený príklad a úlohy pre tvoj ročník.
+**[Verzia 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) · Dobrodružná hra pre 7. až 9. ročník ZŠ**
 
-**[Stiahnuť Numerion 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0)** · [Windows x64](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Windows-x64.zip) · [Linux x86_64](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Linux-x64.tar.gz) · [WebGL pre Windows, macOS a Linux](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Web.zip) · [Staršie verzie](docs/vydania.md)
+Na plávajúcich ostrovoch akadémie riešiš úlohy priamo počas výprav, trénuješ spoločníkov a pretekáš s kamarátmi. Pri Prasknutej bráne sa rozhodneš, či s Iskrou zaútočíš, alebo budeš kryť Miru. Zlomky, ktoré použiješ pri ladení kompasu, ti neskôr pomôžu odhadnúť, kedy Prílivník vyšle vlnu.
 
-Na **Windows** rozbaľ celý ZIP a spusti `Spustit.cmd`. Na **Linuxe** rozbaľ archív, otvor priečinok hry a spusti `./Spustit.sh`. Oba spúšťače ukladajú postup pre 0.66.0 oddelene. Na **webový balík** potrebuješ Python 3.8+ a prehliadač s WebGL 2. [Návod podľa systému](docs/vydania.md#ako-hrať)
+[Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Preteky](#nebeské-preteky-a-pulzná-aréna) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Vývoj](#spustenie-zo-zdrojov) · [Galéria](#verzie-v-obrazoch)
 
-**V 0.66.0** ťa na prvej ceste sprevádza Mira so slovenským dabingom. V knižnici nájdeš 91 kapitol a 349 otázok. Na trati spoznáš posledné kolo aj podľa hudby. [Od dielne artefaktov po Mirin hlas](CHANGELOG.md#od-dielne-po-mirin-hlas)
+## Stiahnuť a hrať
 
-Hrateľná 0.66.0 je v **Releases**. Kompletný projekt v `main` je zatiaľ **0.54.0**. [Herné pravidlá a učivo pre 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0) sú v samostatnej vetve. Na zostavenie celej 0.66.0 ešte treba doplniť ostatné časti projektu.
+Vyber si jeden balík a celý ho rozbaľ. Unity Editor na hranie nepotrebuješ.
 
-[Spustenie zo zdrojov](#spustenie-zo-zdrojov) · [Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Verzie v obrazoch](#verzie-v-obrazoch)
+| Numerion 0.66.0 | Ako spustiť hru |
+| --- | --- |
+| [Windows x64 · ZIP](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Windows-x64.zip) | Zvoľ **Extrahovať všetko** a otvor `Spustit.cmd`. Ponechaj pri ňom všetky priečinky a knižnice. |
+| [Linux x86_64 · TAR.GZ](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Linux-x64.tar.gz) | V rozbalenom priečinku spusti `./Spustit.sh`. Grafická karta a ovládač musia podporovať Vulkan. |
+| [Prehliadač · ZIP](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Web.zip) | Potrebuješ Python 3.8+ a WebGL 2. Na Windows otvor `Spustit.cmd`, na Linuxe spusti `sh Spustit.sh` a na macOS `sh Spustit.command`. Okno servera nechaj otvorené. |
+
+Spúšťače pre Windows a Linux ukladajú postup pre 0.66.0 oddelene od ostatných verzií. **Webový ZIP je na sólo hranie.** Pre pokračovanie použi rovnaký prehliadač aj lokálnu adresu. Na [hodinu s kódom](#pre-učiteľov) aj [hernú miestnosť](#hra-s-priateľmi) potrebuješ príslušný server.
+
+> Hrateľná verzia **0.66.0** je v [Releases](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0). Z vetvy `main` zatiaľ zostavíš **0.54.0**. [Stav zdrojov a návod pre Unity](#spustenie-zo-zdrojov) · [Staršie vydania](docs/vydania.md)
+
+## Čo prináša 0.66.0
+
+- **Mira ťa sprevádza po akadémii.** Na prvej ceste má 16 slovenských replík. Hlas prepneš cez **Nastavenia > Zvuk > Hovorené rady Miry**. Pokyny zostávajú aj v texte.
+- **Ostrovy spoznáš aj podľa hudby.** Vlastnú hudbu dostalo 14 miest. V príbehu zaznie osem tém. Kým riešiš otázku, rytmus ustúpi. Po návrate do súboja pokračuje.
+- **V pretekoch počuješ nástup posledného kola.** Na každej zo štyroch tratí sa vtedy k hudbe pridá ďalšia vrstva.
+
+Od 0.54.0 pribudlo aj **21 kapitol a 42 otázok**, [výprava s Mirou](#prvé-kroky), [učiteľský editor](#pre-učiteľov) a [jazdecká licencia](#nebeské-preteky-a-pulzná-aréna). [Prehľad zmien so zábermi z jednotlivých verzií](CHANGELOG.md#od-dielne-po-mirin-hlas)
 
 ## Trailer
 
@@ -94,11 +110,28 @@ Na mobile ovládaš pohyb virtuálnou páčkou. **Objav** použije blízky objek
 
 ## Učivo a testy
 
-Do knižnice môžeš prísť pešo alebo si učivo otvoriť priamo cez **K**. V 0.66.0 má matematika **42 kapitol a 228 otázok**. Precvičíš si čísla a zlomky, percentá a pomer, výrazy a rovnice, geometriu, prácu s dátami aj slovné úlohy. Chémia, fyzika, biológia, geografia a dejepis pridávajú **49 kapitol a 121 otázok**. Ročník určuje, ktoré kapitoly a zadania uvidíš. V zdrojovej verzii 0.54.0 je spolu 70 kapitol a 307 otázok.
+Stlač **K** alebo zájdi do centrálnej knižnice. Vyber ročník, predmet a tému. Knihu nájdeš aj podľa časti názvu. Ak si už na predmetovom ostrove, na miestnej polici sú kapitoly k danému predmetu.
 
-**Ako vyzerá jedna lekcia?** V siedmackej kapitole *Zlomky bez hádania* prelistuješ výklad až k príkladu `1/3 + 1/6`. Jednu tretinu prepíšeš ako dve šestiny, takže spolu dostaneš `3/6 = 1/2`. Potom si postup vyskúšaš priamo v knihe. Na chémii v kapitole *Čo sa dá oddeliť zo zmesi?* zas rozhoduješ, ako oddeliť piesok a soľ zo slanej vody. Filter zachytí piesok, soľ získaš odparením vody.
+V 0.66.0 je **91 kapitol a 349 otázok**. Matematika má 42 kapitol a 228 otázok, po 14 kapitol a 76 otázok v každom ročníku. Ďalších 49 kapitol a 121 otázok patrí chémii, fyzike, biológii, geografii a dejepisu. Vlastné materiály učiteľa sú navyše.
 
-**Tematický test** obsahuje šesť otázok z vybranej témy a ročníka. Na úspech potrebuješ aspoň päť správnych odpovedí. Rozpracovaný test môžeš dokončiť neskôr. Pri výsledku vidíš, kde si sa pomýlil, ktorú odpoveď hra uznáva a prečo. Odtiaľ sa môžeš vrátiť rovno do učebnice.
+| Ročník | Čo si otvoriť | Čo treba zistiť |
+| --- | --- | --- |
+| 7. | Koľko vody ostane pri bráne? | Nádrž je plná do 5/6. Ak odtečie 1/4 kapacity nádrže, je to to isté, ako keď odtečie 1/4 vody v nej? |
+| 8. | Ktorý čas vystihuje kolo? | Päť kôl trvalo 40, 39, 61, 41 a 39 sekúnd. V treťom bola zastávka v depe. Zmenila viac priemer alebo medián? |
+| 9. | Lano ponad roklinu | Kotvy sú od seba vodorovne 12 m a výškovo 5 m. Aké dlhé má byť lano, keď na každom konci potrebuješ ešte pol metra? |
+
+<details>
+<summary>Skontrolovať riešenia</summary>
+
+- **Nádrž.** Pri odtoku štvrtiny kapacity zostane `5/6 - 1/4 = 7/12` nádrže. Pri odtoku štvrtiny vody ostanú tri štvrtiny pôvodného množstva, teda `5/6 × 3/4 = 5/8` nádrže.
+- **Okruh.** Časy 40, 39, 61, 41 a 39 sekúnd majú priemer 44 s. Po zoradení je uprostred 40 s. Dlhá zastávka teda posunula priemer nad medián.
+- **Roklina.** Priama vzdialenosť je `√(12² + 5²) = 13 m`. S dvoma polmetrovými úsekmi na uchytenie potrebuješ 14 m.
+
+</details>
+
+**Vyskúšaj si postup v knihe.** V kapitole *Zlomky bez hádania* vyznač jednu tretinu ako dva zo šiestich dielikov a pridaj ďalšiu šestinu. Vyfarbená je polovica. Na chémii v kapitole *Čo sa dá oddeliť zo zmesi?* rozhoduješ, ako získať piesok a soľ zo slanej vody. Filter zachytí piesok, po odparení vody zostane soľ.
+
+**Rozpracovaný tematický test** môžeš dokončiť neskôr. Na úspech potrebuješ aspoň 70 %, teda päť zo šiestich správnych odpovedí. Pri chybe si porovnáš svoju voľbu so správnym riešením, prečítaš vysvetlenie a môžeš sa vrátiť ku knihe. Prvý úspešný celý test v danej téme a ročníku prináša **50 XP, 40 mincí a 25 XP pre spoločníka**. Ďalšie pokusy slúžia na precvičenie.
 
 ## Spoločníci a súboje
 
@@ -122,6 +155,10 @@ Za správne riešenia získavaš skúsenosti, mince a výbavu. Spoločník môž
 
 V denníku si môžeš sledovať napríklad dennú úlohu **Päť správnych**. Za päť nových správnych odpovedí prináša 45 mincí. V **Obchode** pri geste vidíš potrebnú úroveň a cenu. V šatníku potom môžeš kombinovať oblečenie a doplnky a pozrieť si postavu v 3D. Gestá zahráš klávesom **B**.
 
+### Zvonkohra na trhu
+
+V ponuke **Obchod** si cez **Obchod na mape** nájdi stánok a prejdi k nemu. Až priamo pri ňom sa objaví **Zvonkohra**. Stlač **Vypočuť zvony**, vyrieš zadanie a vyber zvon s výsledkom. Ak má zvonkohra hrať tri štvrtiny zo 16 dôb, vyber zvon s číslom 12. Pri nesprávnej voľbe dostaneš radu a môžeš skúsiť ďalší zvon. Za prvé dokončenie všetkých troch taktov dostaneš **30 mincí a 12 XP**.
+
 ## Kronika Prasknutej brány
 
 V ponuke zvoľ **Príbeh akadémie > Začať príbeh**. Prvá kapitola sa začína pri fontáne, kde Tobi našiel úlomok kompasu. Kapitoly sa odomykajú postupne. Keď už má hra pri vhodnej téme aspoň dve tvoje odpovede, môže pri ďalšom stretnutí uprednostniť učivo, v ktorom si robil chyby.
@@ -131,7 +168,7 @@ V ponuke zvoľ **Príbeh akadémie > Začať príbeh**. Prvá kapitola sa začí
 | Svetlo vo fontáne | Tobi ťa učí striedať útok so štítom, aby ti nedošla energia. |
 | Ticho pod kupolou | Keď sa Klárin Rovnik sústredí, jeho ďalší výpad zosilnie. |
 | Návrat k bráne | Strážca má dve fázy. Oplatí sa šetriť energiu aj na čas po rozbití kryštálového obalu. |
-| Srdce prílivu | Sleduj štyri rysky nádrže. Pri jednej štvrtine sa oplatí zaútočiť, pri plnej nádrži čakať vlnu a pripraviť štít. |
+| Srdce prílivu | Sleduj štyri rysky nádrže. Pri 4/4 príde vlna. Správne vyriešený Ochranný štít zruší jej bonus +9. Bežný útok sa stále vyhodnotí podľa sily útoku a obrany. |
 | Zrkadlový archív | Spojené zrkadlá tlmia útok. Vyčkaj na rozostúpenie alebo vyrieš úlohu na Sústredenie. |
 | Veža štyroch signálov | Počet červených svetiel napovedá pravdepodobnosť výboja. Podľa nej sa rozhodni, či riskneš útok alebo sa budeš brániť. |
 
@@ -152,27 +189,41 @@ V **Atlase spoločníkov** zistíš, ktoré druhy si stretol, ktoré už vlastn�
 - Klávesom **W** pridáš plyn, **S** brzdí a **A/D** zatáča. Na rovinke medzerníkom skočíš. V zákrute stlač medzerník a podrž plyn aj smer, aby si driftom nabil krátke turbo.
 - V bráne s boxmi si vyber jeden box. Spoločník použije predmet klávesom **E**, na mobile tlačidlom **Pet** alebo **Použiť**. Medzi ôsmimi predmetmi je turbo, štít, pasca aj magnet.
 - Zlaté značky upozorňujú na skratky, tyrkysové šípky na rampy a oranžový kríž na prekážku. Po páde z trate ťa záchranný dron vráti k bráne. V poslednom kole sa k hudbe pridá ďalšia vrstva.
-- Prvá pečiatka z každej trate posunie **jazdeckú licenciu** o stupeň. Po získaní pečiatok zo štyroch rôznych tratí získaš titul **Majster okruhov**. Opakovaním rovnakej trate si môžeš zlepšiť čas, ďalší stupeň licencie tým nezískaš.
+- Prvá pečiatka z každej trate posunie **jazdeckú licenciu** o stupeň. V depe vidíš, ktoré okruhy ti chýbajú. Postupne získaš tituly **Jazdec**, **Navigátor**, **Pilot** a **Majster okruhov**. Opakovaním rovnakej trate si môžeš zlepšiť čas, ďalší stupeň licencie tým nezískaš.
 
 **Pulzná aréna.** Pod **Herné zóny > Pulzná aréna** môžeš začať tréningom na terče, zahrať si proti botom alebo vytvoriť zápas pre kamarátov. Vyberáš z troch máp a piatich pulzných zbraní. Pohybuješ sa cez **WASD**, mieriš myšou, kliknutím vystrelíš, **R** dobije a **V** prepne pohľad. V režime **2 na 2** vyradený hráč čaká na ďalšie kolo. Zápas vyhrá tím, ktorý ako prvý získa štyri kolá.
 
 ## Hra s priateľmi
 
-Na spoločnú hru potrebuješ server zodpovedajúci verzii klienta. Webový ZIP z Releases spúšťa na počítači iba sólo hru. Návod na spustenie servera zo zdrojov nižšie patrí k 0.54.0.
+**Miestnosti s kódom** fungujú cez spoločný server zodpovedajúci verzii klienta. Kód hernej miestnosti patrí spoluhráčom. Na [hodinu s učiteľom](#pre-učiteľov) slúži iný kód.
 
 1. Na Windows aj na webe používajte rovnakú verziu hry a rovnaký server. Každý hráč potrebuje vlastný profil.
 2. V **Hrať spolu** jeden hráč stlačí **Vytvoriť miestnosť**. Ostatní zvolia **Pripojiť sa kódom** a zadajú jeho šesťznakový kód. V akadémii sa vidíte, môžete spolu chodiť, písať cez **Enter** a používať gestá.
 3. Z miestnosti sa dá prejsť na spoločné preteky, do Divočiny alebo do Pulznej arény. V aréne hostiteľ vytvorí zápas, ostatní sa pridajú a označia **Som pripravený**. Hostiteľ potom spustí zápas.
 
-Na školskej Wi-Fi môže jeden počítač prevádzkovať spoločný server pre zariadenia v triede. Kód hernej miestnosti slúži na pripojenie spoluhráčov. Postup zostavenia aj spustenia servera je nižšie.
+**Dvaja hráči na jednej sieti vo Windows** môžu v 0.66.0 cez **Hrať spolu > Priamy ostrov cez LAN** preskúmať ostrov s majákmi aj bez spoločného servera. Jeden hráč vytvorí hru a druhý sa k nemu pripojí. Preteky, Divočina a aréna používajú miestnosti s kódom.
 
 ## Pre učiteľov
 
-**V triede so serverom 0.66.0** otvor **Pre učiteľa**, vyber ročník a tému a priprav kapitolu so šiestimi otázkami. Po spustení hodiny daj triede kód. Žiaci cez **Kód hodiny** otvoria tú istú kapitolu a test. Po odovzdaní vidíš, kto skončil a ktorú odpoveď si zvolil. Tento postup vyžaduje triednu službu. Lokálny webový ZIP ju neobsahuje.
+### Hodina so šesťznakovým kódom
 
-**V projekte 0.54.0** môžeš učivo zostaviť a vyhodnotiť v Unity podľa nasledujúceho postupu.
+Na spoločnú hodinu v 0.66.0 potrebuješ web s editorom a triednou službou. Učiteľ aj žiaci použijú ten istý server. **Lokálny webový ZIP z Releases neobsahuje editor ani triednu službu.**
 
-**Príklad hodiny o zlomkoch.** Priprav kapitolu pre 7. ročník s jedným vyriešeným príkladom. K nej vyber šesť otázok, ktoré majú dostať všetci žiaci. Žiak si v knižnici prečíta postup, skúsi cvičenie a až potom spustí test. Pri hodnotení uvidíš konkrétne odpovede, takže vieš so žiakom rozobrať napríklad nesprávny prevod na spoločný menovateľ.
+1. Otvor **Pre učiteľa** (`/ucitel.html`). Vyber ročník a tému z 33 predlôh. Na kartách **Učebnica** a **Otázky** uprav výklad, príklad, štyri možnosti a vysvetlenie správnej odpovede.
+2. Na karte **Test** vyber presne šesť otázok v požadovanom poradí alebo nechaj hru vybrať šesť náhodne. Cez **Vyskúšať hodinu v hre** skontroluj, čo uvidí žiak.
+3. Klikni na **Spustiť hodinu**. Trieda dostane kód alebo odkaz. Kartu s učiteľským prehľadom nechaj otvorenú.
+4. Žiak otvorí **Kód hodiny**, zadá kód a prezývku a zvolí **Vstúpiť do hodiny**. Vo Windows ide cez **Učivo > Učivo od učiteľa > Pripojiť sa k hodine**. Hra mu otvorí pridelenú knihu aj test.
+5. Sleduj, kto už odovzdal test. V časti **Čo zopakovať s triedou** nájdeš úlohy, pri ktorých žiaci chybovali. Pri konkrétnom žiakovi porovnaj jeho odpoveď so správnym riešením a vysvetlením.
+6. Zvoľ **Ukončiť hodinu** a **Stiahnuť výsledky**. Prehľad sa uloží ako CSV. Miestnosť má najviac 40 žiakov, po štyroch hodinách sa uzavrie a výsledky sú dostupné 24 hodín od začiatku hodiny.
+
+**Príklad na spoločnú opravu.** V siedmackej téme *Čísla a zlomky* vyber otázku o Iskre, ktorá prešla ráno 1/4 trasy a popoludní 1/2. Ak niekto zvolí 2/6, rozdeľ trasu na štyri rovnaké úseky. Nech vyznačí jeden úsek za ráno a ďalšie dva za popoludnie. Spolu prešla 3/4 trasy.
+
+**Bez živej miestnosti** použi v editore **Stiahnuť pre triedu (ZIP)**. Vo Windows žiak zvolí **Učivo od učiteľa > Vybrať súbor od učiteľa** a po teste stlačí **Výsledok pre učiteľa**. Na jeho kontrolu slúži **Otvoriť výsledok žiaka**. Tento ZIP obsahuje učivo. Hru si žiak stiahne [osobitne](#stiahnuť-a-hrať).
+
+[Formát učiva a príprava vlastných kapitol v Unity pre 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/blob/ivan/v0.66.0/unity/Assets/Lumen/Resources/Content/README.md)
+
+<details>
+<summary>Editor učiva v Unity pre zdrojovú verziu 0.54.0</summary>
 
 | Krok | Postup |
 | --- | --- |
@@ -183,7 +234,11 @@ Na školskej Wi-Fi môže jeden počítač prevádzkovať spoločný server pre 
 
 Pri oprave preklepu zachovaj ID otázky. Ak meníš správnu odpoveď alebo poradie možností, založ novú otázku s novým ID, aby sa dali vyhodnotiť aj staršie výsledky. [Formát učiva a podrobný návod](unity/Assets/Lumen/Resources/Content/README.md)
 
+</details>
+
 ## Spustenie zo zdrojov
+
+**Stav zdrojov pre 0.66.0.** [Herné pravidlá a učivo](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0) a [rozhranie, ovládanie a webový editor](https://github.com/UCM-MS/Amogus67-Numerion/tree/alexander/v0.66.0) sú na samostatných vetvách. Každá obsahuje časť zmien. Nasledujúci postup zostaví posledný kompletný projekt v `main`, teda **0.54.0**.
 
 Pre Unity použi vetvu `main` alebo si otvor [presnú revíziu 0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/6efd79636f617fb228f7d79f02804a03efc21b7a) a vyber **Code > Download ZIP**. Automatické archívy **Source code** pri vydaniach 0.55.0 až 0.66.0 obsahujú záznam o vydaní s kontrolnými súčtami. Ak chceš hrať, stiahni si [balík pre svoj systém](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0).
 
