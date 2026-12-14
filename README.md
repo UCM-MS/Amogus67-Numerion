@@ -46,6 +46,19 @@ Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú s
 | Trieda má 85 % správnych odpovedí. Prečo polovica žiakov zvolila tú istú chybnú možnosť? Klára v skúšobnej hodine ukáže rozbor aj opravný test. | Ako spoznáš domov so zavretými očami? Mira to vždy vedela. Potom sa zdvihla rieka a v Akadémii stíchol zvon. |
 | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Dve-sestiny-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Dve-sestiny-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Kym-zvon-mlci-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Kym-zvon-mlci-Hudba-1440p60.mp4) |
 
+### Plánované aktualizácie
+
+Tieto dva filmy ukazujú skúšobné režimy. V bežnej hre sú zatiaľ skryté.
+
+| **[Za dverami Atlasu](https://numerion-filmy.vezen.chatgpt.site/#dvere)** · 2:24 | **[Rok v Akadémii](https://numerion-filmy.vezen.chatgpt.site/#rok)** · 2:40 |
+| --- | --- |
+| [![Tobi drží fotoaparát na brehu pri Akadémii](docs/media/dvere.jpg)](https://numerion-filmy.vezen.chatgpt.site/#dvere) | [![Mira a Iskra pri adventnom domčeku medzi jedličkami](docs/media/rok.jpg)](https://numerion-filmy.vezen.chatgpt.site/#rok) |
+| Iskra chce od Tobiho osem pohľadníc. Kým nájdu poslednú, rozsvietia ulicu, preletia cez prstence a ponoria sa osemnásť metrov pod hladinu. | Mira si pod stromček praje ešte raz zažiť jeden deň. Iskra skúša uhádnuť ktorý. Cez kraslice, letné brány a poštu v hmle sa spolu vrátia k okienku číslo 14. |
+| [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-dverami-Atlasu-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-dverami-Atlasu-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Rok-v-Akademii-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Rok-v-Akademii-Hudba-1440p60.mp4) |
+
+<details>
+<summary>Staršie trailery</summary>
+
 ### Pôvodná štvorica
 
 | **[Jeden ťah](https://numerion-filmy.vezen.chatgpt.site/#tah)** · 2:00 | **[Prvá výprava](https://numerion-filmy.vezen.chatgpt.site/#vyprava)** · 1:36 |
@@ -59,19 +72,6 @@ Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú s
 | [![Klára predstavuje hodinu zlomkov](docs/media/odpovede.jpg)](https://numerion-filmy.vezen.chatgpt.site/#odpovede) | [![Strážca v svetle Prasknutej brány](docs/media/navrat.jpg)](https://numerion-filmy.vezen.chatgpt.site/#navrat) |
 | Klára pripraví triedny test a na jednej chybnej odpovedi ukáže spoločné precvičovanie. | Mira sa vracia k bráne, pri ktorej jej pokazený kompas raz ukázal správne. |
 | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-Hudba-1440p60.mp4) |
-
-### Plánované aktualizácie
-
-Tieto dva filmy ukazujú skúšobné režimy. V bežnej hre sú zatiaľ skryté.
-
-| **[Za dverami Atlasu](https://numerion-filmy.vezen.chatgpt.site/#dvere)** · 2:24 | **[Rok v Akadémii](https://numerion-filmy.vezen.chatgpt.site/#rok)** · 2:40 |
-| --- | --- |
-| [![Tobi drží fotoaparát na brehu pri Akadémii](docs/media/dvere.jpg)](https://numerion-filmy.vezen.chatgpt.site/#dvere) | [![Mira a Iskra pri adventnom domčeku medzi jedličkami](docs/media/rok.jpg)](https://numerion-filmy.vezen.chatgpt.site/#rok) |
-| Iskra chce od Tobiho osem pohľadníc. Kým nájdu poslednú, rozsvietia ulicu, preletia cez prstence a ponoria sa osemnásť metrov pod hladinu. | Mira si pod stromček praje ešte raz zažiť jeden deň. Iskra skúša uhádnuť ktorý. Cez kraslice, letné brány a poštu v hmle sa spolu vrátia k okienku číslo 14. |
-| [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-dverami-Atlasu-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-dverami-Atlasu-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Rok-v-Akademii-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Rok-v-Akademii-Hudba-1440p60.mp4) |
-
-<details>
-<summary>Staršie trailery</summary>
 
 | **[Osem svetov Atlasu](https://numerion-filmy.vezen.chatgpt.site/#svety)** · 1:32 | **[Štyri ročné obdobia](https://numerion-filmy.vezen.chatgpt.site/#obdobia)** · 1:40 |
 | --- | --- |
