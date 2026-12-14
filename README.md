@@ -62,14 +62,22 @@ Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú s
 
 ### Plánované aktualizácie
 
+Tieto dva filmy ukazujú skúšobné režimy. V bežnej hre sú zatiaľ skryté.
+
+| **[Za dverami Atlasu](https://numerion-filmy.vezen.chatgpt.site/#dvere)** · 2:24 | **[Rok v Akadémii](https://numerion-filmy.vezen.chatgpt.site/#rok)** · 2:40 |
+| --- | --- |
+| [![Tobi drží fotoaparát na brehu pri Akadémii](docs/media/dvere.jpg)](https://numerion-filmy.vezen.chatgpt.site/#dvere) | [![Mira a Iskra pri adventnom domčeku medzi jedličkami](docs/media/rok.jpg)](https://numerion-filmy.vezen.chatgpt.site/#rok) |
+| Iskra chce od Tobiho osem pohľadníc. Kým nájdu poslednú, rozsvietia ulicu, preletia cez prstence a ponoria sa osemnásť metrov pod hladinu. | Mira si pod stromček praje ešte raz zažiť jeden deň. Iskra skúša uhádnuť ktorý. Cez kraslice, letné brány a poštu v hmle sa spolu vrátia k okienku číslo 14. |
+| [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-dverami-Atlasu-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-dverami-Atlasu-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Rok-v-Akademii-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Rok-v-Akademii-Hudba-1440p60.mp4) |
+
+<details>
+<summary>Staršie trailery</summary>
+
 | **[Osem svetov Atlasu](https://numerion-filmy.vezen.chatgpt.site/#svety)** · 1:32 | **[Štyri ročné obdobia](https://numerion-filmy.vezen.chatgpt.site/#obdobia)** · 1:40 |
 | --- | --- |
 | [![Loď zo Slnečných plachiet prelieta prstencami nad Aurigou](docs/media/svety.jpg)](https://numerion-filmy.vezen.chatgpt.site/#svety) | [![Vianočné stromčeky pri zasneženej fontáne](docs/media/obdobia.jpg)](https://numerion-filmy.vezen.chatgpt.site/#obdobia) |
 | Osem sólo hier. Pod hladinou sleduj sonar, nad Aurigou prevezmi kormidlo. | Adventné okienka, lampióny a Stopy roka na námestí. Každé ročné obdobie má vlastnú skladbu. |
 | [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Osem-svetov-Atlasu-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Osem-svetov-Atlasu-SK-1440p60.mp4) | [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Styri-rocne-obdobia-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Styri-rocne-obdobia-SK-1440p60.mp4) |
-
-<details>
-<summary>Staršie trailery</summary>
 
 [Prvá ukážka Atlasu](https://numerion-filmy.vezen.chatgpt.site/#atlas) · 1:24 · [Stiahnuť MP4](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Atlas-Planovany-obsah-1080p60.mp4)
 
