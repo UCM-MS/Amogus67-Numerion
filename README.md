@@ -34,29 +34,6 @@ Od 0.54.0 pribudlo aj **21 kapitol a 42 otázok**, [výprava s Mirou](#prvé-kro
 
 Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú samostatne. Ukážky sú z novších zostáv než verzia 0.66.0 v tomto repozitári.
 
-| **[List pre teba](https://numerion-filmy.vezen.chatgpt.site/#list)** · 2:30 | **[Za svetlom](https://numerion-filmy.vezen.chatgpt.site/#svetlo)** · 1:53 |
-| --- | --- |
-| [![Obálka nad fontánou v Akadémii](docs/media/list.jpg)](https://numerion-filmy.vezen.chatgpt.site/#list) | [![Tobi a Iskra pri knižnici](docs/media/svetlo.jpg)](https://numerion-filmy.vezen.chatgpt.site/#svetlo) |
-| S Iskrou sa vydaj za strateným listom od zasneženého námestia až po súboj s Prílivníkom. | Tobi ukáže cestu do knižnice aj to, ako využiť prúd a vrátiť ťah na tretej mape. |
-| [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-List-pre-teba-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-List-pre-teba-SK-1440p60.mp4) | [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-svetlom-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Za-svetlom-SK-1440p60.mp4) |
-
-| **[Jedna úloha, dvadsať chýb](https://numerion-filmy.vezen.chatgpt.site/#trieda)** · 1:51 | **[Pred posledným úderom](https://numerion-filmy.vezen.chatgpt.site/#zvon)** · 1:20 |
-| --- | --- |
-| [![Klára vedie ukážkovú hodinu o zlomkoch](docs/media/trieda.jpg)](https://numerion-filmy.vezen.chatgpt.site/#trieda) | [![Iskra pri moste pred príchodom búrky](docs/media/zvon.jpg)](https://numerion-filmy.vezen.chatgpt.site/#zvon) |
-| Prečo polovicu rozdeliť na dve štvrtiny? Klára vysvetlí príklad zo skúšobnej triedy a pripraví opravný test. | Zvon stíchol. Mira má dvanásť dielov energie na dve zariadenia, ktoré spolu potrebujú pätnásť. |
-| [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Jedna-uloha-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Jedna-uloha-SK-1440p60.mp4) | [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Pred-poslednym-uderom-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Pred-poslednym-uderom-SK-1440p60.mp4) |
-
-### Plánované aktualizácie
-
-| **[Osem svetov Atlasu](https://numerion-filmy.vezen.chatgpt.site/#svety)** · 1:32 | **[Štyri ročné obdobia](https://numerion-filmy.vezen.chatgpt.site/#obdobia)** · 1:40 |
-| --- | --- |
-| [![Loď zo Slnečných plachiet prelieta prstencami nad Aurigou](docs/media/svety.jpg)](https://numerion-filmy.vezen.chatgpt.site/#svety) | [![Vianočné stromčeky pri zasneženej fontáne](docs/media/obdobia.jpg)](https://numerion-filmy.vezen.chatgpt.site/#obdobia) |
-| Osem sólo hier. Pod hladinou sleduj sonar, nad Aurigou prevezmi kormidlo. | Adventné okienka, lampióny a Stopy roka na námestí. Každé ročné obdobie má vlastnú skladbu. |
-| [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Osem-svetov-Atlasu-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Osem-svetov-Atlasu-SK-1440p60.mp4) | [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Styri-rocne-obdobia-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Styri-rocne-obdobia-SK-1440p60.mp4) |
-
-<details>
-<summary>Predchádzajúce filmy a prvá ukážka Atlasu</summary>
-
 | **[Jeden ťah](https://numerion-filmy.vezen.chatgpt.site/#tah)** · 2:00 | **[Prvá výprava](https://numerion-filmy.vezen.chatgpt.site/#vyprava)** · 1:36 |
 | --- | --- |
 | [![Iskra na palube pred príchodom vlny](docs/media/tah.jpg)](https://numerion-filmy.vezen.chatgpt.site/#tah) | [![Motokára vychádza na trať v Akadémii](docs/media/vyprava.jpg)](https://numerion-filmy.vezen.chatgpt.site/#vyprava) |
@@ -69,28 +46,18 @@ Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú s
 | Klára pripraví triedny test a na jednej chybnej odpovedi ukáže spoločné precvičovanie. | Mira sa vracia k bráne, pri ktorej jej pokazený kompas raz ukázal správne. |
 | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-odpovedi-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Navrat-k-brane-Hudba-1440p60.mp4) |
 
-<table>
-  <thead>
-    <tr>
-      <th width="50%"><a href="https://numerion-filmy.vezen.chatgpt.site/#atlas">Atlas</a> · 1:24</th>
-      <th width="50%">Plánovaný obsah</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><a href="https://numerion-filmy.vezen.chatgpt.site/#atlas"><img src="docs/media/atlas.jpg" alt="Lira čelí hliadke na palube Aurigy"></a></td>
-      <td>
-        <p>V Perlovej zátoke hľadáš stratenú raju. O chvíľu už prelietaš bránami nad Aurigou. Atlas spája osem krátkych hier pre jedného hráča.</p>
-        <a href="https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Atlas-Planovany-obsah-1080p60.mp4">Stiahnuť MP4</a> · 1080p · 60 fps · hudba a ruchy
-      </td>
-    </tr>
-  </tbody>
-</table>
+### Plánované aktualizácie
 
-</details>
+| **[Osem svetov Atlasu](https://numerion-filmy.vezen.chatgpt.site/#svety)** · 1:32 | **[Štyri ročné obdobia](https://numerion-filmy.vezen.chatgpt.site/#obdobia)** · 1:40 |
+| --- | --- |
+| [![Loď zo Slnečných plachiet prelieta prstencami nad Aurigou](docs/media/svety.jpg)](https://numerion-filmy.vezen.chatgpt.site/#svety) | [![Vianočné stromčeky pri zasneženej fontáne](docs/media/obdobia.jpg)](https://numerion-filmy.vezen.chatgpt.site/#obdobia) |
+| Osem sólo hier. Pod hladinou sleduj sonar, nad Aurigou prevezmi kormidlo. | Adventné okienka, lampióny a Stopy roka na námestí. Každé ročné obdobie má vlastnú skladbu. |
+| [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Osem-svetov-Atlasu-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Osem-svetov-Atlasu-SK-1440p60.mp4) | [Hudba a ruchy](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Styri-rocne-obdobia-Hudba-1440p60.mp4) · [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Styri-rocne-obdobia-SK-1440p60.mp4) |
 
 <details>
 <summary>Staršie trailery</summary>
+
+[Prvá ukážka Atlasu](https://numerion-filmy.vezen.chatgpt.site/#atlas) · 1:24 · [Stiahnuť MP4](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Atlas-Planovany-obsah-1080p60.mp4)
 
 https://github.com/user-attachments/assets/53950e6f-55f2-4dee-8e75-ee33f529ba68
 
