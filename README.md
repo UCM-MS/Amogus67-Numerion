@@ -34,6 +34,20 @@ Od 0.54.0 pribudlo aj **21 kapitol a 42 otázok**, [výprava s Mirou](#prvé-kro
 
 Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú samostatne. Ukážky sú z novších zostáv než verzia 0.66.0 v tomto repozitári.
 
+| **[Kým príde vlna](https://numerion-filmy.vezen.chatgpt.site/#vlna)** · 2:20 | **[Šesť záberov](https://numerion-filmy.vezen.chatgpt.site/#zabery)** · 2:06 |
+| --- | --- |
+| [![Iskra a Prílivník čakajú na prvú vlnu](docs/media/vlna.jpg)](https://numerion-filmy.vezen.chatgpt.site/#vlna) | [![Mira za volantom pred pretekovou bránou](docs/media/zabery.jpg)](https://numerion-filmy.vezen.chatgpt.site/#zabery) |
+| Štít má jedinú štvrtinu. Stihneš s Iskrou doplniť ďalšie dve, kým udrie Prílivník? | Na mape je desať políčok. Mire vraj stačí šesť záberov. S Tobim si vyskúšaj cestu z knižnice na rieku aj na okruh. |
+| [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Kym-pride-vlna-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Kym-pride-vlna-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-zaberov-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Sest-zaberov-Hudba-1440p60.mp4) |
+
+| **[Dve šestiny?](https://numerion-filmy.vezen.chatgpt.site/#sestiny)** · 2:08 | **[Kým zvon mlčí](https://numerion-filmy.vezen.chatgpt.site/#ticho)** · 1:56 |
+| --- | --- |
+| [![Klára a jej spoločník pred Akadémiou](docs/media/sestiny.jpg)](https://numerion-filmy.vezen.chatgpt.site/#sestiny) | [![Mira si zakrýva uši pri spomienke na zvon](docs/media/ticho.jpg)](https://numerion-filmy.vezen.chatgpt.site/#ticho) |
+| Trieda má 85 % správnych odpovedí. Prečo polovica žiakov zvolila tú istú chybnú možnosť? Klára v skúšobnej hodine ukáže rozbor aj opravný test. | Ako spoznáš domov so zavretými očami? Mira to vždy vedela. Potom sa zdvihla rieka a v Akadémii stíchol zvon. |
+| [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Dve-sestiny-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Dve-sestiny-Hudba-1440p60.mp4) | [Slovenský dabing](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Kym-zvon-mlci-SK-1440p60.mp4) · [Bez dabingu](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/trailery/Numerion-Kym-zvon-mlci-Hudba-1440p60.mp4) |
+
+### Pôvodná štvorica
+
 | **[Jeden ťah](https://numerion-filmy.vezen.chatgpt.site/#tah)** · 2:00 | **[Prvá výprava](https://numerion-filmy.vezen.chatgpt.site/#vyprava)** · 1:36 |
 | --- | --- |
 | [![Iskra na palube pred príchodom vlny](docs/media/tah.jpg)](https://numerion-filmy.vezen.chatgpt.site/#tah) | [![Motokára vychádza na trať v Akadémii](docs/media/vyprava.jpg)](https://numerion-filmy.vezen.chatgpt.site/#vyprava) |
