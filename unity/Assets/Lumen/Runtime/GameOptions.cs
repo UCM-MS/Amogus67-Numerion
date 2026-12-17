@@ -13,6 +13,7 @@ namespace Lumen.Runtime
         public float MouseSensitivity = 1, FieldOfView = 62, InterfaceScale = 1;
         public bool InvertCamera, ReduceMotion, PetHelp = true, ShowNames = true;
         public bool TouchLeftHanded, TouchSprintToggle;
+        public bool MuteMira;
         public RenderUpscaler Upscaler;
         public UpscalePreset UpscalingQuality;
         public void Normalize()

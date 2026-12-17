@@ -48,7 +48,7 @@ namespace Lumen.Networking
         private uint nextInputSequence, lastReceivedSequence, lastSnapshotTick;
         private double lastInputAt, tokenUpdatedAt, appearanceUpdatedAt = -10, beaconRequestedAt = -10;
         private float inputTokens = 16f;
-        private bool initialized;
+        private bool initialized, alignSpawnController;
         private int jumpRepeatTicks;
         private double lastPublishedSnapshotTime = double.NegativeInfinity;
         private Transform presentation;
@@ -65,10 +65,10 @@ namespace Lumen.Networking
             simulation = new ExplorerSnapshot { Position = transform.position, Yaw = transform.eulerAngles.y };
             lastPublishedSnapshotTime = double.NegativeInfinity;
             CaptureRenderPose(true);
-            // Remote objects are render-only, so their controllers do not obstruct local prediction.
-            controller.enabled = IsServer || IsOwner;
-            foreach (NetworkExplorer other in players)
-                if (other != null && other.controller != null) Physics.IgnoreCollision(controller, other.controller, true);
+            // Netcode can install the approved transform after it creates the prefab's physics body.
+            // Activate the capsule at its final spawn before the first simulation step.
+            controller.enabled = false;
+            alignSpawnController = IsServer || IsOwner;
             players.Add(this);
             displayName.OnValueChanged += OnNameChanged; appearance.OnValueChanged += OnAppearanceChanged;
             beaconsMask.OnValueChanged += OnTeamMaskChanged; teamShards.OnValueChanged += OnTeamShardsChanged;
@@ -113,6 +113,16 @@ namespace Lumen.Networking
         private void FixedUpdate()
         {
             if (!initialized || !IsSpawned) return;
+            if (alignSpawnController)
+            {
+                alignSpawnController = false;
+                controller.enabled = true;
+                foreach (NetworkExplorer other in players)
+                    if (other != this && other != null && other.controller != null && other.controller.enabled)
+                        Physics.IgnoreCollision(controller, other.controller, true);
+                simulation.Position = transform.position;
+                CaptureRenderPose(true);
+            }
             Vector3 previousPosition = transform.position;
             if (IsOwner)
             {

@@ -1,6 +1,7 @@
 Shader "Lumen/Numerion Sky"
 {
-    Properties { _SkyPhase("Cloud phase", Float) = 0 }
+    Properties { _SkyPhase("Cloud phase", Float) = 0
+                 _Horizon("Archipelago mountain range", 2D) = "black" {} }
     SubShader
     {
         Tags { "Queue"="Transparent-50" "RenderType"="Transparent" }
@@ -13,6 +14,8 @@ Shader "Lumen/Numerion Sky"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "UnityCG.cginc"
+            sampler2D _Horizon;
+            float4 NumerionHorizon(float2 uv) { return tex2D(_Horizon, uv); }
             #include "NumerionSkyPalette.cginc"
             float _SkyPhase;
 
@@ -21,8 +24,15 @@ Shader "Lumen/Numerion Sky"
             Varyings Vert(Attributes input)
             {
                 Varyings output;
-                output.positionCS = UnityObjectToClipPos(input.positionOS);
+                // Center the background on the rendering eye, including at the outer circuits.
                 output.direction = input.positionOS.xyz;
+                float3 viewRay = mul((float3x3)UNITY_MATRIX_V, output.direction);
+                output.positionCS = mul(UNITY_MATRIX_P, float4(viewRay, 1.0));
+                #if defined(UNITY_REVERSED_Z)
+                    output.positionCS.z = 0.0;
+                #else
+                    output.positionCS.z = output.positionCS.w;
+                #endif
                 return output;
             }
             float4 Frag(Varyings input) : SV_Target

@@ -8,12 +8,13 @@ namespace Lumen.Runtime
     internal readonly struct StoryAnswerReview
     {
         internal readonly int Round;
-        internal readonly string Prompt, SelectedAnswer, CorrectAnswer, Explanation;
+        internal readonly string QuestionId, Prompt, SelectedAnswer, CorrectAnswer, Explanation;
         internal readonly bool Correct;
 
         internal StoryAnswerReview(int round, Question question, int selected, AnswerResult result)
         {
             Round = round;
+            QuestionId = question.Id;
             Prompt = question.Prompt;
             SelectedAnswer = question.Options[selected];
             CorrectAnswer = question.Options[result.CorrectOption];
@@ -38,6 +39,8 @@ namespace Lumen.Runtime
         internal string StoryObjective => AcademyStoryRules.NextChapter(Save.Purchases) is AcademyStoryChapter chapter
             ? "Príbeh Akadémie · " + chapter.Title : "";
         internal int ActiveStoryChapterIndex { get; private set; } = -1;
+        internal int ActiveStoryEncounterScore => ActiveStoryChapter == AcademyStoryRules.FirstGuardian
+            && StoryBattleState?.Teams[1].Fighter?.SpeciesId == "astra" ? AcademyAudio.AstraScoreIndex : ActiveStoryChapterIndex;
         private int storyBattleGrade;
         private int storyBattleSequence;
         private int storyBattleSlot;
@@ -228,7 +231,7 @@ namespace Lumen.Runtime
             var pets = StoryBattleState.Teams[1].Pets;
             float enemyHealth = pets.Sum(pet => pet.HP) / (float)pets.Sum(pet => pet.MaxHP);
             var cue = AcademyStoryRules.RoundCue(StoryBattleState);
-            Audio?.SetChronicleScore(ActiveStoryChapterIndex, enemyHealth, StoryBattleQuestion != null, intensity: cue.Threat ? 1f : 0f);
+            Audio?.SetChronicleScore(ActiveStoryEncounterScore, enemyHealth, StoryBattleQuestion != null, intensity: cue.Threat ? 1f : 0f);
         }
     }
 }

@@ -328,8 +328,12 @@ namespace Lumen.Runtime
         public void GrantArtifact(string receipt, Subject topic, int grade = 0)
         {
             if (receipt == "question:" || string.IsNullOrEmpty(receipt)) return;
-            var drop = ArtifactRules.RewardCorrect(Save.Artifacts, receipt, topic, grade == 0 ? Profile.Grade : grade);
-            if (drop.Awarded) { Notify(drop.Message); ProfileStore.Save(Save); }
+            var drop = ArtifactRules.RewardCorrect(Save.Artifacts, receipt, topic, grade == 0 ? Profile.Grade : grade,
+                PendingExplorerChestItems());
+            if (!drop.Awarded) return;
+            RememberArtifactReward(drop);
+            Notify("Nová odmena · Truhlica vedomostí vo Výbave");
+            ProfileStore.Save(Save);
         }
     }
 }

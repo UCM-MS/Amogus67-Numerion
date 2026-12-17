@@ -20,6 +20,8 @@ namespace Lumen.Runtime
         private static readonly Color HazardMarker = new Color32(255, 147, 94, 255);
         private RaceTrack track;
         private Vector2 lower, upper;
+        private bool driving;
+        private int nextGate = -1;
 
         public static RectTransform Create(Transform parent, RaceTrack track, float height)
         {
@@ -31,9 +33,11 @@ namespace Lumen.Runtime
             return (RectTransform)node.transform;
         }
 
-        public void Configure(RaceTrack course)
+        public void Configure(RaceTrack course, bool drivingMap = false)
         {
             track = course;
+            driving = drivingMap;
+            nextGate = -1;
             raycastTarget = false;
             if (course != null && course.Line.Length > 0)
             {
@@ -55,31 +59,66 @@ namespace Lumen.Runtime
             SetVerticesDirty();
         }
 
+        public void SetNextGate(int gate)
+        {
+            if (!driving || nextGate == gate) return;
+            nextGate = gate;
+            SetVerticesDirty();
+        }
+
+        private float ProjectionScale(Rect rect)
+        {
+            var range = upper - lower;
+            float inset = driving ? Mathf.Min(8, rect.height * .14f) : Mathf.Min(15, rect.height * .14f);
+            return Mathf.Min((rect.width - 2 * inset) / Mathf.Max(1, range.x),
+                (rect.height - 2 * inset) / Mathf.Max(1, range.y));
+        }
+
+        public Vector2 MapPoint(Vector3 point)
+        {
+            Rect rect = rectTransform.rect;
+            return rect.center + (Flat(point) - (upper + lower) * .5f) * ProjectionScale(rect);
+        }
+
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
             Rect rect = rectTransform.rect;
             if (track == null || rect.width < 32 || rect.height < 32) return;
             Box(mesh, rect.min, rect.max, Background);
-            for (float x = rect.xMin + 14; x < rect.xMax - 8; x += 20)
-                Line(mesh, new Vector2(x, rect.yMin), new Vector2(x, rect.yMax), .7f, Grid);
-            for (float y = rect.yMin + 14; y < rect.yMax - 8; y += 20)
-                Line(mesh, new Vector2(rect.xMin, y), new Vector2(rect.xMax, y), .7f, Grid);
+            if (!driving)
+            {
+                for (float x = rect.xMin + 14; x < rect.xMax - 8; x += 20)
+                    Line(mesh, new Vector2(x, rect.yMin), new Vector2(x, rect.yMax), .7f, Grid);
+                for (float y = rect.yMin + 14; y < rect.yMax - 8; y += 20)
+                    Line(mesh, new Vector2(rect.xMin, y), new Vector2(rect.xMax, y), .7f, Grid);
+            }
 
-            Vector2 range = upper - lower, centre = (upper + lower) * .5f;
-            float inset = Mathf.Min(15, rect.height * .14f);
-            float scale = Mathf.Min((rect.width - 2 * inset) / Mathf.Max(1, range.x),
-                (rect.height - 2 * inset) / Mathf.Max(1, range.y));
+            Vector2 centre = (upper + lower) * .5f;
+            float scale = ProjectionScale(rect);
             Vector2 Project(Vector3 point) => rect.center + (Flat(point) - centre) * scale;
 
-            for (int pass = 0; pass < 2; pass++)
+            for (int pass = driving ? 1 : 0; pass < 2; pass++)
             for (int i = 0; i < track.Line.Length; i++)
                 Line(mesh, Project(track.Line[i].Position), Project(track.Line[(i + 1) % track.Line.Length].Position),
-                    pass == 0 ? 8.5f : 4.5f, pass == 0 ? RoadEdge : Road);
+                    driving ? 2.5f : pass == 0 ? 8.5f : 4.5f, pass == 0 ? RoadEdge : Road);
 
             foreach (var route in track.Shortcuts)
             for (int i = 2; i + 2 < route.Line.Count; i += 3)
-                Line(mesh, Project(route.Line[i].Position), Project(route.Line[i + 2].Position), 1.7f, Shortcut);
+                Line(mesh, Project(route.Line[i].Position), Project(route.Line[i + 2].Position),
+                    driving && nextGate == route.NextGate ? 2.3f : 1.7f, Shortcut);
+
+            if (driving)
+            {
+                if (nextGate >= 0 && nextGate < track.Gates.Length)
+                {
+                    Vector2 gate = Project(track.Gates[nextGate].Position);
+                    Diamond(mesh, gate, 5.4f, RoadEdge);
+                    Diamond(mesh, gate, 4.2f, Shortcut);
+                    Diamond(mesh, gate, 2.0f, Background);
+                }
+                return;
+            }
 
             for (int i = 0; i < 3; i++)
             {
@@ -157,6 +196,28 @@ namespace Lumen.Runtime
             mesh.AddVert(d, color, Vector2.zero);
             mesh.AddTriangle(index, index + 1, index + 2);
             mesh.AddTriangle(index, index + 2, index + 3);
+        }
+    }
+
+    [RequireComponent(typeof(CanvasRenderer))]
+    internal sealed class RaceMapDriver : MaskableGraphic
+    {
+        protected override void OnPopulateMesh(VertexHelper mesh)
+        {
+            mesh.Clear();
+            float radius = Mathf.Min(rectTransform.rect.width, rectTransform.rect.height) * .5f;
+            Chevron(radius, new Color32(11, 29, 33, 255));
+            Chevron(radius * .68f, new Color32(146, 255, 238, 255));
+            void Chevron(float size, Color32 tint)
+            {
+                int index = mesh.currentVertCount;
+                mesh.AddVert(new Vector2(0, size), tint, Vector2.zero);
+                mesh.AddVert(new Vector2(size * .74f, -size * .85f), tint, Vector2.zero);
+                mesh.AddVert(new Vector2(0, -size * .48f), tint, Vector2.zero);
+                mesh.AddVert(new Vector2(-size * .74f, -size * .85f), tint, Vector2.zero);
+                mesh.AddTriangle(index, index + 1, index + 2);
+                mesh.AddTriangle(index, index + 2, index + 3);
+            }
         }
     }
 }

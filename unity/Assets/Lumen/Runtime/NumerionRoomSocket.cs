@@ -51,13 +51,13 @@ namespace Lumen.Runtime
         public bool IsClosed => state == ClosedState;
 #endif
 
-        public void Open(string url)
+        public void Open(string url, string serviceOrigin)
         {
             if (started || disposed) return;
             started = true;
             // Tickets are sent as the first message, never as part of the URL.
             if (!Uri.TryCreate(url, UriKind.Absolute, out var endpoint) ||
-                !(endpoint.Scheme == "wss" || endpoint.Scheme == "ws" && endpoint.IsLoopback) ||
+                !OnlineAcademyClient.AllowsRealtimeTransport(endpoint, serviceOrigin) ||
                 string.IsNullOrEmpty(endpoint.Host) || endpoint.UserInfo.Length != 0 ||
                 endpoint.Query.Length != 0 || endpoint.Fragment.Length != 0) return;
 

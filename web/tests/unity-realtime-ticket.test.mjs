@@ -49,6 +49,12 @@ test('realtime bootstrap requires a current authenticated room member and server
   const local = { ...config, NUMERION_LOCAL: '1', NUMERION_REALTIME_URL: 'ws://127.0.0.1:8788' };
   await call('rooms/realtime-ticket', input, host, 503, local);
   await call('rooms/realtime-ticket', input, host, 200, local, 'http://127.0.0.1:8787');
+  const lan = {...local, NUMERION_REALTIME_URL:'ws://192.168.1.25:4174'};
+  await call('rooms/realtime-ticket',input,host,200,lan,'http://192.168.1.25:4174');
+  await call('rooms/realtime-ticket',input,host,503,lan,'http://192.168.1.26:4174');
+  await call('rooms/realtime-ticket',input,host,503,lan,'http://192.168.1.25:4175');
+  await call('rooms/realtime-ticket',input,host,503,lan,'https://192.168.1.25:4174');
+  await call('rooms/realtime-ticket',input,host,503,{...lan,NUMERION_LOCAL:'0'},'http://192.168.1.25:4174');
   const result = await call('rooms/realtime-ticket', { ...input, playerId: outsider.identityId, name: 'Pretender' }, host);
   assert.deepEqual(Object.keys(result).sort(), ['activityId', 'epoch', 'expiresAt', 'mode', 'ok', 'ticket', 'url']);
   assert.equal(result.mode, 'academy');

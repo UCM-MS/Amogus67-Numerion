@@ -34,8 +34,8 @@ namespace Lumen.Graphics
             QualitySettings.shadowCascades = 2;
             QualitySettings.softParticles = false;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.59f, .72f, .8f);
-            RenderSettings.ambientEquatorColor = new Color(.53f, .57f, .61f);
+            RenderSettings.ambientSkyColor = new Color(.60f, .74f, .87f);
+            RenderSettings.ambientEquatorColor = new Color(.51f, .58f, .67f);
             RenderSettings.ambientGroundColor = new Color(.29f, .36f, .42f);
             RenderSettings.ambientIntensity = 1;
             RenderSettings.fog = true;
@@ -48,7 +48,7 @@ namespace Lumen.Graphics
             lightObject.transform.rotation = Quaternion.Euler(38, -32, 0);
             var sun = lightObject.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = new Color(1, .95f, .86f);
+            sun.color = new Color(1, .93f, .83f);
             sun.intensity = 1.12f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = .6f;

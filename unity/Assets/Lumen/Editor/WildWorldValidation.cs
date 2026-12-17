@@ -79,6 +79,17 @@ namespace Lumen.Editor
                 reveal.Invoke(stage, new object[] { false });
                 Require(!revelation.gameObject.activeSelf, "opening a profile without the findings leaves its rare reveal locked");
                 CheckHabitatLife(root.transform, stage, stations, reveal, revelation);
+                string[] approachTrails = { "Tide path", "Crystal path", "Amber path" };
+                for (int i = 0; i < approachTrails.Length; i++)
+                {
+                    Transform prints = NamedChild(root.transform, approachTrails[i] + " / animal tracks");
+                    Mesh mesh = prints.GetComponent<MeshFilter>().sharedMesh;
+                    Vector3 habitat = stations[i + 1].transform.position;
+                    Require(mesh.vertexCount >= 36 && mesh.normals.All(normal => normal.y > .99f)
+                        && mesh.vertices.Any(v => (prints.TransformPoint(v) - habitat).sqrMagnitude < 1.7f)
+                        && !prints.GetComponent<Collider>(),
+                        "each starter species leaves upward-facing, walkable tracks all the way to its real habitat");
+                }
                 foreach (var station in stations)
                 {
                     Vector3 target = station.transform.position;
@@ -103,6 +114,7 @@ namespace Lumen.Editor
                 CheckFrontierCrossings(root.transform, world, flags);
                 CheckSceneryClearance(root.transform);
                 CheckHabitatScenery(root.transform, stations);
+                CheckCompanionApproaches(root.transform, stations);
                 CheckFieldSites(root.transform, stage);
                 var survey = (Array)stage.GetType().GetField("Survey").GetValue(stage);
                 Require(survey.Length == 3, "three survey signals share the existing Wild world");
@@ -264,6 +276,22 @@ namespace Lumen.Editor
             CheckTreeWaterClearance(north, NamedChild(north, "Percenta / amber lagoon").Find("Lagoon sandstone bank"));
             CheckBridgeBeacons(NamedChild(root, "Wild bridge / North crossing"), "North bridge bronze lip");
             CheckBridgeBeacons(NamedChild(root, "Wild bridge / Western crossing"), "Copper rail cap");
+        }
+
+        private static void CheckCompanionApproaches(Transform root, InteractiveStation[] stations)
+        {
+            string[] paths = { "Moss clearing path", "Reed cove path", "Amber ledge path", "Crystal fragment path" };
+            for (int i = 0; i < paths.Length; i++)
+            {
+                MeshFilter trail = root.GetComponentsInChildren<MeshFilter>().Single(filter => filter.name == paths[i]);
+                Vector3[] verts = trail.sharedMesh.vertices;
+                var centers = new List<Vector3> { trail.transform.TransformPoint((verts[0] + verts[1]) * .5f) };
+                for (int q = 0; q < verts.Length; q += 6)
+                    centers.Add(trail.transform.TransformPoint((verts[q + 2] + verts[q + 5]) * .5f));
+                CheckRoute(root, centers.ToArray());
+                Require((centers[centers.Count - 1] - stations[i + 8].transform.position).sqrMagnitude < .04f,
+                    paths[i] + " finishes at the matching companion's actual interaction point.");
+            }
         }
 
         private static void CheckHabitatScenery(Transform root, InteractiveStation[] stations)

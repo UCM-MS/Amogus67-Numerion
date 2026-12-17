@@ -179,7 +179,11 @@ try{
   time+=200;
   await pulse(alice,code,63,{...presence('Alica'),accessory:storySet});
   equal((await pulse(bob,code,63)).room.players.find(p=>p.id===alice.identityId).accessory,storySet,'complete chronicle outfit projects to a second device');
-  time+=16000;await request('rooms/pulse',{code,sequence:64,presence:presence()},alice.identityToken,410);
+  time+=200;
+  const musicianSet=(1<<18)|(6<<3)|(6<<6)|(7<<9);
+  await pulse(alice,code,64,{...presence('Alica'),accessory:musicianSet});
+  equal((await pulse(bob,code,64)).room.players.find(p=>p.id===alice.identityId).accessory,musicianSet,'the market musician kit projects intact to another player');
+  time+=16000;await request('rooms/pulse',{code,sequence:65,presence:presence()},alice.identityToken,410);
   const rejoin=await request('rooms/join',{code,presence:presence('Alica')},alice.identityToken);equal(rejoin.room.players.length,1,'expired members are absent and identity can rejoin');
 
   const frontierSpecies=[

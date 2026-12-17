@@ -63,6 +63,12 @@ namespace Lumen.Runtime
             var game = FindFirstObjectByType<LumenGame>();
             if (game != null) ProfileStore.Save(game.Save);
         }
+        [UnityEngine.Scripting.Preserve]
+        public void OpenClassroom()
+        {
+            var game = FindFirstObjectByType<LumenGame>();
+            if (game != null && game.Hud != null) game.Hud.ShowClassroomShelf();
+        }
         public void SetKeyboardFocus(string value)
         {
             keyboardChoiceReceived = true; keyboardFocus = value == "1";

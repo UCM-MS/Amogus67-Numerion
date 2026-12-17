@@ -9,29 +9,44 @@ namespace Lumen.Runtime
         GuardianStrike,
         GateReady,
         Escape,
-        Arrival
+        Arrival,
+        StoryShadow,
+        StoryRift,
+        StorySurge
     }
 
     public sealed partial class AcademyAudio
     {
-        private readonly AudioClip[] prologueSounds = new AudioClip[5];
+        private readonly AudioClip[] prologueSounds = new AudioClip[(int)AcademyPrologueCue.StorySurge + 1];
 
         internal void PresentPrologueCue(AcademyPrologueCue cue)
         {
+            ChronicleEncounterCue? guardian = cue switch
+            {
+                AcademyPrologueCue.StoryShadow or AcademyPrologueCue.Reveal => ChronicleEncounterCue.Reveal,
+                AcademyPrologueCue.GuardianStrike => ChronicleEncounterCue.Strike,
+                AcademyPrologueCue.StoryRift => ChronicleEncounterCue.Break,
+                AcademyPrologueCue.StorySurge => ChronicleEncounterCue.Resolve,
+                _ => null
+            };
+            if (guardian.HasValue)
+            {
+                PresentChronicleCue(PrologueScoreIndex, guardian.Value);
+                return;
+            }
+
             int index = (int)cue;
             if ((uint)index >= prologueSounds.Length || !Application.isPlaying || !effects
                 || effects.volume <= 0 || AudioListener.volume <= 0) return;
 
             if (!prologueSounds[index]) prologueSounds[index] = MakePrologueSound(cue);
-            PlayGameplayCue(prologueSounds[index], cue == AcademyPrologueCue.GuardianStrike ? .36f : .53f);
+            PlayGameplayCue(prologueSounds[index], .53f);
         }
 
         private static AudioClip MakePrologueSound(AcademyPrologueCue cue)
         {
             float seconds = cue switch
             {
-                AcademyPrologueCue.Reveal => 1.24f,
-                AcademyPrologueCue.GuardianStrike => .57f,
                 AcademyPrologueCue.GateReady => 1.1f,
                 AcademyPrologueCue.Escape => .84f,
                 _ => 1.42f
@@ -47,15 +62,6 @@ namespace Lumen.Runtime
                 double swell = Math.Sin(Math.PI * t / length);
                 double sound = cue switch
                 {
-                    AcademyPrologueCue.Reveal =>
-                        .16 * PrologueChirp(tonic * .5, 21, t) * swell
-                        + .14 * PrologueBell(tonic * 2, t - .18, 3.5)
-                        + .12 * PrologueBell(tonic * 2.997, t - .49, 4.4)
-                        + .16 * air * swell,
-                    AcademyPrologueCue.GuardianStrike =>
-                        .34 * PrologueChirp(109, -78, t) * Math.Exp(-t * 9)
-                        + .34 * (white - air) * Math.Exp(-t * 52)
-                        + .18 * PrologueBell(tonic * 2.713, t, 12),
                     AcademyPrologueCue.GateReady =>
                         .23 * PrologueBell(tonic * 2, t, 4)
                         + .21 * PrologueBell(tonic * 2.997, t - .14, 4.6)

@@ -62,7 +62,7 @@ namespace Lumen.Runtime
     public sealed partial class OnlineAcademyClient : MonoBehaviour
     {
         public const string LocalOrigin = "http://127.0.0.1:4174";
-        public const string PublicOrigin = "https://lumen-kroniky-poznania.vezen.chatgpt.site";
+        public const string PublicOrigin = LocalOrigin;
         public string BaseUrl = LocalOrigin;
         public string IdentityId { get; private set; } = "";
         public string PairingCode => identityToken;
@@ -439,7 +439,7 @@ namespace Lumen.Runtime
         private void SetStatus(string message) { Status = message ?? ""; StatusChanged?.Invoke(Status); }
         private static string IdentityFromToken(string token)
         { if (string.IsNullOrEmpty(token)) return ""; int dot = token.IndexOf('.'); return dot == 36 && token.Length == 101 ? token.Substring(0, dot) : ""; }
-        private static bool ValidOrigin(string origin)
+        internal static bool ValidOrigin(string origin)
         {
             if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri) || !string.IsNullOrEmpty(uri.UserInfo) || uri.AbsolutePath != "/") return false;
             if (uri.Scheme == "https") return true;

@@ -20,10 +20,10 @@ namespace Lumen.Editor
         public static void Run()
         {
             checks = 0;
-            Require(WardrobeCatalog.Items.Select(i => i.Accessory).SequenceEqual(Enumerable.Range(1, 33)),
-                "All 33 items use distinct IDs and retain the original IDs.");
-            Require(WardrobeCatalog.Items.Select(i => i.Id).Distinct(StringComparer.Ordinal).Count() == 33
-                && WardrobeCatalog.Items.Select(i => i.Receipt).Distinct(StringComparer.Ordinal).Count() == 33,
+            Require(WardrobeCatalog.Items.Select(i => i.Accessory).SequenceEqual(Enumerable.Range(1, 36)),
+                "All 36 items use distinct IDs and retain the original IDs.");
+            Require(WardrobeCatalog.Items.Select(i => i.Id).Distinct(StringComparer.Ordinal).Count() == 36
+                && WardrobeCatalog.Items.Select(i => i.Receipt).Distinct(StringComparer.Ordinal).Count() == 36,
                 "Every unlock has a unique namespaced receipt.");
             Require(WardrobeCatalog.Items.Take(7).Select(i => i.Cost).SequenceEqual(new[] {0,0,0,60,100,150,220}), "Legacy prices and free items stay stable.");
             for (int free = 0; free <= 3; free++) Require(WardrobeCatalog.IsOwned(null, free), "Old free appearance stays available even on a legacy save.");
@@ -76,7 +76,7 @@ namespace Lumen.Editor
                 }
             }
             CheckRejectedInputs(); CheckLegacySave(); CheckCombinedLook(); CheckChronicleCollections(); CheckRuntimeGuards(); CheckChronicleShopView();
-            Debug.Log("NUMERION_WARDROBE_PASSED: " + checks + " checks; 33 wardrobe items, story receipts, six independent slots, exact one-time debits, wardrobe ownership and mixed save/network round trips.");
+            Debug.Log("NUMERION_WARDROBE_PASSED: " + checks + " checks; 36 wardrobe items, story receipts, six independent slots, exact one-time debits, wardrobe ownership and mixed save/network round trips.");
         }
 
         private static GameSave Fixture(int coins) => new GameSave {
@@ -91,12 +91,12 @@ namespace Lumen.Editor
 
         private static void CheckRejectedInputs()
         {
-            foreach (int invalid in new[] {int.MinValue,-1,0,1,2,3,34,int.MaxValue})
+            foreach (int invalid in new[] {int.MinValue,-1,0,1,2,3,37,int.MaxValue})
             {
                 var save=Fixture(1000); string before=SaveNormalization.ToJson(save);
                 Require(!WardrobeCatalog.TryPurchase(save.Profile.Progress,save.Purchases,invalid,out _), "Unknown or free options are not sale transactions.");
                 Require(SaveNormalization.ToJson(save)==before, "Rejected appearance IDs leave every field unchanged.");
-                if(invalid<0||invalid>33)Require(!WardrobeCatalog.IsOwned(save.Purchases,invalid), "Out-of-range items are never implicitly owned.");
+                if(invalid<0||invalid>36)Require(!WardrobeCatalog.IsOwned(save.Purchases,invalid), "Out-of-range items are never implicitly owned.");
             }
             var progress=new PlayerProgress {Coins=100}; var purchases=new List<string>();
             Require(!WardrobeCatalog.TryPurchase(null,purchases,4,out _)&&purchases.Count==0, "Missing balance cannot grant an unlock.");

@@ -95,7 +95,7 @@ export function createMultiplayerApi({ questions, now = () => Date.now() }) {
   async function cleanup(db, time) {
     if (time - lastCleanup < 30000) return;
     lastCleanup = time;
-    const stale = 'SELECT code FROM mp_rooms WHERE updated_at < ? ORDER BY updated_at, code LIMIT 20';
+    const stale = 'SELECT code FROM mp_rooms WHERE length(code)=6 AND updated_at < ? ORDER BY updated_at, code LIMIT 20';
     await db.batch([
       db.prepare(`UPDATE mp_players SET active_room = NULL WHERE active_room IN (${stale})`).bind(time - ROOM_TTL_MS),
       db.prepare(`DELETE FROM mp_rooms WHERE code IN (${stale})`).bind(time - ROOM_TTL_MS),
@@ -219,7 +219,7 @@ export function createMultiplayerApi({ questions, now = () => Date.now() }) {
           const state = createRoom(roomCode, data.mode, latest, pet, questionIds, time, optionOrders);
           try {
             const writes = await db.batch([
-              db.prepare("INSERT INTO mp_rooms (code, state_json, revision, created_at, updated_at) SELECT ?, ?, 0, ?, ? WHERE EXISTS (SELECT 1 FROM mp_players WHERE id = ? AND active_room IS NULL) AND (SELECT COUNT(*) FROM mp_rooms WHERE updated_at >= ? AND json_extract(state_json, '$.status') != 'finished') < ?").bind(roomCode, JSON.stringify(state), time, time, latest.id, time - ROOM_TTL_MS, MAX_ROOMS),
+              db.prepare("INSERT INTO mp_rooms (code, state_json, revision, created_at, updated_at) SELECT ?, ?, 0, ?, ? WHERE EXISTS (SELECT 1 FROM mp_players WHERE id = ? AND active_room IS NULL) AND (SELECT COUNT(*) FROM mp_rooms WHERE length(code)=6 AND updated_at >= ? AND json_extract(state_json, '$.status') != 'finished') < ?").bind(roomCode, JSON.stringify(state), time, time, latest.id, time - ROOM_TTL_MS, MAX_ROOMS),
               db.prepare('UPDATE mp_players SET active_room = ? WHERE id = ? AND active_room IS NULL AND EXISTS (SELECT 1 FROM mp_rooms WHERE code = ?)').bind(roomCode, latest.id, roomCode),
             ]);
             if (changed(writes[0])) return json({ room: publicRoom(state, bank, time), ...(await me(db, player.id)) }, 201);

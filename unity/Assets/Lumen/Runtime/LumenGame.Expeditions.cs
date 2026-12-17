@@ -43,7 +43,9 @@ namespace Lumen.Runtime
             if (firstVisit) ProfileStore.Save(Save);
             if (index >= 0 && index != lastExpeditionArrival)
             {
-                string action = !ExpeditionFieldGuide.OpenedTextbook(Save.Purchases, Profile.Grade, index)
+                string action = index == 0 && FirstJourneyNeedsExpedition
+                    ? (FirstJourneyFirstIslandSolved ? "Prejdi návratovým portálom." : "Sleduj značenie k terénnym bodom.")
+                    : !ExpeditionFieldGuide.OpenedTextbook(Save.Purchases, Profile.Grade, index)
                     ? "K učebnici ťa dovedie značený chodník."
                     : !ExpeditionFieldGuide.PassedTest(Profile, index) ? "Pokračuj k tematickému testu."
                     : ExpeditionFieldGuide.CanClaim(Profile, Save.Purchases, index) ? "Vyzdvihni odmenu vo Výpravách."

@@ -69,7 +69,7 @@ namespace Lumen.Content
 
         private static UnityCurriculum ReadPack(string questionJson, string lessonJson,
             IEnumerable<KeyValuePair<string, string>> testFiles, string questionPath, string lessonPath, string testPath,
-            IReadOnlyList<Subject> topics)
+            IReadOnlyList<Subject> topics, int classroomGrade = 0)
         {
             var questions = ReadFile<QuestionFile>(questionJson, questionPath, 2);
             var chapters = ReadFile<LessonFile>(lessonJson, lessonPath, 1);
@@ -86,7 +86,7 @@ namespace Lumen.Content
             var questionCounts = new Dictionary<(int Grade, Subject Topic), int>();
             var lessonGroups = new Dictionary<(int Grade, Subject Topic), List<Lesson>>();
             foreach (var topic in topics)
-            for (int grade = 7; grade <= 9; grade++)
+            for (int grade = classroomGrade == 0 ? 7 : classroomGrade; grade <= (classroomGrade == 0 ? 9 : classroomGrade); grade++)
             {
                 questionCounts.Add((grade, topic), 0);
                 lessonGroups.Add((grade, topic), new List<Lesson>());
@@ -113,7 +113,7 @@ namespace Lumen.Content
                 Need(questionCounts.ContainsKey(group), context, "Otázka musí patriť k platnému ročníku a téme.");
                 Need(question.SectionId == sectionIds[question.Subject], context, "SectionId musí označovať sekciu rovnakého Subject.");
                 Need((int)question.AgeBand >= 0 && (int)question.AgeBand <= 3, context, "AgeBand musí byť 0–3.");
-                Need(Text(question.Prompt, question.Explanation) && WebUrl(question.SourceUrl), context, "Chýba otázka, vysvetlenie alebo zdroj http(s).");
+                Need(Text(question.Prompt, question.Explanation) && ValidSource(question.SourceUrl), context, "Chýba otázka, vysvetlenie alebo platný zdroj.");
                 Need(question.Options != null && question.Options.Length == 4 && Text(question.Options)
                     && question.Options.Select(option => option.Trim()).Distinct(StringComparer.Ordinal).Count() == 4,
                     context, "Uveď štyri rôzne neprázdne možnosti.");
@@ -129,7 +129,7 @@ namespace Lumen.Content
                 CheckId(context, lesson?.Id, ids);
                 var group = (lesson.Grade, lesson.Subject);
                 Need(lessonGroups.TryGetValue(group, out var groupLessons), context, "Kapitola musí patriť k platnému ročníku a téme.");
-                Need(Text(lesson.Title, lesson.Explanation, lesson.WorkedExample, lesson.Takeaway) && WebUrl(lesson.SourceUrl),
+                Need(Text(lesson.Title, lesson.Explanation, lesson.WorkedExample, lesson.Takeaway) && ValidSource(lesson.SourceUrl),
                     context, "Chýba názov, vysvetlenie, príklad, zhrnutie alebo zdroj http(s).");
                 groupLessons.Add(lesson);
             }
@@ -151,6 +151,19 @@ namespace Lumen.Content
                     configuredQuestions.Add(group, test.QuestionIds);
                 }
             return new UnityCurriculum(catalog, lessonGroups, configuredQuestions);
+
+            bool ValidSource(string url) => classroomGrade != 0 && string.IsNullOrEmpty(url) || WebUrl(url);
+        }
+
+        public static UnityCurriculum ReadClassroom(string questions, string lessons, string test, int grade, Subject topic)
+        {
+            Need(grade >= 7 && grade <= 9 && (CurriculumLabels.IsMathTopic(topic) || CurriculumLabels.IsSchoolTopic(topic)),
+                "Test", "Vyber ročník 7 až 9 a platnú tému.");
+            var course = ReadPack(questions, lessons, new[] { new KeyValuePair<string, string>(StudyTestAssetName(grade, topic), test) },
+                "curriculum", "lessons", "StudyTests", new[] { topic }, grade);
+            Need(course.Catalog.Questions.Count <= 100 && course.LessonsFor(grade, topic).Count <= 30,
+                "Učivo", "Jeden balík môže mať najviac 100 otázok a 30 kapitol.");
+            return course;
         }
 
         public static string StudyTestAssetName(int grade, Subject subject) => $"g{grade}-s{(int)subject}";

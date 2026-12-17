@@ -6,13 +6,16 @@ namespace Lumen.Runtime
     {
         private const string ChronicleBed = "Audio/numerion-chronicle-meridian";
         private const string ChronicleDrive = "Audio/numerion-chronicle-fracture";
-        private static readonly string[] BossThemes = { "cupola", "threshold", "tidal", "mirror", "signal" };
+        // Story chapter order, followed by the opening encounter (a separate arrangement of the guardian).
+        internal const int PrologueScoreIndex = 6;
+        internal const int AstraScoreIndex = 7;
+        private static readonly string[] BossThemes = { "fountain", "cupola", "threshold", "tidal", "mirror", "signal", "prologue", "astra" };
         private static readonly string[] ChronicleCues = { "echo", "reveal", "arrival" };
         private readonly AudioClip[] cinematicCues = new AudioClip[ChronicleCues.Length];
         private AudioSource chronicleMeridian, chronicleFracture;
         private int scoredChronicleChapter = -1, playingChronicleChapter = -1;
         private float chronicleBossHealth = 1, chronicleBlend, chronicleTension, chronicleDanger;
-        private bool chronicleQuestion, chronicleTrackStarted;
+        private bool chronicleQuestion, chronicleTrackStarted, restartChronicle;
 
         private bool ChronicleScoreActive => scoredChronicleChapter >= 0
             && chronicleMeridian && chronicleMeridian.clip;
@@ -27,7 +30,10 @@ namespace Lumen.Runtime
 
         public void SetChronicleScore(int chapter, float bossHealthFraction, bool waitingForAnswer, float intensity = 0)
         {
-            scoredChronicleChapter = chapter;
+            // Reopening a fight during its exit fade starts a new performance, even for the same boss.
+            if (scoredChronicleChapter < 0 && chapter == playingChronicleChapter && chapter >= 0 && chronicleTrackStarted)
+                restartChronicle = true;
+            scoredChronicleChapter = (uint)chapter < (uint)BossThemes.Length ? chapter : -1;
             chronicleBossHealth = float.IsFinite(bossHealthFraction) ? Mathf.Clamp01(bossHealthFraction) : 1;
             chronicleQuestion = chapter >= 0 && waitingForAnswer;
             chronicleDanger = float.IsFinite(intensity) ? Mathf.Clamp01(intensity) : 0;
@@ -43,7 +49,7 @@ namespace Lumen.Runtime
 
         private void TickChronicleScore(bool active, float step)
         {
-            if (active && chronicleTrackStarted && scoredChronicleChapter != playingChronicleChapter)
+            if (active && chronicleTrackStarted && (restartChronicle || scoredChronicleChapter != playingChronicleChapter))
             {
                 chronicleBlend = Mathf.MoveTowards(chronicleBlend, 0, step * 4.5f);
                 if (chronicleBlend > 0) return;
@@ -81,9 +87,9 @@ namespace Lumen.Runtime
         private void SelectChronicleTheme(int chapter)
         {
             AudioClip bed = null, drive = null;
-            if (chapter > 0 && chapter <= BossThemes.Length)
+            if (chapter > 0 && chapter < BossThemes.Length)
             {
-                string path = "Audio/numerion-saga-" + BossThemes[chapter - 1];
+                string path = "Audio/numerion-saga-" + BossThemes[chapter];
                 bed = Resources.Load<AudioClip>(path);
                 drive = Resources.Load<AudioClip>(path + "-drive");
             }
@@ -106,6 +112,7 @@ namespace Lumen.Runtime
         private void StopChronicleScore()
         {
             chronicleTrackStarted = false;
+            restartChronicle = false;
             playingChronicleChapter = -1;
             chronicleTension = 0;
             if (!Application.isPlaying) return;

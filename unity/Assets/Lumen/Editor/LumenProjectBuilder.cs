@@ -113,7 +113,7 @@ namespace Lumen.Editor
         {
             PlayerSettings.companyName = "Lumen Academy";
             PlayerSettings.productName = "Numerion";
-            PlayerSettings.bundleVersion = "0.54.0";
+            PlayerSettings.bundleVersion = "0.66.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "sk.lumen.academy");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             PlayerSettings.runInBackground = true;
@@ -135,6 +135,7 @@ namespace Lumen.Editor
         [MenuItem("Numerion/Build Windows Player")]
         public static void BuildWindows()
         {
+            LobbyLaneValidation.Run();
             Validate();
             string root = Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/Windows"));
             Directory.CreateDirectory(root);
@@ -180,6 +181,7 @@ namespace Lumen.Editor
             TargetRangeValidation.Run();
             ValidateActivityZones();
             KartAudioValidation.Run();
+            ActivityScoreValidation.Run();
             MapValidation.Validate(layout);
             if (layout.Root.GetComponentsInChildren<Renderer>(true).Length != 0)
                 throw new InvalidOperationException("Headless world allocated renderers.");

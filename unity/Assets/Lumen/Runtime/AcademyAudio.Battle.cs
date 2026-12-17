@@ -52,7 +52,8 @@ namespace Lumen.Runtime
                 if (battleVoices[i]) battleVoices[i].volume = gain * voiceGains[i];
         }
 
-        public void PlayBattleCue(BattleVisualCue cue, int screenSide, BattleAttackStyle style = BattleAttackStyle.Cinders, int hpDelta = 0)
+        public void PlayBattleCue(BattleVisualCue cue, int screenSide, BattleAttackStyle style = BattleAttackStyle.Cinders,
+            int hpDelta = 0, BattleAttackStyle? incomingStyle = null)
         {
             if (!Application.isPlaying || !effects || effects.volume <= 0 || AudioListener.volume <= 0 || battleVoices == null) return;
 
@@ -65,7 +66,8 @@ namespace Lumen.Runtime
             else if ((cue & BattleVisualCue.Hit) != 0)
             {
                 float force = Mathf.InverseLerp(6, 36, Mathf.Abs((float)hpDelta));
-                PlayBattleVoice(battleImpact, Mathf.Lerp(.25f, .42f, force), 3, screenSide, true, Mathf.Lerp(1.05f, .87f, force));
+                var contact = incomingStyle.HasValue ? BattleContact(incomingStyle.Value) : battleImpact;
+                PlayBattleVoice(contact, Mathf.Lerp(.25f, .42f, force), 3, screenSide, true, Mathf.Lerp(1.05f, .87f, force));
             }
 
             if ((cue & BattleVisualCue.Switch) != 0) PlayBattleVoice(battleSwitch, .28f, 2, screenSide, true);
@@ -113,6 +115,7 @@ namespace Lumen.Runtime
             voiceImportance[slot] = importance;
             voiceUntil[slot] = now + clip.length / pitch + .035;
             voice.Play();
+            interactionSerial++;
         }
 
         public void StopBattleSounds()

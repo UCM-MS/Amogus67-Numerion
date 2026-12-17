@@ -30,6 +30,18 @@ namespace Lumen.Runtime
             }
         }
 
+        internal string FirstQuestExpeditionStation()
+        {
+            const int island = 0;
+            if (ActiveExpeditionIndex != island) return "expedition-portal-0";
+            if (FirstJourneyFirstIslandSolved) return "expedition-return-0";
+
+            int grade = Profile.Grade;
+            var journal = Save.Purchases;
+            int nextPoint = OfflineFieldExpeditionRules.Observed(journal, grade, island, 0) ? 1 : 0;
+            return OfflineFieldExpeditionRules.Find(island).Points[nextPoint].StationId;
+        }
+
         private bool TryFieldPointProof(int island, int step, out InteractiveStation station, out float distance)
         {
             station = null; distance = float.PositiveInfinity;

@@ -21,6 +21,7 @@ namespace Lumen.Runtime
             public int Weapon;
             public bool Present;
             public GameObject TeamMarker;
+            public MeshRenderer SpawnHalo;
             public float BoltUntil;
         }
 
@@ -159,6 +160,7 @@ namespace Lumen.Runtime
             pulsePlayer.Score = self.score;
             pulsePlayer.Shield = self.shield;
             pulsePlayer.Charge = self.charge;
+            pulsePlayer.SafeUntil = self.safeUntil > now ? pulseClock + (self.safeUntil - now) * .001f : pulseClock;
             pulsePlayer.Eliminated = self.eliminated;
             pulsePlayer.RecoverAt = self.outUntil > now ? Mathf.Max(.001f, pulseClock + (self.outUntil - now) * .001f) : 0;
             pulsePlayer.ReloadAt = self.reloadUntil > now ? pulseClock + (self.reloadUntil - now) * .001f : 0;
@@ -229,6 +231,7 @@ namespace Lumen.Runtime
                     avatar.transform.position = target;
                     avatar.SetNameVisible(Save.Options.ShowNames);
                     view = new ArenaPeer { Avatar = avatar, Bolt = BuildPulseBolt(PulseEmitter.Get(member.weapon).Color),
+                        SpawnHalo = BuildPulseSpawnHalo(avatar.transform),
                         ShotAt = member.shotAt, Weapon = member.weapon };
                     StylePulseBolt(view.Bolt, view.Weapon);
                     if (match.mode == 1)
@@ -243,6 +246,7 @@ namespace Lumen.Runtime
                 bool present = !member.eliminated && member.outUntil <= now;
                 view.Present = present;
                 view.Avatar.SetVisible(present);
+                ShowPulseSpawnHalo(view.SpawnHalo, present ? (member.safeUntil - now) * .001f : 0f, Save.Options.ReduceMotion);
                 if (view.TeamMarker) view.TeamMarker.SetActive(present);
                 if (present)
                 {

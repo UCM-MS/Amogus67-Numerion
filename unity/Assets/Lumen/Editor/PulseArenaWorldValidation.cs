@@ -28,6 +28,16 @@ namespace Lumen.Editor
                 stage.Root.SetActive(true);
                 Physics.SyncTransforms();
 
+                var boards = stage.Root.GetComponentsInChildren<TextMesh>().Where(text => text.name == "Court score").ToArray();
+                Require(boards.Length == 2 && boards.All(text => text.text == (teams ? "0   /   0" : "0   /   10")),
+                    "Each baseline displays the correct scoring objective on entry.");
+                stage.ShowCourtScore(2, teams ? 1 : 10);
+                Require(boards.All(text => text.text == (teams ? "2   /   1" : "2   /   10")
+                    && !stage.Contains(text.transform.parent.position)
+                    && Vector3.Dot(-text.transform.forward, (stage.Center - text.transform.position).normalized) > .9f
+                    && !text.transform.parent.GetComponentInChildren<Collider>()),
+                    "Both scoreboards update, face the players and leave the court clear.");
+
                 var boxColliders = stage.Root.GetComponentsInChildren<BoxCollider>();
                 var covers = boxColliders.Where(box => box.name.StartsWith("Pulse cover ", StringComparison.Ordinal)).ToArray();
                 Require(covers.Length == 7 + map, "Each visible cover needs one physical collider.");
@@ -43,6 +53,14 @@ namespace Lumen.Editor
                 }
 
                 Vector3[] points = new[] { stage.PlayerSpawn }.Concat(stage.BotSpawns).Concat(stage.Waypoints).ToArray();
+                for (int slot = 0; slot < 4; slot++)
+                {
+                    Vector3 spawn = stage.SafeSpawn(slot);
+                    Vector3 exit = stage.LaunchExit(slot);
+                    Require(stage.Waypoints.Contains(exit) && Vector3.Distance(spawn, exit) >= 4f
+                        && !stage.BlocksWalk(spawn, exit, .68f),
+                        "Every launch marking must lead to a reachable route node on this court.");
+                }
                 foreach (var point in points)
                 {
                     Require(stage.Contains(point, .4f) && !stage.BlocksWalk(point, point), "Every spawn and route node needs capsule clearance.");

@@ -34,6 +34,17 @@ namespace Lumen.Runtime
             }
         }
         internal bool HasWildFieldNote(WildFieldSite note) => Save?.Purchases?.Contains(note.Receipt) == true;
+        internal FieldAnswer SubmitWildCartography(WildFieldSite site, Question question, int option)
+        {
+            var result = WildCartography.Submit(Profile, Save.Purchases, site.Id, question.Id, option);
+            if (result == FieldAnswer.Recorded)
+            {
+                RefreshCompanion();
+                ProfileStore.Save(Save);
+            }
+            if (result != FieldAnswer.Unavailable) Audio?.Answer(result != FieldAnswer.Incorrect);
+            return result;
+        }
         internal int WildTrailCompleted => WildWorldRules.CompletedTrailStages(Save.Purchases);
         internal WildTrailStage CurrentWildTrailStage
         {
