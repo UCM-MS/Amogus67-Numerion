@@ -2,7 +2,7 @@
 
 Tento nový online server nie je automaticky publikovaný na verejnej adrese. Pôvodná hra na `/classic` zostáva zachovaná. PC a Unity Web používajú tie isté miestnosti, matematické otázky pre 7.–9. ročník, súboje a cloudový profil.
 
-Po zostavení webového hráča otvor PowerShell v priečinku `web` tohto repozitára. Server používa Node.js 24 alebo novší.
+Vyžaduje Node.js 24 alebo novší. Z priečinka `work/lumen` spusti:
 
 ```powershell
 $env:PORT='4174'
