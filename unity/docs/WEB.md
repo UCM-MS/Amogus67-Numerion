@@ -1,6 +1,6 @@
 # Unity v prehliadači
 
-Webová verzia je Unity WebGL 2 / IL2CPP player vytvorený z rovnakých C# herných zdrojov ako Windows aplikácia. Windows aj web používajú rovnaké učivo pre 7. až 9. ročník ZŠ, akadémiu, postavy, ovládanie, tutoriál a pravidlá ťahových súbojov. Vo verzii 0.54.0 má katalóg 14 druhov spoločníkov a 307 otázok zo šiestich predmetov.
+Webová verzia je Unity WebGL 2 / IL2CPP player vytvorený z rovnakých C# herných zdrojov ako Windows aplikácia. Zdieľané sú matematika pre 7.–9. ročník ZŠ, hub, pohyb, postava, menu, tutoriál, desať spoločníkov, otázkami podporované ťahové súboje a artefakty. Počet otázok a petov export preberá z aktuálneho katalógu.
 
 `python Tools/export_web_project.py` pripraví samostatný projekt `../lumen-unity-web`. Natívny projekt používa HDRP 17.6, export Built-in Forward so slnečnými tieňmi, hmlou a normálovými mapami. Zdrojové mapy zostávajú do 4096 px. Predvolená webová kvalita 2K používa nižšiu úroveň mipmapy; v menu Grafika možno zvoliť 4K. Menšiu zdrojovú textúru toto nastavenie nezväčší. Voľba 4K mení detail textúr, rozlíšenie obrazu sleduje veľkosť okna a hustotu pixelov displeja.
 
