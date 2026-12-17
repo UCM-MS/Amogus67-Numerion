@@ -4,6 +4,7 @@ import {createRoomRaceHandler,realtimeRaceMember} from './unity-race.mjs';
 import {createRoomArenaHandler,realtimeArenaMember} from './unity-arena.mjs';
 import {changeWildLocation,isValidWildPose,publicWildPose,updateWildPose} from './unity-wild.mjs';
 import {createWildSurveyHandler,publicWildSurvey,wildSurveyKey} from './unity-wild-survey.mjs';
+import {createClassroomHandler,classroomCreateLimit} from './classroom.mjs';
 import {REALTIME_MODES,REALTIME_TICKET_LIFETIME_MS,signRealtimeTicket} from '../realtime/ticket.mjs';
 
 const BASE='/api/unity',PRESENCE_MS=15000,ROOM_TTL=30*60*1000,CHALLENGE_MS=40000,TURN_MS=60000,MAX_BODY=196608;
@@ -25,7 +26,7 @@ const roomCode=()=>[...random(6)].map(x=>ALPHABET[x%ALPHABET.length]).join('');
 const integer=(v,min,max,fallback=min)=>Number.isInteger(v)?Math.min(max,Math.max(min,v)):fallback;
 // Keep this slot order and the original single-item IDs aligned with WardrobeCatalog in Unity.
 const WARDROBE_MARKER=1<<18;
-const WARDROBE_SLOTS=[[0,1,3,6,8,16,17,28],[0,4,9,18,19,29],[0,5,10,20,21,30],[0,2,7,11,22,23,31],[0,12,13,24,25,32],[0,14,15,26,27,33]];
+const WARDROBE_SLOTS=[[0,1,3,6,8,16,17,28],[0,4,9,18,19,29,34],[0,5,10,20,21,30,35],[0,2,7,11,22,23,31,36],[0,12,13,24,25,32],[0,14,15,26,27,33]];
 function cleanWardrobe(value){
   if(!Number.isInteger(value)||value<WARDROBE_MARKER||value>=2*WARDROBE_MARKER)return integer(value,0,7);
   let encoded=WARDROBE_MARKER,count=0,last=0;
@@ -45,7 +46,15 @@ function realtimeOrigin(value,requestUrl,local){
     const url=new URL(value);
     if(url.href!==url.origin+'/')return null;
     const loopback=['localhost','127.0.0.1','[::1]'];
-    if(url.protocol==='ws:'&&(local!=='1'||!loopback.includes(url.hostname)||!loopback.includes(requestUrl.hostname)))return null;
+    if(url.protocol==='ws:'){
+      if(local!=='1'||requestUrl.protocol!=='http:')return null;
+      const bothLoopback=loopback.includes(url.hostname)&&loopback.includes(requestUrl.hostname);
+      const ip=url.hostname.split('.').map(Number);
+      const privateV4=ip.length===4&&ip.every(n=>Number.isInteger(n)&&n>=0&&n<=255)
+        &&(ip[0]===10||ip[0]===192&&ip[1]===168||ip[0]===172&&ip[1]>=16&&ip[1]<=31);
+      const samePrivateHost=privateV4&&url.host===requestUrl.host;
+      if(!bothLoopback&&!samePrivateHost)return null;
+    }
     return url.origin;
   }catch{return null;}
 }
@@ -81,6 +90,7 @@ async function body(request,maxBody=MAX_BODY){
 }
 
 export function createUnityOnlineApi({questions=[],now=()=>Date.now()}={}){
+  const classes=createClassroomHandler({fail});
   const bank=questions.filter(q=>q&&[7,8,9].includes(q.Grade)&&q.Options?.length===4&&Number.isInteger(q.CorrectOption)&&q.CorrectOption>=0&&q.CorrectOption<4);
   const roomChat=createRoomChatHandler({fail,cleanName:name});
   const roomRace=createRoomRaceHandler({fail,presenceMs:PRESENCE_MS});
@@ -302,11 +312,15 @@ export function createUnityOnlineApi({questions=[],now=()=>Date.now()}={}){
   }
   return async function api(request,env){
     const url=new URL(request.url);if(url.pathname!==BASE&&!url.pathname.startsWith(BASE+'/'))return null;
+    const path=url.pathname.slice(BASE.length+1),isClassroom=path.startsWith('classroom/');
     try{
       if(!env?.DB)fail(503,'database_unavailable','Spoločný svet sa pripravuje. Sólo hranie je dostupné.');
       const origin=request.headers.get('Origin');if(origin&&origin!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')fail(403,'cross_origin','Použi adresu hry.');
       if(request.method!=='POST')fail(405,'method_not_allowed','Online protokol používa POST.');
-      const path=url.pathname.slice(BASE.length+1),data=await body(request,path==='rooms/chat'||path==='rooms/chat/send'?CHAT_BODY_LIMIT:MAX_BODY),db=env.DB,time=now();await cleanup(db,time);
+      const limit=path==='classroom/create'?classroomCreateLimit:isClassroom?8192:path==='rooms/chat'||path==='rooms/chat/send'?CHAT_BODY_LIMIT:MAX_BODY;
+      const data=await body(request,limit),db=env.DB,time=now();
+      if(isClassroom)return json(await classes(path.slice('classroom/'.length),request,data,db,time));
+      await cleanup(db,time);
       if(path==='profile/create'){
         const recent=await db.prepare('SELECT COUNT(*) AS count FROM unity_profiles WHERE created_at>?').bind(time-60000).first();if(recent.count>=100)fail(429,'too_many_profiles','Vzniká veľa profilov. Skús to o minútu.');
         const saved=saveJson(data.saveJson),id=crypto.randomUUID(),secret=hex(random(32));
@@ -428,7 +442,12 @@ export function createUnityOnlineApi({questions=[],now=()=>Date.now()}={}){
         return json({room:await snapshot(db,code,player,time)});
       }
       fail(404,'endpoint_missing','Táto online operácia neexistuje.');
-    }catch(error){if(error instanceof ApiError)return json({error:error.error,message:error.message},error.status);console.error('Unity online request failed:',error?.message);return json({error:'server_error',message:'Online služba nedokončila požiadavku. Skús ju o chvíľu znova.'},500);}
+    }catch(error){
+      if(error instanceof ApiError)return json(isClassroom?{error:error.message,message:error.message,errorCode:error.error}:{error:error.error,message:error.message},error.status);
+      console.error('Unity online request failed:',error?.message);
+      const message='Online služba nedokončila požiadavku. Skús ju o chvíľu znova.';
+      return json(isClassroom?{error:message,message,errorCode:'server_error'}:{error:'server_error',message},500);
+    }
   };
 }
 

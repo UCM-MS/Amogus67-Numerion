@@ -52,6 +52,7 @@ namespace Lumen.Runtime
             }
             int seed = unchecked((int)DateTime.UtcNow.Ticks);
             Save.ActiveStudyTest = StudyTestsFor(topic).CreateTest(Profile, topic, seed, UnityCurriculum.StudyTestQuestionCount);
+            Audio?.OpenTest();
             LastStudyAnswer = null; StudyRewardMessage = "";
             ProfileStore.Save(Save); Hud.ShowStudyTest();
         }
@@ -65,7 +66,7 @@ namespace Lumen.Runtime
             var question = StudyTests.CurrentQuestion(test);
             if (question == null) { Hud.ShowStudyResults(); return; }
             LastStudyAnswer = StudyTests.Submit(test, question.Id, option);
-            if (LastStudyAnswer.Accepted) Audio?.Answer(LastStudyAnswer.Correct);
+            if (LastStudyAnswer.Accepted) Audio?.TestAnswer(LastStudyAnswer.Correct, test.Completed);
             if (LastStudyAnswer.Accepted && LastStudyAnswer.Correct && CurriculumLabels.IsMathTopic(question.Subject))
                 GrantArtifact("question:" + question.Id, question.Subject);
             if (test.Completed) RecordStudyCompletion();

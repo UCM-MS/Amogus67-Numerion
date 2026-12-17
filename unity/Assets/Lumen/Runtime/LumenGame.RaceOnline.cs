@@ -212,9 +212,10 @@ namespace Lumen.Runtime
                 if (player.finishedAt > 0 || race.status == "finished")
                 {
                     closedOnlineRaceId = race.id;
-                    if (player.finishedAt > 0) AwardRaceMemento(race.track);
+                    if (player.finishedAt > 0) AwardRaceMemento(race.track, race.id);
                     RestoreAfterRace();
-                    if (player.finishedAt > 0) PlayRaceCue(KartRaceCue.Finish);
+                    if (player.finishedAt > 0)
+                        PlayRaceCue(JustAwardedRaceMemento(race.track, race.id) ? KartRaceCue.LicenceUp : KartRaceCue.Finish);
                     Hud.ShowRaceOnline();
                     return;
                 }
@@ -247,7 +248,7 @@ namespace Lumen.Runtime
             {
                 raceFirstLap = OnlineElapsed();
                 racePads = 0;
-                PlayRaceCue(KartRaceCue.Lap);
+                PlayRaceCue(lap == SelectedTrack.LapCount ? KartRaceCue.FinalLap : KartRaceCue.Lap);
             }
             else PlayRaceCue(KartRaceCue.Gate);
             raceLap = lap;

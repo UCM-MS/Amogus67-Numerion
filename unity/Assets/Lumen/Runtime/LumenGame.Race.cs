@@ -90,6 +90,7 @@ namespace Lumen.Runtime
 
         private void BeginRace(bool bots, OnlineRacePlayer onlinePlayer)
         {
+            justAwardedRaceMemento = -1;
             raceReturn = CourseActive ? world.SpawnPosition : offline.transform.position;
             raceReturnFacing = offline.transform.rotation;
             raceReturnYaw = yaw; raceReturnPitch = pitch; raceReturnZoom = cameraDistance;
@@ -111,7 +112,10 @@ namespace Lumen.Runtime
             raceStage.Root.SetActive(true); raceKart.gameObject.SetActive(true);
             RaceActive = true; offlineAvatar.SetVisible(false);
             raceClock = raceThrottle = raceFirstLap = 0; raceCountdown = 3f;
-            raceLap = 1; nextRaceGate = 1; lastRaceGate = 0; racePads = 0;
+            raceLap = onlinePlayer == null ? 1 : Mathf.Clamp(onlinePlayer.lap, 1, SelectedTrack.LapCount);
+            nextRaceGate = onlinePlayer == null ? 1 : Mathf.Clamp(onlinePlayer.nextGate, 0, SelectedTrack.Gates.Length - 1);
+            lastRaceGate = (nextRaceGate + SelectedTrack.Gates.Length - 1) % SelectedTrack.Gates.Length;
+            racePads = 0;
             raceRampBoosts = 0; raceRampBoostLap = raceLap;
             raceStage.ShowGate(nextRaceGate);
             pitch = 27; cameraDistance = KartCameraDistance;
@@ -126,6 +130,7 @@ namespace Lumen.Runtime
                 SyncOnlineRaceBoxes(Online.Race, Online.RaceNowMs, false);
             }
             StartRaceBots(bots);
+            BeginTrialPursuit(!bots && onlinePlayer == null);
             Hud.CloseModal();
             raceScore.Begin(SelectedTrack.Index);
             Notify("");
@@ -166,6 +171,7 @@ namespace Lumen.Runtime
             UpdateRacePassengers(dt);
             PresentRaceBots(dt);
             if (ModalOpen) return;
+            PresentTrialGhost();
             bool reduced = Save.Options.ReduceMotion;
             if (kartDrift.gameObject.activeSelf != drift) kartDrift.gameObject.SetActive(drift);
             RaceKartThrusters.Tick(raceKart, kartTurbo, raceBoost, raceSpeed, drift, reduced, raceSteering, RaceKartAirborne,
@@ -197,7 +203,7 @@ namespace Lumen.Runtime
             Vector3 beforeMove = offline.transform.position;
             bool onRoad = SelectedTrack.OnRoad(beforeMove);
             raceOffRoad = onRoad ? 0 : raceOffRoad + dt;
-            if (raceOffRoad > (raceTraction > 0 ? 1.9f : 1.05f) || beforeMove.y < SelectedTrack.Island.y - .6f)
+            if (SelectedTrack.HasFallenBelowIsland(beforeMove))
             {
                 BeginRaceRescue();
                 return;
@@ -245,6 +251,7 @@ namespace Lumen.Runtime
                 ? Mathf.Clamp(-raceJump.Velocity * 2.3f, -12, 12) : raceFeatureLift > 0 ? -5 : 0;
             raceKart.localRotation = Quaternion.Slerp(raceKart.localRotation, Quaternion.Euler(nose, 0, bank), 1f - Mathf.Exp(-13 * dt));
             Vector3 afterMove = offline.transform.position;
+            RecordTrialPose();
             UpdateOnlineRacePose();
             if (!RaceOnlineActive && ResolveRaceTrap(LocalRider, beforeMove, afterMove, ref raceShield)) raceSlow = TrapSlowSeconds;
             TestRaceTrackObstacles(beforeMove, afterMove);
@@ -254,8 +261,11 @@ namespace Lumen.Runtime
                 bool cleanDrift = onRoad && SelectedTrack.OnRoad(afterMove) && !raceJump.Airborne
                     && (contacts & CollisionFlags.Sides) == 0 && raceSlow <= 0 && raceObstacleSlow <= 0 && raceBump <= 0
                     && input.y > .12f;
+                bool wasCharged = raceDriftCharge.Progress >= 1f;
                 if (raceDriftCharge.Advance(input.x, dt, cleanDrift, driftFinished))
                     ReleaseRaceDriftBoost(kart);
+                else if (!wasCharged && raceDriftCharge.Progress >= 1f)
+                    PlayRaceCue(KartRaceCue.DriftReady);
             }
             if (onRoad && SelectedTrack.Gates[nextRaceGate].CrossedForward(beforeMove, afterMove))
             {
@@ -273,7 +283,7 @@ namespace Lumen.Runtime
             raceDriftBoostUntil = raceClock + duration;
             raceSpeed = Mathf.Min(kart.BoostSpeed, raceSpeed + 2.15f * kart.AccelerationScale);
             PresentRaceUtility(raceKart, RaceItem.Turbo, RaceReducedMotion);
-            PlayRaceCue(KartRaceCue.Turbo);
+            PlayRaceCue(KartRaceCue.DriftRelease);
         }
 
         private CollisionFlags MoveRaceKartWithFeatures(Vector3 before, Vector3 horizontalStep, float dt)
@@ -368,6 +378,7 @@ namespace Lumen.Runtime
         private void AdvanceRaceGate()
         {
             if (RaceOnlineActive) return; // The shared snapshot confirms the ordered gate.
+            TrialGateCrossed(nextRaceGate);
             lastRaceGate = nextRaceGate;
             nextRaceGate = (nextRaceGate + 1) % SelectedTrack.Gates.Length;
             if (lastRaceGate == 0)
@@ -375,7 +386,7 @@ namespace Lumen.Runtime
                 if (raceLap == SelectedTrack.LapCount) { FinishRace(); return; }
                 raceFirstLap = raceClock;
                 raceLap++; racePads = 0;
-                PlayRaceCue(KartRaceCue.Lap);
+                PlayRaceCue(raceLap == SelectedTrack.LapCount ? KartRaceCue.FinalLap : KartRaceCue.Lap);
             }
             else PlayRaceCue(KartRaceCue.Gate);
             raceStage.ShowGate(nextRaceGate);
@@ -386,6 +397,7 @@ namespace Lumen.Runtime
         {
             if (raceCountdown <= 0 && !RaceOnlineActive) raceClock += ResetPenalty;
             PlaceRaceKart(SelectedTrack.Gates[lastRaceGate]);
+            RecordTrialPose(true, true);
             UpdateOnlineRacePose(true);
             Notify(raceCountdown <= 0 ? "Návrat k bráne · +2 s" : "Pripravený na štart");
             PlayRaceCue(KartRaceCue.Reset);
@@ -415,13 +427,14 @@ namespace Lumen.Runtime
             string podium = RaceBotResult(result);
             AwardRaceMemento(selectedTrack);
             RestoreAfterRace();
-            PlayRaceCue(KartRaceCue.Finish);
+            PlayRaceCue(JustAwardedRaceMemento(selectedTrack) ? KartRaceCue.LicenceUp : KartRaceCue.Finish);
             Hud.ShowRaceResult(result, raceFirstLap, best, podium);
         }
 
         private void RestoreAfterRace()
         {
             RaceActive = false;
+            EndTrialPursuit();
             ClearRaceRescue();
             StopRaceBots();
             ClearOnlineRaceVisuals();

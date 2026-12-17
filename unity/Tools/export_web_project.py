@@ -189,7 +189,7 @@ def main() -> None:
         if path.suffix in (".cs", ".json", ".asmdef"):
             copied[relative.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
 
-    # Explicit allowlist excludes paid plug-ins, native HDRP/XR settings, Editor scripts, and QA smoke runners.
+    # Runtime allowlist excludes paid plug-ins, native HDRP/XR settings and smoke runners.
     for folder in ("Core", "Runtime", "World", "Networking"):
         for path in (source / "Assets/Lumen" / folder).rglob("*"):
             if not path.is_file(): continue
@@ -201,6 +201,9 @@ def main() -> None:
             if path.is_file(): copy(path)
     for name in ("Explorer.prefab", "Explorer.prefab.meta"):
         copy(source / "Assets/Lumen/Resources/Generated" / name)
+    # Editor-only release gate shared by the native and web builders.
+    for name in ("LobbyLaneValidation.cs", "LobbyLaneValidation.cs.meta"):
+        copy(source / "Assets/Lumen/Editor" / name)
 
     world_path = "Assets/Lumen/World/WorldTypes.cs"
     world = (destination / world_path).read_text(encoding="utf-8-sig")

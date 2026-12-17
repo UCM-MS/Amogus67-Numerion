@@ -12,7 +12,7 @@ npx wrangler deploy --config realtime/wrangler.jsonc
 npx wrangler secret put NUMERION_REALTIME_SECRET --config realtime/wrangler.jsonc
 ```
 
-Príkaz na nastavenie tajomstva si vypýta náhodný kľúč s aspoň 32 bajtmi. `GET /health` na adrese Workera vráti názov služby, štyri režimy a cieľovú frekvenciu. `NUMERION_ALLOWED_ORIGINS` povoľuje prehliadačovej hre otvoriť socket z verejnej adresy. [Numerion na webe](https://lumen-kroniky-poznania.vezen.chatgpt.site/)
+Príkaz na nastavenie tajomstva si vypýta náhodný kľúč s aspoň 32 bajtmi. `GET /health` na adrese Workera vráti názov služby, štyri režimy a cieľovú frekvenciu. `NUMERION_ALLOWED_ORIGINS` povoľuje prehliadačovej hre otvoriť socket z verejnej adresy.
 
 Endpoint `POST /api/unity/rooms/realtime-ticket` na adrese hry vydáva vstupenku v2 prihlásenému členovi miestnosti pre jeho aktuálnu aktivitu. Používa `NUMERION_REALTIME_URL` s WSS adresou služby a rovnaké `NUMERION_REALTIME_SECRET` na hostingu webu. Odpoveď obsahuje úplnú adresu `/v1/rooms/<kód>`. Vstupenka platí 15 sekúnd. Klient ju pošle v správe `hello` a obnovuje približne po 8 sekundách správou `renew`. Pri zmene aktivity otvorí nové pripojenie. Ak relay vypadne, pohyb sa ďalej prenáša cez HTTP.
 

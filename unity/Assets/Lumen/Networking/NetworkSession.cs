@@ -17,6 +17,7 @@ namespace Lumen.Networking
     {
         public const int MaxPlayers = 16;
         public const ushort DefaultPort = 7777;
+        public ushort ListenPort { get; private set; } = DefaultPort;
         public const string Protocol = "LUMEN-NATIVE-2";
         public static NetworkSession Instance { get; private set; }
         public event Action<string> StatusChanged;
@@ -110,6 +111,7 @@ namespace Lumen.Networking
         {
             if (!Prepare(playerName, appearance, port)) return false;
             transport.SetConnectionData("127.0.0.1", port, "0.0.0.0");
+            ListenPort = port;
             State = SessionState.Host;
             bool started = Manager.StartHost();
             if (!started) { State = SessionState.Offline; SetStatus("Hostiteľa sa nepodarilo spustiť."); }

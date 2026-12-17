@@ -10,7 +10,7 @@ namespace Lumen.Runtime
     public sealed partial class LumenGame
     {
         private const float PulseRoundSeconds = 90;
-        private const int PulseWinScore = 10, PulseShield = 3;
+        private const int PulseWinScore = PulseArenaStage.FreeScoreGoal, PulseShield = 3;
         private const float PulseBoltTime = .17f;
 
         private sealed class PulseFighter
@@ -21,6 +21,7 @@ namespace Lumen.Runtime
             public AvatarVisual Avatar;
             public LineRenderer Bolt;
             public GameObject TeamMarker;
+            public MeshRenderer SpawnHalo;
             public int Score, Shield, Charge, Slot, Weapon;
             public float RecoverAt, SafeUntil, ReadyAt, ReloadAt, BoltUntil, GuardUntil;
             public bool Eliminated;
@@ -83,6 +84,7 @@ namespace Lumen.Runtime
                 if (pulsePlayer.IsOut) return "Návrat o " + Mathf.CeilToInt(pulsePlayer.RecoverAt - pulseClock) + " s";
                 if (pulseTakenUntil > pulseClock) return "Zásah do štítu";
                 if (pulsePlayer.ReloadAt > 0) return "Dobíjanie pulzu";
+                if (pulsePlayer.SafeUntil > pulseClock && PulseRoundPlayable) return "Ochrana po štarte";
                 return "";
             }
         }
@@ -155,6 +157,7 @@ namespace Lumen.Runtime
                 if (fighter.Slot > 0) fighter.Actor.gameObject.SetActive(withBots);
                 if (fighter.Slot == 0 || withBots) PlacePulseFighter(fighter);
             }
+            pulseStage.ShowCourtScore(0, teams ? 0 : PulseWinScore);
             if (withBots) ResetPulseBots();
             offlineAvatar.SetVisible(!pulseFirstPerson);
             pulseViewReady = false;
@@ -264,6 +267,7 @@ namespace Lumen.Runtime
                 avatar.SetNameVisible(Save.Options.ShowNames);
                 pulseFighters[i] = new PulseFighter { Name = resident.Name, Actor = actor.transform,
                     Body = controller, Avatar = avatar, Slot = i, Bolt = BuildPulseBolt(colors[i - 1]),
+                    SpawnHalo = BuildPulseSpawnHalo(actor.transform),
                     TeamMarker = pulseStage.TeamMode ? CreatePulseTeamMarker(avatar.transform, i % 2 == 0) : null };
             }
         }
@@ -320,6 +324,7 @@ namespace Lumen.Runtime
             fighter.Actor.rotation = facing;
             fighter.Avatar.SetVisible(fighter.Slot > 0 || !pulseFirstPerson);
             if (fighter.TeamMarker) fighter.TeamMarker.SetActive(true);
+            if (fighter.SpawnHalo) ShowPulseSpawnHalo(fighter.SpawnHalo, fighter.SafeUntil - pulseClock, Save.Options.ReduceMotion);
             fighter.Bolt.enabled = false;
         }
 
@@ -349,6 +354,13 @@ namespace Lumen.Runtime
 
             UpdatePulseCursor();
             pulseStage.PresentScenery(dt, Save.Options.ReduceMotion);
+            if (PulseArenaTeamMode)
+            {
+                int blue = pulseSoloRounds?.BlueScore ?? Online.Arena.teamScoreA;
+                int amber = pulseSoloRounds?.AmberScore ?? Online.Arena.teamScoreB;
+                pulseStage.ShowCourtScore(blue, amber);
+            }
+            else pulseStage.ShowCourtScore(Mathf.Max(PulseArenaPlayerScore, PulseArenaLeaderScore), PulseWinScore);
             TickPulseContacts(Save.Options.ReduceMotion);
             if (ModalOpen || PhotoMode || !Application.isFocused)
             {
@@ -370,6 +382,8 @@ namespace Lumen.Runtime
 
             foreach (var fighter in pulseFighters)
             {
+                if (fighter.SpawnHalo)
+                    ShowPulseSpawnHalo(fighter.SpawnHalo, fighter.IsOut ? 0f : fighter.SafeUntil - pulseClock, Save.Options.ReduceMotion);
                 if (fighter.RecoverAt > 0 && pulseClock >= fighter.RecoverAt)
                 {
                     PlacePulseFighter(fighter);

@@ -64,6 +64,15 @@ namespace Lumen.Editor
                 var shield = fighterType.GetField("Shield");
                 clock.SetValue(game, 10f);
                 foreach (var fighter in fighters) place.Invoke(game, new[] { fighter });
+                var spawnHalo = (MeshRenderer)fighterType.GetField("SpawnHalo").GetValue(rival);
+                var halo = type.GetMethod("ShowPulseSpawnHalo", methods);
+                Require(spawnHalo.enabled && !spawnHalo.GetComponent<Collider>(),
+                    "respawn advertises temporary protection without changing the hitbox");
+                halo.Invoke(null, new object[] { spawnHalo, .15f, true });
+                Require(spawnHalo.transform.localRotation == Quaternion.identity && spawnHalo.transform.localScale == Vector3.one,
+                    "reduced motion holds the protective bands still");
+                halo.Invoke(null, new object[] { spawnHalo, 0f, false });
+                Require(!spawnHalo.enabled, "the visible protection ends with the simulation timer");
                 player.transform.SetPositionAndRotation(start, Quaternion.identity);
                 rivalActor.position = end;
                 clock.SetValue(game, 12f);

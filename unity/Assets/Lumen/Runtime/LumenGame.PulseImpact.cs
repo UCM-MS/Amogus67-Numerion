@@ -12,6 +12,7 @@ namespace Lumen.Runtime
         private readonly PulseContactView[] pulseContacts = new PulseContactView[8];
         private readonly Material[] pulseContactMaterials = new Material[3];
         private static Mesh pulseContactMesh;
+        private static Mesh pulseSpawnHaloMesh;
         private int nextPulseContact;
         private Vector3 pulseDamageSource;
         private bool pulseDamageSourceKnown;
@@ -20,6 +21,51 @@ namespace Lumen.Runtime
         {
             internal MeshRenderer Renderer;
             internal float Started, Size;
+        }
+
+        private static MeshRenderer BuildPulseSpawnHalo(Transform actor)
+        {
+            if (!pulseSpawnHaloMesh)
+            {
+                // Broken bands leave the fighter's silhouette and the aiming line visible.
+                var mesh = new CampusMeshDraft();
+                for (int tier = 0; tier < 3; tier++)
+                {
+                    float height = tier == 0 ? .20f : tier == 1 ? 1.04f : 1.83f;
+                    float radius = tier == 1 ? .74f : .54f;
+                    for (int segment = 0; segment < 24; segment++)
+                    {
+                        if (segment % 6 >= 4) continue;
+                        float start = (segment + tier) * Mathf.PI / 12;
+                        float end = start + Mathf.PI / 12;
+                        var a = new Vector3(Mathf.Cos(start) * radius, height, Mathf.Sin(start) * radius);
+                        var b = new Vector3(Mathf.Cos(end) * radius, height, Mathf.Sin(end) * radius);
+                        mesh.Quad(a, a + Vector3.up * .066f, b + Vector3.up * .066f, b, true);
+                    }
+                }
+                pulseSpawnHaloMesh = mesh.ToMesh("Arcade spawn shield bands");
+                pulseSpawnHaloMesh.hideFlags = HideFlags.DontSave;
+            }
+            var obj = new GameObject("Spawn shield", typeof(MeshFilter), typeof(MeshRenderer));
+            obj.transform.SetParent(actor, false);
+            obj.GetComponent<MeshFilter>().sharedMesh = pulseSpawnHaloMesh;
+            var renderer = obj.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = LumenMaterials.Get("arena spawn shield", new Color(.57f, .89f, 1f), 0f, .30f, 1.05f);
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.enabled = false;
+            return renderer;
+        }
+
+        private static void ShowPulseSpawnHalo(MeshRenderer renderer, float remaining, bool reducedMotion)
+        {
+            bool protectedNow = remaining > 0;
+            if (renderer.enabled != protectedNow) renderer.enabled = protectedNow;
+            if (!protectedNow) return;
+            float release = reducedMotion ? 0f : 1f - Mathf.Clamp01(remaining / .34f);
+            var halo = renderer.transform;
+            halo.localScale = new Vector3(1 + .12f * release, 1 - .14f * release, 1 + .12f * release);
+            halo.localRotation = reducedMotion ? Quaternion.identity : Quaternion.Euler(0, -remaining * 48f, 0);
         }
 
         private void BuildPulseContacts()

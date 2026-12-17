@@ -29,7 +29,14 @@ namespace Lumen.Runtime
         {
             Prologue = new AcademyPrologue();
             Hud.ShowPrologue();
-            Audio?.PresentPrologueCue(AcademyPrologueCue.Reveal);
+            Audio?.PresentPrologueCue(AcademyPrologueCue.StoryShadow);
+        }
+
+        internal void ContinuePrologueOpening()
+        {
+            if (Prologue?.ContinueOpening() != true) return;
+            Audio?.PresentChronicleCue(AcademyAudio.PrologueScoreIndex, ChronicleEncounterCue.Windup);
+            Hud.ShowPrologue();
         }
 
         internal void ChoosePrologueMove(PetBattleActionKind move)
@@ -41,14 +48,14 @@ namespace Lumen.Runtime
         {
             if (Prologue?.Answer(index) != true) return;
             Hud.ShowPrologue();
-            Audio?.PresentPrologueCue(AcademyPrologueCue.GateReady);
+            Audio?.PresentPrologueCue(AcademyPrologueCue.StoryRift);
         }
 
         internal void RetreatFromPrologue()
         {
             if (Prologue?.Retreat() != true) return;
             Hud.ShowPrologue();
-            Audio?.PresentPrologueCue(AcademyPrologueCue.Escape);
+            Audio?.PresentPrologueCue(AcademyPrologueCue.StorySurge);
         }
 
         internal void EndPrologue()
@@ -56,6 +63,7 @@ namespace Lumen.Runtime
             if (!PrologueActive) return;
             bool escaped = Prologue.Battle.Complete;
             Prologue = null;
+            Audio?.SetChronicleScore(-1, 1f, false);
             if (!Save.Purchases.Remove(PendingPrologue))
             {
                 Hud.ShowTutorial();

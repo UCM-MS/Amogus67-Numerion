@@ -6,5 +6,3 @@ dist/
 .wrangler/
 .env*
 .next/
-/public/unity/Build/
-/.openai/hosting.json

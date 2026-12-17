@@ -116,6 +116,7 @@ namespace Lumen.Runtime
             capsuleInFlight = true;
             flyingCapsuleTarget = encounter.Creature;
             bool onTarget = WildCaptureRules.IsOnTarget(encounter.SpeciesId, encounter.Rare, aim, weakened);
+            Audio?.ThrowCapsule();
             StartCoroutine(FlyWildCapsule(encounter, onTarget));
         }
 
@@ -157,19 +158,20 @@ namespace Lumen.Runtime
                     CheckTutorialCompletion();
                     RefreshWildStations();
                     encounter.OnCaught?.Invoke();
-                    Audio?.Hatch();
+                    Audio?.ResolveCapsule(true);
                     Notify(species.Name + " je v tvojej zbierke!");
                 }
                 else
                 {
-                    Audio?.Answer(false);
+                    Audio?.ResolveCapsule(false);
                     Notify("Kapsula minula cieľ. Hoď, keď je značka v zóne.");
                 }
 
+                float resultDuration = reducedMotion ? .24f : pet != null ? .76f : .54f;
                 float settle = 0f;
-                while (settle < .39f && effect && WildWorldActive)
+                while (settle < resultDuration && effect && WildWorldActive)
                 {
-                    effect.Impact(impact, pet != null, settle / .39f);
+                    effect.Impact(impact, pet != null, settle / resultDuration);
                     yield return null;
                     settle += Time.unscaledDeltaTime;
                 }

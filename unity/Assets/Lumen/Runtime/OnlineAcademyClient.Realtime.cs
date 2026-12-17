@@ -199,7 +199,7 @@ namespace Lumen.Runtime
                 {
                     realtimeSocket = new NumerionRoomSocket();
                     realtimeOpenUntil = now + 5;
-                    realtimeSocket.Open(ticket.url);
+                    realtimeSocket.Open(ticket.url, BaseUrl);
                 }
                 realtimeControl = JsonUtility.ToJson(new RealtimeControl { type = renew ? "renew" : "hello", ticket = ticket.ticket });
             }
@@ -210,8 +210,16 @@ namespace Lumen.Runtime
             if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || string.IsNullOrEmpty(uri.Host) ||
                 uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 ||
                 uri.AbsolutePath != "/v1/rooms/" + code) return false;
-            return uri.Scheme == "wss" || uri.Scheme == "ws" && uri.IsLoopback &&
-                Uri.TryCreate(BaseUrl, UriKind.Absolute, out var origin) && origin.Scheme == "http" && origin.IsLoopback;
+            return AllowsRealtimeTransport(uri, BaseUrl);
+        }
+
+        internal static bool AllowsRealtimeTransport(Uri uri, string serviceOrigin)
+        {
+            if (uri.Scheme == "wss") return true;
+            if (uri.Scheme != "ws" || !ValidOrigin(serviceOrigin) ||
+                !Uri.TryCreate(serviceOrigin, UriKind.Absolute, out var origin) || origin.Scheme != "http") return false;
+            return uri.IsLoopback && origin.IsLoopback ||
+                uri.Host.Equals(origin.Host, StringComparison.OrdinalIgnoreCase) && uri.Port == origin.Port;
         }
 
         private void ReadRealtimeFrame(string message, double now)

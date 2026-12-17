@@ -70,7 +70,7 @@ namespace Lumen.Editor
 
             PlayerSettings.companyName = "Lumen Academy";
             PlayerSettings.productName = "Numerion";
-            PlayerSettings.bundleVersion = "0.54.0-web";
+            PlayerSettings.bundleVersion = "0.66.0-web";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.WebGL, "sk.lumen.academy.web");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.WebGL, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
@@ -113,6 +113,7 @@ namespace Lumen.Editor
         {
             UnityCurriculum.LoadResources();
             Prepare();
+            LobbyLaneValidation.Run();
             string output = Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/WebGL"));
             Directory.CreateDirectory(output);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {

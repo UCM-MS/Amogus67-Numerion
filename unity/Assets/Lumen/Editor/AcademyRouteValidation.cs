@@ -16,7 +16,7 @@ namespace Lumen.Editor
             if (layout == null || !layout.Root) throw new ArgumentNullException(nameof(layout));
             if (layout.Root.GetComponentsInChildren<Renderer>(true).Length != 0)
                 throw new InvalidOperationException("Academy server geometry unexpectedly allocated renderers.");
-            int activityStations = 3 + OfflineTrainerRules.Trainers.Count; // Two companion portals, trainers and the target range.
+            int activityStations = 4 + OfflineTrainerRules.Trainers.Count; // Companion portals, trainers, the target range and the Wilderness gate.
             int schoolStations = AcademyWorld.SchoolSubjectSlugs.Length + 1;
             int galleryStations = 1;
             const int chronicleStations = 1;
@@ -29,23 +29,56 @@ namespace Lumen.Editor
             {
                 // Every station must be approachable within its interaction radius without a jump.
                 bool schoolMarker = station.Mode == "study-subject" || station.Mode == "school-directory";
-                bool shopMarker = station.Id == AcademyWorld.EmoteShopStationId;
-                bool openMarker = schoolMarker || shopMarker || station.Id == "pet-rest-grove" || OfflineFieldExpeditionRules.TryParseStation(station.Id, out _, out _);
+                bool serviceCounter = station.Id == AcademyWorld.EmoteShopStationId || station.Id == AcademyWorld.NurseryStationId
+                    || station.Id == "style-studio" || station.Id == "pet-arena";
+                bool wildernessGate = station.Id == AcademyWorld.WildGateStationId;
+                bool openMarker = schoolMarker || serviceCounter || wildernessGate || station.Id == "pet-rest-grove" || OfflineFieldExpeditionRules.TryParseStation(station.Id, out _, out _);
                 CheckStandingRoom(station.Id, station.transform.position + (openMarker ? Vector3.zero : Vector3.forward * 2.25f));
                 checks++;
                 if (schoolMarker)
                 {
-                    Vector3 approach = station.transform.position + Vector3.forward * .85f;
+                    Vector3 approach = station.transform.position + station.transform.forward * .85f;
                     CheckStandingRoom(station.Id + " approach", approach);
-                    if (layout.NearestStation(approach) != station || station.GetComponentInChildren<Collider>())
+                    var shelves = station.GetComponentsInChildren<BoxCollider>();
+                    bool hasBooks = station.Mode == "study-subject";
+                    if (layout.NearestStation(approach) != station || shelves.Length != (hasBooks ? 1 : 0)
+                        || (hasBooks && (shelves[0].name != "Predmetová polica"
+                            || Vector3.Distance(shelves[0].ClosestPoint(approach), approach) < .45f)))
                         throw new InvalidOperationException("School station must resolve from a step-free approach: " + station.Id);
                     checks++;
+                    if (hasBooks)
+                    {
+                        int district = Array.IndexOf(AcademyWorld.SchoolSubjectSlugs, station.Subject);
+                        Vector3 island = AcademyWorld.SectionPositions[district];
+                        Vector3 along = island.normalized;
+                        AcademyMapGeometry.BridgeEndpoints(island, out _, out Vector3 landing);
+                        Vector3 relative = station.transform.position - island;
+                        Vector3 turn = island + Vector3.Dot(relative, along) * along;
+                        if (Vector3.Dot(station.transform.forward, (turn - station.transform.position).normalized) < .995f
+                            || Vector3.Distance(station.transform.position, turn) < AcademyMapGeometry.BridgeWidth * .5f + .8f)
+                            throw new InvalidOperationException("The bookcase must open onto the landing, outside the through lane: " + station.Id);
+                        CheckSweptRoute(station.Id + " from bridge", landing, turn);
+                        CheckSweptRoute(station.Id + " turn to bookcase", turn, station.transform.position);
+                        checks += 3;
+                    }
                 }
-                if (shopMarker)
+                if (serviceCounter)
                 {
                     Vector3 approach = station.transform.position + station.transform.forward * 1.65f;
                     CheckSweptRoute(station.Id + " service counter", approach, station.transform.position);
-                    checks++;
+                    if (layout.NearestStation(station.transform.position) != station || layout.NearestStation(approach) != station)
+                        throw new InvalidOperationException(station.Id + " must receive interactions from its marked approach.");
+                    checks += 2;
+                }
+                if (wildernessGate)
+                {
+                    Vector3 gatePosition = station.transform.position;
+                    Vector3 approach = gatePosition + station.transform.forward * 1.6f;
+                    CheckSweptRoute(station.Id + " approach", approach, gatePosition);
+                    CheckSweptRoute(station.Id + " open gate", gatePosition, gatePosition - station.transform.forward * 1.6f);
+                    if (layout.NearestStation(approach) != station || (gatePosition - AcademyWorld.WildGateEntrance).sqrMagnitude > .0001f)
+                        throw new InvalidOperationException("The Wilderness gate must resolve from its step-free approach.");
+                    checks += 2;
                 }
                 if (station.Id == AcademyWorld.ChronicleStationId)
                 {
@@ -64,6 +97,9 @@ namespace Lumen.Editor
                     checks++;
                 }
             }
+            LobbyLaneValidation.ValidateMarket(layout);
+            checks += ValidatePromenade();
+            checks += ValidateCourseEntrance(layout);
             foreach (Vector3 destination in AcademyWorld.SectionPositions)
             {
                 float distance = destination.magnitude;
@@ -111,6 +147,49 @@ namespace Lumen.Editor
             int movementChecks = ValidateControllerContacts();
             Debug.Log("LUMEN_WORLD_ROUTES_PASSED: actual station approaches, swept bridges, major solids and cylinder silhouette; "+layout.Stations.Count+" stations, six portal arrivals, six bridges and nine checkpoint floors; zero server renderers. Total " + checks + " world checks.");
             Debug.Log("NUMERION_CONTROLLER_CONTACTS_PASSED: " + movementChecks + " real CharacterController checks for floor, walls, low steps and ceilings.");
+        }
+
+        private static int ValidateCourseEntrance(WorldLayout layout)
+        {
+            var desk = layout.Stations.Single(s => s.Id == "sky-course");
+            var deck = layout.Root.transform.Find("Course approach");
+            Vector3 entry = deck.TransformPoint(new Vector3(0, .5f, -.5f));
+            Vector3 end = deck.TransformPoint(new Vector3(0, .5f, .5f)) - deck.forward * 2.25f;
+            Vector3 reading = desk.transform.position + desk.transform.forward * 1.25f;
+            CheckStandingRoom("course ticket desk", reading);
+            if (layout.NearestStation(reading) != desk)
+                throw new InvalidOperationException("The ticket desk must resolve from its ground marker.");
+            foreach (float lane in new[] { -1f, 0f, 1f })
+            {
+                Vector3 offset = deck.right * lane;
+                Vector3 approach = entry + offset - deck.forward * .5f;
+                if (!Physics.Raycast(approach + Vector3.up * .3f, Vector3.down, .5f, ~0, QueryTriggerInteraction.Ignore))
+                    throw new InvalidOperationException("The race access ramp must meet the commons across its whole width.");
+                CheckSweptRoute("walk onto the race ramp / " + lane, approach, end + offset);
+            }
+            return 7;
+        }
+
+        internal static int ValidatePromenade()
+        {
+            Physics.SyncTransforms();
+            var blocked = new System.Collections.Generic.List<string>();
+            foreach (var destination in AcademyWorld.SectionPositions)
+            {
+                Vector3 direction = destination.normalized;
+                Vector3 right = Vector3.Cross(Vector3.up, direction);
+                foreach (float lane in new[] { -1f, 0f, 1f })
+                {
+                    Vector3 from = direction * 11.6f + right * lane;
+                    Vector3 to = direction * 19.25f + right * lane;
+                    var contacts = Physics.CapsuleCastAll(from + Vector3.up * .4f, from + Vector3.up * 1.55f, .28f,
+                        direction, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore);
+                    foreach (var hit in contacts)
+                        blocked.Add(destination + " lane " + lane + " / " + hit.collider.name + " at " + hit.point.ToString("F1"));
+                }
+            }
+            if (blocked.Count > 0) throw new InvalidOperationException("Blocked academy promenade: " + string.Join(" | ", blocked));
+            return AcademyWorld.SectionPositions.Length * 3;
         }
 
         private static void CheckStandingRoom(string name, Vector3 position)

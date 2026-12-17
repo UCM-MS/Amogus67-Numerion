@@ -14,6 +14,8 @@ namespace Lumen.Editor
     {
         public static void Run()
         {
+            RacePursuitValidation.Run();
+            RaceSceneryValidation.Run();
             var fixture = new GameObject("Cloud Circuit regression");
             int checks = 0;
             void Require(bool condition, string why)
@@ -147,6 +149,11 @@ namespace Lumen.Editor
                         Require(Vector3.Distance(course.Island, other.Island) > course.IslandRadius + other.IslandRadius,
                             "larger racing islands cannot overlap");
                     }
+                    Require(!course.OnRoad(course.Island) && !course.HasFallenBelowIsland(course.Island),
+                        "the kart can stay on the grassy infield indefinitely");
+                    Require(!course.HasFallenBelowIsland(course.Island + Vector3.right * course.IslandRadius + Vector3.up)
+                        && course.HasFallenBelowIsland(course.Island + Vector3.right * (course.IslandRadius + 2) + Vector3.down),
+                        "a jump near the edge stays live while a fall below the island calls the drone");
                     var map = RaceTrackPreview.Create(fixture.transform, course, 108);
                     var graphic = map.GetComponent<RaceTrackPreview>();
                     Require(!graphic.raycastTarget, "the track diagram cannot swallow menu clicks");
@@ -436,6 +443,18 @@ namespace Lumen.Editor
                 course.Name + " builds visible top-facing shortcut surfaces");
             var gantry = stage.Root.transform.Find("Race gate 0/Forged gantry");
             require(gantry && gantry.GetComponentsInChildren<MeshRenderer>().Length > 0, course.Name + " has its visible starting gantry");
+            var signal = stage.Root.transform.Find("Start marshal signal");
+            var grid = course.Gates[0];
+            var lamps = signal.GetComponentsInChildren<Renderer>().Where(r => r.name.StartsWith("Countdown lamp ", StringComparison.Ordinal)).ToArray();
+            require(lamps.Length == 5 && !signal.GetComponentInChildren<Collider>()
+                && !course.NearShortcut(signal.position, 1.6f),
+                course.Name + " has five physical countdown lights clear of the racing line");
+            foreach (var lamp in lamps)
+            {
+                Vector3 toLight = Vector3.ProjectOnPlane(lamp.bounds.center - grid.Position, Vector3.up);
+                require(Vector3.Dot(toLight, grid.Forward) > 6f && Vector3.Dot(signal.forward, toLight.normalized) > .95f
+                    && !course.OnRoad(lamp.bounds.center), course.Name + " start signal faces the front row from ahead of the grid");
+            }
             foreach (var route in course.Shortcuts)
             {
                 require(route.SavedDistance > 4 && route.HalfWidth < course.RoadHalfWidth * .56f,

@@ -2,12 +2,13 @@ using UnityEngine;
 
 namespace Lumen.Runtime
 {
-    internal enum AcademyShopCue { Leaf, Fitting, Commission }
+    internal enum AcademyShopCue { Leaf, Fitting, Commission, LowBell, MiddleBell, HighBell }
 
     public sealed partial class AcademyAudio
     {
         private static readonly string[] ShopCuePaths = {
-            "Audio/shop-leaf", "Audio/shop-fitting", "Audio/shop-commission"
+            "Audio/shop-leaf", "Audio/shop-fitting", "Audio/shop-commission",
+            "Audio/market-bell-low", "Audio/market-bell-middle", "Audio/market-bell-high"
         };
 
         private readonly AudioClip[] shopCues = new AudioClip[ShopCuePaths.Length];

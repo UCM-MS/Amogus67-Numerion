@@ -499,29 +499,44 @@ namespace Lumen.Runtime
             {
                 case "parkour": Hud.ShowRaceHub(); return;
                 case "pets": Hud.ShowPets(); return;
-                case AcademyWorld.ChronicleStationId: Hud.ShowAcademyStory(); return;
-                case "emote-shop": Hud.ShowAcademyShopFromStation(); return;
+                case AcademyWorld.ChronicleStationId:
+                    if (FirstJourneyNeedsChronicle) Hud.ShowGuidedAcademyChronicle(); else Hud.ShowAcademyStory();
+                    return;
+                case "emote-shop":
+                    if (FirstJourneyNeedsMarketChest) Hud.ShowFirstJourneyMarketChest(); else Hud.ShowAcademyShopFromStation();
+                    return;
                 case "customize": Hud.ShowProfile(false); return;
                 case "coop": Hud.ShowMultiplayer(); return;
                 case "expedition": InteractWithExpeditionStation(); return;
                 case "arena": Hud.ShowArena(); return;
                 case "companion-isle": InteractWithCompanionIsle(); return;
                 case "target-range": Hud.ShowPulseArena(); return;
+                case AcademyWorld.WildGateStationId: Hud.ShowWildWorld(); return;
                 case "wild-world": InteractWithWildWorld(); return;
                 case "school-directory": Hud.ShowSchoolStudy(); return;
+                case "challenge":
+                    var examTopic = CurriculumLabels.TrySchoolTopic(Target.Subject, out var schoolExam)
+                        ? schoolExam : ParseSubject(Target.Subject);
+                    if (Save.ActiveStudyTest is { Completed: false } exam && exam.Grade == Profile.Grade && exam.Subject == examTopic)
+                        Hud.ShowStudyTest();
+                    else BeginStudyTest(examTopic);
+                    return;
                 case "study-subject":
                     if (Target.Subject == "math") Hud.ShowStudy();
                     else if (CurriculumLabels.TrySchoolTopic(Target.Subject, out var schoolTopic)) Hud.ShowStudyTopic(schoolTopic);
                     else Hud.ShowSchoolStudy();
                     return;
                 case "npc":
-                    if (Save.Tutorial.Active && Target.Id == "npc-mira")
-                    { Save.Tutorial.TalkedToMira = true; CheckTutorialCompletion(); ProfileStore.Save(Save); }
+                    if (Target.Id == "npc-mira")
+                    {
+                        RecordFirstJourneyMira();
+                        if (Save.Tutorial.Active) CheckTutorialCompletion();
+                    }
                     Hud.ShowNpc(Target.Id); return;
                 case "study":
                     var guide = Save.Tutorial;
-                    if (Target.Id == TutorialLibraryStation && guide.Active
-                        && (guide.Step == AcademyTutorial.LibraryStep || guide.Step == AcademyTutorial.TextbookStep))
+                    if (Target.Id == TutorialLibraryStation && (FirstJourneyNeedsLibrary || (guide.Active
+                        && (guide.Step == AcademyTutorial.LibraryStep || guide.Step == AcademyTutorial.TextbookStep))))
                     {
                         if (!guide.VisitedLibrary)
                         {
@@ -530,6 +545,7 @@ namespace Lumen.Runtime
                         }
                         Hud.ShowTutorialLibrary();
                     }
+                    else if (Target.Id == TutorialLibraryStation) Hud.ShowSchoolStudy();
                     else Hud.ShowStudy();
                     return;
                 case "artifacts": Hud.ShowArtifacts(); return;
@@ -619,11 +635,15 @@ namespace Lumen.Runtime
             Save.Tutorial.Normalize(Save.Companions);
             if (PrologueActive || TryStartOpeningPrologue()) return;
             Hud.CloseModal();
-            if (!Save.Tutorial.Complete && (guided || !Save.Purchases.Contains("tutorial-dismissed")))
+            if (!Save.Tutorial.Complete && (guided || FirstJourney == FirstJourneyStage.Foundations
+                || !Save.Purchases.Contains("tutorial-dismissed")))
             {
                 Save.Tutorial.Active = true;
                 if (Toast == AcademyWelcomeNotice || Toast == AvatarReadyNotice) { Toast = ""; toastUntil = 0; }
             }
+            if (Save.Tutorial.Active && Save.Tutorial.TalkedToMira && !Save.Tutorial.Complete
+                && FirstJourney == FirstJourneyStage.Inactive)
+                ResumeFirstJourney();
             tutorialLastPosition = PlayerPosition; ProfileStore.Save(Save);
         }
         public void ResumeTutorial()
@@ -634,6 +654,7 @@ namespace Lumen.Runtime
         public void SuspendTutorial()
         {
             Save.Tutorial.Active = false;
+            PauseFirstJourney();
             if (!Save.Purchases.Contains("tutorial-dismissed")) Save.Purchases.Add("tutorial-dismissed");
             ProfileStore.Save(Save); Notify("Sprievodcu kedykoľvek obnovíš v menu.");
         }

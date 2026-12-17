@@ -26,6 +26,7 @@ namespace Lumen.Editor
         {
             checks = screens = 0;
             CheckStates();
+            CheckFirstJourney();
             var errors = new List<string>();
             Application.LogCallback capture = (message, stack, type) =>
             { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errors.Add(message); };
@@ -66,6 +67,42 @@ namespace Lumen.Editor
                 if (root) Object.DestroyImmediate(root); if (owner) Object.DestroyImmediate(owner);
                 Application.logMessageReceived -= capture;
             }
+        }
+
+        private static void CheckFirstJourney()
+        {
+            var resolve = typeof(LumenGame).GetMethod("ResolveFirstJourney", BindingFlags.Static | BindingFlags.NonPublic);
+            var save = new GameSave();
+            string Stage(int island = -1) => resolve.Invoke(null, new object[] { save, island }).ToString();
+
+            Require(Stage() == "Inactive", "An old save does not start Mirina výprava on its own.");
+            save.Purchases.Add("academy-first-journey:v1:started");
+            Require(Stage() == "Foundations", "Meeting Mira does not skip the first steps.");
+            SetStep(save.Tutorial, AcademyTutorial.TotalSteps);
+            Require(Stage() == "Library", "Opening the tutorial book does not complete the new exercise.");
+            save.Purchases.Add("academy-first-journey:v1:library");
+            Require(Stage() == "Market", "An answered textbook exercise unlocks the market visit.");
+            save.Purchases.Add("academy-first-journey:v1:market");
+            Require(Stage() == "Expedition", "Opening the practice chest unlocks the expedition.");
+
+            var question = OfflineFieldExpeditionRules.Question(7, 0);
+            const string pointB = "expedition-field-0-1";
+            Require(OfflineFieldExpeditionRules.RecordObservation(save.Purchases, 7, 0, 0, "expedition-field-0-0", 0, 0)
+                && OfflineFieldExpeditionRules.RecordObservation(save.Purchases, 7, 0, 1, pointB, 0, 0)
+                && !OfflineFieldExpeditionRules.RecordAnswer(save.Purchases, 7, 0, question.Id, (question.CorrectOption + 1) % question.Options.Length, pointB, 0, 0)
+                && Stage() == "Expedition", "A wrong field answer keeps the expedition active.");
+            Require(OfflineFieldExpeditionRules.RecordAnswer(save.Purchases, 7, 0, question.Id, question.CorrectOption, pointB, 0, 0)
+                && Stage(0) == "Expedition", "After the correct field answer, the island still offers the return portal.");
+
+            save.Profile.Grade = 9;
+            save = JsonUtility.FromJson<GameSave>(JsonUtility.ToJson(save));
+            Require(Stage() == "Chronicle", "Changing grade and reloading keeps progress from the completed island.");
+            save.Purchases.Add("academy-first-journey:v1:paused");
+            Require(Stage() == "Paused", "Pausing suspends guidance without clearing earned progress.");
+            save.Purchases.Remove("academy-first-journey:v1:paused");
+            Require(Stage() == "Chronicle", "Resuming returns to the unfinished Chronicle objective.");
+            save.Purchases.Add(AcademyStoryRules.FirstGuardian.Receipt);
+            Require(Stage() == "Complete", "The saved guardian victory completes the journey.");
         }
 
         private static void CheckStates()
@@ -182,9 +219,11 @@ namespace Lumen.Editor
             Call(hud, "ShowTutorialGuide");
             var completion = (RectTransform)Get(hud, "body");
             string[] nextActions = completion.GetComponentsInChildren<Button>().Select(button => button.GetComponentInChildren<Text>().text).ToArray();
-            Require(nextActions.FirstOrDefault() == "Otvoriť príbeh Akadémie" && nextActions.Contains("Pokračovať v učive")
-                && nextActions.Contains("Preskúmať mapu") && nextActions.Contains("Vybrať hernú zónu"),
-                context + " the completed guide leads to the story and keeps study, navigation and activity destinations.");
+            Require(nextActions.FirstOrDefault() == "Začať Mirinu výpravu" && nextActions.Contains("Cesta ku kronike")
+                && nextActions.Contains("Otvoriť príbeh Akadémie")
+                && nextActions.Contains("Knižnica") && nextActions.Contains("Dielňa") && nextActions.Contains("Obchod")
+                && nextActions.Contains("Mapa akadémie") && nextActions.Contains("Herné zóny"),
+                context + " the completed guide joins the story to real academy stations and keeps a direct story action.");
             Object.DestroyImmediate((GameObject)Get(hud, "modal")); Set(hud, "modal", null);
             Call(hud, "RefreshTutorialHud"); Require(!card.activeSelf, context + " the handoff prompt does not repeat after opening it.");
             SetStep(game.Save.Tutorial, 0); Call(hud, "ShowTutorialGuide");
@@ -254,9 +293,23 @@ namespace Lumen.Editor
             Require(Get(hud, "mapDestination") == null, "Opening the library releases the world route.");
             Call(hud, "ShowTutorialLibrary");
             var body = (RectTransform)Get(hud, "body");
-            Require(body.GetComponentsInChildren<Button>().Single().GetComponentInChildren<Text>().text == "Otvoriť prvú kapitolu",
-                "Library arrival presents a single chapter action.");
+            var libraryActions = body.GetComponentsInChildren<Button>()
+                .Select(button => button.GetComponentInChildren<Text>().text);
+            Require(libraryActions.SequenceEqual(new[] { "Otvoriť prvú kapitolu", "Všetky učebnice" }),
+                "Library arrival leads with the guided chapter and offers the whole library as a second action.");
             Object.DestroyImmediate((GameObject)Get(hud, "modal")); Set(hud, "modal", null);
+
+            var chronicle = new GameObject("Tutorial validation Chronicle").AddComponent<InteractiveStation>();
+            chronicle.transform.SetParent(owner.transform);
+            chronicle.Id = AcademyWorld.ChronicleStationId;
+            chronicle.Prompt = AcademyWorld.ChronicleStationName;
+            chronicle.transform.position = AcademyWorld.ChroniclePosition;
+            world.Stations.Add(chronicle);
+            Require((bool)Call(hud, "TrySetAcademyStationWaypoint", chronicle.Id)
+                && (Vector3?)Get(hud, "mapDestination") == AcademyNavigation.ClampToFloor(chronicle.transform.position)
+                && (string)Get(hud, "mapDestinationName") == chronicle.Prompt, "The completed guide pins the physical chronicle.");
+            Require(!(bool)Call(hud, "TrySetAcademyStationWaypoint", "missing-navigation-target")
+                && (string)Get(hud, "mapDestinationName") == chronicle.Prompt, "A missing destination keeps the player's active waypoint.");
         }
 
         private static void SetStep(AcademyTutorial guide, int step)
