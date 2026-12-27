@@ -1,14 +1,45 @@
 # Numerion
 
-**[Verzia 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) · Dobrodružná hra pre 7. až 9. ročník ZŠ**
+**[0.78.1 - Dielňa](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1) · Dobrodružná hra pre 7. až 9. ročník ZŠ**
 
 Na plávajúcich ostrovoch akadémie riešiš úlohy priamo počas výprav, trénuješ spoločníkov a pretekáš s kamarátmi. Pri Prasknutej bráne sa rozhodneš, či s Iskrou zaútočíš, alebo budeš kryť Miru. Zlomky, ktoré použiješ pri ladení kompasu, ti neskôr pomôžu odhadnúť, kedy Prílivník vyšle vlnu.
 
-[Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Preteky](#nebeské-preteky-a-pulzná-aréna) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Vývoj](#spustenie-zo-zdrojov) · [Galéria](#verzie-v-obrazoch)
+[Stiahnuť hru](#stiahnuť-a-hrať) · [Dielňa](#dielňa) · [Prvé kroky](#prvé-kroky) · [Učivo a testy](#učivo-a-testy) · [Súboje](#spoločníci-a-súboje) · [Preteky](#nebeské-preteky-a-pulzná-aréna) · [Hra s priateľmi](#hra-s-priateľmi) · [Pre učiteľov](#pre-učiteľov) · [Vývoj](#spustenie-zo-zdrojov) · [Galéria](#verzie-v-obrazoch)
 
 ## Stiahnuť a hrať
 
-Vyber si jeden balík a celý ho rozbaľ. Unity Editor na hranie nepotrebuješ.
+Rozbaľ celý ZIP. Na hranie nepotrebuješ Unity Editor.
+
+| Numerion 0.78.1 | Ako spustiť hru |
+| --- | --- |
+| [Windows x64 · 349 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.78.1/Numerion-0.78.1-Windows-x64.zip) | Otvor `Spustit.cmd`. Ak obraz trhá, po zatvorení hry skús `Spustit-DX11.cmd`. Oba používajú rovnaký profil. |
+| [Prehliadač · 128 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.78.1/Numerion-0.78.1-Web.zip) | Potrebuješ Python 3.8+ a WebGL 2. Na Windows otvor `Spustit.cmd`, na Linuxe spusti `sh Spustit.sh` a na macOS `sh Spustit.command`. Okno lokálneho servera nechaj otvorené. |
+
+**Pokračuješ v rozohranej hre?** Windows používa rovnakú pozíciu ako 0.77.1, 0.77.2 a 0.78.0. Najprv zavri starú hru. V prehliadači použi rovnaký profil a adresu. Webový ZIP je na sólo hranie. [Hodina s kódom](#pre-učiteľov) a [miestnosti s priateľmi](#hra-s-priateľmi) vyžadujú spoločný server.
+
+[Poznámky k vydaniu a SHA-256](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1) · [Spustenie zo zdrojov](#spustenie-zo-zdrojov) · [Archív vydaní](https://github.com/UCM-MS/Amogus67-Numerion/releases)
+
+## Dielňa
+
+Na štarte ti súperi ujdú, ale v zákrutách ich dobehneš? Skús najprv **zotrvačník**. Prvý stupeň pridá 8 % k zrýchleniu, kým nedosiahneš 60 % maximálnej rýchlosti. Ak strácaš čas po nárazoch, viac ti pomôžu **tlmiče**.
+
+1. V Akadémii otvor **Obchod > Dielňa**. Pri výbere motokáry alebo vysielača nájdeš aj skratku **Diely za mince**.
+2. Vyber diel a prepni **Teraz** a **Po kúpe**. Na modeli a číslach uvidíš rozdiel ešte pred zaplatením.
+3. Použi mince, ktoré máš aj na tréning a výbavu spoločníkov. Ak ich nemáš dosť, vyber **Zákazku**. Za tri vyriešené merania dostaneš **40 mincí**, presne na prvý stupeň. Pri prvej chybe pomôže nápoveda, pri druhej uvidíš aj postup výpočtu.
+4. Skontroluj zostatok a potvrď **Kúpiť**. Diel sa hneď namontuje. Vyraz **Proti akadémii** a sleduj, čo sa zmenilo.
+
+| Čo vylepšuješ | Čo sa v hre zmení | Cena ďalšieho stupňa |
+| --- | --- | --- |
+| Všetky motokáry | Zotrvačník zlepší rozjazd, pneumatiky podržia rýchlosť v drifte, tlmiče skrátia spomalenie po náraze a kondenzátor predĺži turbo za trik. | 40 / 90 / 150 mincí |
+| Vybraný pulzný vysielač | Zásobník pridá jeden alebo dva pulzy. Cievka skráti dobíjanie o 12 % alebo 24 %. Iskra, Ozvena, Prizma, Vektor a Kvazar majú každý svoje diely. | 40 / 90 mincí |
+| Osobný štít v aréne | Štít môže mať štyri alebo päť dielikov. Obnova raz za život vráti jeden dielik po ôsmich alebo piatich sekundách bez zásahu. Funguje so všetkými vysielačmi. | 40 / 90 mincí |
+
+Pečate sa ďalej počítajú do jazdeckej licencie. Čas na trati kúpu dielu nepodmieňuje. Diely pomáhajú iba v sólo hre proti súperom z akadémie. V online hre, časovke, Svetelnej stope a tréningu na terče hrá každý so základnou výbavou.
+
+V 0.78.1 sa pri otočení displeja znova rozložia tlačidlá aj nákres merania. Po vysvetlení sa ďalšia úloha otvorí na začiatku zadania.
+
+<details>
+<summary>Predchádzajúca verzia 0.66.0 vrátane natívneho Linuxu</summary>
 
 | Numerion 0.66.0 | Ako spustiť hru |
 | --- | --- |
@@ -16,11 +47,7 @@ Vyber si jeden balík a celý ho rozbaľ. Unity Editor na hranie nepotrebuješ.
 | [Linux x86_64 · TAR.GZ](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Linux-x64.tar.gz) | V rozbalenom priečinku spusti `./Spustit.sh`. Grafická karta a ovládač musia podporovať Vulkan. |
 | [Prehliadač · ZIP](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Web.zip) | Potrebuješ Python 3.8+ a WebGL 2. Na Windows otvor `Spustit.cmd`, na Linuxe spusti `sh Spustit.sh` a na macOS `sh Spustit.command`. Okno servera nechaj otvorené. |
 
-Spúšťače pre Windows a Linux ukladajú postup pre 0.66.0 oddelene od ostatných verzií. **Webový ZIP je na sólo hranie.** Pre pokračovanie použi rovnaký prehliadač aj lokálnu adresu. Na [hodinu s kódom](#pre-učiteľov) aj [hernú miestnosť](#hra-s-priateľmi) potrebuješ príslušný server.
-
-> Hrateľná verzia **0.66.0** je v [Releases](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0). Z vetvy `main` zatiaľ zostavíš **0.54.0**. [Stav zdrojov a návod pre Unity](#spustenie-zo-zdrojov) · [Staršie vydania](docs/vydania.md)
-
-## Čo prináša 0.66.0
+Spúšťače pre Windows a Linux ukladajú postup pre 0.66.0 oddelene od ostatných verzií.
 
 - **Mira ťa sprevádza po akadémii.** Na prvej ceste má 16 slovenských replík. Hlas prepneš cez **Nastavenia > Zvuk > Hovorené rady Miry**. Pokyny zostávajú aj v texte.
 - **Ostrovy spoznáš aj podľa hudby.** Vlastnú hudbu dostalo 14 miest. V príbehu zaznie osem tém. Kým riešiš otázku, rytmus ustúpi. Po návrate do súboja pokračuje.
@@ -28,11 +55,15 @@ Spúšťače pre Windows a Linux ukladajú postup pre 0.66.0 oddelene od ostatn�
 
 Od 0.54.0 pribudlo aj **21 kapitol a 42 otázok**, [výprava s Mirou](#prvé-kroky), [učiteľský editor](#pre-učiteľov) a [jazdecká licencia](#nebeské-preteky-a-pulzná-aréna). [Prehľad zmien so zábermi z jednotlivých verzií](CHANGELOG.md#od-dielne-po-mirin-hlas)
 
+[Staršie vydania](docs/vydania.md)
+
+</details>
+
 ## Trailer
 
 [Prehrať filmy z Numerionu](https://numerion-filmy.vezen.chatgpt.site/) · [Stiahnuť všetky strihy](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/trailery)
 
-Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú samostatne. Ukážky sú z novších zostáv než verzia 0.66.0 v tomto repozitári.
+Kliknutím na záber otvoríš film. Dabing a slovenské titulky sa zapínajú samostatne. Filmy v časti **Plánovaný obsah** ukazujú aj rozšírenia mimo základnej hry.
 
 | **[Kým príde vlna](https://numerion-filmy.vezen.chatgpt.site/#vlna)** · 2:20 | **[Šesť záberov](https://numerion-filmy.vezen.chatgpt.site/#zabery)** · 2:06 |
 | --- | --- |
@@ -126,7 +157,9 @@ Na mobile ovládaš pohyb virtuálnou páčkou. **Objav** použije blízky objek
 
 Stlač **K** alebo zájdi do centrálnej knižnice. Vyber ročník, predmet a tému. Knihu nájdeš aj podľa časti názvu. Ak si už na predmetovom ostrove, na miestnej polici sú kapitoly k danému predmetu.
 
-V 0.66.0 je **91 kapitol a 349 otázok**. Matematika má 42 kapitol a 228 otázok, po 14 kapitol a 76 otázok v každom ročníku. Ďalších 49 kapitol a 121 otázok patrí chémii, fyzike, biológii, geografii a dejepisu. Vlastné materiály učiteľa sú navyše.
+Knižnica 0.78.1 má **124 kapitol a 415 otázok**. Matematika má v každom ročníku 20 kapitol a 88 otázok. Ďalších 64 kapitol a 151 otázok patrí chémii, fyzike, biológii, geografii a dejepisu.
+
+V [Dielni](#dielňa) je navyše **24 zákaziek so 72 meraniami**. Každý ročník má osem zákaziek. Odmenu za tú istú zákazku v jednom ročníku získaš raz, aj keď vymeníš vysielač. Pokusy môžeš opakovať bez zmeny známky či odovzdaného testu.
 
 | Ročník | Čo si otvoriť | Čo treba zistiť |
 | --- | --- | --- |
@@ -182,11 +215,13 @@ V ponuke zvoľ **Príbeh akadémie > Začať príbeh**. Prvá kapitola sa začí
 | Svetlo vo fontáne | Tobi ťa učí striedať útok so štítom, aby ti nedošla energia. |
 | Ticho pod kupolou | Keď sa Klárin Rovnik sústredí, jeho ďalší výpad zosilnie. |
 | Návrat k bráne | Strážca má dve fázy. Oplatí sa šetriť energiu aj na čas po rozbití kryštálového obalu. |
-| Srdce prílivu | Sleduj štyri rysky nádrže. Pri 4/4 príde vlna. Správne vyriešený Ochranný štít zruší jej bonus +9. Bežný útok sa stále vyhodnotí podľa sily útoku a obrany. |
+| Srdce prílivu | Pri plnej nádrži (4/4) príde vlna. Na Ochrannom štíte už svieti 1/4. Doplň ho na 3/4 a potvrď ťah. Správny štít zruší prílivový bonus +9. Bežný útok sa stále vyhodnotí podľa sily útoku a obrany. |
 | Zrkadlový archív | Spojené zrkadlá tlmia útok. Vyčkaj na rozostúpenie alebo vyrieš úlohu na Sústredenie. |
 | Veža štyroch signálov | Počet červených svetiel napovedá pravdepodobnosť výboja. Podľa nej sa rozhodni, či riskneš útok alebo sa budeš brániť. |
 
 ## Výpravy a Divočina
+
+**Keď stíchne Akadémia.** V sólo hre otvor **Príbeh > Keď stíchne Akadémia**. S Mirou a Iskrou sa pokúsiš znovu rozozvučať zvon. Máš dvanásť dielov energie. Čerpadlo potrebuje aspoň osem, stabilizátor sedem. Jeden stroj otvorí kanál s nádržami, druhý sprístupní veternú lávku. Kým sa ani jeden nerozbehne, môžeš energiu znova rozdeliť. Výpravu môžeš začať aj bez dokončenej Kroniky.
 
 **Terénne výpravy** spájajú pozorovanie s výpočtom. V denníku si vyber jednu zo šiestich úloh. K trom sa ide pešo po akadémii, k trom cez ostrovné portály. Navštív postupne stanovište A a B a až potom vyrieš zadanie. Pri kalibrácii observatória napríklad hľadáš hodnotu `x` v rovnici `2x + 3 = 11`. Pri zásobovaní zas počítaš, koľko zostane zaplatiť po zľave.
 
@@ -212,27 +247,30 @@ V **Atlase spoločníkov** zistíš, ktoré druhy si stretol, ktoré už vlastn�
 **Miestnosti s kódom** fungujú cez spoločný server zodpovedajúci verzii klienta. Kód hernej miestnosti patrí spoluhráčom. Na [hodinu s učiteľom](#pre-učiteľov) slúži iný kód.
 
 1. Na Windows aj na webe používajte rovnakú verziu hry a rovnaký server. Každý hráč potrebuje vlastný profil.
-2. V **Hrať spolu** jeden hráč stlačí **Vytvoriť miestnosť**. Ostatní zvolia **Pripojiť sa kódom** a zadajú jeho šesťznakový kód. V akadémii sa vidíte, môžete spolu chodiť, písať cez **Enter** a používať gestá.
-3. Z miestnosti sa dá prejsť na spoločné preteky, do Divočiny alebo do Pulznej arény. V aréne hostiteľ vytvorí zápas, ostatní sa pridajú a označia **Som pripravený**. Hostiteľ potom spustí zápas.
+2. V ponuke **Online > Hrať s priateľmi** (na mobile **Hrať spolu**) jeden hráč zvolí **Vytvoriť miestnosť**. Ostatní použijú **Pripojiť sa kódom** a zadajú šesťznakový kód. V akadémii sa môžete rozprávať cez **Enter**, používať gestá a vyraziť do Divočiny.
+3. Pri spoločných pretekoch alebo v Pulznej aréne otvor čakáreň a pri mene spoluhráča stlač **Pozvať**. Na prijatie (**Y**) alebo odmietnutie (**N**) má spoluhráč 30 sekúnd. Pri písaní do chatu použi tlačidlá pozvánky.
+4. Každý vrátane organizátora potvrdí **Som pripravený**. Organizátor spustí hru. Po skončení otvor **Rebríčky miestnosti**. Časy sa porovnávajú podľa trate a režimu. Aréna má vlastné skóre.
 
-**Dvaja hráči na jednej sieti vo Windows** môžu v 0.66.0 cez **Hrať spolu > Priamy ostrov cez LAN** preskúmať ostrov s majákmi aj bez spoločného servera. Jeden hráč vytvorí hru a druhý sa k nemu pripojí. Preteky, Divočina a aréna používajú miestnosti s kódom.
+**Dvaja hráči na jednej sieti vo Windows** môžu cez **Hrať spolu > Priamy ostrov cez LAN** preskúmať ostrov s majákmi aj bez spoločného servera. Jeden hráč vytvorí hru a druhý sa k nemu pripojí. Preteky, Divočina a aréna používajú miestnosti s kódom.
 
 ## Pre učiteľov
 
 ### Hodina so šesťznakovým kódom
 
-Na spoločnú hodinu v 0.66.0 potrebuješ web s editorom a triednou službou. Učiteľ aj žiaci použijú ten istý server. **Lokálny webový ZIP z Releases neobsahuje editor ani triednu službu.**
+Na spoločnú hodinu potrebuješ web s editorom a triednou službou. Učiteľ aj žiaci použijú ten istý server. **Lokálny webový ZIP z Releases neobsahuje editor ani triednu službu.**
 
 1. Otvor **Pre učiteľa** (`/ucitel.html`). Vyber ročník a tému z 33 predlôh. Na kartách **Učebnica** a **Otázky** uprav výklad, príklad, štyri možnosti a vysvetlenie správnej odpovede.
-2. Na karte **Test** vyber presne šesť otázok v požadovanom poradí alebo nechaj hru vybrať šesť náhodne. Cez **Vyskúšať hodinu v hre** skontroluj, čo uvidí žiak.
-3. Klikni na **Spustiť hodinu**. Trieda dostane kód alebo odkaz. Kartu s učiteľským prehľadom nechaj otvorenú.
+2. Na karte **Test** vyber presne šesť otázok v požadovanom poradí alebo nechaj hru vybrať šesť náhodne. Cez **Otvoriť v 3D** skontroluj, čo uvidí žiak.
+3. Klikni na **Spustiť hodinu**. Trieda dostane kód, odkaz alebo QR kód. Kartu s učiteľským prehľadom nechaj otvorenú.
 4. Žiak otvorí **Kód hodiny**, zadá kód a prezývku a zvolí **Vstúpiť do hodiny**. Vo Windows ide cez **Učivo > Učivo od učiteľa > Pripojiť sa k hodine**. Hra mu otvorí pridelenú knihu aj test.
 5. Sleduj, kto už odovzdal test. V časti **Čo zopakovať s triedou** nájdeš úlohy, pri ktorých žiaci chybovali. Pri konkrétnom žiakovi porovnaj jeho odpoveď so správnym riešením a vysvetlením.
 6. Zvoľ **Ukončiť hodinu** a **Stiahnuť výsledky**. Prehľad sa uloží ako CSV. Miestnosť má najviac 40 žiakov, po štyroch hodinách sa uzavrie a výsledky sú dostupné 24 hodín od začiatku hodiny.
 
 **Príklad na spoločnú opravu.** V siedmackej téme *Čísla a zlomky* vyber otázku o Iskre, ktorá prešla ráno 1/4 trasy a popoludní 1/2. Ak niekto zvolí 2/6, rozdeľ trasu na štyri rovnaké úseky. Nech vyznačí jeden úsek za ráno a ďalšie dva za popoludnie. Spolu prešla 3/4 trasy.
 
-**Bez živej miestnosti** použi v editore **Stiahnuť pre triedu (ZIP)**. Vo Windows žiak zvolí **Učivo od učiteľa > Vybrať súbor od učiteľa** a po teste stlačí **Výsledok pre učiteľa**. Na jeho kontrolu slúži **Otvoriť výsledok žiaka**. Tento ZIP obsahuje učivo. Hru si žiak stiahne [osobitne](#stiahnuť-a-hrať).
+**Pri tabuli alebo na papieri.** Keď má trieda jeden počítač, otvor **Hra pri tabuli**. Na papierový test použi **Tlačiť test**. Cez **Zošit pre žiaka (HTML)** pripravíš samostatnú úlohu do prehliadača aj pre zariadenie bez 3D hry.
+
+**Bez živej miestnosti** použi v editore **Stiahnuť pre triedu (ZIP)**. Vo Windows žiak zvolí **Učivo od učiteľa > Vybrať súbor od učiteľa** a po teste stlačí **Výsledok pre učiteľa**. Na jeho kontrolu slúži **Otvoriť výsledky žiakov**. Tento ZIP obsahuje učivo. Hru si žiak stiahne [osobitne](#stiahnuť-a-hrať).
 
 [Formát učiva a príprava vlastných kapitol v Unity pre 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/blob/ivan/v0.66.0/unity/Assets/Lumen/Resources/Content/README.md)
 
@@ -252,19 +290,22 @@ Pri oprave preklepu zachovaj ID otázky. Ak meníš správnu odpoveď alebo pora
 
 ## Spustenie zo zdrojov
 
-**Stav zdrojov pre 0.66.0.** [Herné pravidlá a učivo](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0) a [rozhranie, ovládanie a webový editor](https://github.com/UCM-MS/Amogus67-Numerion/tree/alexander/v0.66.0) sú na samostatných vetvách. Každá obsahuje časť zmien. Nasledujúci postup zostaví posledný kompletný projekt v `main`, teda **0.54.0**.
+**Hra a zdrojové súbory majú samostatné vydania.** [Numerion 0.78.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1) je zostavený v Unity 6000.7.1f1. Hrateľné balíky sú v časti **Assets**. Automatické archívy **Source code** pri tejto značke obsahujú len popis a snímky. V školskom `main` sú aj zmeny z 0.66.0. Postup nižšie používa konkrétnu staršiu revíziu, aby sa výsledok nemenil s ďalšími úpravami tímu.
 
-Pre Unity použi vetvu `main` alebo si otvor [presnú revíziu 0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/6efd79636f617fb228f7d79f02804a03efc21b7a) a vyber **Code > Download ZIP**. Automatické archívy **Source code** pri vydaniach 0.55.0 až 0.66.0 obsahujú záznam o vydaní s kontrolnými súčtami. Ak chceš hrať, stiahni si [balík pre svoj systém](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0).
+### Zdrojový projekt 0.54.0
+
+Otvor [revíziu 6efd796](https://github.com/UCM-MS/Amogus67-Numerion/tree/6efd79636f617fb228f7d79f02804a03efc21b7a) a zvoľ **Code > Download ZIP**. Prehľad neskorších úprav je aj vo vetvách [herných pravidiel a učiva](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0) a [rozhrania a editora](https://github.com/UCM-MS/Amogus67-Numerion/tree/alexander/v0.66.0).
 
 Ak používaš Git, otvor PowerShell a spusti nasledujúce príkazy.
 
 ```powershell
 git clone https://github.com/UCM-MS/Amogus67-Numerion.git
 cd Amogus67-Numerion
+git switch --detach 6efd79636f617fb228f7d79f02804a03efc21b7a
 Get-Content .\unity\ProjectSettings\ProjectVersion.txt
 ```
 
-Pre **Numerion 0.54.0** z vetvy `main` nainštaluj cez Unity Hub **Unity 6000.6.8f1**. Pri staršom vydaní sa riaď riadkom `m_EditorVersion` v súbore [ProjectVersion.txt](unity/ProjectSettings/ProjectVersion.txt) z príslušnej revízie.
+Pre **Numerion 0.54.0** nainštaluj cez Unity Hub **Unity 6000.6.8f1**. Pri staršom vydaní sa riaď riadkom `m_EditorVersion` v súbore [ProjectVersion.txt](https://github.com/UCM-MS/Amogus67-Numerion/blob/6efd79636f617fb228f7d79f02804a03efc21b7a/unity/ProjectSettings/ProjectVersion.txt) z príslušnej revízie.
 
 | Čo chceš urobiť | Čo potrebuješ |
 | --- | --- |
@@ -411,7 +452,12 @@ Od prvého ostrova v prehliadači cez ťahové súboje až po príbeh Prasknutej
 | [![Vyfarbenie dvoch šestín pri úlohe o tretinách](docs/media/history/0.64.0.webp)](docs/media/history/0.64.0.webp) | [![Motokára vchádza do druhého kola Oblačného okruhu](docs/media/history/0.66.0.webp)](docs/media/history/0.66.0.webp) |
 | Tretinu žiak vyznačí ako dva zo šiestich dielikov. | Prejazd cieľovou čiarou spustí hudbu posledného kola. |
 
-[Všetkých 15 vydaní po 0.54.0 so zábermi z hry](CHANGELOG.md#od-dielne-po-mirin-hlas)
+| [0.78.1 · Dielňa motokár](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1) | [0.78.1 · Pulzná aréna](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1) |
+| --- | --- |
+| [![Náhľad zotrvačníka pred prvou zákazkou](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.78.1/dielna.png)](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.78.1/dielna.png) | [![Výber zásobníka pre vysielač Iskra](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.78.1/arena.png)](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.78.1/arena.png) |
+| Meranie v zákazke pomôže zarobiť na lepší rozjazd. | Pred montážou vidíš, koľko pulzov vystrelíš na jedno nabitie. |
+
+[Medziverzie od 0.54.0 po 0.66.0 so zábermi z hry](CHANGELOG.md#od-dielne-po-mirin-hlas)
 
 ## Tím a pôvodná akadémia
 
