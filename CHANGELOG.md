@@ -1,5 +1,7 @@
 # Numerion - história vývoja
 
+[Od 0.66.0 po 0.78.1](#od-prasknutej-brány-po-dielňu) · [Verzie v obrazoch](README.md#verzie-v-obrazoch) · [Hrateľné vydania](docs/vydania.md)
+
 ## LUMEN · Akadémia objavov | 8. október 2026
 
 V prvom prehliadačovom prototype si hráč za 40 mincí kúpil lúčne vajce a odniesol ho do liahne. Kým mu vyliahnutý spoločník zarábal mince, mohol vyraziť do troch pavilónov. Za riešenie 24 otázok získaval poznatky, ktoré mu otvorili prístup k vzácnejším vajciam a astrálnej bráne.
@@ -183,3 +185,52 @@ V siedmackej kapitole *Koľko vody ostane pri bráne?* záleží na tom, z čoho
 **[Ivan Beneda](https://github.com/UCM-MS/Amogus67-Numerion/commit/6daca7fe71e548cfd8c382130887f45cc07ceda6)** doplnil terénne kapitoly a otázky, 33 predlôh pre triedu, pravidlá kartografickej výpravy a hudobnej úlohy na trhu. Jazdecká licencia sa počíta z rôznych okruhov. Kontroly overujú aj obnovenie priebežného testu a to, že opakované riešenie nepridelí druhú odmenu.
 
 [Stiahnuť 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) · [Katalóg vydaní](docs/vydania.md) · [Zdrojové súbory na samostatnej vetve](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0)
+
+## Od Prasknutej brány po Dielňu
+
+Pri Prílivníkovi žiak skladá štít zo štvrtín. V búrke už musí rozhodnúť, kam pošle energiu, keď jej na obe cesty nemá dosť. V Dielni mu tri merania zaplatia prvý diel do motokáry alebo do arény.
+
+Dátumy sú z pôvodných webových zostáv z decembra 2026. Archívne balíky pribudli na GitHub neskôr. Číslo verzie otvorí vydanie. Odkaz v popise zobrazí záber z hry. Na spoločné miestnosti a hodiny s kódom je potrebný server.
+
+### Hlasy postáv a predmetové ostrovy
+
+| Verzia | Čo sa zmenilo |
+| --- | --- |
+| [0.66.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.1)<br>8. 12. | Mirin pokyn má aj titulky. Pri [Prasknutej bráne](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.66.1/zaber.webp) tak hráč rozumie prvému ťahu aj s vypnutým hlasom. |
+| [0.66.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.2)<br>8. 12. | Pribudla [voľba hlasov](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.66.2/zaber.webp) pri prvom štarte. Po úvode počuť okrem Miry aj Tobiho, Emu a Kláru. |
+| [0.66.3](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.3)<br>8. 12. | Medzi veľkými kruhmi na ostrove rovníc hráč vidí [rovnicu aj jej riešenie](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.66.3/zaber.webp). Učebnica a tematický test majú vlastné miesta. |
+| [0.66.4](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.4)<br>8. 12. | Mira pri [návrat](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.66.4/zaber.webp)e z ostrova ukazuje cestu do Akadémie. Na hranici stanovišťa sa dá návrat potvrdiť rovno pri bráne. |
+| [0.67.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.67.0)<br>8. 12. | Pri skleníku sa dá obísť [model rastliny](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.67.0/zaber.webp). Pred štartom pretekov si hráč prezrie aj vybranú motokáru. |
+| [0.68.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.68.0)<br>8. 12. | V Lodenici zlomkov žiak [skracuje lano](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.68.0/zaber.webp). Pri príklade 3/4 − 1/8 vidí, koľko z ôsmich dielov ostalo po odstrihnutí. |
+
+### Štít, svetlušky a Hodiny prílivu
+
+| Verzia | Čo sa zmenilo |
+| --- | --- |
+| [0.69.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.69.0)<br>8. 12. | Štít z troch štvrtín zruší Prílivníkov bonus +9. V Divočine pribudla [Brána troch chodníkov](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.69.0/zaber.webp) pre dvoch. Učiteľ môže z chybných odpovedí vybrať príklad na spoločnú opravu. |
+| [0.70.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.70.0)<br>12. 12. | Pri štyroch majákoch hráč najskôr [otočí zrkadlá](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.70.0/zaber.webp) a potom vyhľadá miesto podľa mapy. Pri prvom vyriešení každého majáka získa 18 XP a 12 mincí. |
+| [0.71.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.71.0)<br>12. 12. | [Hodiny prílivu](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.71.0/zaber.webp) ponúkajú príbeh, krátky návod aj voľný vstup na námestie. V učebnici sa dá overiť výpočet na modeli, napríklad skladaním kociek do vrstiev. |
+| [0.71.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.71.1)<br>12. 12. | [Rozhovor s Mirou](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.71.1/zaber.webp) sa započíta aj pri kratšej ceste cez trh. Kamera sa zdvihne pred stĺpikmi a pri prístrešku hľadá voľný výhľad. |
+| [0.71.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.71.2)<br>12. 12. | Po chybe zostáva v cvičení viditeľná aj správna odpoveď. V aréne vidno tabuľu ponad prekážky a na štyroch tratiach sa rozsvietia [šípky v smere zákruty](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.71.2/zaber.webp). |
+| [0.72.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.72.0)<br>13. 12. | V skrytom Atlase vzniklo osem samostatných hier. Pri [prieskume pod vodou](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.72.0/zaber.webp) sleduje hráč kyslík a hĺbku, vo vesmíre si vyberá úlohu v posádke. |
+
+### Maják, búrka a ročné obdobia
+
+| Verzia | Čo sa zmenilo |
+| --- | --- |
+| [0.73.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.73.0)<br>14. 12. | Signály majáka obsahujú šesť trás. V Prúdoch sa plánuje pohyb lode na [deviatich mapách](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.73.0/zaber.webp). Triedna verzia dostala QR pripojenie, tlač a opravné testy. |
+| [0.74.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.74.0)<br>14. 12. | V príbehu Keď stíchne Akadémia treba [rozdeliť 12 jednotiek energie](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.74.0/zaber.webp). Ak pošleš 8 jednotiek čerpadlu a 4 stabilizátoru, odčerpáš vodu z kanála. Pri rozdelení 5 ku 7 prejdeš po veternej lávke. |
+| [0.75.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.75.0)<br>14. 12. | [Sovia pošta](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.75.0/zaber.webp) skúša odhad vzdialenosti vo vetre a smeru v hmle. V tréningovej aréne pribudli pohyblivé terče a odmeny za míľniky. |
+| [0.76.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.76.0)<br>14. 12. | V sezónnej ukážke sa výzdoba, hudba a úlohy menia podľa dátumu. [Adventný domček](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.76.0/zaber.webp) má 24 okienok a po otvorení darčeka sa príslušné okno rozsvieti. |
+
+### Od štartovej listiny k nákupom za mince
+
+| Verzia | Čo sa zmenilo |
+| --- | --- |
+| [0.77.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.77.0)<br>15. 12. | Pozvánka na preteky alebo do Pulznej arény platí 30 sekúnd. Hráči po prijatí potvrdia pripravenosť. [Osobné rekordy](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.77.0/zaber.webp) sa ukladajú aj mimo poradia miestnosti. |
+| [0.77.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.77.1)<br>20. 12. | Pred súbojom vidno podmienku na dokončenie kapitoly. [V Divočine](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.77.1/zaber.webp) sa upravil pohyb spoločníkov. Atlas a Ročné obdobia sa oddelili od základnej hry. |
+| [0.77.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.77.2)<br>20. 12. | [Pri mostoch a na námestiach](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.77.2/zaber.webp) sa upravili prekryté povrchy. Oba balíky v archíve vznikli v Unity 6000.7.1f1. |
+| [0.78.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.0)<br>27. 12. | Dielňa prepojila mince z učenia s výbavou do pretekov a Pulznej arény. Za prvé splnenie [zákazky](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.78.0/zaber.webp) získa hráč 40 mincí. Na kúpu dielu už nepotrebuje stanovený čas na okruhu. |
+| [0.78.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1)<br>27. 12. | Po otočení displeja sa rozloženie [nákresu a ovládania](https://raw.githubusercontent.com/UCM-MS/Amogus67-Numerion/v0.78.1/dielna.png) prispôsobí šírke obrazovky. Po vysvetlení sa ďalšie meranie otvorí na začiatku zadania. |
+
+[Stiahnuť Dielňu](README.md#stiahnuť-a-hrať) · [Porovnať zábery](README.md#hlasy-a-ostrovy) · [Vybrať staršiu verziu](docs/vydania.md#od-mirinho-hlasu-po-dielňu)

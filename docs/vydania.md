@@ -1,10 +1,12 @@
 # Hrateľné vydania Numerionu
 
-Na stránke vydania otvor **Assets** a vyber balík pre svoj systém. Číslo verzie v tabuľkách vedie priamo na jej vydanie. [Všetky vydania na GitHube](https://github.com/UCM-MS/Amogus67-Numerion/releases)
+V tabuľke od 0.66.0 klikni na veľkosť balíka pre svoj počítač. Číslo verzie otvorí poznámky k vydaniu a prílohy **Assets**. [Všetky vydania na GitHube](https://github.com/UCM-MS/Amogus67-Numerion/releases)
 
-**Najnovšia hra na stiahnutie** · [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) · Windows x64, Linux x86_64 a WebGL 2
+**Najnovšia hra na stiahnutie** · [0.78.1 · Dielňa](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1) · Windows x64 a WebGL 2
 
-**Zdrojový projekt v Unity** · [0.54.0 v hlavnej vetve](../README.md#spustenie-zo-zdrojov) · [Pravidlá a učivo pre 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0)
+[Od 0.66.0 po 0.78.1](#od-mirinho-hlasu-po-dielňu) · [Natívne verzie](#natívne-verzie) · [Pôvodný LUMEN](#lumen-a-prvá-akadémia) · [Staršie verzie Numerionu](#numerion-podľa-verzie)
+
+**Zostavenie zo zdrojov** · [Projekt Unity 0.54.0](../README.md#zdrojový-projekt-0540) · [Pravidlá a učivo pre 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/tree/ivan/v0.66.0)
 
 ## Ako hrať
 
@@ -17,15 +19,52 @@ Na stránke vydania otvor **Assets** a vyber balík pre svoj systém. Číslo ve
 
 ### Kde zostane uložený postup
 
+- **Windows 0.78.1** nadväzuje na pôvodný profil zo zostáv 0.77.1, 0.77.2 a 0.78.0. Pred spustením zavri staršiu verziu.
+- **Windows v archíve od 0.68.0 po 0.78.0** používa pre každú verziu samostatný priečinok v `%LOCALAPPDATA%\Numerion\Archiv`. Spusť `Spustit.cmd` alebo `Spustit-DX11.cmd`. Priame otvorenie EXE môže načítať inú pozíciu.
 - **Windows** · `Spustit.cmd` v 0.58.0, 0.59.0, 0.60.0 a 0.66.0 ukladá každú verziu samostatne do `%LOCALAPPDATA%\Numerion\Archive\profiles`. Priečinok pre 0.66.0 sa volá `v0-66-0`.
 - **Linux** · `./Spustit.sh` v 0.66.0 ukladá postup do `$XDG_DATA_HOME/Numerion/profiles/v0-66-0`. Ak nemáš nastavený `XDG_DATA_HOME`, platí `~/.local/share/Numerion/profiles/v0-66-0`.
-- **Web** · Postup sa viaže na prehliadač a miestnu adresu. Pri návrate použi rovnaký prehliadač a port. Spúšťače od 0.55.0 po 0.66.0 používajú rôzne porty.
+- **Web** · Postup sa viaže na prehliadač a miestnu adresu. Pri návrate použi rovnaký prehliadač a port. Spúšťače od 0.55.0 po 0.78.1 používajú pre jednotlivé verzie rôzne porty. Vydanie 0.78.1 má adresu `http://127.0.0.1:26781/`.
 
 ### Natívne verzie
 
-- **Windows** má dva októbrové prototypy uvedené nižšie a vydania [0.7.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.7.0) · [0.11.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.11.0) · [0.13.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.13.0) · [0.15.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.15.1) · [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) · [0.22.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.22.0) · [0.35.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.35.0) · [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0) · [0.58.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.58.0) · [0.59.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.59.0) · [0.60.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.60.0) · [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0).
+- **Windows** má dva októbrové prototypy uvedené nižšie a vydania [0.7.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.7.0) · [0.11.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.11.0) · [0.13.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.13.0) · [0.15.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.15.1) · [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) · [0.22.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.22.0) · [0.35.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.35.0) · [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0) · [0.58.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.58.0) · [0.59.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.59.0) · [0.60.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.60.0) · [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0). Novšie balíky sú v [tabuľke od 0.66.0](#od-mirinho-hlasu-po-dielňu).
 - **Linux** má natívne zostavy [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0) a [0.54.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.54.0). V oboch sme na Ubuntu 24.04 vo WSL2 spustili hostiteľa a klienta a overili pohyb, kvíz aj odmeny. Vo verzii [0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0) sme navyše vo WSL2 overili štart Akadémie, uloženie postupu a vykresľovanie cez softvérový Vulkan. Na vzdialených tabuliach môžu byť grafické chyby. Skúška s hardvérovou akceleráciou na Linuxe a vo VR zatiaľ chýba. Webová 0.54.0 na Ubuntu vykreslila hlavnú obrazovku akadémie v prehliadači Chromium.
 - **macOS** má natívnu zostavu [0.19.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.19.0). Na ďalšie verzie môžeš na Macu použiť webový archív.
+
+## Od Mirinho hlasu po Dielňu
+
+**Najnovšie vydanie je 0.78.1.** Medziverzie sa na GitHub dostali dodatočne, preto môžeš v zozname vydaní vidieť staršie číslo s novším dátumom. Tabuľka je zoradená podľa verzie.
+
+Na hranie stačí jeden ZIP. Pomlčka znamená, že pre danú verziu sa zachoval iba webový hráč. Na Linuxe môžeš použiť aj [natívny balík 0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Linux-x64.tar.gz).
+
+| Vydanie | Windows x64 | WebGL 2 |
+| --- | --- | --- |
+| **[0.78.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.1)** · Dielňa na výšku aj na šírku | [349 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.78.1/Numerion-0.78.1-Windows-x64.zip) | [128 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.78.1/Numerion-0.78.1-Web.zip) |
+| **[0.78.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.78.0)** · Prvá zákazka v Dielni | [358 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.78.0/Numerion-0.78.0-Windows-x64.zip) | [129 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.78.0/Numerion-0.78.0-Web.zip) |
+| **[0.77.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.77.2)** · Opravené mosty a námestia v Unity 6.7.1 | [358 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.77.2/Numerion-0.77.2-Windows-x64.zip) | [129 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.77.2/Numerion-0.77.2-Web.zip) |
+| **[0.77.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.77.1)** · Podmienky príbehových súbojov a Divočina | [338 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.77.1/Numerion-0.77.1-Windows-x64.zip) | [126 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.77.1/Numerion-0.77.1-Web.zip) |
+| **[0.77.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.77.0)** · Osobný rekord na Oblačnom okruhu | [353 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.77.0/Numerion-0.77.0-Windows-x64.zip) | [140 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.77.0/Numerion-0.77.0-Web.zip) |
+| **[0.76.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.76.0)** · Kalendár Akadémie v sezónnej ukážke | [353 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.76.0/Numerion-0.76.0-Windows-x64.zip) | [140 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.76.0/Numerion-0.76.0-Web.zip) |
+| **[0.75.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.75.0)** · Pohyblivé terče a skúška Zimnej Akadémie | [347 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.75.0/Numerion-0.75.0-Windows-x64.zip) | [134 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.75.0/Numerion-0.75.0-Web.zip) |
+| **[0.74.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.74.0)** · Výprava Keď stíchne Akadémia | [345 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.74.0/Numerion-0.74.0-Windows-x64.zip) | [132 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.74.0/Numerion-0.74.0-Web.zip) |
+| **[0.73.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.73.0)** · Prúdy na deviatich mapách | [340 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.73.0/Numerion-0.73.0-Windows-x64.zip) | [127 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.73.0/Numerion-0.73.0-Web.zip) |
+| **[0.72.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.72.0)** · Akadémia z obdobia vzniku Atlasu | [339 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.72.0/Numerion-0.72.0-Windows-x64.zip) | [127 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.72.0/Numerion-0.72.0-Web.zip) |
+| **[0.71.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.71.2)** · Oprava odpovede a šípky na trati | [338 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.71.2/Numerion-0.71.2-Windows-x64.zip) | [126 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.71.2/Numerion-0.71.2-Web.zip) |
+| **[0.71.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.71.1)** · Kratšia cesta k Mire a kamera na trhu | [338 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.71.1/Numerion-0.71.1-Windows-x64.zip) | [126 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.71.1/Numerion-0.71.1-Web.zip) |
+| **[0.71.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.71.0)** · Hodiny prílivu a modely v knihe | [338 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.71.0/Numerion-0.71.0-Windows-x64.zip) | [126 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.71.0/Numerion-0.71.0-Web.zip) |
+| **[0.70.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.70.0)** · Zrkadlá v Majákoch svetlušiek | - | [105 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.70.0/Numerion-0.70.0-Web.zip) |
+| **[0.69.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.69.0)** · Štít zo štvrtín proti Prílivníkovi | - | [105 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.69.0/Numerion-0.69.0-Web.zip) |
+| **[0.68.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.68.0)** · Skracovanie lana v Lodenici zlomkov | [307 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.68.0/Numerion-0.68.0-Windows-x64.zip) | [105 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.68.0/Numerion-0.68.0-Web.zip) |
+| **[0.67.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.67.0)** · Skleník a náhľad motokáry | - | [105 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.67.0/Numerion-0.67.0-Web.zip) |
+| **[0.66.4](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.4)** · Návrat z geometrie k Mire | - | [105 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.4/Numerion-0.66.4-Web.zip) |
+| **[0.66.3](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.3)** · Rovnice medzi kruhmi na ostrove | - | [105 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.3/Numerion-0.66.3-Web.zip) |
+| **[0.66.2](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.2)** · Voľba hlasu postáv | - | [105 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.2/Numerion-0.66.2-Web.zip) |
+| **[0.66.1](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.1)** · Prvý ťah Iskry pri bráne | - | [88 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.1/Numerion-0.66.1-Web.zip) |
+| **[0.66.0](https://github.com/UCM-MS/Amogus67-Numerion/releases/tag/v0.66.0)** · Mira, strážcovia a posledné kolo | [233 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Windows-x64.zip) | [88 MiB](https://github.com/UCM-MS/Amogus67-Numerion/releases/download/v0.66.0/Numerion-0.66.0-Web.zip) |
+
+Atlas a sezónne výpravy boli v starších skúšobných zostavách skryté. Od 0.77.1 sú oddelené od základnej hry. Tabuľka odkazuje na základné balíky, bez samostatných doplnkov a bez triedneho servera.
+
+Pri značkách od 0.66.1 po 0.78.1 obsahujú automatické prílohy **Source code** iba dokumentáciu vydania a snímky. Kontrolný súčet SHA-256 nájdeš po otvorení čísla verzie. [Pozrieť zábery](../README.md#hlasy-a-ostrovy) · [Čo sa zmenilo](../CHANGELOG.md#od-prasknutej-brány-po-dielňu)
 
 ## LUMEN a prvá akadémia
 
